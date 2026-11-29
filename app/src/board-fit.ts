@@ -59,7 +59,6 @@ export function keepBoardFitted(view: FitView): void {
     window.addEventListener('resize', () => fitBoard(view));
 }
 
-// Turned sideways, the screen is too low to fit the board above the buttons, but the board fits between them.
 function isHorizontalLayout(scaleAboveButtons: number, scaleBetweenButtons: number): boolean {
     return scaleBetweenButtons > scaleAboveButtons;
 }
@@ -71,13 +70,13 @@ function centredTop(roomHeight: number, scale: number): number {
 function measureRoom(view: FitView): Room {
     const screen = { width: window.innerWidth, height: window.innerHeight };
     const button = view.controls.querySelector('.touch-control');
-    if (!button || isButtonHidden(button)) {
+    if (isButtonHiddenOrMissing(button)) {
         return { screen };
     }
     const { right, top } = button.getBoundingClientRect();
     return { screen, button: { right, top } };
 }
 
-function isButtonHidden(button: Element): boolean {
-    return button.getBoundingClientRect().width === 0;
+function isButtonHiddenOrMissing(button: Element | null): button is null {
+    return !button || button.getBoundingClientRect().width === 0;
 }
