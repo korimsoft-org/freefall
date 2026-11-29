@@ -14,7 +14,6 @@ export type Room = {
 
 export type BoardFit = {
     scale: number,
-    // How far down the screen the board's top edge is, so the board sits in the middle of its room.
     top: number,
 };
 
@@ -30,19 +29,18 @@ export function boardFit(room: Room): BoardFit {
         const scale = Math.min((screen.width - 2 * BOARD_MARGIN) / BOARD_SIZE.width, fillingScreenHeight);
         return { scale, top: centredTop(screen.height, scale) };
     }
-    const aboveButtons = Math.min(
+    const scaleAboveButtons = Math.min(
         (screen.width - 2 * BOARD_MARGIN) / BOARD_SIZE.width,
         (button.top - 2 * BOARD_MARGIN) / BOARD_SIZE.height,
     );
-    // Turned sideways, the screen is too low to fit the board above the buttons, but the board fits between them.
-    const betweenButtons = Math.min(
+    const scaleBetweenButtons = Math.min(
         (screen.width - 2 * (button.right + BOARD_MARGIN)) / BOARD_SIZE.width,
         fillingScreenHeight,
     );
-    if (aboveButtons >= betweenButtons) {
-        return { scale: aboveButtons, top: centredTop(button.top, aboveButtons) };
+    if (isHorizontalLayout(scaleAboveButtons, scaleBetweenButtons)) {
+        return { scale: scaleBetweenButtons, top: centredTop(screen.height, scaleBetweenButtons) };
     }
-    return { scale: betweenButtons, top: centredTop(screen.height, betweenButtons) };
+    return { scale: scaleAboveButtons, top: centredTop(button.top, scaleAboveButtons) };
 }
 
 export function fitBoard(view: FitView): void {
@@ -61,16 +59,25 @@ export function keepBoardFitted(view: FitView): void {
     window.addEventListener('resize', () => fitBoard(view));
 }
 
+// Turned sideways, the screen is too low to fit the board above the buttons, but the board fits between them.
+function isHorizontalLayout(scaleAboveButtons: number, scaleBetweenButtons: number): boolean {
+    return scaleBetweenButtons > scaleAboveButtons;
+}
+
 function centredTop(roomHeight: number, scale: number): number {
     return (roomHeight - BOARD_SIZE.height * scale) / 2;
 }
 
 function measureRoom(view: FitView): Room {
     const screen = { width: window.innerWidth, height: window.innerHeight };
-    const button = view.controls.querySelector('.touch-control')?.getBoundingClientRect();
-    // Hidden controls take up no room at all.
-    if (!button || button.width === 0) {
+    const button = view.controls.querySelector('.touch-control');
+    if (!button || isButtonHidden(button)) {
         return { screen };
     }
-    return { screen, button: { right: button.right, top: button.top } };
+    const { right, top } = button.getBoundingClientRect();
+    return { screen, button: { right, top } };
+}
+
+function isButtonHidden(button: Element): boolean {
+    return button.getBoundingClientRect().width === 0;
 }

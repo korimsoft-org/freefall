@@ -1,4 +1,5 @@
-# freefall
+<h1 align="center"><img src="app/resources/images/logo.svg" alt="freefall" width="372"></h1>
+
 A casual arcade game
 
 ## Running
