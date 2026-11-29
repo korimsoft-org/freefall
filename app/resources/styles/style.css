@@ -12,7 +12,9 @@ html {
     height: 100%;
 }
 
+/* No margin: board-fit.ts places the board measuring from the screen's top edge. */
 body {
+    margin: 0;
     background-image: linear-gradient(to top, black, darkblue 99%);
     background-repeat: no-repeat;
     background-size: auto;
@@ -30,9 +32,10 @@ body {
     width: var(--menu-button-width);
 }
 
-/* board-fit.ts sets --board-scale: above 1 on a phone, where the board is drawn bigger to fill the screen. */
+/* board-fit.ts sets --board-scale, to fill the screen less a margin, and --board-top, to centre the board in its room. */
 div.center {
-    margin: auto;
+    margin: 0 auto;
+    padding-top: var(--board-top, 0px);
     width: calc(var(--board-width) * var(--board-scale, 1));
 }
 

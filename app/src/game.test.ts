@@ -117,11 +117,12 @@ afterEach(() => {
 });
 
 describe('game page before the start', () => {
-    it('gives the canvas 300 × 500 pixels on a screen without touch controls', async () => {
+    it('fills the height of a 1024 × 768 screen without touch controls with the canvas, less a 16 px margin', async () => {
         const { canvas } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
 
-        expect(canvas.width).toBe(300);
-        expect(canvas.height).toBe(500);
+        expect(window.innerHeight).toBe(768);
+        expect(canvas.height).toBe(768 - 2 * 16);
+        expect(canvas.width).toBe(Math.round(300 * (768 - 2 * 16) / 500));
     });
 
     it('shows the menu over the board, without the Game Over message', async () => {
