@@ -1,6 +1,7 @@
 # freefall
 
-A casual arcade game: a page and its TypeScript in `app/`, bundled and served by Vite (`vite.config.js`).
+A casual arcade game inspired by the 16-bit era: a page and its TypeScript in `app/`, bundled and served by Vite (`vite.config.js`).
+New graphics should look like 16-bit era pixel art, like the welcome logo.
 
 ## Commands
 
