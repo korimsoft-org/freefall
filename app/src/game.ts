@@ -5,6 +5,7 @@ import { GameHud } from './hud';
 import { GameMenu, MENU_START_EVENT } from './menu';
 import { CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls';
 import { keepBoardFitted } from './board-fit';
+import { GameWelcome } from './welcome';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
@@ -20,6 +21,7 @@ type View = {
     hud: GameHud,
     menu: GameMenu,
     controls: GameControls,
+    welcome: GameWelcome,
 };
 
 function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -37,6 +39,7 @@ const initView = (): View => {
         hud: elementById('hud', GameHud),
         menu: elementById('menu', GameMenu),
         controls: elementById('controls', GameControls),
+        welcome: elementById('welcome', GameWelcome),
     };
     keepBoardFitted(view);
     return view;
@@ -68,6 +71,9 @@ class Application {
                 this.steer((event as CustomEvent<SteerDirection>).detail, this.game);
             }
         });
+
+        // The welcome screen lies over the whole page and takes every click until it has faded out.
+        this.view.welcome.play();
     }
 
     startClick(): void {

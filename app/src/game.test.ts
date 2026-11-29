@@ -8,6 +8,7 @@ import {
     Size,
 } from './fixtures';
 import { LIFE_BLINK_MS } from './hud';
+import { WELCOME_TOTAL_MS } from './welcome';
 
 const KEY_LEFT = 37;
 const KEY_UP = 38;
@@ -128,6 +129,20 @@ describe('game page before the start', () => {
 
         expect(menu.hidden).toBe(false);
         expect(gameOverMessage.hidden).toBe(true);
+    });
+
+    it('shows the welcome screen over the page and then leaves the menu', async () => {
+        const { menu } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
+        const welcome = elementById('welcome', HTMLElement);
+
+        expect(welcome.hidden).toBe(false);
+        expect(within(welcome).getByRole('img', { name: 'Freefall' })).toBeTruthy();
+
+        jest.advanceTimersByTime(WELCOME_TOTAL_MS);
+
+        expect(welcome.hidden).toBe(true);
+        expect(menu.hidden).toBe(false);
+        expect(within(menu).getByRole('button', { name: 'Start' })).toBeTruthy();
     });
 
     it('draws nothing and runs no game', async () => {

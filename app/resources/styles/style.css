@@ -172,3 +172,43 @@ game-controls {
 .touch-control:active {
     background: rgba(255, 255, 255, 0.35);
 }
+
+/* welcome.ts sets how long the logo rolls down and the scene fades, and the logo's width. */
+game-welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: black;
+}
+
+/* At rest, the logo's middle is at one third of the screen's height. */
+.welcome-logo {
+    position: absolute;
+    left: 50%;
+    top: 33.333vh;
+    transform: translate(-50%, -50%);
+    image-rendering: pixelated;
+}
+
+game-welcome.rolling .welcome-logo {
+    animation-name: welcome-roll;
+    animation-timing-function: ease-out;
+}
+
+@keyframes welcome-roll {
+    from {
+        transform: translate(-50%, calc(-33.333vh - 100%));
+    }
+}
+
+game-welcome.fading {
+    animation-name: welcome-fade;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+@keyframes welcome-fade {
+    to {
+        opacity: 0;
+    }
+}

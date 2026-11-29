@@ -95,5 +95,6 @@ export function givenGameMarkup(): string {
                 </div>
             </div>
         </div>
-        <game-controls id="controls"></game-controls>`;
+        <game-controls id="controls"></game-controls>
+        <game-welcome id="welcome"><img class="welcome-logo" src="./resources/images/logo.svg" alt="Freefall"></game-welcome>`;
 }
