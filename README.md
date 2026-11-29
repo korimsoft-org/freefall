@@ -1,6 +1,8 @@
 <h1 align="center"><img src="app/resources/images/logo.svg" alt="freefall" width="372"></h1>
 
-A casual arcade game
+A casual arcade game inspired by the 16-bit era.
+Let the ball fall through an onslaught of obstacles.
+Don't let it hit the bottom, and don't let it be carried away!
 
 ## Running
 
