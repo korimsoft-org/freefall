@@ -19,6 +19,9 @@ function givenAWelcome(): WelcomePage {
     };
 }
 
+// The board as board-fit.ts draws it on a 1024 × 768 screen: 736 px high, 441.6 px wide.
+const BOARD_WIDTH = 441.6;
+
 beforeEach(() => {
     jest.useFakeTimers();
 });
@@ -32,7 +35,7 @@ describe('GameWelcome', () => {
     it('rolls the logo down at once, before any fading', () => {
         const { welcome, rolling, fading } = givenAWelcome();
 
-        welcome.play();
+        welcome.play(BOARD_WIDTH);
 
         expect(welcome).toBeInstanceOf(GameWelcome);
         expect(welcome.hidden).toBe(false);
@@ -40,18 +43,17 @@ describe('GameWelcome', () => {
         expect(fading()).toBe(false);
     });
 
-    it('draws the 186 pixels wide logo 4 screen pixels per logo pixel on a 1024 px wide screen', () => {
+    it('draws the 186 pixels wide logo 2 screen pixels per logo pixel within a 441.6 px wide board', () => {
         const { welcome, logo } = givenAWelcome();
 
-        welcome.play();
+        welcome.play(BOARD_WIDTH);
 
-        expect(window.innerWidth).toBe(1024);
-        expect(logo.style.width).toBe('744px');
+        expect(logo.style.width).toBe('372px');
     });
 
     it('starts fading once the logo has rolled down and rested', () => {
         const { welcome, fading } = givenAWelcome();
-        welcome.play();
+        welcome.play(BOARD_WIDTH);
 
         jest.advanceTimersByTime(WELCOME_FADE_START_MS - 1);
         expect(fading()).toBe(false);
@@ -65,7 +67,7 @@ describe('GameWelcome', () => {
         const { welcome } = givenAWelcome();
         const done = jest.fn();
         welcome.addEventListener(WELCOME_DONE_EVENT, done);
-        welcome.play();
+        welcome.play(BOARD_WIDTH);
 
         jest.advanceTimersByTime(WELCOME_TOTAL_MS - 1);
         expect(welcome.hidden).toBe(false);
@@ -81,9 +83,9 @@ describe('GameWelcome', () => {
         const done = jest.fn();
         welcome.addEventListener(WELCOME_DONE_EVENT, done);
 
-        welcome.play();
+        welcome.play(BOARD_WIDTH);
         jest.advanceTimersByTime(WELCOME_FADE_START_MS);
-        welcome.play();
+        welcome.play(BOARD_WIDTH);
         jest.advanceTimersByTime(WELCOME_TOTAL_MS);
 
         expect(done).toHaveBeenCalledTimes(1);
@@ -91,22 +93,17 @@ describe('GameWelcome', () => {
 });
 
 describe('welcomeLogoScale', () => {
-    it('fits the logo into 80 % of the screen width with a whole number of pixels per logo pixel', () => {
-        // 80 % of 600 px is 480 px: 2 × 186 = 372 fits, 3 × 186 = 558 does not.
-        expect(welcomeLogoScale(600, 1)).toBe(2);
+    it('fits the logo within the board with a whole number of screen pixels per logo pixel', () => {
+        // 2 × 186 = 372 fits a 461 px wide board, 3 × 186 = 558 does not.
+        expect(welcomeLogoScale(461, 1)).toBe(2);
     });
 
     it('counts device pixels on a screen with more of them per CSS pixel', () => {
-        // 80 % of 390 CSS px at 3 device pixels each is 936 device px: 5 × 186 = 930 fits.
-        expect(welcomeLogoScale(390, 3)).toBe(5);
+        // A 358 CSS px wide board at 3 device pixels each is 1074 device px: 5 × 186 = 930 fits, 6 × 186 = 1116 does not.
+        expect(welcomeLogoScale(358, 3)).toBe(5);
     });
 
-    it('draws at least one screen pixel per logo pixel on a very narrow screen', () => {
+    it('draws at least one screen pixel per logo pixel on a board narrower than the logo', () => {
         expect(welcomeLogoScale(100, 1)).toBe(1);
-    });
-
-    it('draws at most 4 CSS pixels per logo pixel on a wide screen', () => {
-        expect(welcomeLogoScale(2560, 1)).toBe(4);
-        expect(welcomeLogoScale(2560, 2)).toBe(8);
     });
 });

@@ -9,23 +9,20 @@ export const WELCOME_FADE_START_MS = ROLL_MS + HOLD_MS;
 export const WELCOME_TOTAL_MS = WELCOME_FADE_START_MS + FADE_MS;
 
 const LOGO_PIXELS_WIDE = 186;
-const LOGO_SHARE_OF_SCREEN = 0.8;
-const MAX_SCREEN_PIXELS_PER_LOGO_PIXEL = 4;
 
 const ROLLING_CLASS = 'rolling';
 const FADING_CLASS = 'fading';
 
-// Device pixels per logo pixel: a whole number, so every step of the pixel logo is drawn equally wide.
-export function welcomeLogoScale(screenWidth: number, devicePixelRatio: number): number {
-    const fitting = Math.floor(screenWidth * devicePixelRatio * LOGO_SHARE_OF_SCREEN / LOGO_PIXELS_WIDE);
-    const largest = Math.floor(MAX_SCREEN_PIXELS_PER_LOGO_PIXEL * devicePixelRatio);
-    return Math.max(1, Math.min(fitting, largest));
+// Device pixels per logo pixel: a whole number, so every step of the pixel logo is drawn equally wide,
+// and as many as fit the logo within the board's width.
+export function welcomeLogoScale(boardWidth: number, devicePixelRatio: number): number {
+    return Math.max(1, Math.floor(boardWidth * devicePixelRatio / LOGO_PIXELS_WIDE));
 }
 
 class GameWelcomeElement extends HTMLElement {
     private played = false;
 
-    play(): void {
+    play(boardWidth: number): void {
         // Moving the element connects it again; the welcome is shown only once.
         if (this.played) {
             return;
@@ -34,7 +31,7 @@ class GameWelcomeElement extends HTMLElement {
 
         const logo = this.querySelector<HTMLElement>('.welcome-logo');
         if (logo) {
-            const scale = welcomeLogoScale(window.innerWidth, window.devicePixelRatio);
+            const scale = welcomeLogoScale(boardWidth, window.devicePixelRatio);
             logo.style.width = `${LOGO_PIXELS_WIDE * scale / window.devicePixelRatio}px`;
             logo.style.animationDuration = `${ROLL_MS}ms`;
         }

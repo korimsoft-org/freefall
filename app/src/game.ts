@@ -73,7 +73,7 @@ class Application {
         });
 
         // The welcome screen lies over the whole page and takes every click until it has faded out.
-        this.view.welcome.play();
+        this.view.welcome.play(this.view.board.getBoundingClientRect().width);
     }
 
     startClick(): void {
