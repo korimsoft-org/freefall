@@ -1,43 +1,40 @@
 import type { Ball } from '../ball/ball';
 import type { Platform } from '../platform/platform';
-
-const BALL_FILL_LIGHT = 'rgba(255, 255, 255, 0.75)';
-const BALL_FILL = 'rgba(200, 200, 200, 0.5)';
-const BALL_STROKE = '#FFFFFF';
-
-const PLATFORM_STROKE = '#FFFFFF';
-const PLATFORM_FILL = 'rgba(0, 0, 0, 0)';
+import type { Starfield } from '../starfield/starfield';
+import type { Sprites } from '../sprites/sprites';
+import { ART_PIXEL } from '../pixel-art/pixel-art';
+import { contextOf } from '../canvas/canvas';
 
 export type GameState = {
     ball: Ball,
     platforms: Platform[],
+    starfield: Starfield,
 };
 
+// The canvas has one pixel per art pixel; CSS scales it up without blurring it (image-rendering: pixelated).
 export class Renderer {
     canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
     gameState: GameState;
+    sprites: Sprites;
     frameRequest = 0;
 
-    constructor(canvas: HTMLCanvasElement, gameState: GameState) {
-        const ctx = canvas.getContext('2d');
-        if (ctx === null) {
-            throw new Error('The canvas has no 2D context');
-        }
+    constructor(canvas: HTMLCanvasElement, gameState: GameState, sprites: Sprites) {
         this.canvas = canvas;
-        this.ctx = ctx;
+        this.ctx = contextOf(canvas);
+        this.ctx.imageSmoothingEnabled = false;
         this.gameState = gameState;
+        this.sprites = sprites;
     }
 
     // An arrow function, so that requestAnimationFrame calls it with this bound.
+    // The backdrop covers the whole canvas, so nothing needs clearing first.
     draw = (): void => {
-        // The canvas may have more pixels than the board has units (a scaled board, a sharp screen).
-        this.ctx.setTransform(
-            this.canvas.width / this.canvas.offsetWidth, 0,
-            0, this.canvas.height / this.canvas.offsetHeight,
-            0, 0,
-        );
-        this.ctx.clearRect(0, 0, this.canvas.offsetWidth, this.canvas.offsetHeight);
+        const { starfield } = this.gameState;
+        const [farStars, nearStars] = this.sprites.starLayers;
+        this.ctx.drawImage(this.sprites.backdrop, 0, 0);
+        this.drawStarLayer(farStars, starfield.far);
+        this.drawStarLayer(nearStars, starfield.near);
         this.gameState.ball.render(this);
 
         for (const platform of this.gameState.platforms) {
@@ -52,31 +49,21 @@ export class Renderer {
     }
 
     drawBall(ball: Ball): void {
-        const gradientX = ball.x - Math.floor(ball.radius / 2);
-        const gradientY = ball.y - Math.floor(ball.radius / 2);
-        const ballFillGradient = this.ctx.createRadialGradient(gradientX, gradientY, 1, gradientX, gradientY, ball.radius);
-
-        ballFillGradient.addColorStop(0, BALL_FILL_LIGHT);
-        ballFillGradient.addColorStop(1, BALL_FILL);
-
-        this.ctx.save();
-        this.ctx.fillStyle = ballFillGradient;
-        this.ctx.strokeStyle = BALL_STROKE;
-        this.ctx.beginPath();
-        this.ctx.arc(ball.x, ball.y, ball.radius, 0, 2 * Math.PI);
-        this.ctx.stroke();
-        this.ctx.fill();
-        this.ctx.restore();
+        this.ctx.drawImage(this.sprites.ball, artPixels(ball.x - ball.radius), artPixels(ball.y - ball.radius));
     }
 
     drawPlatform(platform: Platform): void {
-        this.ctx.save();
-        this.ctx.fillStyle = PLATFORM_FILL;
-        this.ctx.strokeStyle = PLATFORM_STROKE;
-        this.ctx.beginPath();
-        this.ctx.rect(platform.x, platform.y, platform.width, platform.height);
-        this.ctx.stroke();
-        this.ctx.fill();
-        this.ctx.restore();
+        this.ctx.drawImage(this.sprites.platform, artPixels(platform.x), artPixels(platform.y));
     }
+
+    // Twice, one copy right below the other, so the layer scrolls up without a gap.
+    private drawStarLayer(layer: HTMLCanvasElement, offset: number): void {
+        const y = artPixels(offset);
+        this.ctx.drawImage(layer, 0, y);
+        this.ctx.drawImage(layer, 0, y + layer.height);
+    }
+}
+
+function artPixels(units: number): number {
+    return Math.round(units / ART_PIXEL);
 }

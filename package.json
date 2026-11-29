@@ -13,6 +13,7 @@
   "author": "Korimsoft",
   "license": "GPL-2.0",
   "devDependencies": {
+    "@fontsource/press-start-2p": "^5.3.0",
     "@jest/environment-jsdom-abstract": "^30.5.2",
     "@testing-library/dom": "^10.4.2",
     "@types/jest": "^30.0.0",

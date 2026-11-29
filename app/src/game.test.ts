@@ -1,14 +1,21 @@
 import { within } from '@testing-library/dom';
 import {
+    drawnAt,
     FakeContext,
     givenACanvasDrawingInto,
     givenAFakeContext,
+    givenCanvasContexts,
     givenGameMarkup,
     givenRandomNumbers,
+    givenTheme,
     Size,
 } from './fixtures/fixtures';
 import { LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
+
+const BALL_SPRITE_WIDTH = 10;
+const PLATFORM_SPRITE_WIDTH = 50;
+const BOARD_ART_WIDTH = 150;
 
 const KEY_LEFT = 37;
 const KEY_UP = 38;
@@ -18,7 +25,7 @@ const PLATFORM_TICK_MS = 200;
 // Game ticks (20 ms) and animation frames (16 ms) line up again every 80 ms,
 // so between two frames 80 ms apart exactly 4 game ticks have run.
 const FOUR_TICKS_BETWEEN_FRAMES_MS = 80;
-// The game sets its canvas to 300 × 500 px; a browser lays it out at that size.
+// The game's canvas has 150 × 250 art pixels; a browser lays it out at 300 × 500 px.
 const CANVAS_300_BY_500 = { width: 300, height: 500 };
 // The first random number of each platform tick is the chance roll: 0.99 is
 // never below 0.5, so no platform ever appears.
@@ -42,7 +49,13 @@ type GamePage = {
     finalScore: () => string,
     lives: () => string,
     score: () => string,
+    // Where the ball and the platforms were drawn, in board units; jsdom keeps a canvas's width, so their sprites are told apart by it.
     drawnBall: () => { x: number, y: number },
+    drawnPlatforms: () => { x: number, y: number }[],
+    frames: () => number,
+    // The art-pixel rows the far and the near star layers were last drawn at.
+    drawnStars: () => { far: number, near: number },
+    canvasesMade: () => number,
 };
 
 function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -58,6 +71,9 @@ function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
 async function givenTheGamePage(page: { canvasLayout: Size, randomNumbers: number[] }): Promise<GamePage> {
     givenRandomNumbers(...page.randomNumbers);
     document.body.innerHTML = givenGameMarkup();
+    givenTheme();
+    givenCanvasContexts();
+    const createElement = jest.spyOn(document, 'createElement');
     const ctx = givenAFakeContext();
     const canvas = givenACanvasDrawingInto(ctx, page.canvasLayout, elementById('canvas', HTMLCanvasElement));
     await jest.isolateModulesAsync(async () => {
@@ -77,11 +93,22 @@ async function givenTheGamePage(page: { canvasLayout: Size, randomNumbers: numbe
         gameOverMessage,
         finalScore: () => within(gameOverMessage).getByText(/Score:/).textContent?.replace('Score: ', '') ?? '',
         lives: () => String(hud.querySelectorAll('.life:not(.life-lost)').length),
-        score: () => within(hud).getByText(/Score:/).textContent?.replace('Score: ', '') ?? '',
+        score: () => hud.querySelector('.score-counter')?.textContent ?? '',
         drawnBall: () => {
-            const [x, y] = ctx.arc.mock.lastCall ?? [];
-            return { x, y };
+            const [, x, y] = ctx.drawImage.mock.calls.filter(([image]) => image.width === BALL_SPRITE_WIDTH).at(-1) ?? [];
+            // the sprite's corner is one radius up and left of the ball's centre
+            return { x: x * 2 + 10, y: y * 2 + 10 };
         },
+        drawnPlatforms: () => ctx.drawImage.mock.calls
+            .filter(([image]) => image.width === PLATFORM_SPRITE_WIDTH)
+            .map(([, x, y]) => ({ x: x * 2, y: y * 2 })),
+        // each frame copies 5 images as wide as the board: the backdrop and each star layer twice
+        frames: () => ctx.drawImage.mock.calls.filter(([image]) => image.width === BOARD_ART_WIDTH).length / 5,
+        drawnStars: () => {
+            const [, far, , near] = ctx.drawImage.mock.calls.filter(([image]) => image.width === BOARD_ART_WIDTH).slice(-5);
+            return { far: far[2], near: near[2] };
+        },
+        canvasesMade: () => createElement.mock.calls.filter(([tag]) => tag === 'canvas').length,
     };
 }
 
@@ -117,12 +144,25 @@ afterEach(() => {
 });
 
 describe('game page before the start', () => {
-    it('fills the height of a 1024 × 768 screen without touch controls with the canvas, less a 16 px margin', async () => {
-        const { canvas } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
+    it('fills the height of a 1024 × 768 screen without touch controls with the board, less a 16 px margin', async () => {
+        await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
 
         expect(window.innerHeight).toBe(768);
-        expect(canvas.height).toBe(768 - 2 * 16);
-        expect(canvas.width).toBe(Math.round(300 * (768 - 2 * 16) / 500));
+        expect(Number(document.documentElement.style.getPropertyValue('--board-scale'))).toBeCloseTo((768 - 2 * 16) / 500);
+    });
+
+    it('gives the canvas one pixel per art pixel of 2 × 2 board units', async () => {
+        const { canvas } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
+
+        expect([canvas.width, canvas.height]).toEqual([150, 250]);
+    });
+
+    it('paints the page\'s backdrop behind the board', async () => {
+        await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
+        const backdrop = elementById('backdrop', HTMLCanvasElement);
+
+        expect(backdrop.width).toBeGreaterThan(0);
+        expect(parseFloat(backdrop.style.width)).toBeGreaterThanOrEqual(1024);
     });
 
     it('shows the menu over the board, without the Game Over message', async () => {
@@ -151,7 +191,7 @@ describe('game page before the start', () => {
 
         jest.advanceTimersByTime(1000);
 
-        expect(ctx.arc).not.toHaveBeenCalled();
+        expect(ctx.drawImage).not.toHaveBeenCalled();
         expect(score()).toBe('0');
     });
 });
@@ -233,6 +273,20 @@ describe('a running game', () => {
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
         expect(drawnBall().x).toBe(150);
+    });
+
+    it('scrolls the stars up, the far layer slower than the near one, both slower than the platforms', async () => {
+        const { startButton, drawnStars } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        const before = drawnStars();
+
+        // 40 game ticks, in which a platform rises 120 units, or 60 art pixels
+        jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
+
+        // 40 · 0.6 = 24 units and 40 · 1.35 = 54 units
+        expect(drawnStars().far - before.far).toBe(-12);
+        expect(drawnStars().near - before.near).toBe(-27);
     });
 
     it('costs a life when the ball reaches the bottom and puts the ball back at the top', async () => {
@@ -377,14 +431,14 @@ describe('game over', () => {
     });
 
     it('stops the game and the drawing', async () => {
-        const { ctx, score } = await givenAGameAfterThreeFalls();
+        const { frames, score } = await givenAGameAfterThreeFalls();
         const scoreAtGameOver = score();
-        const framesAtGameOver = ctx.clearRect.mock.calls.length;
+        const framesAtGameOver = frames();
 
         jest.advanceTimersByTime(2000);
 
         expect(score()).toBe(scoreAtGameOver);
-        expect(ctx.clearRect).toHaveBeenCalledTimes(framesAtGameOver);
+        expect(frames()).toBe(framesAtGameOver);
     });
 
     it('lets a new game start with 3 lives and hides the menu again', async () => {
@@ -395,6 +449,17 @@ describe('game over', () => {
         expect(lives()).toBe('3');
         expect(menu.hidden).toBe(true);
     });
+
+    it('draws the new game with the same images, making no new canvas', async () => {
+        const { startButton, canvasesMade, drawnBall } = await givenAGameAfterThreeFalls();
+        const canvasesBefore = canvasesMade();
+
+        startButton.click();
+        jest.advanceTimersToNextFrame();
+
+        expect(canvasesMade()).toBe(canvasesBefore);
+        expect(drawnBall()).toEqual({ x: 150, y: 30 });
+    });
 });
 
 describe('platforms in a running game', () => {
@@ -404,41 +469,41 @@ describe('platforms in a running game', () => {
     const ONE_PLATFORM_AT_X_100_UNDER_THE_BALL = [0, 0.5, 0.99];
 
     it('appears at the bottom on a platform tick (every 200 ms) and is drawn', async () => {
-        const { startButton, ctx } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        const { startButton, drawnPlatforms } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
 
         jest.advanceTimersByTime(PLATFORM_TICK_MS - 10);
-        expect(ctx.rect).not.toHaveBeenCalled();
+        expect(drawnPlatforms()).toEqual([]);
 
         // to the first animation frame after the platform tick, at 208 ms
         jest.advanceTimersByTime(18);
-        const [x, y, width, height] = ctx.rect.mock.lastCall ?? [];
-        expect({ x, width, height }).toEqual({ x: 50, width: 100, height: 10 });
+        const { x, y } = drawnPlatforms().at(-1) ?? { x: NaN, y: NaN };
+        expect(x).toBe(50);
         // made at 500 px; it may already have risen one tick by the next frame
         expect(y).toBeGreaterThanOrEqual(497);
         expect(y).toBeLessThanOrEqual(500);
     });
 
     it('rises 3 px per game tick', async () => {
-        const { startButton, ctx } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        const { startButton, drawnPlatforms } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS * 3);
-        const before = ctx.rect.mock.lastCall?.[1];
+        const before = drawnPlatforms().at(-1)?.y ?? NaN;
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(ctx.rect.mock.lastCall?.[1]).toBe(before - 12);
+        expect(drawnPlatforms().at(-1)?.y).toBe(before - 12);
     });
 
     it('is gone once it has risen over the top', async () => {
-        const { startButton, ctx } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        const { startButton, ctx, drawnPlatforms } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
         jest.advanceTimersByTime(PLATFORM_TICK_MS + TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP * GAME_TICK_MS);
 
-        ctx.rect.mockClear();
+        ctx.drawImage.mockClear();
         jest.advanceTimersToNextFrame();
 
-        expect(ctx.rect).not.toHaveBeenCalled();
+        expect(drawnPlatforms()).toEqual([]);
     });
 
     it('catches the falling ball, which then stops scoring', async () => {

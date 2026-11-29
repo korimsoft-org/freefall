@@ -2,6 +2,7 @@
 
 A casual arcade game inspired by the 16-bit era: a page and its TypeScript in `app/`, bundled and served by Vite (`vite.config.js`).
 New graphics should look like 16-bit era pixel art, like the welcome logo.
+Colours live only in `app/resources/styles/theme.css`, as CSS variables of the one default theme; the canvas reads them through `readTheme()` in `app/src/theme/theme.ts`. The board is drawn in art pixels of 2 × 2 units (`ART_PIXEL` in `app/src/pixel-art/pixel-art.ts`), from sprites drawn once when the page loads (`app/src/sprites/sprites.ts`).
 
 ## Commands
 

@@ -1,3 +1,7 @@
+@import '@fontsource/press-start-2p/400.css';
+/* Every colour is a variable defined in theme.css. */
+@import './theme.css';
+
 /* BOARD_SIZE in board-fit.ts must match --board-width and --board-height. */
 :root {
     --board-width: 300px;
@@ -10,14 +14,26 @@
 
 html {
     height: 100%;
+    background: var(--color-band-0);
 }
 
 /* No margin: board-fit.ts places the board measuring from the screen's top edge. */
 body {
     margin: 0;
-    background-image: linear-gradient(to top, black, darkblue 99%);
-    background-repeat: no-repeat;
-    background-size: auto;
+}
+
+/* The page's banded background; board-fit.ts sizes and paints it, in art pixels as big as the board's. */
+#backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* The canvases have one pixel per art pixel and are scaled up without blurring. */
+canvas {
+    display: block;
+    image-rendering: pixelated;
 }
 
 /* Without this, a rule that sets display (like .menu's flex) would keep a hidden element visible. */
@@ -27,8 +43,8 @@ body {
 
 .game-control {
     background: transparent;
-    border: 1px solid white;
-    color: white;
+    border: 1px solid var(--color-button-border);
+    color: var(--color-text);
     width: var(--menu-button-width);
 }
 
@@ -60,8 +76,10 @@ game-hud {
     justify-content: space-between;
     align-items: center;
     padding: 6px 8px;
-    color: white;
-    text-shadow: 0 0 3px black;
+    color: var(--color-text);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    text-shadow: 1px 1px 0 var(--color-text-shadow);
     /* The HUD lies over the board but must never take a click or a touch from it. */
     pointer-events: none;
 }
@@ -71,14 +89,11 @@ game-hud {
     gap: 4px;
 }
 
-/* Looks like the ball on the canvas: the colours of BALL_FILL_LIGHT and BALL_FILL in renderer.ts. */
-.life {
+/* hud.ts fills each life with the ball's pixels as an SVG, 6 art pixels across. */
+.life svg {
+    display: block;
     width: 12px;
     height: 12px;
-    box-sizing: border-box;
-    border: 1px solid white;
-    border-radius: 50%;
-    background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.75), rgba(200, 200, 200, 0.5));
 }
 
 /* hud.ts sets how long and how often the lost ball blinks. */
@@ -101,8 +116,8 @@ game-menu {
     align-items: center;
     justify-content: center;
     gap: 10px;
-    background: rgba(0, 0, 0, 0.6);
-    color: white;
+    background: var(--color-menu-overlay);
+    color: var(--color-text);
 }
 
 div.game-over {
@@ -115,12 +130,11 @@ div.game-over-title {
     font-weight: bold;
 }
 
-/* The canvas's own width and height are its pixels, which board-fit.ts sets to the screen's; this is its size on the board. */
-canvas {
+/* The canvas's own width and height are its art pixels, which game.ts sets; this is its size on the board. */
+#canvas {
     width: var(--board-width);
     height: var(--board-height);
-    display: block;
-    background-color: rgba(0, 0, 0, 0.1);
+    background-color: var(--color-board-shade);
 }
 
 /* Only phones and tablets, where the main pointer is a finger, get the buttons. */
@@ -150,8 +164,8 @@ game-controls {
     width: var(--touch-button-size);
     height: var(--touch-button-size);
     border-radius: 50%;
-    border: 2px solid white;
-    background: rgba(255, 255, 255, 0.15);
+    border: 2px solid var(--color-button-border);
+    background: var(--color-button-fill);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -167,13 +181,13 @@ game-controls {
     width: var(--touch-arrow-size);
     height: var(--touch-arrow-size);
     fill: none;
-    stroke: white;
+    stroke: var(--color-button-border);
     stroke-width: 1;
     stroke-linejoin: miter;
 }
 
 .touch-control:active {
-    background: rgba(255, 255, 255, 0.35);
+    background: var(--color-button-fill-active);
 }
 
 /* welcome.ts sets how long the logo rolls down and the scene fades, and the logo's width. */
@@ -181,7 +195,7 @@ game-welcome {
     position: fixed;
     inset: 0;
     z-index: 1;
-    background: black;
+    background: var(--color-welcome-background);
 }
 
 /* At rest, the logo's middle is at one third of the screen's height. */

@@ -1,8 +1,13 @@
 import { Ball } from './ball';
 import { Renderer } from '../renderer/renderer';
-import { givenABall, givenACanvasDrawingInto, givenAFakeContext, givenAPlatform, Platform } from '../fixtures/fixtures';
+import { Starfield } from '../starfield/starfield';
+import { drawnAt, givenABall, givenACanvasDrawingInto, givenAFakeContext, givenAPlatform, givenSprites, Platform } from '../fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
+
+afterEach(() => {
+    jest.restoreAllMocks();
+});
 
 function moveTimes(ball: Ball, times: number, platforms: Platform[]): void {
     for (let move = 0; move < times; move++) {
@@ -149,11 +154,14 @@ describe('Ball', () => {
 
     it('draws itself with the renderer', () => {
         const ctx = givenAFakeContext();
+        const sprites = givenSprites();
         const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [] });
+        const starfield = new Starfield(500);
+        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [], starfield }, sprites);
 
         ball.render(renderer);
 
-        expect(ctx.arc).toHaveBeenCalledWith(150, 30, 10, 0, 2 * Math.PI);
+        // the sprite's top left corner, one radius up and left of the centre
+        expect(drawnAt(ctx, sprites.ball)).toEqual([{ x: 140, y: 20 }]);
     });
 });

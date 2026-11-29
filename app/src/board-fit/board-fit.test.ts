@@ -1,4 +1,6 @@
 import { BOARD_SIZE, boardFit, fitBoard, keepBoardFitted } from './board-fit';
+import { FakeContext, givenCanvasContexts, givenTheme } from '../fixtures/fixtures';
+import type { Theme } from '../theme/theme';
 
 // A 390 × 844 phone held upright: the 88 px left button sits 16 px from the bottom left corner.
 const UPRIGHT_PHONE = {
@@ -13,33 +15,37 @@ const SIDEWAYS_PHONE = {
 };
 
 type FitPage = {
-    canvas: HTMLCanvasElement,
+    backdrop: HTMLCanvasElement,
+    backdropContext: () => FakeContext | undefined,
     controls: HTMLElement,
+    theme: Theme,
     scale: () => string,
     top: () => string,
 };
 
-function givenAPage(page: { screen: { width: number, height: number }, button?: { right: number, top: number }, pixelRatio: number }): FitPage {
+function givenAPage(page: { screen: { width: number, height: number }, button?: { right: number, top: number } }): FitPage {
     document.documentElement.style.removeProperty('--board-scale');
     document.documentElement.style.removeProperty('--board-top');
     document.body.innerHTML = `
-        <canvas></canvas>
+        <canvas id="backdrop"></canvas>
         <game-controls><button class="touch-control left"></button></game-controls>`;
-    const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+    const backdrop = document.querySelector('canvas') as HTMLCanvasElement;
+    const contexts = givenCanvasContexts();
     const controls = document.querySelector<HTMLElement>('game-controls') as HTMLElement;
     const button = controls.querySelector('.touch-control') as HTMLElement;
 
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: page.screen.width });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: page.screen.height });
-    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: page.pixelRatio });
     // jsdom lays nothing out, so every element measures 0 × 0, as hidden controls do in a browser.
     if (page.button) {
         jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(page.button.right - 88, page.button.top, 88, 88));
     }
 
     return {
-        canvas,
+        backdrop,
+        backdropContext: () => contexts.get(backdrop),
         controls,
+        theme: givenTheme(),
         scale: () => document.documentElement.style.getPropertyValue('--board-scale'),
         top: () => document.documentElement.style.getPropertyValue('--board-top'),
     };
@@ -97,37 +103,59 @@ describe('boardFit', () => {
 });
 
 describe('fitBoard', () => {
-    it('scales and places the board and gives the canvas one pixel per screen pixel', () => {
-        const { canvas, controls, scale, top } = givenAPage({ ...UPRIGHT_PHONE, pixelRatio: 3 });
+    it('scales and places the board', () => {
+        const { backdrop, controls, theme, scale, top } = givenAPage(UPRIGHT_PHONE);
 
-        fitBoard({ canvas, controls });
+        fitBoard({ backdrop, controls }, theme);
 
         expect(Number(scale())).toBeCloseTo(358 / 300);
         expect(parseFloat(top())).toBeCloseTo((740 - 500 * 358 / 300) / 2);
         expect(top()).toMatch(/px$/);
-        expect(canvas.width).toBe(358 * 3);
-        expect(canvas.height).toBe(Math.round(500 * (358 / 300) * 3));
     });
 
     it('fills a screen without touch controls too', () => {
-        const { canvas, controls, scale, top } = givenAPage({ screen: { width: 1000, height: 700 }, pixelRatio: 1 });
+        const { backdrop, controls, theme, scale, top } = givenAPage({ screen: { width: 1000, height: 700 } });
 
-        fitBoard({ canvas, controls });
+        fitBoard({ backdrop, controls }, theme);
 
         expect(Number(scale())).toBeCloseTo(668 / 500);
         expect(top()).toBe('16px');
-        expect(canvas.width).toBe(Math.round(300 * 668 / 500));
-        expect(canvas.height).toBe(668);
     });
 
-    it('fits the board again when the screen changes size, as when the phone is turned', () => {
-        const { canvas, controls, scale, top } = givenAPage({ ...UPRIGHT_PHONE, pixelRatio: 1 });
-        keepBoardFitted({ canvas, controls });
+    it('covers the screen with the page\'s backdrop, in art pixels as big as the board\'s', () => {
+        // 1000 × 700: the board is drawn 668 / 500 times its size, so an art pixel of 2 units is 2.672 px
+        const { backdrop, controls, theme } = givenAPage({ screen: { width: 1000, height: 700 } });
+
+        fitBoard({ backdrop, controls }, theme);
+
+        expect([backdrop.width, backdrop.height]).toEqual([Math.ceil(1000 / 2.672), Math.ceil(700 / 2.672)]);
+        expect(parseFloat(backdrop.style.width)).toBeCloseTo(backdrop.width * 2.672);
+        expect(parseFloat(backdrop.style.height)).toBeCloseTo(backdrop.height * 2.672);
+        expect(parseFloat(backdrop.style.width)).toBeGreaterThanOrEqual(1000);
+        expect(parseFloat(backdrop.style.height)).toBeGreaterThanOrEqual(700);
+    });
+
+    it('paints the backdrop\'s bands from the lightest at the top to the darkest at the bottom', () => {
+        const { backdrop, backdropContext, controls, theme } = givenAPage({ screen: { width: 1000, height: 700 } });
+
+        fitBoard({ backdrop, controls }, theme);
+
+        const bands = backdropContext()?.filled.filter(rect => rect.w === backdrop.width) ?? [];
+        expect(bands.map(band => band.color)).toEqual([...theme.bands].reverse());
+        expect(bands.at(-1)?.y).toBeLessThan(backdrop.height);
+    });
+
+    it('fits the board and paints the backdrop again when the screen changes size, as when the phone is turned', () => {
+        const { backdrop, backdropContext, controls, theme, scale, top } = givenAPage(UPRIGHT_PHONE);
+        keepBoardFitted({ backdrop, controls }, theme);
+        const paintedBefore = backdropContext()?.filled.length ?? 0;
 
         givenTheScreenTurned(controls, SIDEWAYS_PHONE);
         window.dispatchEvent(new Event('resize'));
 
         expect(Number(scale())).toBeCloseTo(boardFit(SIDEWAYS_PHONE).scale);
         expect(parseFloat(top())).toBeCloseTo(boardFit(SIDEWAYS_PHONE).top);
+        expect(backdrop.width).toBe(Math.ceil(844 / (2 * boardFit(SIDEWAYS_PHONE).scale)));
+        expect(backdropContext()?.filled.length).toBeGreaterThan(paintedBefore);
     });
 });

@@ -1,4 +1,6 @@
 import { GameHud, LIFE_BLINK_MS } from './hud';
+import { givenTheme } from '../fixtures/fixtures';
+import { ballSvg } from '../pixel-art/pixel-art';
 
 type HudPage = {
     hud: GameHud,
@@ -34,7 +36,7 @@ describe('GameHud', () => {
         const { hud, score, balls } = givenAHud();
 
         expect(hud).toBeInstanceOf(GameHud);
-        expect(hud.textContent).toContain('Score:');
+        expect(hud.textContent).toContain('SCORE');
         expect(score()).toBe('0');
         expect(balls()).toHaveLength(0);
     });
@@ -54,6 +56,31 @@ describe('GameHud', () => {
 
         expect(balls()).toHaveLength(3);
         expect(blinking()).toEqual([false, false, false]);
+    });
+
+    it('draws each life as the shaded ball, 6 art pixels across, in the colours of the theme', () => {
+        const { hud, balls } = givenAHud();
+        const theme = givenTheme();
+        const expected = document.createElement('span');
+        expected.innerHTML = ballSvg(6, theme);
+        hud.useTheme(theme);
+
+        hud.show({ lives: 3, score: 0 });
+
+        expect(balls().map(ball => ball.innerHTML)).toEqual([expected.innerHTML, expected.innerHTML, expected.innerHTML]);
+    });
+
+    it('draws the same ball for the lives of the next game', () => {
+        const { hud, balls } = givenAHud();
+        hud.useTheme(givenTheme());
+        hud.show({ lives: 3, score: 0 });
+        const firstGame = balls()[0].innerHTML;
+
+        hud.show({ lives: 0, score: 0 });
+        jest.advanceTimersByTime(LIFE_BLINK_MS);
+        hud.show({ lives: 3, score: 0 });
+
+        expect(balls().map(ball => ball.innerHTML)).toEqual([firstGame, firstGame, firstGame]);
     });
 
     it('blinks the leftmost ball when a life is lost', () => {
