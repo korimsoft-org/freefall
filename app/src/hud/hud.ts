@@ -1,4 +1,4 @@
-import { defineOnce } from './custom-element';
+import { defineOnce } from '../custom-element/custom-element';
 
 const BLINK_PERIOD_MS = 300;
 const BLINKS = 3;

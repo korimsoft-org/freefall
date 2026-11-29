@@ -1,6 +1,6 @@
 import { Ball } from './ball';
-import { Renderer } from './renderer';
-import { givenABall, givenACanvasDrawingInto, givenAFakeContext, givenAPlatform, Platform } from './fixtures';
+import { Renderer } from '../renderer/renderer';
+import { givenABall, givenACanvasDrawingInto, givenAFakeContext, givenAPlatform, Platform } from '../fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 

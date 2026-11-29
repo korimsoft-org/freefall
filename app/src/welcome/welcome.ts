@@ -1,4 +1,4 @@
-import { defineOnce } from './custom-element';
+import { defineOnce } from '../custom-element/custom-element';
 
 export const WELCOME_DONE_EVENT = 'done';
 

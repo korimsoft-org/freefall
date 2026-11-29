@@ -1,11 +1,11 @@
-import { Ball, Size } from './ball';
-import { Renderer } from './renderer';
-import { Platform, PlatformGenerator } from './platform';
-import { GameHud } from './hud';
-import { GameMenu, MENU_START_EVENT } from './menu';
-import { CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls';
-import { keepBoardFitted } from './board-fit';
-import { GameWelcome } from './welcome';
+import { Ball, Size } from './ball/ball';
+import { Renderer } from './renderer/renderer';
+import { Platform, PlatformGenerator } from './platform/platform';
+import { GameHud } from './hud/hud';
+import { GameMenu, MENU_START_EVENT } from './menu/menu';
+import { CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls/controls';
+import { keepBoardFitted } from './board-fit/board-fit';
+import { GameWelcome } from './welcome/welcome';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
