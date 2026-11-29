@@ -8,6 +8,7 @@ import {
     Size,
 } from './fixtures';
 import { LIFE_BLINK_MS } from './hud';
+import { WELCOME_TOTAL_MS } from './welcome';
 
 const KEY_LEFT = 37;
 const KEY_UP = 38;
@@ -116,11 +117,12 @@ afterEach(() => {
 });
 
 describe('game page before the start', () => {
-    it('gives the canvas 300 × 500 pixels on a screen without touch controls', async () => {
+    it('fills the height of a 1024 × 768 screen without touch controls with the canvas, less a 16 px margin', async () => {
         const { canvas } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
 
-        expect(canvas.width).toBe(300);
-        expect(canvas.height).toBe(500);
+        expect(window.innerHeight).toBe(768);
+        expect(canvas.height).toBe(768 - 2 * 16);
+        expect(canvas.width).toBe(Math.round(300 * (768 - 2 * 16) / 500));
     });
 
     it('shows the menu over the board, without the Game Over message', async () => {
@@ -128,6 +130,20 @@ describe('game page before the start', () => {
 
         expect(menu.hidden).toBe(false);
         expect(gameOverMessage.hidden).toBe(true);
+    });
+
+    it('shows the welcome screen over the page and then leaves the menu', async () => {
+        const { menu } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
+        const welcome = elementById('welcome', HTMLElement);
+
+        expect(welcome.hidden).toBe(false);
+        expect(within(welcome).getByRole('img', { name: 'Freefall' })).toBeTruthy();
+
+        jest.advanceTimersByTime(WELCOME_TOTAL_MS);
+
+        expect(welcome.hidden).toBe(true);
+        expect(menu.hidden).toBe(false);
+        expect(within(menu).getByRole('button', { name: 'Start' })).toBeTruthy();
     });
 
     it('draws nothing and runs no game', async () => {

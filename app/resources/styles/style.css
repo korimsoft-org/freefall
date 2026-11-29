@@ -12,7 +12,9 @@ html {
     height: 100%;
 }
 
+/* No margin: board-fit.ts places the board measuring from the screen's top edge. */
 body {
+    margin: 0;
     background-image: linear-gradient(to top, black, darkblue 99%);
     background-repeat: no-repeat;
     background-size: auto;
@@ -30,9 +32,10 @@ body {
     width: var(--menu-button-width);
 }
 
-/* board-fit.ts sets --board-scale: above 1 on a phone, where the board is drawn bigger to fill the screen. */
+/* board-fit.ts sets --board-scale, to fill the screen less a margin, and --board-top, to centre the board in its room. */
 div.center {
-    margin: auto;
+    margin: 0 auto;
+    padding-top: var(--board-top, 0px);
     width: calc(var(--board-width) * var(--board-scale, 1));
 }
 
@@ -171,4 +174,44 @@ game-controls {
 
 .touch-control:active {
     background: rgba(255, 255, 255, 0.35);
+}
+
+/* welcome.ts sets how long the logo rolls down and the scene fades, and the logo's width. */
+game-welcome {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: black;
+}
+
+/* At rest, the logo's middle is at one third of the screen's height. */
+.welcome-logo {
+    position: absolute;
+    left: 50%;
+    top: 33.333vh;
+    transform: translate(-50%, -50%);
+    image-rendering: pixelated;
+}
+
+game-welcome.rolling .welcome-logo {
+    animation-name: welcome-roll;
+    animation-timing-function: ease-out;
+}
+
+@keyframes welcome-roll {
+    from {
+        transform: translate(-50%, calc(-33.333vh - 100%));
+    }
+}
+
+game-welcome.fading {
+    animation-name: welcome-fade;
+    animation-timing-function: linear;
+    animation-fill-mode: forwards;
+}
+
+@keyframes welcome-fade {
+    to {
+        opacity: 0;
+    }
 }
