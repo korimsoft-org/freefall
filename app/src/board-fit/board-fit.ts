@@ -1,4 +1,4 @@
-import type { Size } from './ball';
+import type { Size } from '../ball/ball';
 
 // The game plays on a board of this many units; it is only drawn bigger to fill the screen,
 // so the ball and the platforms move the same on every screen.

@@ -1,5 +1,5 @@
-import type { Platform } from './platform';
-import type { Renderer } from './renderer';
+import type { Platform } from '../platform/platform';
+import type { Renderer } from '../renderer/renderer';
 
 export type Size = {
     width: number,

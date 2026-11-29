@@ -6,9 +6,9 @@ import {
     givenGameMarkup,
     givenRandomNumbers,
     Size,
-} from './fixtures';
-import { LIFE_BLINK_MS } from './hud';
-import { WELCOME_TOTAL_MS } from './welcome';
+} from './fixtures/fixtures';
+import { LIFE_BLINK_MS } from './hud/hud';
+import { WELCOME_TOTAL_MS } from './welcome/welcome';
 
 const KEY_LEFT = 37;
 const KEY_UP = 38;

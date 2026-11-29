@@ -1,5 +1,5 @@
-import { Ball } from './ball';
-import { PlatformGenerator } from './platform';
+import { Ball } from '../ball/ball';
+import { PlatformGenerator } from '../platform/platform';
 
 export type Size = {
     width: number,
