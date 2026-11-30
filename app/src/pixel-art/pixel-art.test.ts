@@ -46,7 +46,7 @@ describe('ditheredBands', () => {
         const rects = ditheredBands(150, 250, theme);
 
         for (let y = 0; y < 250; y++) {
-            for (const x of [0, 1, 149]) {
+            for (let x = 0; x < 150; x++) {
                 expect(pixelAt(rects, x, y)).toBeDefined();
             }
         }

@@ -1,4 +1,4 @@
-import { FAR_STAR_SPEED, NEAR_STAR_SPEED, Starfield } from './starfield';
+import { Starfield } from './starfield';
 import { PLATFORM_SPEED } from '../platform/platform';
 
 describe('Starfield', () => {
@@ -16,8 +16,8 @@ describe('Starfield', () => {
         expect(starfield.far).toBeLessThan(0);
         expect(starfield.near).toBeLessThan(starfield.far);
         expect(starfield.near).toBeGreaterThan(PLATFORM_SPEED);
-        expect(starfield.far).toBeCloseTo(FAR_STAR_SPEED);
-        expect(starfield.near).toBeCloseTo(NEAR_STAR_SPEED);
+        expect(starfield.far).toBeCloseTo(-0.6);
+        expect(starfield.near).toBeCloseTo(-1.35);
     });
 
     it('wraps each layer around once it has scrolled a whole board height', () => {

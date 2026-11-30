@@ -8,12 +8,20 @@ type AboutPage = {
     zooming: () => string[],
 };
 
-function rectOf(left: number, top: number, width: number, height: number): DOMRect {
+type Rect = { left: number, top: number, width: number, height: number };
+
+function rectOf(rect: Rect): DOMRect {
+    const { left, top, width, height } = rect;
     return { left, top, width, height, right: left + width, bottom: top + height, x: left, y: top, toJSON: () => ({}) };
 }
 
-// The About button as the menu puts it on the 300 × 500 board: 120 × 44 at (90, 250).
-function givenAnAbout(): AboutPage {
+// The About button as the menu puts it on a 300 × 500 board: 120 × 44 at (90, 250) within the board.
+const ABOUT_BUTTON_ON_THE_BOARD = {
+    board: { left: 10, top: 20, width: 300, height: 500 },
+    button: { left: 100, top: 270, width: 120, height: 44 },
+};
+
+function givenAnAbout(screen: { board: Rect, button: Rect }): AboutPage {
     document.body.innerHTML = `
         <div id="board">
             <button id="about-button">About</button>
@@ -21,8 +29,8 @@ function givenAnAbout(): AboutPage {
         </div>`;
     const about = document.getElementById('about') as GameAbout;
     const aboutButton = document.getElementById('about-button') as HTMLButtonElement;
-    jest.spyOn(about, 'getBoundingClientRect').mockReturnValue(rectOf(10, 20, 300, 500));
-    jest.spyOn(aboutButton, 'getBoundingClientRect').mockReturnValue(rectOf(100, 270, 120, 44));
+    jest.spyOn(about, 'getBoundingClientRect').mockReturnValue(rectOf(screen.board));
+    jest.spyOn(aboutButton, 'getBoundingClientRect').mockReturnValue(rectOf(screen.button));
     return {
         about,
         aboutButton,
@@ -47,29 +55,33 @@ afterEach(() => {
 
 describe('GameAbout', () => {
     it('is hidden at first', () => {
-        const { about } = givenAnAbout();
+        const { about } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
 
         expect(about).toBeInstanceOf(GameAbout);
         expect(about.hidden).toBe(true);
     });
 
     it('shows the logo in its header, the credit line and Back when opened', () => {
-        const { about, aboutButton, backButton } = givenAnAbout();
+        const { about, aboutButton, backButton } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
 
         about.open(aboutButton);
 
         expect(about.hidden).toBe(false);
-        expect(within(about.querySelector('header') as HTMLElement).getByRole('img', { name: 'Freefall' })).toBeTruthy();
-        expect(within(about).getByText('Created by Korimsoft in 2019–2026')).toBeTruthy();
+        expect(within(about.querySelector('header') as HTMLElement).queryByRole('img', { name: 'Freefall' })).not.toBeNull();
+        expect(within(about).queryByText('Created by Korimsoft in 2019–2026')).not.toBeNull();
         expect(document.activeElement).toBe(backButton());
     });
 
     it('zooms in from the About button\'s place and size', () => {
-        const { about, aboutButton, zooming } = givenAnAbout();
+        const { about, aboutButton, zooming } = givenAnAbout({
+            board: { left: 10, top: 20, width: 300, height: 500 },
+            button: { left: 100, top: 270, width: 120, height: 44 },
+        });
 
         about.open(aboutButton);
 
         expect(zooming()).toEqual(['zooming-in']);
+        // the button is 90 / 300 across and 250 / 500 down the board, 120 / 300 wide and 44 / 500 high
         expect(about.style.getPropertyValue('--about-from-x')).toBe('30%');
         expect(about.style.getPropertyValue('--about-from-y')).toBe('50%');
         expect(about.style.getPropertyValue('--about-from-scale-x')).toBe('0.4');
@@ -78,7 +90,7 @@ describe('GameAbout', () => {
     });
 
     it('zooms back out on Back and hides only once it has, giving the focus back to About', () => {
-        const { about, aboutButton, backButton, zooming } = givenAnAbout();
+        const { about, aboutButton, backButton, zooming } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
         about.open(aboutButton);
 
         backButton().click();
@@ -93,7 +105,7 @@ describe('GameAbout', () => {
     });
 
     it('zooms back out on Escape', () => {
-        const { about, aboutButton, zooming } = givenAnAbout();
+        const { about, aboutButton, zooming } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
         about.open(aboutButton);
 
         pressEscape();
@@ -104,7 +116,7 @@ describe('GameAbout', () => {
     });
 
     it('ignores Escape while it is closed', () => {
-        const { about, aboutButton, zooming } = givenAnAbout();
+        const { about, aboutButton, zooming } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
         about.open(aboutButton);
         pressEscape();
         jest.advanceTimersByTime(ABOUT_ZOOM_MS);
@@ -116,7 +128,7 @@ describe('GameAbout', () => {
     });
 
     it('keeps one header and one Back button when it is moved', () => {
-        const { about } = givenAnAbout();
+        const { about } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
 
         document.body.append(about);
 

@@ -193,8 +193,6 @@ describe('fitBoard', () => {
         expect([backdrop.width, backdrop.height]).toEqual([400, 280]);
         expect(backdrop.style.width).toBe('1000px');
         expect(backdrop.style.height).toBe('700px');
-        expect(parseFloat(backdrop.style.width)).toBeGreaterThanOrEqual(1000);
-        expect(parseFloat(backdrop.style.height)).toBeGreaterThanOrEqual(700);
     });
 
     it('paints the backdrop\'s bands from the lightest at the top to the darkest at the bottom', () => {
