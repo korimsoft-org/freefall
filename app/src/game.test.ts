@@ -1,21 +1,20 @@
 import { within } from '@testing-library/dom';
 import {
-    drawnAt,
-    FakeContext,
-    givenACanvasDrawingInto,
-    givenAFakeContext,
-    givenCanvasContexts,
+    givenACanvasLaidOutAt,
     givenGameMarkup,
     givenRandomNumbers,
     givenTheme,
+    pixelAt,
+    pixelsOf,
     Size,
 } from './fixtures/fixtures';
+import { ballPixels } from './pixel-art/pixel-art';
+import { contextOf, paintRects } from './canvas/canvas';
+import type { Theme } from './theme/theme';
 import { LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 
-const BALL_SPRITE_WIDTH = 10;
-const PLATFORM_SPRITE_WIDTH = 50;
-const BOARD_ART_WIDTH = 150;
+const BOARD_ART_HEIGHT = 250;
 
 const KEY_LEFT = 37;
 const KEY_UP = 38;
@@ -41,7 +40,6 @@ const ONE_FALL_TO_THE_BOTTOM_MS = TICKS_TO_FALL_TO_THE_BOTTOM * GAME_TICK_MS;
 const TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP = 167;
 
 type GamePage = {
-    ctx: FakeContext,
     canvas: HTMLCanvasElement,
     startButton: HTMLButtonElement,
     menu: HTMLElement,
@@ -49,14 +47,42 @@ type GamePage = {
     finalScore: () => string,
     lives: () => string,
     score: () => string,
-    // Where the ball and the platforms were drawn, in board units; jsdom keeps a canvas's width, so their sprites are told apart by it.
+    // Where the ball's centre and the platforms' top left corners are on the board, in board units.
     drawnBall: () => { x: number, y: number },
     drawnPlatforms: () => { x: number, y: number }[],
-    frames: () => number,
-    // The art-pixel rows the far and the near star layers were last drawn at.
+    // The art-pixel rows the far and the near star layers are drawn at.
     drawnStars: () => { far: number, near: number },
     canvasesMade: () => number,
 };
+
+// The ball is found by the first pixel of its highlight, which nothing else on the board has.
+function ballOn(board: string[][], theme: Theme): { x: number, y: number } {
+    const firstHighlight = (pixels: (string | null)[][]) => {
+        const y = pixels.findIndex(row => row.includes(theme.ball.highlight));
+        return { x: pixels[y]?.indexOf(theme.ball.highlight) ?? NaN, y };
+    };
+    const inSprite = firstHighlight(ballPixels(10, theme));
+    const onBoard = firstHighlight(board);
+    // the sprite's corner is one radius up and left of the ball's centre
+    return { x: (onBoard.x - inSprite.x) * 2 + 10, y: (onBoard.y - inSprite.y) * 2 + 10 };
+}
+
+// A platform's top left corner is lit, and so are the pixels right of it and below it, but not the ones left of it and above it.
+function platformsOn(board: string[][], theme: Theme): { x: number, y: number }[] {
+    const lit = (x: number, y: number) => board[y]?.[x] === theme.platform.top;
+    return board.flatMap((row, y) => row.flatMap((_, x) =>
+        lit(x, y) && !lit(x - 1, y) && !lit(x, y - 1) ? [{ x: x * 2, y: y * 2 }] : []));
+}
+
+// The row a star layer is drawn at, from 0 up to 249 art pixels above the board's top, with its copy below it:
+// the one at which the most of the layer's stars of a colour only it has show on the board.
+function layerRowOn(board: string[][], layer: HTMLCanvasElement, color: string): number {
+    const stars = pixelsOf(layer).flatMap((row, y) => row.flatMap((c, x) => c === color ? [{ x, y }] : []));
+    const shown = (row: number) => stars.filter(({ x, y }) =>
+        board[y + row]?.[x] === color || board[y + row + BOARD_ART_HEIGHT]?.[x] === color).length;
+    const rows = Array.from({ length: BOARD_ART_HEIGHT }, (_, i) => -i);
+    return rows.reduce((best, row) => shown(row) > shown(best) ? row : best);
+}
 
 function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
     const element = document.getElementById(id);
@@ -71,11 +97,9 @@ function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
 async function givenTheGamePage(page: { canvasLayout: Size, randomNumbers: number[] }): Promise<GamePage> {
     givenRandomNumbers(...page.randomNumbers);
     document.body.innerHTML = givenGameMarkup();
-    givenTheme();
-    givenCanvasContexts();
+    const theme = givenTheme();
     const createElement = jest.spyOn(document, 'createElement');
-    const ctx = givenAFakeContext();
-    const canvas = givenACanvasDrawingInto(ctx, page.canvasLayout, elementById('canvas', HTMLCanvasElement));
+    const canvas = givenACanvasLaidOutAt(page.canvasLayout, elementById('canvas', HTMLCanvasElement));
     await jest.isolateModulesAsync(async () => {
         await import('./game');
     });
@@ -85,8 +109,13 @@ async function givenTheGamePage(page: { canvasLayout: Size, randomNumbers: numbe
     // The Game Over message is hidden at first, and getByRole skips hidden elements.
     const gameOverMessage = within(menu).getByText('Game Over').parentElement as HTMLElement;
 
+    const madeCanvases = () => createElement.mock.results
+        .filter((_, i) => createElement.mock.calls[i][0] === 'canvas')
+        .map(result => result.value as HTMLCanvasElement);
+    // The star layers are the board-sized canvases the game made for itself; the far one is made first.
+    const starLayers = () => madeCanvases().filter(made => made.height === BOARD_ART_HEIGHT).slice(1, 3);
+
     return {
-        ctx,
         canvas,
         startButton: within(menu).getByRole('button', { name: 'Start' }),
         menu,
@@ -94,21 +123,14 @@ async function givenTheGamePage(page: { canvasLayout: Size, randomNumbers: numbe
         finalScore: () => within(gameOverMessage).getByText(/Score:/).textContent?.replace('Score: ', '') ?? '',
         lives: () => String(hud.querySelectorAll('.life:not(.life-lost)').length),
         score: () => hud.querySelector('.score-counter')?.textContent ?? '',
-        drawnBall: () => {
-            const [, x, y] = ctx.drawImage.mock.calls.filter(([image]) => image.width === BALL_SPRITE_WIDTH).at(-1) ?? [];
-            // the sprite's corner is one radius up and left of the ball's centre
-            return { x: x * 2 + 10, y: y * 2 + 10 };
-        },
-        drawnPlatforms: () => ctx.drawImage.mock.calls
-            .filter(([image]) => image.width === PLATFORM_SPRITE_WIDTH)
-            .map(([, x, y]) => ({ x: x * 2, y: y * 2 })),
-        // each frame copies 5 images as wide as the board: the backdrop and each star layer twice
-        frames: () => ctx.drawImage.mock.calls.filter(([image]) => image.width === BOARD_ART_WIDTH).length / 5,
+        drawnBall: () => ballOn(pixelsOf(canvas), theme),
+        drawnPlatforms: () => platformsOn(pixelsOf(canvas), theme),
         drawnStars: () => {
-            const [, far, , near] = ctx.drawImage.mock.calls.filter(([image]) => image.width === BOARD_ART_WIDTH).slice(-5);
-            return { far: far[2], near: near[2] };
+            const board = pixelsOf(canvas);
+            const [far, near] = starLayers();
+            return { far: layerRowOn(board, far, theme.star.far), near: layerRowOn(board, near, theme.star.bright) };
         },
-        canvasesMade: () => createElement.mock.calls.filter(([tag]) => tag === 'canvas').length,
+        canvasesMade: () => madeCanvases().length,
     };
 }
 
@@ -144,11 +166,11 @@ afterEach(() => {
 });
 
 describe('game page before the start', () => {
-    it('fills the height of a 1024 × 768 screen without touch controls with the board, less a 16 px margin', async () => {
+    it('scales the board to fit a 1024 × 768 screen in whole device pixels: 2 for an art pixel, where 2.944 would fit', async () => {
         await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
 
-        expect(window.innerHeight).toBe(768);
-        expect(Number(document.documentElement.style.getPropertyValue('--board-scale'))).toBeCloseTo((768 - 2 * 16) / 500);
+        expect([window.innerHeight, window.devicePixelRatio]).toEqual([768, 1]);
+        expect(document.documentElement.style.getPropertyValue('--board-scale')).toBe('1');
     });
 
     it('gives the canvas one pixel per art pixel of 2 × 2 board units', async () => {
@@ -187,11 +209,11 @@ describe('game page before the start', () => {
     });
 
     it('draws nothing and runs no game', async () => {
-        const { ctx, score } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
+        const { canvas, score } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: NO_PLATFORMS });
 
         jest.advanceTimersByTime(1000);
 
-        expect(ctx.drawImage).not.toHaveBeenCalled();
+        expect(new Set(pixelsOf(canvas).flat())).toEqual(new Set(['transparent']));
         expect(score()).toBe('0');
     });
 });
@@ -431,14 +453,15 @@ describe('game over', () => {
     });
 
     it('stops the game and the drawing', async () => {
-        const { frames, score } = await givenAGameAfterThreeFalls();
+        const { canvas, score } = await givenAGameAfterThreeFalls();
         const scoreAtGameOver = score();
-        const framesAtGameOver = frames();
+        // a mark on the board that the next frame would paint over
+        paintRects(contextOf(canvas), [{ x: 0, y: 0, w: 1, h: 1, color: '#3a2c01' }]);
 
         jest.advanceTimersByTime(2000);
 
         expect(score()).toBe(scoreAtGameOver);
-        expect(frames()).toBe(framesAtGameOver);
+        expect(pixelAt(canvas, 0, 0)).toBe('#3a2c01');
     });
 
     it('lets a new game start with 3 lives and hides the menu again', async () => {
@@ -496,11 +519,10 @@ describe('platforms in a running game', () => {
     });
 
     it('is gone once it has risen over the top', async () => {
-        const { startButton, ctx, drawnPlatforms } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        const { startButton, drawnPlatforms } = await givenTheGamePage({ canvasLayout: CANVAS_300_BY_500, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
         jest.advanceTimersByTime(PLATFORM_TICK_MS + TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP * GAME_TICK_MS);
 
-        ctx.drawImage.mockClear();
         jest.advanceTimersToNextFrame();
 
         expect(drawnPlatforms()).toEqual([]);

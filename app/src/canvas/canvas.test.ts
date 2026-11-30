@@ -1,5 +1,5 @@
 import { contextOf, paintRects } from './canvas';
-import { givenACanvasDrawingInto, givenAFakeContext } from '../fixtures/fixtures';
+import { pixelsOf } from '../fixtures/fixtures';
 
 afterEach(() => {
     jest.restoreAllMocks();
@@ -7,12 +7,13 @@ afterEach(() => {
 
 describe('contextOf', () => {
     it('gives the canvas\'s 2D context', () => {
-        const ctx = givenAFakeContext();
+        const canvas = document.createElement('canvas');
 
-        expect(contextOf(givenACanvasDrawingInto(ctx, { width: 10, height: 10 }))).toBe(ctx);
+        expect(contextOf(canvas)).toBe(canvas.getContext('2d'));
     });
 
     it('fails for a canvas without a 2D context', () => {
+        // A browser gives none to a canvas that already has another kind of context; jsdom gives one to every canvas.
         const canvas = document.createElement('canvas');
         jest.spyOn(canvas, 'getContext').mockReturnValue(null);
 
@@ -22,16 +23,20 @@ describe('contextOf', () => {
 
 describe('paintRects', () => {
     it('fills each rect in its own colour, in order', () => {
-        const ctx = givenAFakeContext();
+        const canvas = document.createElement('canvas');
+        canvas.width = 4;
+        canvas.height = 3;
 
-        paintRects(ctx as unknown as CanvasRenderingContext2D, [
+        paintRects(contextOf(canvas), [
             { x: 0, y: 0, w: 4, h: 2, color: '#111111' },
             { x: 1, y: 1, w: 1, h: 1, color: '#222222' },
         ]);
 
-        expect(ctx.filled).toEqual([
-            { x: 0, y: 0, w: 4, h: 2, color: '#111111' },
-            { x: 1, y: 1, w: 1, h: 1, color: '#222222' },
+        const [a, b, _] = ['#111111', '#222222', 'transparent'];
+        expect(pixelsOf(canvas)).toEqual([
+            [a, a, a, a],
+            [a, b, a, a],
+            [_, _, _, _],
         ]);
     });
 });

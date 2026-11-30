@@ -2,14 +2,14 @@ import { PlatformGenerator } from './platform';
 import { Renderer } from '../renderer/renderer';
 import { Starfield } from '../starfield/starfield';
 import {
-    drawnAt,
     givenABall,
-    givenACanvasDrawingInto,
-    givenAFakeContext,
+    givenABoardCanvas,
     givenAPlatform,
     givenRandomNumbers,
     givenSprites,
     Platform,
+    pixelsOf,
+    pixelsUnder,
     Size,
 } from '../fixtures/fixtures';
 
@@ -186,15 +186,16 @@ describe('Platform', () => {
     });
 
     it('draws itself with the renderer', () => {
-        const ctx = givenAFakeContext();
         const sprites = givenSprites();
+        const board = givenABoardCanvas();
         const platform = givenAPlatform({ x: 100, y: 200, speed: 0 });
         const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
         const starfield = new Starfield(500);
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [], starfield }, sprites);
+        const renderer = new Renderer(board, { ball, platforms: [], starfield }, sprites);
 
         platform.render(renderer);
 
-        expect(drawnAt(ctx, sprites.platform)).toEqual([{ x: 100, y: 200 }]);
+        // (100, 200) is art pixel (50, 100)
+        expect(pixelsUnder(board, sprites.platform, 50, 100)).toEqual(pixelsOf(sprites.platform));
     });
 });

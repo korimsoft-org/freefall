@@ -11,6 +11,8 @@ export const BOARD_MARGIN = 16;
 
 export type Room = {
     screen: Size,
+    // Device pixels per CSS pixel (window.devicePixelRatio).
+    pixelRatio: number,
     // The left touch button, absent where the touch controls are hidden.
     button?: { right: number, top: number },
 };
@@ -18,20 +20,32 @@ export type Room = {
 export type BoardFit = {
     scale: number,
     top: number,
+    left: number,
 };
 
 export type FitView = {
-    // The page's background behind the board, in art pixels of the board's size.
     backdrop: HTMLCanvasElement,
     controls: HTMLElement,
 };
 
+// The board is drawn as big as fits, then shrunk so that an art pixel covers a whole number of device pixels,
+// at least one: otherwise some art pixels come out a device pixel wider than others. The space left over pads the board.
 export function boardFit(room: Room): BoardFit {
+    const { roomHeight, scale: largestScale } = largestFit(room);
+    const scale = Math.max(1, Math.floor(ART_PIXEL * largestScale * room.pixelRatio)) / (ART_PIXEL * room.pixelRatio);
+    return {
+        scale,
+        top: toDevicePixels((roomHeight - BOARD_SIZE.height * scale) / 2, room.pixelRatio),
+        left: toDevicePixels((room.screen.width - BOARD_SIZE.width * scale) / 2, room.pixelRatio),
+    };
+}
+
+function largestFit(room: Room): { scale: number, roomHeight: number } {
     const { screen, button } = room;
     const fillingScreenHeight = (screen.height - 2 * BOARD_MARGIN) / BOARD_SIZE.height;
     if (!button) {
         const scale = Math.min((screen.width - 2 * BOARD_MARGIN) / BOARD_SIZE.width, fillingScreenHeight);
-        return { scale, top: centredTop(screen.height, scale) };
+        return { scale, roomHeight: screen.height };
     }
     const scaleAboveButtons = Math.min(
         (screen.width - 2 * BOARD_MARGIN) / BOARD_SIZE.width,
@@ -42,15 +56,20 @@ export function boardFit(room: Room): BoardFit {
         fillingScreenHeight,
     );
     if (isHorizontalLayout(scaleAboveButtons, scaleBetweenButtons)) {
-        return { scale: scaleBetweenButtons, top: centredTop(screen.height, scaleBetweenButtons) };
+        return { scale: scaleBetweenButtons, roomHeight: screen.height };
     }
-    return { scale: scaleAboveButtons, top: centredTop(button.top, scaleAboveButtons) };
+    return { scale: scaleAboveButtons, roomHeight: button.top };
+}
+
+function toDevicePixels(cssPixels: number, pixelRatio: number): number {
+    return Math.round(cssPixels * pixelRatio) / pixelRatio;
 }
 
 export function fitBoard(view: FitView, theme: Theme): void {
-    const { scale, top } = boardFit(measureRoom(view));
+    const { scale, top, left } = boardFit(measureRoom(view));
     document.documentElement.style.setProperty('--board-scale', String(scale));
     document.documentElement.style.setProperty('--board-top', `${top}px`);
+    document.documentElement.style.setProperty('--board-left', `${left}px`);
     paintPageBackdrop(view.backdrop, scale, theme);
 }
 
@@ -59,7 +78,6 @@ export function keepBoardFitted(view: FitView, theme: Theme): void {
     window.addEventListener('resize', () => fitBoard(view, theme));
 }
 
-// Art pixels as big as the board's, enough of them to cover the screen; the last ones may reach past its edge.
 function paintPageBackdrop(backdrop: HTMLCanvasElement, scale: number, theme: Theme): void {
     const artPixelSize = ART_PIXEL * scale;
     const width = Math.ceil(window.innerWidth / artPixelSize);
@@ -75,18 +93,15 @@ function isHorizontalLayout(scaleAboveButtons: number, scaleBetweenButtons: numb
     return scaleBetweenButtons > scaleAboveButtons;
 }
 
-function centredTop(roomHeight: number, scale: number): number {
-    return (roomHeight - BOARD_SIZE.height * scale) / 2;
-}
-
 function measureRoom(view: FitView): Room {
     const screen = { width: window.innerWidth, height: window.innerHeight };
+    const pixelRatio = window.devicePixelRatio || 1;
     const button = view.controls.querySelector('.touch-control');
     if (isButtonHiddenOrMissing(button)) {
-        return { screen };
+        return { screen, pixelRatio };
     }
     const { right, top } = button.getBoundingClientRect();
-    return { screen, button: { right, top } };
+    return { screen, pixelRatio, button: { right, top } };
 }
 
 function isButtonHiddenOrMissing(button: Element | null): button is null {

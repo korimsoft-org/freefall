@@ -48,9 +48,9 @@ canvas {
     width: var(--menu-button-width);
 }
 
-/* board-fit.ts sets --board-scale, to fill the screen less a margin, and --board-top, to centre the board in its room. */
+/* board-fit.ts sets --board-scale, to fill the screen less a margin, and --board-top and --board-left, to centre the board in its room on whole device pixels. */
 div.center {
-    margin: 0 auto;
+    margin-left: var(--board-left, 0px);
     padding-top: var(--board-top, 0px);
     width: calc(var(--board-width) * var(--board-scale, 1));
 }

@@ -1,13 +1,9 @@
 import { Ball } from './ball';
 import { Renderer } from '../renderer/renderer';
 import { Starfield } from '../starfield/starfield';
-import { drawnAt, givenABall, givenACanvasDrawingInto, givenAFakeContext, givenAPlatform, givenSprites, Platform } from '../fixtures/fixtures';
+import { givenABall, givenABoardCanvas, givenAPlatform, givenSprites, Platform, pixelsOf, pixelsUnder } from '../fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
-
-afterEach(() => {
-    jest.restoreAllMocks();
-});
 
 function moveTimes(ball: Ball, times: number, platforms: Platform[]): void {
     for (let move = 0; move < times; move++) {
@@ -153,15 +149,15 @@ describe('Ball', () => {
     });
 
     it('draws itself with the renderer', () => {
-        const ctx = givenAFakeContext();
         const sprites = givenSprites();
+        const board = givenABoardCanvas();
         const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
         const starfield = new Starfield(500);
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [], starfield }, sprites);
+        const renderer = new Renderer(board, { ball, platforms: [], starfield }, sprites);
 
         ball.render(renderer);
 
-        // the sprite's top left corner, one radius up and left of the centre
-        expect(drawnAt(ctx, sprites.ball)).toEqual([{ x: 140, y: 20 }]);
+        // the sprite's top left corner, one radius up and left of the centre (140, 20), is art pixel (70, 10)
+        expect(pixelsUnder(board, sprites.ball, 70, 10)).toEqual(pixelsOf(sprites.ball));
     });
 });
