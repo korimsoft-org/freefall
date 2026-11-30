@@ -2,6 +2,7 @@
 
 A casual arcade game inspired by the 16-bit era: a page and its TypeScript in `app/`, bundled and served by Vite (`vite.config.js`).
 New graphics should look like 16-bit era pixel art, like the welcome logo.
+Colours live only in `app/resources/styles/theme.css`, as CSS variables of the one default theme; the canvas reads them through `readTheme()` in `app/src/theme/theme.ts`. The board is drawn in art pixels of 2 × 2 units (`ART_PIXEL` in `app/src/pixel-art/pixel-art.ts`), from sprites drawn once when the page loads (`app/src/sprites/sprites.ts`).
 
 ## Commands
 
@@ -14,6 +15,7 @@ New graphics should look like 16-bit era pixel art, like the welcome logo.
 - Run the built game: `pnpm start` (builds, then serves `dist/` with `vite preview`), then open http://localhost:8080
 - Test: `pnpm test` (Jest with ts-jest, jsdom); type check: `pnpm typecheck`.
 - Jest runs on the jsdom installed in the project through `jest-environment.js` (built on `@jest/environment-jsdom-abstract`), not on `jest-environment-jsdom`, which still pins jsdom 26 and with it the deprecated `whatwg-encoding`. Update jsdom with `pnpm add -D jsdom@latest`.
+- The tests draw on real canvases: jsdom uses `@napi-rs/canvas`, its optional peer, which comes as a ready-made binary in a platform package with no install script. Tests check the colours of the drawn pixels (`pixelAt`, `pixelsOf` in `app/src/fixtures/fixtures.ts`), not the calls that drew them.
 - Each component has its own folder in `app/src`, holding its code and its test (e.g. `app/src/ball/ball.ts` and `app/src/ball/ball.test.ts`). Shared test helpers are in `app/src/fixtures/fixtures.ts`. The entry point `app/src/game.ts` and its test stay at the top of `app/src`. The build leaves the tests and fixtures out of `dist/`.
 - TypeScript stays on 6.x: ts-jest does not support TypeScript 7 yet.
 

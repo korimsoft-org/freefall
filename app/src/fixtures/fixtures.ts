@@ -1,5 +1,9 @@
 import { Ball } from '../ball/ball';
 import { PlatformGenerator } from '../platform/platform';
+import { BAND_COUNT, Theme } from '../theme/theme';
+import { createSprites, Sprites } from '../sprites/sprites';
+import { contextOf, paintRects } from '../canvas/canvas';
+import type { Rect } from '../pixel-art/pixel-art';
 
 export type Size = {
     width: number,
@@ -7,26 +11,6 @@ export type Size = {
 };
 
 export type Platform = PlatformGenerator['lastPlatform'];
-
-export type FakeGradient = {
-    addColorStop: jest.Mock,
-};
-
-export type FakeContext = {
-    clearRect: jest.Mock,
-    createRadialGradient: jest.Mock,
-    save: jest.Mock,
-    restore: jest.Mock,
-    beginPath: jest.Mock,
-    arc: jest.Mock,
-    rect: jest.Mock,
-    stroke: jest.Mock,
-    fill: jest.Mock,
-    setTransform: jest.Mock,
-    fillStyle: unknown,
-    strokeStyle: unknown,
-    gradient: FakeGradient,
-};
 
 export function givenABall(ball: { x: number, y: number, radius: number, board: Size }): Ball {
     return new Ball(ball.x, ball.y, ball.radius, ball.board);
@@ -43,35 +27,119 @@ export function givenAPlatform(platform: { x: number, y: number, speed: number }
     return placeholder;
 }
 
-export function givenAFakeContext(): FakeContext {
-    const gradient = { addColorStop: jest.fn() };
+// jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.
+export function givenTheme(): Theme {
+    const theme: Theme = {
+        backgroundBands: Array.from({ length: BAND_COUNT }, (_, i) => `#00000${i}`),
+        boardShade: 'rgba(0, 0, 0, 0.1)',
+        ball: { highlight: '#ba1101', light: '#ba1102', mid: '#ba1103', shadow: '#ba1104', rimLit: '#ba1105', rimDark: '#ba1106' },
+        platform: { face: '#91a701', top: '#91a702', shadow: '#91a703', glint: '#91a704' },
+        star: { far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204' },
+    };
+    const variables: Record<string, string> = {
+        'board-shade': theme.boardShade,
+        'ball-highlight': theme.ball.highlight,
+        'ball-light': theme.ball.light,
+        'ball-mid': theme.ball.mid,
+        'ball-shadow': theme.ball.shadow,
+        'ball-rim-lit': theme.ball.rimLit,
+        'ball-rim-dark': theme.ball.rimDark,
+        'platform-face': theme.platform.face,
+        'platform-top': theme.platform.top,
+        'platform-shadow': theme.platform.shadow,
+        'platform-glint': theme.platform.glint,
+        'star-far': theme.star.far,
+        'star-near': theme.star.near,
+        'star-bright': theme.star.bright,
+        'star-glow': theme.star.glow,
+    };
+    theme.backgroundBands.forEach((band, i) => { variables[`background-band-${i}`] = band; });
+    for (const [name, value] of Object.entries(variables)) {
+        document.documentElement.style.setProperty(`--color-${name}`, value);
+    }
+    return theme;
+}
+
+export function givenSprites(): Sprites {
+    return createSprites(givenTheme());
+}
+
+// Sprites in one plain colour each, with one star in each layer, so a test can tell where each was drawn.
+export const PLAIN_SPRITE_COLORS = {
+    backdrop: '#bac001',
+    farStar: '#fa0001',
+    nearStar: '#ea0001',
+    ball: '#ba1101',
+    platform: '#91a701',
+};
+
+export function givenPlainSprites(stars: { far: { x: number, y: number }, near: { x: number, y: number } }): Sprites {
+    const colors = PLAIN_SPRITE_COLORS;
+    const star = (spot: { x: number, y: number }, color: string) => givenACanvasPainted(150, 250, [{ ...spot, w: 1, h: 1, color }]);
     return {
-        clearRect: jest.fn(),
-        createRadialGradient: jest.fn(() => gradient),
-        save: jest.fn(),
-        restore: jest.fn(),
-        beginPath: jest.fn(),
-        arc: jest.fn(),
-        rect: jest.fn(),
-        stroke: jest.fn(),
-        fill: jest.fn(),
-        setTransform: jest.fn(),
-        fillStyle: undefined,
-        strokeStyle: undefined,
-        gradient,
+        backdrop: givenACanvasPainted(150, 250, [{ x: 0, y: 0, w: 150, h: 250, color: colors.backdrop }]),
+        ball: givenACanvasPainted(10, 10, [{ x: 0, y: 0, w: 10, h: 10, color: colors.ball }]),
+        platform: givenACanvasPainted(50, 5, [{ x: 0, y: 0, w: 50, h: 5, color: colors.platform }]),
+        starLayers: [star(stars.far, colors.farStar), star(stars.near, colors.nearStar)],
     };
 }
 
-// jsdom has neither layout nor a 2D context, so the canvas gets the size a browser
-// would lay it out at and a context that records the drawing calls.
-export function givenACanvasDrawingInto(
-    ctx: FakeContext,
-    layoutSize: Size,
-    canvas: HTMLCanvasElement = document.createElement('canvas'),
-): HTMLCanvasElement {
+export function givenACanvasPainted(width: number, height: number, rects: Rect[]): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    paintRects(contextOf(canvas), rects);
+    return canvas;
+}
+
+// The game's canvas: one pixel per art pixel of a 300 × 500 board.
+export function givenABoardCanvas(): HTMLCanvasElement {
+    const canvas = document.createElement('canvas');
+    canvas.width = 150;
+    canvas.height = 250;
+    return canvas;
+}
+
+// A pixel's colour as '#rrggbb', 'transparent', or 'rgba(r, g, b, a)' where it is partly see-through.
+export function pixelAt(canvas: HTMLCanvasElement, x: number, y: number): string {
+    return colorOf(contextOf(canvas).getImageData(x, y, 1, 1).data, 0);
+}
+
+// Every pixel of the canvas, row by row.
+export function pixelsOf(canvas: HTMLCanvasElement): string[][] {
+    const data = contextOf(canvas).getImageData(0, 0, canvas.width, canvas.height).data;
+    return Array.from({ length: canvas.height }, (_, y) =>
+        Array.from({ length: canvas.width }, (_, x) => colorOf(data, 4 * (y * canvas.width + x))));
+}
+
+// The pixels of the canvas under a sprite drawn with its corner at (x, y), and 'transparent' where the sprite is,
+// so it equals pixelsOf(sprite) if the sprite was drawn there and nothing over it.
+export function pixelsUnder(canvas: HTMLCanvasElement, sprite: HTMLCanvasElement, x: number, y: number): string[][] {
+    const board = pixelsOf(canvas);
+    return pixelsOf(sprite).map((row, dy) => row.map((color, dx) =>
+        color === 'transparent' ? 'transparent' : board[y + dy]?.[x + dx] ?? 'outside'));
+}
+
+// The colour a pixel gets when one colour is painted over another.
+export function paintedOver(under: string, over: string): string {
+    return pixelAt(givenACanvasPainted(1, 1, [{ x: 0, y: 0, w: 1, h: 1, color: under }, { x: 0, y: 0, w: 1, h: 1, color: over }]), 0, 0);
+}
+
+function colorOf(data: Uint8ClampedArray, i: number): string {
+    const [r, g, b, a] = [data[i], data[i + 1], data[i + 2], data[i + 3]];
+    if (a === 0) {
+        return 'transparent';
+    }
+    if (a < 255) {
+        return `rgba(${r}, ${g}, ${b}, ${Math.round(a / 255 * 100) / 100})`;
+    }
+    return `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+// jsdom lays nothing out, so the canvas gets the size a browser would lay it out at.
+export function givenACanvasLaidOutAt(layoutSize: Size, canvas: HTMLCanvasElement): HTMLCanvasElement {
     Object.defineProperty(canvas, 'offsetWidth', { value: layoutSize.width });
     Object.defineProperty(canvas, 'offsetHeight', { value: layoutSize.height });
-    jest.spyOn(canvas, 'getContext').mockReturnValue(ctx as unknown as CanvasRenderingContext2D);
     return canvas;
 }
 
@@ -86,6 +154,7 @@ export function givenRandomNumbers(...numbers: number[]): void {
 
 export function givenGameMarkup(): string {
     return `
+        <canvas id="backdrop"></canvas>
         <div class="center">
             <div class="game">
                 <div class="board" id="board">

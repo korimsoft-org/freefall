@@ -1,6 +1,7 @@
 import { Ball } from './ball';
 import { Renderer } from '../renderer/renderer';
-import { givenABall, givenACanvasDrawingInto, givenAFakeContext, givenAPlatform, Platform } from '../fixtures/fixtures';
+import { Starfield } from '../starfield/starfield';
+import { givenABall, givenABoardCanvas, givenAPlatform, givenSprites, Platform, pixelsOf, pixelsUnder } from '../fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
@@ -148,12 +149,15 @@ describe('Ball', () => {
     });
 
     it('draws itself with the renderer', () => {
-        const ctx = givenAFakeContext();
+        const sprites = givenSprites();
+        const board = givenABoardCanvas();
         const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [] });
+        const starfield = new Starfield(500);
+        const renderer = new Renderer(board, { ball, platforms: [], starfield }, sprites);
 
         ball.render(renderer);
 
-        expect(ctx.arc).toHaveBeenCalledWith(150, 30, 10, 0, 2 * Math.PI);
+        // the sprite's top left corner, one radius up and left of the centre (140, 20), is art pixel (70, 10)
+        expect(pixelsUnder(board, sprites.ball, 70, 10)).toEqual(pixelsOf(sprites.ball));
     });
 });

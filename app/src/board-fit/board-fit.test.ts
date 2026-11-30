@@ -1,31 +1,55 @@
 import { BOARD_SIZE, boardFit, fitBoard, keepBoardFitted } from './board-fit';
+import { givenTheme, pixelAt } from '../fixtures/fixtures';
+import type { Theme } from '../theme/theme';
 
-// A 390 × 844 phone held upright: the 88 px left button sits 16 px from the bottom left corner.
+const PHONE_WIDTH = 390;
+const PHONE_HEIGHT = 844;
+const BUTTON_SIZE = 88;
+const BUTTON_MARGIN = 16;
+const BUTTON_RIGHT = BUTTON_MARGIN + BUTTON_SIZE;
+
 const UPRIGHT_PHONE = {
-    screen: { width: 390, height: 844 },
-    button: { right: 104, top: 740 },
+    screen: { width: PHONE_WIDTH, height: PHONE_HEIGHT },
+    pixelRatio: 3,
+    button: { right: BUTTON_RIGHT, top: PHONE_HEIGHT - BUTTON_MARGIN - BUTTON_SIZE },
 };
 
-// The same phone turned sideways.
 const SIDEWAYS_PHONE = {
-    screen: { width: 844, height: 390 },
-    button: { right: 104, top: 286 },
+    screen: { width: PHONE_HEIGHT, height: PHONE_WIDTH },
+    pixelRatio: 3,
+    button: { right: BUTTON_RIGHT, top: PHONE_WIDTH - BUTTON_MARGIN - BUTTON_SIZE },
 };
+
+const SHORT_PHONE_HEIGHT = 640;
+
+const SHORT_PHONE = {
+    ...UPRIGHT_PHONE,
+    screen: { width: PHONE_WIDTH, height: SHORT_PHONE_HEIGHT },
+    button: { right: BUTTON_RIGHT, top: SHORT_PHONE_HEIGHT - BUTTON_MARGIN - BUTTON_SIZE },
+};
+
+const DESKTOP = { screen: { width: 1000, height: 700 }, pixelRatio: 1 };
+
+function devicePixelsPerArtPixel(scale: number, pixelRatio: number): number {
+    return 2 * scale * pixelRatio;
+}
 
 type FitPage = {
-    canvas: HTMLCanvasElement,
+    backdrop: HTMLCanvasElement,
     controls: HTMLElement,
+    theme: Theme,
     scale: () => string,
     top: () => string,
+    left: () => string,
 };
 
-function givenAPage(page: { screen: { width: number, height: number }, button?: { right: number, top: number }, pixelRatio: number }): FitPage {
+function givenAPage(page: { screen: { width: number, height: number }, pixelRatio: number, button?: { right: number, top: number } }): FitPage {
     document.documentElement.style.removeProperty('--board-scale');
     document.documentElement.style.removeProperty('--board-top');
     document.body.innerHTML = `
-        <canvas></canvas>
+        <canvas id="backdrop"></canvas>
         <game-controls><button class="touch-control left"></button></game-controls>`;
-    const canvas = document.querySelector('canvas') as HTMLCanvasElement;
+    const backdrop = document.querySelector('canvas') as HTMLCanvasElement;
     const controls = document.querySelector<HTMLElement>('game-controls') as HTMLElement;
     const button = controls.querySelector('.touch-control') as HTMLElement;
 
@@ -34,14 +58,16 @@ function givenAPage(page: { screen: { width: number, height: number }, button?: 
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: page.pixelRatio });
     // jsdom lays nothing out, so every element measures 0 × 0, as hidden controls do in a browser.
     if (page.button) {
-        jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(page.button.right - 88, page.button.top, 88, 88));
+        jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(page.button.right - BUTTON_SIZE, page.button.top, BUTTON_SIZE, BUTTON_SIZE));
     }
 
     return {
-        canvas,
+        backdrop,
         controls,
+        theme: givenTheme(),
         scale: () => document.documentElement.style.getPropertyValue('--board-scale'),
         top: () => document.documentElement.style.getPropertyValue('--board-top'),
+        left: () => document.documentElement.style.getPropertyValue('--board-left'),
     };
 }
 
@@ -49,7 +75,7 @@ function givenTheScreenTurned(controls: HTMLElement, turned: typeof SIDEWAYS_PHO
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: turned.screen.width });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: turned.screen.height });
     const button = controls.querySelector('.touch-control') as HTMLElement;
-    jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(turned.button.right - 88, turned.button.top, 88, 88));
+    jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(turned.button.right - BUTTON_SIZE, turned.button.top, BUTTON_SIZE, BUTTON_SIZE));
 }
 
 afterEach(() => {
@@ -57,77 +83,120 @@ afterEach(() => {
 });
 
 describe('boardFit', () => {
-    it('fills the height of a wide screen without touch controls, less a 16 px margin above and below', () => {
-        const { scale, top } = boardFit({ screen: { width: 1000, height: 700 } });
+    it('makes an art pixel cover a whole number of device pixels', () => {
+        for (const room of [DESKTOP, { ...DESKTOP, pixelRatio: 1.5 }, UPRIGHT_PHONE, SIDEWAYS_PHONE]) {
+            const covered = devicePixelsPerArtPixel(boardFit(room).scale, room.pixelRatio);
 
-        expect(BOARD_SIZE.height * scale).toBeCloseTo(700 - 2 * 16);
-        expect(top).toBeCloseTo(16);
+            expect(covered).toBeCloseTo(Math.round(covered));
+        }
     });
 
-    it('fills the width of a narrow screen without touch controls and centres the board from top to bottom', () => {
-        const { scale, top } = boardFit({ screen: { width: 400, height: 900 } });
+    it('draws an art pixel in 2 device pixels on a 1000 × 700 desktop screen, where 2.672 would fit, and pads the rest', () => {
+        // 668 px tall would be 2.672 px an art pixel
+        const { scale, top, left } = boardFit(DESKTOP);
 
-        expect(BOARD_SIZE.width * scale).toBeCloseTo(400 - 2 * 16);
-        expect(top + BOARD_SIZE.height * scale / 2).toBeCloseTo(900 / 2);
+        expect(scale).toBe(1);
+        expect(top).toBe((700 - 500) / 2);
+        expect(left).toBe((1000 - 300) / 2);
     });
 
-    it('fills the width of an upright phone, less a 16 px margin on each side, centred above the buttons', () => {
+    it('draws an art pixel in at least one device pixel, even on a screen too small for the whole board', () => {
+        const { scale } = boardFit({ screen: { width: 100, height: 100 }, pixelRatio: 1 });
+
+        expect(devicePixelsPerArtPixel(scale, 1)).toBe(1);
+    });
+
+    it('places the board on whole device pixels, centred to within half a device pixel', () => {
+        const room = { screen: { width: 1001, height: 703 }, pixelRatio: 2 };
+
+        const { scale, top, left } = boardFit(room);
+
+        expect(Number.isInteger(top * 2) && Number.isInteger(left * 2)).toBe(true);
+        expect(Math.abs(top + BOARD_SIZE.height * scale / 2 - 703 / 2)).toBeLessThanOrEqual(0.25);
+        expect(Math.abs(left + BOARD_SIZE.width * scale / 2 - 1001 / 2)).toBeLessThanOrEqual(0.25);
+    });
+
+    it('fills the width of an upright phone as far as whole device pixels allow, centred above the buttons', () => {
+        // 358 / 300 would fit; 7 device pixels an art pixel is 7 / 6
         const { scale, top } = boardFit(UPRIGHT_PHONE);
 
-        expect(BOARD_SIZE.width * scale).toBeCloseTo(390 - 2 * 16);
-        expect(top + BOARD_SIZE.height * scale / 2).toBeCloseTo(740 / 2);
+        expect(scale).toBeCloseTo(7 / 6);
+        expect(top + BOARD_SIZE.height * scale / 2).toBeCloseTo(UPRIGHT_PHONE.button.top / 2, 0);
     });
 
-    it('keeps the board 16 px from the top and 16 px above the buttons when the phone is too short to fill its width', () => {
-        const shortPhone = { ...UPRIGHT_PHONE, screen: { width: 390, height: 640 }, button: { right: 104, top: 536 } };
+    it('keeps the board at least 16 px from the top and above the buttons when the phone is too short to fill its width', () => {
+        const { scale, top } = boardFit(SHORT_PHONE);
 
-        const { scale, top } = boardFit(shortPhone);
-
-        expect(top).toBeCloseTo(16);
-        expect(top + BOARD_SIZE.height * scale).toBeCloseTo(536 - 16);
+        expect(top).toBeGreaterThanOrEqual(BUTTON_MARGIN);
+        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(SHORT_PHONE.button.top - BUTTON_MARGIN);
     });
 
-    it('fits the board between the buttons, 16 px from the top and the bottom, on a phone turned sideways', () => {
-        const { scale, top } = boardFit(SIDEWAYS_PHONE);
+    it('fits the board between the buttons, at least 16 px from the top and the bottom, on a phone turned sideways', () => {
+        const { scale, top, left } = boardFit(SIDEWAYS_PHONE);
 
-        expect(top).toBeCloseTo(16);
-        expect(top + BOARD_SIZE.height * scale).toBeCloseTo(390 - 16);
-        expect(BOARD_SIZE.width * scale).toBeLessThanOrEqual(844 - 2 * (104 + 16));
+        expect(top).toBeGreaterThanOrEqual(BUTTON_MARGIN);
+        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(PHONE_WIDTH - BUTTON_MARGIN);
+        expect(left).toBeGreaterThanOrEqual(BUTTON_RIGHT + BUTTON_MARGIN);
+        expect(left + BOARD_SIZE.width * scale).toBeLessThanOrEqual(PHONE_HEIGHT - BUTTON_RIGHT - BUTTON_MARGIN);
     });
 });
 
 describe('fitBoard', () => {
-    it('scales and places the board and gives the canvas one pixel per screen pixel', () => {
-        const { canvas, controls, scale, top } = givenAPage({ ...UPRIGHT_PHONE, pixelRatio: 3 });
+    it('scales and places the board, on the phone\'s device pixels', () => {
+        const { backdrop, controls, theme, scale, top, left } = givenAPage(UPRIGHT_PHONE);
 
-        fitBoard({ canvas, controls });
+        fitBoard({ backdrop, controls }, theme);
 
-        expect(Number(scale())).toBeCloseTo(358 / 300);
-        expect(parseFloat(top())).toBeCloseTo((740 - 500 * 358 / 300) / 2);
-        expect(top()).toMatch(/px$/);
-        expect(canvas.width).toBe(358 * 3);
-        expect(canvas.height).toBe(Math.round(500 * (358 / 300) * 3));
+        expect(Number(scale())).toBeCloseTo(7 / 6);
+        expect(top()).toBe(`${boardFit(UPRIGHT_PHONE).top}px`);
+        expect(left()).toBe(`${boardFit(UPRIGHT_PHONE).left}px`);
     });
 
     it('fills a screen without touch controls too', () => {
-        const { canvas, controls, scale, top } = givenAPage({ screen: { width: 1000, height: 700 }, pixelRatio: 1 });
+        const { backdrop, controls, theme, scale, top, left } = givenAPage(DESKTOP);
 
-        fitBoard({ canvas, controls });
+        fitBoard({ backdrop, controls }, theme);
 
-        expect(Number(scale())).toBeCloseTo(668 / 500);
-        expect(top()).toBe('16px');
-        expect(canvas.width).toBe(Math.round(300 * 668 / 500));
-        expect(canvas.height).toBe(668);
+        expect(scale()).toBe('1');
+        expect(top()).toBe('100px');
+        expect(left()).toBe('350px');
     });
 
-    it('fits the board again when the screen changes size, as when the phone is turned', () => {
-        const { canvas, controls, scale, top } = givenAPage({ ...UPRIGHT_PHONE, pixelRatio: 1 });
-        keepBoardFitted({ canvas, controls });
+    it('covers the screen with the page\'s backdrop, in art pixels as big as the board\'s', () => {
+        // 1000 × 700 at 2 device pixels a CSS pixel: an art pixel of 5 device pixels is 2.5 CSS pixels
+        const { backdrop, controls, theme } = givenAPage({ ...DESKTOP, pixelRatio: 2 });
+
+        fitBoard({ backdrop, controls }, theme);
+
+        expect([backdrop.width, backdrop.height]).toEqual([400, 280]);
+        expect(backdrop.style.width).toBe('1000px');
+        expect(backdrop.style.height).toBe('700px');
+        expect(parseFloat(backdrop.style.width)).toBeGreaterThanOrEqual(1000);
+        expect(parseFloat(backdrop.style.height)).toBeGreaterThanOrEqual(700);
+    });
+
+    it('paints the backdrop\'s bands from the lightest at the top to the darkest at the bottom', () => {
+        const { backdrop, controls, theme } = givenAPage(DESKTOP);
+
+        fitBoard({ backdrop, controls }, theme);
+
+        // 8 bands of 350 / 8 = 43.75 rows; the middle row of each is out of reach of the dithered seams
+        const bandMiddles = theme.backgroundBands.map((_, i) => Math.floor((i + 0.5) * backdrop.height / 8));
+        expect(bandMiddles.map(y => pixelAt(backdrop, 0, y))).toEqual([...theme.backgroundBands].reverse());
+        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.backgroundBands[0]);
+    });
+
+    it('fits the board and paints the backdrop again when the screen changes size, as when the phone is turned', () => {
+        const { backdrop, controls, theme, scale, top } = givenAPage(UPRIGHT_PHONE);
+        keepBoardFitted({ backdrop, controls }, theme);
 
         givenTheScreenTurned(controls, SIDEWAYS_PHONE);
         window.dispatchEvent(new Event('resize'));
 
         expect(Number(scale())).toBeCloseTo(boardFit(SIDEWAYS_PHONE).scale);
         expect(parseFloat(top())).toBeCloseTo(boardFit(SIDEWAYS_PHONE).top);
+        expect(backdrop.width).toBe(Math.ceil(PHONE_HEIGHT / (2 * boardFit(SIDEWAYS_PHONE).scale)));
+        // a canvas is cleared when its size changes, so this pixel shows it was painted again
+        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.backgroundBands[0]);
     });
 });

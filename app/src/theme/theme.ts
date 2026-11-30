@@ -1,0 +1,57 @@
+// The colours themselves are in app/resources/styles/theme.css; this only reads the ones the canvas needs.
+export type Theme = {
+    // From the bottom of the screen to the top.
+    backgroundBands: string[],
+    boardShade: string,
+    ball: {
+        highlight: string,
+        light: string,
+        mid: string,
+        shadow: string,
+        rimLit: string,
+        rimDark: string,
+    },
+    platform: {
+        face: string,
+        top: string,
+        shadow: string,
+        glint: string,
+    },
+    star: {
+        far: string,
+        near: string,
+        bright: string,
+        glow: string,
+    },
+};
+
+export const BAND_COUNT = 8;
+
+export function readTheme(root: HTMLElement = document.documentElement): Theme {
+    const style = getComputedStyle(root);
+    const color = (name: string): string => style.getPropertyValue(`--color-${name}`).trim();
+    return {
+        backgroundBands: Array.from({ length: BAND_COUNT }, (_, i) => color(`background-band-${i}`)),
+        boardShade: color('board-shade'),
+        ball: {
+            highlight: color('ball-highlight'),
+            light: color('ball-light'),
+            mid: color('ball-mid'),
+            shadow: color('ball-shadow'),
+            rimLit: color('ball-rim-lit'),
+            rimDark: color('ball-rim-dark'),
+        },
+        platform: {
+            face: color('platform-face'),
+            top: color('platform-top'),
+            shadow: color('platform-shadow'),
+            glint: color('platform-glint'),
+        },
+        star: {
+            far: color('star-far'),
+            near: color('star-near'),
+            bright: color('star-bright'),
+            glow: color('star-glow'),
+        },
+    };
+}

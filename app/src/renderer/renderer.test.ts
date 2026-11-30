@@ -1,7 +1,42 @@
 import { Renderer } from './renderer';
-import { givenABall, givenACanvasDrawingInto, givenAFakeContext, givenAPlatform } from '../fixtures/fixtures';
+import { Starfield } from '../starfield/starfield';
+import {
+    givenABall,
+    givenABoardCanvas,
+    givenAPlatform,
+    givenPlainSprites,
+    pixelAt,
+    pixelsOf,
+    PLAIN_SPRITE_COLORS,
+} from '../fixtures/fixtures';
+import { contextOf } from '../canvas/canvas';
+import type { Ball } from '../ball/ball';
+import type { Platform } from '../platform/platform';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
+const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM } = PLAIN_SPRITE_COLORS;
+
+type Drawing = {
+    board: HTMLCanvasElement,
+    renderer: Renderer,
+    ball: Ball,
+    starfield: Starfield,
+};
+
+// The ball, radius 10, at (150, 30): its sprite covers art pixels 70 to 79 across and 10 to 19 down.
+// The far star sits under it, the near star in the open.
+function givenARenderer(platforms: Platform[] = []): Drawing {
+    const sprites = givenPlainSprites({ far: { x: 72, y: 12 }, near: { x: 5, y: 100 } });
+    const board = givenABoardCanvas();
+    const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
+    const starfield = new Starfield(500);
+    const renderer = new Renderer(board, { ball, platforms, starfield }, sprites);
+    return { board, renderer, ball, starfield };
+}
+
+function colorsIn(board: HTMLCanvasElement, area: { x: number, y: number, w: number, h: number }): Set<string> {
+    return new Set(pixelsOf(board).slice(area.y, area.y + area.h).flatMap(row => row.slice(area.x, area.x + area.w)));
+}
 
 beforeEach(() => {
     jest.useFakeTimers();
@@ -10,99 +45,72 @@ beforeEach(() => {
 afterEach(() => {
     jest.clearAllTimers();
     jest.useRealTimers();
-    jest.restoreAllMocks();
 });
 
 describe('Renderer', () => {
-    it('draws a frame: clears the canvas, draws the ball, then every platform over it', () => {
-        const ctx = givenAFakeContext();
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const platforms = [givenAPlatform({ x: 0, y: 200, speed: 0 }), givenAPlatform({ x: 150, y: 400, speed: 0 })];
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms });
+    it('draws a frame from the back to the front: backdrop, stars, the ball, then the platforms', () => {
+        // the platform's top left corner at art pixel (75, 15), over the ball's lower right quarter
+        const { board, renderer } = givenARenderer([givenAPlatform({ x: 150, y: 30, speed: 0 })]);
 
         renderer.draw();
 
-        expect(ctx.clearRect).toHaveBeenCalledWith(0, 0, 300, 500);
-        expect(ctx.arc).toHaveBeenCalledWith(150, 30, 10, 0, 2 * Math.PI);
-        expect(ctx.rect.mock.calls).toEqual([[0, 200, 100, 10], [150, 400, 100, 10]]);
-        expect(ctx.clearRect.mock.invocationCallOrder[0]).toBeLessThan(ctx.arc.mock.invocationCallOrder[0]);
-        expect(ctx.arc.mock.invocationCallOrder[0]).toBeLessThan(ctx.rect.mock.invocationCallOrder[0]);
+        expect(pixelAt(board, 0, 0)).toBe(BACKDROP);
+        expect(pixelAt(board, 5, 100)).toBe(NEAR_STAR);
+        expect(pixelAt(board, 72, 12)).toBe(BALL);
+        expect(pixelAt(board, 75, 15)).toBe(PLATFORM);
+        expect(pixelAt(board, 74, 15)).toBe(BALL);
     });
 
-    it('draws the board in board units on a canvas with more pixels than units', () => {
-        const ctx = givenAFakeContext();
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const canvas = givenACanvasDrawingInto(ctx, BOARD_300_BY_500);
-        canvas.width = 750;
-        canvas.height = 1250;
-        const renderer = new Renderer(canvas, { ball, platforms: [] });
+    it('draws without smoothing, so the sprites keep their exact colours', () => {
+        const { board, renderer } = givenARenderer([givenAPlatform({ x: 200, y: 200, speed: 0 })]);
 
         renderer.draw();
 
-        expect(ctx.setTransform).toHaveBeenCalledWith(2.5, 0, 0, 2.5, 0, 0);
-        expect(ctx.setTransform.mock.invocationCallOrder[0]).toBeLessThan(ctx.clearRect.mock.invocationCallOrder[0]);
-        expect(ctx.clearRect).toHaveBeenCalledWith(0, 0, 300, 500);
-        expect(ctx.arc).toHaveBeenCalledWith(150, 30, 10, 0, 2 * Math.PI);
+        expect(contextOf(board).imageSmoothingEnabled).toBe(false);
+        // the far star is under the ball
+        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, NEAR_STAR, BALL, PLATFORM]));
     });
 
-    it('keeps drawing a frame per animation frame until stopped', () => {
-        const ctx = givenAFakeContext();
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [] });
+    it('draws the ball and the platforms at whole art pixels of 2 board units', () => {
+        const { board, renderer, ball } = givenARenderer();
+
+        renderer.drawBall(ball);
+        renderer.drawPlatform(givenAPlatform({ x: 100, y: 200, speed: 0 }));
+        renderer.drawPlatform(givenAPlatform({ x: 51, y: 497, speed: 0 }));
+
+        // the ball's sprite starts one radius up and left of its centre (150, 30)
+        expect(colorsIn(board, { x: 70, y: 10, w: 10, h: 10 })).toEqual(new Set([BALL]));
+        expect(colorsIn(board, { x: 50, y: 100, w: 50, h: 5 })).toEqual(new Set([PLATFORM]));
+        // 51 / 2 and 497 / 2, rounded: the platform's top row is the board's last
+        expect(colorsIn(board, { x: 26, y: 249, w: 50, h: 1 })).toEqual(new Set([PLATFORM]));
+        expect([pixelAt(board, 25, 249), pixelAt(board, 76, 249)]).toEqual(['transparent', 'transparent']);
+    });
+
+    it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {
+        const { board, renderer, starfield } = givenARenderer();
+        starfield.far = -100;
+        starfield.near = -301;
 
         renderer.draw();
-        jest.advanceTimersToNextFrame();
-        jest.advanceTimersToNextFrame();
-        expect(ctx.clearRect).toHaveBeenCalledTimes(3);
 
-        renderer.stop();
-        jest.advanceTimersToNextFrame();
-        expect(ctx.clearRect).toHaveBeenCalledTimes(3);
+        // the far star (72, 12) 50 art pixels up and again 250 below that
+        expect(pixelAt(board, 72, 12 - 50 + 250)).toBe(FAR_STAR);
+        // -301 / 2 = -150.5, which rounds to -150: the near star (5, 100) goes over the top, its copy shows at 200
+        expect(pixelAt(board, 5, 100 - 150 + 250)).toBe(NEAR_STAR);
+        expect(pixelAt(board, 5, 100)).toBe(BACKDROP);
     });
 
-    it('draws what the ball and platforms look like at the time of each frame', () => {
-        const ctx = givenAFakeContext();
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [] });
+    it('draws a frame per animation frame, with the ball where it is at that time, until stopped', () => {
+        const { board, renderer, ball } = givenARenderer();
         renderer.draw();
 
         ball.x = 170;
         jest.advanceTimersToNextFrame();
+        expect([pixelAt(board, 70, 10), pixelAt(board, 80, 10)]).toEqual([BACKDROP, BALL]);
 
-        expect(ctx.arc).toHaveBeenLastCalledWith(170, 30, 10, 0, 2 * Math.PI);
-    });
-
-    it('draws the ball as a white-outlined circle lit from its upper left', () => {
-        const ctx = givenAFakeContext();
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [] });
-
-        renderer.drawBall(ball);
-
-        // lit from half the radius up and left of the centre
-        expect(ctx.createRadialGradient).toHaveBeenCalledWith(150 - 5, 30 - 5, 1, 150 - 5, 30 - 5, 10);
-        expect(ctx.gradient.addColorStop.mock.calls).toEqual([
-            [0, 'rgba(255, 255, 255, 0.75)'],
-            [1, 'rgba(200, 200, 200, 0.5)'],
-        ]);
-        expect(ctx.fillStyle).toBe(ctx.gradient);
-        expect(ctx.strokeStyle).toBe('#FFFFFF');
-        expect(ctx.arc).toHaveBeenCalledWith(150, 30, 10, 0, 2 * Math.PI);
-        expect(ctx.stroke).toHaveBeenCalled();
-        expect(ctx.fill).toHaveBeenCalled();
-    });
-
-    it('draws a platform as a white-outlined, see-through rectangle', () => {
-        const ctx = givenAFakeContext();
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        const renderer = new Renderer(givenACanvasDrawingInto(ctx, BOARD_300_BY_500), { ball, platforms: [] });
-
-        renderer.drawPlatform(givenAPlatform({ x: 100, y: 200, speed: 0 }));
-
-        expect(ctx.fillStyle).toBe('rgba(0, 0, 0, 0)');
-        expect(ctx.strokeStyle).toBe('#FFFFFF');
-        expect(ctx.rect).toHaveBeenCalledWith(100, 200, 100, 10);
-        expect(ctx.stroke).toHaveBeenCalled();
-        expect(ctx.fill).toHaveBeenCalled();
+        renderer.stop();
+        ball.x = 190;
+        jest.advanceTimersToNextFrame();
+        expect([pixelAt(board, 80, 10), pixelAt(board, 90, 10)]).toEqual([BALL, BACKDROP]);
     });
 });
