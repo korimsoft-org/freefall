@@ -1,6 +1,7 @@
 :root {
     --palette-ink: #05051c;
     --palette-navy: #0c0c40;
+    --palette-deep: #183080;
     --palette-blue: #2050c8;
     --palette-mid: #3478f0;
     --palette-sky: #62acff;
@@ -42,9 +43,9 @@
     --color-button-border: var(--palette-white);
     --color-button-fill: rgba(255, 255, 255, 0.15);
     --color-button-fill-active: rgba(255, 255, 255, 0.35);
-    --color-menu-button-face: var(--palette-blue);
+    --color-menu-button-face: var(--palette-deep);
     --color-menu-button-face-pressed: var(--palette-navy);
-    --color-menu-button-light: var(--palette-sky);
+    --color-menu-button-light: var(--palette-blue);
     --color-menu-button-dark: var(--palette-navy);
     --color-menu-button-outline: var(--palette-ink);
     --color-welcome-background: #000000;
