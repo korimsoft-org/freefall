@@ -2,12 +2,10 @@ import { within } from '@testing-library/dom';
 import {
     givenRandomNumbers,
     givenTheme,
-    pixelAt,
     pixelsOf,
 } from './test/fixtures/fixtures';
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './pixel-art/pixel-art';
-import { contextOf, paintRects } from './canvas/canvas';
 import type { Theme } from './theme/theme';
 import { LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
@@ -208,13 +206,19 @@ describe('game page before the start', () => {
         expect(within(menu).getByRole('button', { name: 'Start' })).toBeTruthy();
     });
 
-    it('draws nothing and runs no game', async () => {
-        const { canvas, score } = await givenTheGamePage({ randomNumbers: NO_PLATFORMS });
+    it('draws the stars behind the menu, scrolling them as in a game, and runs no game', async () => {
+        const { drawnStars, drawnBall, drawnPlatforms, score } = await givenTheGamePage({ randomNumbers: NO_PLATFORMS });
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        const before = drawnStars();
 
-        jest.advanceTimersByTime(1000);
+        jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(new Set(pixelsOf(canvas).flat())).toEqual(new Set(['transparent']));
-        expect(score()).toBe('0');
+        expect(drawnStars().far - before.far).toBe(-12);
+        expect(drawnStars().near - before.near).toBe(-27);
+        // no pixel of the ball's highlight anywhere on the board
+        expect(drawnBall().x).toBeNaN();
+        expect(drawnPlatforms()).toEqual([]);
+        expect(score()).toBe('');
     });
 });
 
@@ -254,6 +258,7 @@ describe('starting a game', () => {
         const { startButton, drawnBall } = await givenTheGamePage({ randomNumbers: NO_PLATFORMS });
 
         startButton.click();
+        jest.advanceTimersToNextFrame();
 
         expect(drawnBall()).toEqual({ x: 150, y: 30 });
     });
@@ -445,7 +450,12 @@ describe('game over', () => {
     }
 
     it('comes after the third life is lost and shows the menu again with "Game Over" and the final score', async () => {
-        const { lives, score, menu, gameOverMessage, finalScore } = await givenAGameAfterThreeFalls();
+        const { startButton, lives, score, menu, gameOverMessage, finalScore } = await givenTheGamePage({ randomNumbers: NO_PLATFORMS });
+        startButton.click();
+        jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS - GAME_TICK_MS);
+        const scoreBeforeTheLastFall = score();
+
+        jest.advanceTimersByTime(GAME_TICK_MS);
 
         expect(lives()).toBe('0');
         expect(menu.hidden).toBe(false);
@@ -453,7 +463,7 @@ describe('game over', () => {
         expect(gameOverMessage.textContent).toContain('Game Over');
         // three falls of 456 px each
         expect(Number(finalScore())).toBeGreaterThan(1300);
-        expect(finalScore()).toBe(score());
+        expect(finalScore()).toBe(scoreBeforeTheLastFall);
     });
 
     it('shows the same final score as the counter when the last life is lost at the top', async () => {
@@ -464,23 +474,35 @@ describe('game over', () => {
             randomNumbers: platformsUnderTheBall,
         });
         startButton.click();
+        let scoreBeforeGameOver = score();
+        while (menu.hidden) {
+            scoreBeforeGameOver = score();
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
 
-        jest.advanceTimersByTime(30000);
-
-        expect(menu.hidden).toBe(false);
-        expect(finalScore()).toBe(score());
+        expect(finalScore()).toBe(scoreBeforeGameOver);
     });
 
-    it('stops the game and the drawing', async () => {
-        const { canvas, score } = await givenAGameAfterThreeFalls();
-        const scoreAtGameOver = score();
-        // a mark on the board that the next frame would paint over
-        paintRects(contextOf(canvas), [{ x: 0, y: 0, w: 1, h: 1, color: '#3a2c01' }]);
+    it('clears the ball, the platforms and the score, and keeps the stars scrolling', async () => {
+        const platformsEveryTick = Array.from({ length: 200 }, () => [0, 0.5]).flat();
+        const { startButton, menu, score, drawnBall, drawnPlatforms, drawnStars } = await givenTheGamePage({
+            randomNumbers: platformsEveryTick,
+        });
+        startButton.click();
+        while (menu.hidden) {
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        const before = drawnStars();
 
-        jest.advanceTimersByTime(2000);
+        jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(score()).toBe(scoreAtGameOver);
-        expect(pixelAt(canvas, 0, 0)).toBe('#3a2c01');
+        // no pixel of the ball's highlight anywhere on the board
+        expect(drawnBall().x).toBeNaN();
+        expect(drawnPlatforms()).toEqual([]);
+        expect(score()).toBe('');
+        expect(drawnStars().far - before.far).toBe(-12);
+        expect(drawnStars().near - before.near).toBe(-27);
     });
 
     it('lets a new game start with 3 lives and hides the menu again', async () => {

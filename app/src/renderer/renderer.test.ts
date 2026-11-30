@@ -30,7 +30,8 @@ function givenARenderer(platforms: Platform[] = []): Drawing {
     const board = givenABoardCanvas();
     const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
     const starfield = new Starfield(500);
-    const renderer = new Renderer(board, { ball, platforms, starfield }, sprites);
+    const renderer = new Renderer(board, starfield, sprites);
+    renderer.show({ ball, platforms });
     return { board, renderer, ball, starfield };
 }
 
@@ -100,17 +101,40 @@ describe('Renderer', () => {
         expect(pixelAt(board, 5, 100)).toBe(BACKDROP);
     });
 
-    it('draws a frame per animation frame, with the ball where it is at that time, until stopped', () => {
+    it('draws a frame per animation frame, with the ball where it is at that time', () => {
         const { board, renderer, ball } = givenARenderer();
         renderer.draw();
 
         ball.x = 170;
         jest.advanceTimersToNextFrame();
-        expect([pixelAt(board, 70, 10), pixelAt(board, 80, 10)]).toEqual([BACKDROP, BALL]);
 
-        renderer.stop();
-        ball.x = 190;
+        expect([pixelAt(board, 70, 10), pixelAt(board, 80, 10)]).toEqual([BACKDROP, BALL]);
+    });
+
+    it('draws only the backdrop and the stars once the game is cleared, and goes on drawing them', () => {
+        const { board, renderer, starfield } = givenARenderer([givenAPlatform({ x: 200, y: 200, speed: 0 })]);
+        renderer.draw();
+
+        renderer.clear();
+        starfield.near = -200;
         jest.advanceTimersToNextFrame();
-        expect([pixelAt(board, 80, 10), pixelAt(board, 90, 10)]).toEqual([BALL, BACKDROP]);
+
+        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
+        // the near star (5, 100) has risen 100 art pixels
+        expect(pixelAt(board, 5, 0)).toBe(NEAR_STAR);
+    });
+
+    it('draws the ball and the platforms of the game it is shown', () => {
+        const sprites = givenPlainSprites({ far: { x: 0, y: 0 }, near: { x: 1, y: 0 } });
+        const board = givenABoardCanvas();
+        const renderer = new Renderer(board, new Starfield(500), sprites);
+        renderer.draw();
+        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
+
+        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
+        renderer.show({ ball, platforms: [givenAPlatform({ x: 100, y: 200, speed: 0 })] });
+        jest.advanceTimersToNextFrame();
+
+        expect([pixelAt(board, 72, 12), pixelAt(board, 50, 100)]).toEqual([BALL, PLATFORM]);
     });
 });

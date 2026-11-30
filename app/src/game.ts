@@ -43,7 +43,7 @@ class Application {
     boardDimensions: Size;
     platformGenerator: PlatformGenerator;
     sprites: Sprites;
-    renderer?: Renderer;
+    renderer: Renderer;
     game?: Game;
     gameLoop?: number;
     platformGeneratorLoop?: number;
@@ -56,6 +56,11 @@ class Application {
         this.platformGenerator = new PlatformGenerator(this.boardDimensions);
         // Drawn once for every game, so a frame only copies images.
         this.sprites = createSprites(view.theme, view.layout.board);
+        // The stars scroll behind the menu too, so they outlive every game.
+        const starfield = new Starfield(this.boardDimensions.height);
+        this.renderer = new Renderer(this.canvas, starfield, this.sprites);
+        this.renderer.draw();
+        window.setInterval(() => starfield.move(), GAME_LOOP_PERIOD);
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
         this.view.menu.addEventListener(MENU_ABOUT_EVENT, (event) => {
@@ -79,7 +84,6 @@ class Application {
         const platformGenerator = new PlatformGenerator(this.boardDimensions);
         const ball = new Ball(Math.floor(this.boardDimensions.width / 2), 3 * BALL_RADIUS, BALL_RADIUS, this.boardDimensions);
         const game = new Game(ball, this.boardDimensions, platformGenerator);
-        const renderer = new Renderer(this.canvas, game, this.sprites);
 
         window.onkeydown = (e) => this.keyDown(e.keyCode, game);
         window.onkeyup = () => this.keyUp(game);
@@ -88,8 +92,7 @@ class Application {
         game.gameStarted(() => this.gameOver(game.gameStats));
 
         this.game = game;
-        this.renderer = renderer;
-        renderer.draw();
+        this.renderer.show(game);
         this.gameLoop = window.setInterval(() => game.onGameLoopTick(), GAME_LOOP_PERIOD);
         this.platformGeneratorLoop = window.setInterval(() => game.onGeneratorLoopTick(), GENERATOR_LOOP_PERIOD);
     }
@@ -97,7 +100,8 @@ class Application {
     gameOver(gameStats: GameStats): void {
         clearInterval(this.gameLoop);
         clearInterval(this.platformGeneratorLoop);
-        this.renderer?.stop();
+        this.renderer.clear();
+        this.view.hud.clearScore();
         this.view.menu.showGameOver(gameStats.score);
     }
 
@@ -138,7 +142,6 @@ class Game {
     boardDimensions: Size;
     platformGenerator: PlatformGenerator;
     platforms: Platform[] = [];
-    starfield: Starfield;
     gameStats = new GameStats(0, 0);
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
@@ -147,7 +150,6 @@ class Game {
         this.ball = ball;
         this.boardDimensions = boardDimensions;
         this.platformGenerator = platformGenerator;
-        this.starfield = new Starfield(boardDimensions.height);
         this.platformGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
     }
 
@@ -156,7 +158,6 @@ class Game {
     }
 
     onGameLoopTick(): void {
-        this.starfield.move();
         for (const platform of this.platforms) {
             platform.move();
         }

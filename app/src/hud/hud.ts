@@ -1,5 +1,5 @@
 import './hud.css';
-import { html, render } from 'lit-html';
+import { html, nothing, render } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { defineOnce } from '../custom-element/custom-element';
 import { ART_PIXEL, ballSvg } from '../pixel-art/pixel-art';
@@ -22,7 +22,7 @@ type Life = {
 };
 
 class GameHudElement extends HTMLElement {
-    private score = 0;
+    private score?: number;
     private lives: Life[] = [];
     private nextLifeId = 0;
     private lifeBall = '';
@@ -48,6 +48,12 @@ class GameHudElement extends HTMLElement {
         this.render();
     }
 
+    // Only a running game has a score; the last ball of a game over still blinks out.
+    clearScore(): void {
+        this.score = undefined;
+        this.render();
+    }
+
     private loseLife(life: Life): void {
         life.lost = true;
         window.setTimeout(() => {
@@ -59,7 +65,7 @@ class GameHudElement extends HTMLElement {
     private render(): void {
         // The keys keep each ball in its own element, so a ball still blinking is not cut short when the one before it goes.
         render(html`
-            <span class="score">SCORE <span class="score-counter">${this.score}</span></span>
+            ${this.score === undefined ? nothing : html`<span class="score">SCORE <span class="score-counter">${this.score}</span></span>`}
             <span class="lives">${repeat(this.lives, life => life.id, life => html`
                 <span class=${life.lost ? 'life life-lost' : 'life'} style=${life.lost ? LOST_LIFE_STYLE : ''}
                     .innerHTML=${this.lifeBall}></span>`)}</span>`, this);

@@ -189,9 +189,8 @@ describe('Platform', () => {
         const sprites = givenSprites();
         const board = givenABoardCanvas();
         const platform = givenAPlatform({ x: 100, y: 200, speed: 0 });
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
         const starfield = new Starfield(500);
-        const renderer = new Renderer(board, { ball, platforms: [], starfield }, sprites);
+        const renderer = new Renderer(board, starfield, sprites);
 
         platform.render(renderer);
 

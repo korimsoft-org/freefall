@@ -33,13 +33,42 @@ afterEach(() => {
 });
 
 describe('GameHud', () => {
-    it('shows a score of 0 and no balls before the first game', () => {
-        const { hud, score, balls } = givenAHud();
+    it('shows no score and no balls before the first game', () => {
+        const { hud, balls } = givenAHud();
 
         expect(hud).toBeInstanceOf(GameHud);
+        expect(hud.textContent).not.toContain('SCORE');
+        expect(balls()).toHaveLength(0);
+    });
+
+    it('shows the score once a game shows its stats', () => {
+        const { hud, score } = givenAHud();
+
+        hud.show({ lives: 3, score: 0 });
+
         expect(hud.textContent).toContain('SCORE');
         expect(score()).toBe('0');
-        expect(balls()).toHaveLength(0);
+    });
+
+    it('takes the score away when it is cleared, leaving the blinking last ball', () => {
+        const { hud, blinking } = givenAHud();
+        hud.show({ lives: 1, score: 120 });
+        hud.show({ lives: 0, score: 120 });
+
+        hud.clearScore();
+
+        expect(hud.textContent).not.toContain('SCORE');
+        expect(blinking()).toEqual([true]);
+    });
+
+    it('shows the score again for the next game', () => {
+        const { hud, score } = givenAHud();
+        hud.show({ lives: 0, score: 120 });
+        hud.clearScore();
+
+        hud.show({ lives: 3, score: 0 });
+
+        expect(score()).toBe('0');
     });
 
     it('shows the score in whole points', () => {

@@ -15,7 +15,9 @@ game-hud {
     pointer-events: none;
 }
 
+/* On the right also when no score is shown. */
 .lives {
+    margin-left: auto;
     display: flex;
     gap: 4px;
 }
