@@ -9,6 +9,11 @@ export const BOARD_SIZE: Size = { width: 300, height: 500 };
 
 export const BOARD_MARGIN = 16;
 
+// --board-frame in style.css must match.
+export const BOARD_FRAME = 10;
+
+const FRAMED_BOARD: Size = { width: BOARD_SIZE.width + 2 * BOARD_FRAME, height: BOARD_SIZE.height + 2 * BOARD_FRAME };
+
 export type Room = {
     screen: Size,
     // Device pixels per CSS pixel (window.devicePixelRatio).
@@ -42,17 +47,17 @@ export function boardFit(room: Room): BoardFit {
 
 function largestFit(room: Room): { scale: number, roomHeight: number } {
     const { screen, button } = room;
-    const fillingScreenHeight = (screen.height - 2 * BOARD_MARGIN) / BOARD_SIZE.height;
+    const fillingScreenHeight = (screen.height - 2 * BOARD_MARGIN) / FRAMED_BOARD.height;
     if (!button) {
-        const scale = Math.min((screen.width - 2 * BOARD_MARGIN) / BOARD_SIZE.width, fillingScreenHeight);
+        const scale = Math.min((screen.width - 2 * BOARD_MARGIN) / FRAMED_BOARD.width, fillingScreenHeight);
         return { scale, roomHeight: screen.height };
     }
     const scaleAboveButtons = Math.min(
-        (screen.width - 2 * BOARD_MARGIN) / BOARD_SIZE.width,
-        (button.top - 2 * BOARD_MARGIN) / BOARD_SIZE.height,
+        (screen.width - 2 * BOARD_MARGIN) / FRAMED_BOARD.width,
+        (button.top - 2 * BOARD_MARGIN) / FRAMED_BOARD.height,
     );
     const scaleBetweenButtons = Math.min(
-        (screen.width - 2 * (button.right + BOARD_MARGIN)) / BOARD_SIZE.width,
+        (screen.width - 2 * (button.right + BOARD_MARGIN)) / FRAMED_BOARD.width,
         fillingScreenHeight,
     );
     if (isHorizontalLayout(scaleAboveButtons, scaleBetweenButtons)) {

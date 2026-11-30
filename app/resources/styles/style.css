@@ -1,10 +1,11 @@
 @import '@fontsource/press-start-2p/400.css';
 @import './theme.css';
 
-/* BOARD_SIZE in board-fit.ts must match --board-width and --board-height. */
+/* BOARD_SIZE in board-fit.ts must match --board-width and --board-height, and BOARD_FRAME --board-frame. */
 :root {
     --board-width: 300px;
     --board-height: 500px;
+    --board-frame: 10px;
     --font-arcade: 'Press Start 2P', monospace;
     --menu-button-min-width: 120px;
     --menu-button-height: 44px;
@@ -59,11 +60,21 @@ div.board {
     height: var(--board-height);
     transform: scale(var(--board-scale, 1));
     transform-origin: top left;
+    box-shadow:
+        0 0 0 2px var(--color-board-frame-outline),
+        0 0 0 6px var(--color-board-frame-face),
+        -2px -2px 0 6px var(--color-board-frame-light),
+        2px 2px 0 6px var(--color-board-frame-dark),
+        0 0 0 var(--board-frame) var(--color-board-frame-outline);
 }
 
 #canvas {
     width: var(--board-width);
     height: var(--board-height);
     background-color: var(--color-board-shade);
+}
+
+#canvas:focus {
+    outline: none;
 }
 

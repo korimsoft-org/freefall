@@ -19,6 +19,10 @@
     --color-background-band-7: #00008b;
     /* Laid over the board's backdrop, so the board stands out from the page as a slightly darker area. */
     --color-board-shade: rgba(0, 0, 0, 0.1);
+    --color-board-frame-outline: var(--palette-ink);
+    --color-board-frame-face: var(--palette-deep);
+    --color-board-frame-light: var(--palette-mid);
+    --color-board-frame-dark: var(--palette-navy);
 
     --color-ball-highlight: var(--palette-ice);
     --color-ball-light: var(--palette-pale);
