@@ -1,0 +1,52 @@
+/* Only phones and tablets, where the main pointer is a finger, get the buttons. */
+game-controls {
+    display: none;
+}
+
+@media (pointer: coarse) {
+    game-controls {
+        display: flex;
+        justify-content: space-between;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0
+            max(var(--touch-controls-margin), env(safe-area-inset-right))
+            max(var(--touch-controls-margin), env(safe-area-inset-bottom))
+            max(var(--touch-controls-margin), env(safe-area-inset-left));
+        /* The strip between the buttons lies over the page and must not take its touches. */
+        pointer-events: none;
+    }
+}
+
+.touch-control {
+    pointer-events: auto;
+    width: var(--touch-button-size);
+    height: var(--touch-button-size);
+    border-radius: 50%;
+    border: 2px solid var(--color-button-border);
+    background: var(--color-button-fill);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    /* A held button must not zoom the page, select its arrow or open the iOS callout. */
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.touch-control svg {
+    width: var(--touch-arrow-size);
+    height: var(--touch-arrow-size);
+    fill: none;
+    stroke: var(--color-button-border);
+    stroke-width: 1;
+    stroke-linejoin: miter;
+}
+
+.touch-control:active {
+    background: var(--color-button-fill-active);
+}

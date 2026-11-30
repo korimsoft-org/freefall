@@ -1,9 +1,9 @@
-import { Ball } from '../ball/ball';
-import { PlatformGenerator } from '../platform/platform';
-import { BAND_COUNT, Theme } from '../theme/theme';
-import { createSprites, Sprites } from '../sprites/sprites';
-import { contextOf, paintRects } from '../canvas/canvas';
-import type { Rect } from '../pixel-art/pixel-art';
+import { Ball } from '../../ball/ball';
+import { PlatformGenerator } from '../../platform/platform';
+import { BAND_COUNT, Theme } from '../../theme/theme';
+import { createSprites, Sprites } from '../../sprites/sprites';
+import { contextOf, paintRects } from '../../canvas/canvas';
+import type { Rect } from '../../pixel-art/pixel-art';
 
 export type Size = {
     width: number,

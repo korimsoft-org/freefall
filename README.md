@@ -32,7 +32,7 @@ pnpm test
 pnpm typecheck
 ```
 
-The game and its tests are written in TypeScript; the tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The build bundles, with Vite, what `app/index.html` loads: `app/src/game.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
+The game and its tests are written in TypeScript; the tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The build bundles, with Vite, what `app/index.html` loads: `app/src/game.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `test/fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
 
 ## Releasing
 

@@ -1,3 +1,4 @@
+import './hud.css';
 import { defineOnce } from '../custom-element/custom-element';
 import { ballSvg } from '../pixel-art/pixel-art';
 import type { Theme } from '../theme/theme';

@@ -1,3 +1,4 @@
+import './controls.css';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const CONTROLS_STEER_EVENT = 'steer';

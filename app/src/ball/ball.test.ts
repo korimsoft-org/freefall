@@ -1,7 +1,7 @@
 import { Ball } from './ball';
 import { Renderer } from '../renderer/renderer';
 import { Starfield } from '../starfield/starfield';
-import { givenABall, givenABoardCanvas, givenAPlatform, givenSprites, Platform, pixelsOf, pixelsUnder } from '../fixtures/fixtures';
+import { givenABall, givenABoardCanvas, givenAPlatform, givenSprites, Platform, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
