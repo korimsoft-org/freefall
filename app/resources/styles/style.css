@@ -60,7 +60,6 @@ div.board {
     height: var(--board-height);
     transform: scale(var(--board-scale, 1));
     transform-origin: top left;
-    /* A bevelled frame outside the board, lit from the top left like the menu buttons, in art pixels of 2px. */
     box-shadow:
         0 0 0 2px var(--color-board-frame-outline),
         0 0 0 6px var(--color-board-frame-face),
@@ -75,7 +74,6 @@ div.board {
     background-color: var(--color-board-shade);
 }
 
-/* The game focuses the canvas when it starts; the board's frame already shows where it is. */
 #canvas:focus {
     outline: none;
 }

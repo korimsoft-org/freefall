@@ -9,7 +9,7 @@ export const BOARD_SIZE: Size = { width: 300, height: 500 };
 
 export const BOARD_MARGIN = 16;
 
-// The frame drawn around the board, outside it, in board units on each side; --board-frame in style.css must match.
+// --board-frame in style.css must match.
 export const BOARD_FRAME = 10;
 
 const FRAMED_BOARD: Size = { width: BOARD_SIZE.width + 2 * BOARD_FRAME, height: BOARD_SIZE.height + 2 * BOARD_FRAME };
