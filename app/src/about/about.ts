@@ -1,4 +1,5 @@
 import './about.css';
+import logoUrl from '../../resources/images/logo.svg';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const ABOUT_ZOOM_MS = 300;
@@ -24,26 +25,17 @@ class GameAboutElement extends HTMLElement {
         }
         this.rendered = true;
 
-        const logo = this.querySelector('.about-logo');
-        const header = document.createElement('header');
-        if (logo) {
-            header.append(logo);
-        }
-        const lines = document.createElement('div');
-        lines.className = 'about-lines';
-        const credit = document.createElement('p');
-        credit.className = 'about-credit';
-        credit.textContent = ABOUT_CREDIT;
-        lines.append(credit);
-        const back = document.createElement('button');
-        back.className = 'game-control back';
-        back.textContent = 'Back';
-        back.addEventListener('click', (event) => {
+        this.innerHTML = `
+            <header><img class="about-logo" src="${logoUrl}" alt="Freefall"></header>
+            <div class="about-lines">
+                <p class="about-credit">${ABOUT_CREDIT}</p>
+            </div>
+            <button class="game-control back">Back</button>`;
+        this.backButton = this.querySelector<HTMLButtonElement>('.back') ?? undefined;
+        this.backButton?.addEventListener('click', (event) => {
             event.preventDefault();
             this.close();
         });
-        this.backButton = back;
-        this.replaceChildren(header, lines, back);
     }
 
     open(origin: HTMLElement): void {

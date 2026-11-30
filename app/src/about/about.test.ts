@@ -17,7 +17,7 @@ function givenAnAbout(): AboutPage {
     document.body.innerHTML = `
         <div id="board">
             <button id="about-button">About</button>
-            <game-about id="about" hidden><img class="about-logo" src="./resources/images/logo.svg" alt="Freefall"></game-about>
+            <game-about id="about" hidden></game-about>
         </div>`;
     const about = document.getElementById('about') as GameAbout;
     const aboutButton = document.getElementById('about-button') as HTMLButtonElement;
