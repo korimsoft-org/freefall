@@ -1,4 +1,6 @@
 import './hud.css';
+import { html, render } from 'lit-html';
+import { repeat } from 'lit-html/directives/repeat.js';
 import { defineOnce } from '../custom-element/custom-element';
 import { ART_PIXEL, ballSvg } from '../pixel-art/pixel-art';
 import type { Theme } from '../theme/theme';
@@ -7,32 +9,26 @@ const BLINK_PERIOD_MS = 300;
 const BLINKS = 3;
 export const LIFE_BLINK_MS = BLINK_PERIOD_MS * BLINKS;
 
-const LIFE_CLASS = 'life';
-const LIFE_LOST_CLASS = 'life-lost';
+const LOST_LIFE_STYLE = `animation-duration: ${BLINK_PERIOD_MS}ms; animation-iteration-count: ${BLINKS}`;
 
 export type HudStats = {
     lives: number,
     score: number,
 };
 
+type Life = {
+    id: number,
+    lost: boolean,
+};
+
 class GameHudElement extends HTMLElement {
-    private rendered = false;
-    private scoreCounter?: HTMLElement;
-    private lives?: HTMLElement;
+    private score = 0;
+    private lives: Life[] = [];
+    private nextLifeId = 0;
     private lifeBall = '';
 
     connectedCallback(): void {
-        // Moving the HUD connects it again, which must not reset the score and the balls.
-        if (this.rendered) {
-            return;
-        }
-        this.rendered = true;
-
-        this.innerHTML = `
-            <span class="score">SCORE <span class="score-counter">0</span></span>
-            <span class="lives"></span>`;
-        this.scoreCounter = this.querySelector<HTMLElement>('.score-counter') ?? undefined;
-        this.lives = this.querySelector<HTMLElement>('.lives') ?? undefined;
+        this.render();
     }
 
     // The ball's markup is built once and shared by every life of every game.
@@ -41,39 +37,32 @@ class GameHudElement extends HTMLElement {
     }
 
     show(stats: HudStats): void {
-        if (!this.scoreCounter || !this.lives) {
-            return;
-        }
-        this.scoreCounter.textContent = String(Math.floor(stats.score));
-
-        const standing = this.standingLives(this.lives);
+        this.score = Math.floor(stats.score);
+        const standing = this.lives.filter(life => !life.lost);
         if (stats.lives > standing.length) {
-            this.showFullRow(this.lives, stats.lives);
+            this.lives = Array.from({ length: stats.lives }, () => ({ id: this.nextLifeId++, lost: false }));
         } else {
             // Blinking balls are always the leftmost ones, so the next loss takes the first ball still standing.
             standing.slice(0, standing.length - stats.lives).forEach(life => this.loseLife(life));
         }
+        this.render();
     }
 
-    private standingLives(lives: HTMLElement): HTMLElement[] {
-        return Array.from(lives.querySelectorAll<HTMLElement>(`.${LIFE_CLASS}:not(.${LIFE_LOST_CLASS})`));
+    private loseLife(life: Life): void {
+        life.lost = true;
+        window.setTimeout(() => {
+            this.lives = this.lives.filter(other => other !== life);
+            this.render();
+        }, LIFE_BLINK_MS);
     }
 
-    private showFullRow(lives: HTMLElement, count: number): void {
-        lives.replaceChildren();
-        for (let i = 0; i < count; i++) {
-            const life = document.createElement('span');
-            life.className = LIFE_CLASS;
-            life.innerHTML = this.lifeBall;
-            lives.append(life);
-        }
-    }
-
-    private loseLife(life: HTMLElement): void {
-        life.classList.add(LIFE_LOST_CLASS);
-        life.style.animationDuration = `${BLINK_PERIOD_MS}ms`;
-        life.style.animationIterationCount = String(BLINKS);
-        window.setTimeout(() => life.remove(), LIFE_BLINK_MS);
+    private render(): void {
+        // The keys keep each ball in its own element, so a ball still blinking is not cut short when the one before it goes.
+        render(html`
+            <span class="score">SCORE <span class="score-counter">${this.score}</span></span>
+            <span class="lives">${repeat(this.lives, life => life.id, life => html`
+                <span class=${life.lost ? 'life life-lost' : 'life'} style=${life.lost ? LOST_LIFE_STYLE : ''}
+                    .innerHTML=${this.lifeBall}></span>`)}</span>`, this);
     }
 }
 

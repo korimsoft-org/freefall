@@ -1,12 +1,10 @@
 import { Ball, Size } from './ball/ball';
 import { Renderer } from './renderer/renderer';
 import { Platform, PlatformGenerator } from './platform/platform';
-import { GameHud } from './hud/hud';
-import { GameMenu, MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
-import { GameAbout } from './about/about';
-import { CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls/controls';
+import { MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
+import { CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
 import { keepBoardFitted } from './board-fit/board-fit';
-import { GameWelcome } from './welcome/welcome';
+import { Page, renderPage } from './page/page';
 import { readTheme, Theme } from './theme/theme';
 import { Layout, readLayout } from './layout/layout';
 import { createSprites, Sprites } from './sprites/sprites';
@@ -21,43 +19,16 @@ const GENERATOR_LOOP_PERIOD = 200;
 
 const BALL_RADIUS = 10;
 
-type View = {
-    board: HTMLElement,
-    canvas: HTMLCanvasElement,
-    backdrop: HTMLCanvasElement,
+type View = Page & {
     theme: Theme,
     layout: Layout,
-    hud: GameHud,
-    menu: GameMenu,
-    about: GameAbout,
-    controls: GameControls,
-    welcome: GameWelcome,
 };
-
-function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
-    const element = document.getElementById(id);
-    if (!(element instanceof type)) {
-        throw new Error(`The page has no ${type.name} with id "${id}"`);
-    }
-    return element;
-}
 
 const initView = (): View => {
     // The colours of theme.css, read once.
     const theme = readTheme();
     const layout = readLayout();
-    const view = {
-        board: elementById('board', HTMLElement),
-        canvas: elementById('canvas', HTMLCanvasElement),
-        backdrop: elementById('backdrop', HTMLCanvasElement),
-        theme,
-        layout,
-        hud: elementById('hud', GameHud),
-        menu: elementById('menu', GameMenu),
-        about: elementById('about', GameAbout),
-        controls: elementById('controls', GameControls),
-        welcome: elementById('welcome', GameWelcome),
-    };
+    const view = { ...renderPage(document.body), theme, layout };
     // One canvas pixel per art pixel; CSS scales the canvas up to the board.
     view.canvas.width = layout.board.width / ART_PIXEL;
     view.canvas.height = layout.board.height / ART_PIXEL;

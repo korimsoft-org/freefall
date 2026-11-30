@@ -1,4 +1,7 @@
 import './welcome.css';
+import { html, render } from 'lit-html';
+import { styleMap, type StyleInfo } from 'lit-html/directives/style-map.js';
+import logoUrl from '../../resources/images/logo.svg';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const WELCOME_DONE_EVENT = 'done';
@@ -22,6 +25,11 @@ export function welcomeLogoScale(boardWidth: number, devicePixelRatio: number): 
 
 class GameWelcomeElement extends HTMLElement {
     private played = false;
+    private logoStyle: StyleInfo = {};
+
+    connectedCallback(): void {
+        this.render();
+    }
 
     play(boardWidth: number): void {
         // Moving the element connects it again; the welcome is shown only once.
@@ -30,12 +38,12 @@ class GameWelcomeElement extends HTMLElement {
         }
         this.played = true;
 
-        const logo = this.querySelector<HTMLElement>('.welcome-logo');
-        if (logo) {
-            const scale = welcomeLogoScale(boardWidth, window.devicePixelRatio);
-            logo.style.width = `${LOGO_PIXELS_WIDE * scale / window.devicePixelRatio}px`;
-            logo.style.animationDuration = `${ROLL_MS}ms`;
-        }
+        const scale = welcomeLogoScale(boardWidth, window.devicePixelRatio);
+        this.logoStyle = {
+            width: `${LOGO_PIXELS_WIDE * scale / window.devicePixelRatio}px`,
+            animationDuration: `${ROLL_MS}ms`,
+        };
+        this.render();
         this.style.animationDuration = `${FADE_MS}ms`;
         this.classList.add(ROLLING_CLASS);
 
@@ -44,6 +52,10 @@ class GameWelcomeElement extends HTMLElement {
             this.hidden = true;
             this.dispatchEvent(new CustomEvent(WELCOME_DONE_EVENT));
         }, WELCOME_TOTAL_MS);
+    }
+
+    private render(): void {
+        render(html`<img class="welcome-logo" src=${logoUrl} alt="Freefall" style=${styleMap(this.logoStyle)}>`, this);
     }
 }
 

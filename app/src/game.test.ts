@@ -1,6 +1,5 @@
 import { within } from '@testing-library/dom';
 import {
-    givenGameMarkup,
     givenRandomNumbers,
     givenTheme,
     pixelAt,
@@ -93,16 +92,18 @@ function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
 // game.js sets itself up on the page as soon as it is imported, so every test
 // imports a fresh copy into a fresh page.
 async function givenTheGamePage(page: { randomNumbers: number[] }): Promise<GamePage> {
-    givenRandomNumbers(...page.randomNumbers);
-    document.body.innerHTML = givenGameMarkup();
+    // lit-html remembers what it rendered into a container, so a cleared body would not be rendered again.
+    document.body = document.createElement('body');
     const theme = givenTheme();
     givenLayout();
     const createElement = jest.spyOn(document, 'createElement');
-    const canvas = elementById('canvas', HTMLCanvasElement);
     await jest.isolateModulesAsync(async () => {
         await import('./game');
     });
+    // Given only after the import, because lit-html draws a random number of its own when it loads.
+    givenRandomNumbers(...page.randomNumbers);
 
+    const canvas = elementById('canvas', HTMLCanvasElement);
     const menu = elementById('menu', HTMLElement);
     const hud = elementById('hud', HTMLElement);
     // The Game Over message is hidden at first, and getByRole skips hidden elements.

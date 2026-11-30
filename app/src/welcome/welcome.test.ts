@@ -8,9 +8,9 @@ type WelcomePage = {
 };
 
 function givenAWelcome(): WelcomePage {
-    document.body.innerHTML = `
-        <game-welcome id="welcome"><img class="welcome-logo" src="./resources/images/logo.svg" alt="Freefall"></game-welcome>`;
-    const welcome = document.getElementById('welcome') as GameWelcome;
+    document.body.innerHTML = '';
+    const welcome = document.createElement('game-welcome') as GameWelcome;
+    document.body.append(welcome);
     return {
         welcome,
         logo: welcome.querySelector('.welcome-logo') as HTMLElement,

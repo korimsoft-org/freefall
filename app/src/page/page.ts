@@ -1,0 +1,64 @@
+import { html, render } from 'lit-html';
+import { createRef, ref, type Ref } from 'lit-html/directives/ref.js';
+import { GameHud } from '../hud/hud';
+import { GameMenu } from '../menu/menu';
+import { GameAbout } from '../about/about';
+import { GameControls } from '../controls/controls';
+import { GameWelcome } from '../welcome/welcome';
+
+export type Page = {
+    backdrop: HTMLCanvasElement,
+    board: HTMLElement,
+    canvas: HTMLCanvasElement,
+    hud: GameHud,
+    menu: GameMenu,
+    about: GameAbout,
+    controls: GameControls,
+    welcome: GameWelcome,
+};
+
+type PageRefs = { [Part in keyof Page]: Ref<Page[Part]> };
+
+export function renderPage(container: HTMLElement): Page {
+    const refs: PageRefs = {
+        backdrop: createRef(),
+        board: createRef(),
+        canvas: createRef(),
+        hud: createRef(),
+        menu: createRef(),
+        about: createRef(),
+        controls: createRef(),
+        welcome: createRef(),
+    };
+    render(html`
+        <canvas id="backdrop" ${ref(refs.backdrop)}></canvas>
+        <div class="center">
+            <div class="game">
+                <div class="board" id="board" ${ref(refs.board)}>
+                    <canvas id="canvas" tabindex="0" ${ref(refs.canvas)}></canvas>
+                    <game-hud id="hud" ${ref(refs.hud)}></game-hud>
+                    <game-menu id="menu" ${ref(refs.menu)}></game-menu>
+                    <game-about id="about" hidden ${ref(refs.about)}></game-about>
+                </div>
+            </div>
+        </div>
+        <game-controls id="controls" ${ref(refs.controls)}></game-controls>
+        <game-welcome id="welcome" ${ref(refs.welcome)}></game-welcome>`, container);
+    return {
+        backdrop: rendered(refs.backdrop, HTMLCanvasElement),
+        board: rendered(refs.board, HTMLElement),
+        canvas: rendered(refs.canvas, HTMLCanvasElement),
+        hud: rendered(refs.hud, GameHud),
+        menu: rendered(refs.menu, GameMenu),
+        about: rendered(refs.about, GameAbout),
+        controls: rendered(refs.controls, GameControls),
+        welcome: rendered(refs.welcome, GameWelcome),
+    };
+}
+
+function rendered<T extends HTMLElement>(part: Ref<T>, type: new () => T): T {
+    if (!(part.value instanceof type)) {
+        throw new Error(`The page has no ${type.name} where it should be`);
+    }
+    return part.value;
+}

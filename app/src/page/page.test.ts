@@ -1,0 +1,50 @@
+import { renderPage } from './page';
+import { GameHud } from '../hud/hud';
+import { GameMenu } from '../menu/menu';
+import { GameAbout } from '../about/about';
+import { GameControls } from '../controls/controls';
+import { GameWelcome } from '../welcome/welcome';
+
+function givenAnEmptyContainer(): HTMLElement {
+    const container = document.createElement('div');
+    document.body.replaceChildren(container);
+    return container;
+}
+
+describe('renderPage', () => {
+    it('renders the board with the canvas, HUD, menu and a hidden about screen, and the controls and welcome beside it', () => {
+        const container = givenAnEmptyContainer();
+
+        const page = renderPage(container);
+
+        expect(page.backdrop).toBeInstanceOf(HTMLCanvasElement);
+        expect(page.canvas).toBeInstanceOf(HTMLCanvasElement);
+        expect(page.hud).toBeInstanceOf(GameHud);
+        expect(page.menu).toBeInstanceOf(GameMenu);
+        expect(page.about).toBeInstanceOf(GameAbout);
+        expect(page.controls).toBeInstanceOf(GameControls);
+        expect(page.welcome).toBeInstanceOf(GameWelcome);
+        expect(Array.from(page.board.children)).toEqual([page.canvas, page.hud, page.menu, page.about]);
+        expect(page.about.hidden).toBe(true);
+        expect(container.contains(page.board)).toBe(true);
+    });
+
+    it('lets the canvas take the keyboard focus', () => {
+        const page = renderPage(givenAnEmptyContainer());
+
+        page.canvas.focus();
+
+        expect(document.activeElement).toBe(page.canvas);
+    });
+
+    it('keeps the same elements when rendered again into the same container', () => {
+        const container = givenAnEmptyContainer();
+        const first = renderPage(container);
+
+        const second = renderPage(container);
+
+        expect(second.menu).toBe(first.menu);
+        expect(second.canvas).toBe(first.canvas);
+        expect(container.querySelectorAll('game-menu')).toHaveLength(1);
+    });
+});

@@ -1,39 +1,15 @@
 import './menu.css';
+import { html, render } from 'lit-html';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const MENU_START_EVENT = 'start';
 export const MENU_ABOUT_EVENT = 'about';
 
 class GameMenuElement extends HTMLElement {
-    private rendered = false;
-    private gameOver?: HTMLElement;
-    private finalScore?: HTMLElement;
+    private finalScore?: number;
 
     connectedCallback(): void {
-        // Moving the menu connects it again, which must not build a second set of buttons.
-        if (this.rendered) {
-            return;
-        }
-        this.rendered = true;
-
-        this.innerHTML = `
-            <div class="game-over" hidden>
-                <div class="game-over-title">Game Over</div>
-                <div>Score: <span class="final-score">0</span></div>
-            </div>
-            <button class="game-control start">Start</button>
-            <button class="game-control about">About</button>`;
-        this.gameOver = this.querySelector<HTMLElement>('.game-over') ?? undefined;
-        this.finalScore = this.querySelector<HTMLElement>('.final-score') ?? undefined;
-        this.querySelector<HTMLButtonElement>('.start')?.addEventListener('click', (event) => {
-            event.preventDefault();
-            this.dispatchEvent(new CustomEvent(MENU_START_EVENT));
-        });
-        const aboutButton = this.querySelector<HTMLButtonElement>('.about');
-        aboutButton?.addEventListener('click', (event) => {
-            event.preventDefault();
-            this.dispatchEvent(new CustomEvent<HTMLElement>(MENU_ABOUT_EVENT, { detail: aboutButton }));
-        });
+        this.render();
     }
 
     hide(): void {
@@ -41,14 +17,30 @@ class GameMenuElement extends HTMLElement {
     }
 
     showGameOver(score: number): void {
-        if (this.finalScore) {
-            this.finalScore.textContent = String(Math.floor(score));
-        }
-        if (this.gameOver) {
-            this.gameOver.hidden = false;
-        }
+        this.finalScore = Math.floor(score);
+        this.render();
         this.hidden = false;
     }
+
+    private render(): void {
+        render(html`
+            <div class="game-over" ?hidden=${this.finalScore === undefined}>
+                <div class="game-over-title">Game Over</div>
+                <div>Score: <span class="final-score">${this.finalScore ?? 0}</span></div>
+            </div>
+            <button class="game-control start" @click=${this.onStart}>Start</button>
+            <button class="game-control about" @click=${this.onAbout}>About</button>`, this);
+    }
+
+    private readonly onStart = (event: Event) => {
+        event.preventDefault();
+        this.dispatchEvent(new CustomEvent(MENU_START_EVENT));
+    };
+
+    private readonly onAbout = (event: Event) => {
+        event.preventDefault();
+        this.dispatchEvent(new CustomEvent(MENU_ABOUT_EVENT, { detail: event.currentTarget }));
+    };
 }
 
 export const GameMenu = defineOnce('game-menu', GameMenuElement);
