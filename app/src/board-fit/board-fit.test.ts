@@ -98,7 +98,7 @@ describe('boardFit', () => {
         for (const room of [DESKTOP, { ...DESKTOP, pixelRatio: 1.5 }, UPRIGHT_PHONE, SIDEWAYS_PHONE]) {
             const covered = devicePixelsPerArtPixel(boardFit(room, GAME_LAYOUT).scale, room.pixelRatio);
 
-            expect(covered).toBeCloseTo(Math.round(covered));
+            expect(covered).toBe(Math.round(covered));
         }
     });
 
