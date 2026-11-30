@@ -8,6 +8,10 @@ import type { Theme } from '../theme/theme';
 const BLINK_PERIOD_MS = 300;
 const BLINKS = 3;
 export const LIFE_BLINK_MS = BLINK_PERIOD_MS * BLINKS;
+export const HUD_ROLL_MS = 300;
+
+const ROLLING_IN_CLASS = 'rolling-in';
+const ROLLING_OUT_CLASS = 'rolling-out';
 
 const LOST_LIFE_STYLE = `animation-duration: ${BLINK_PERIOD_MS}ms; animation-iteration-count: ${BLINKS}`;
 
@@ -26,8 +30,10 @@ class GameHudElement extends HTMLElement {
     private lives: Life[] = [];
     private nextLifeId = 0;
     private lifeBall = '';
+    private rollOutEnd?: number;
 
     connectedCallback(): void {
+        this.style.animationDuration = `${HUD_ROLL_MS}ms`;
         this.render();
     }
 
@@ -48,10 +54,23 @@ class GameHudElement extends HTMLElement {
         this.render();
     }
 
-    // Only a running game has a score; the last ball of a game over still blinks out.
-    clearScore(): void {
-        this.score = undefined;
-        this.render();
+    rollIn(): void {
+        // A game started while the last one's HUD still rolls out keeps its HUD.
+        window.clearTimeout(this.rollOutEnd);
+        this.hidden = false;
+        this.classList.remove(ROLLING_OUT_CLASS);
+        this.classList.add(ROLLING_IN_CLASS);
+    }
+
+    // The score stays until the HUD is out of sight, so it does not vanish while rolling out.
+    rollOut(): void {
+        this.classList.replace(ROLLING_IN_CLASS, ROLLING_OUT_CLASS);
+        this.rollOutEnd = window.setTimeout(() => {
+            this.hidden = true;
+            this.classList.remove(ROLLING_OUT_CLASS);
+            this.score = undefined;
+            this.render();
+        }, HUD_ROLL_MS);
     }
 
     private loseLife(life: Life): void {

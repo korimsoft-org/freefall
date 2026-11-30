@@ -12,7 +12,7 @@ function givenAnEmptyContainer(): HTMLElement {
 }
 
 describe('renderPage', () => {
-    it('renders the board with the canvas, HUD, menu and a hidden about screen, and the controls and welcome beside it', () => {
+    it('renders the board with the canvas, a hidden HUD, the menu and a hidden about screen, and the controls and welcome beside it', () => {
         const container = givenAnEmptyContainer();
 
         const page = renderPage(container);
@@ -25,6 +25,7 @@ describe('renderPage', () => {
         expect(page.controls).toBeInstanceOf(GameControls);
         expect(page.welcome).toBeInstanceOf(GameWelcome);
         expect(Array.from(page.board.children)).toEqual([page.canvas, page.hud, page.menu, page.about]);
+        expect(page.hud.hidden).toBe(true);
         expect(page.about.hidden).toBe(true);
         expect(container.contains(page.board)).toBe(true);
     });

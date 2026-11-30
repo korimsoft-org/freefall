@@ -1,4 +1,4 @@
-import { GameHud, LIFE_BLINK_MS } from './hud';
+import { GameHud, HUD_ROLL_MS, LIFE_BLINK_MS } from './hud';
 import { givenTheme } from '../test/fixtures/fixtures';
 import { GAME_LAYOUT } from '../test/fixtures/layout';
 import { ballSvg } from '../pixel-art/pixel-art';
@@ -50,22 +50,59 @@ describe('GameHud', () => {
         expect(score()).toBe('0');
     });
 
-    it('takes the score away when it is cleared, leaving the blinking last ball', () => {
-        const { hud, blinking } = givenAHud();
+    it('rolls in from the top, taking 300 ms', () => {
+        const { hud } = givenAHud();
+        hud.hidden = true;
+
+        hud.rollIn();
+
+        expect(hud.hidden).toBe(false);
+        expect(hud.classList.contains('rolling-in')).toBe(true);
+        expect(hud.style.animationDuration).toBe('300ms');
+    });
+
+    it('rolls out, keeping the score and the blinking last ball until it is out of sight', () => {
+        const { hud, score, blinking } = givenAHud();
+        hud.rollIn();
         hud.show({ lives: 1, score: 120 });
         hud.show({ lives: 0, score: 120 });
 
-        hud.clearScore();
+        hud.rollOut();
 
-        expect(hud.textContent).not.toContain('SCORE');
+        expect(hud.classList.contains('rolling-out')).toBe(true);
+        expect(score()).toBe('120');
         expect(blinking()).toEqual([true]);
+        jest.advanceTimersByTime(HUD_ROLL_MS - 1);
+        expect(hud.hidden).toBe(false);
+
+        jest.advanceTimersByTime(1);
+        expect(hud.hidden).toBe(true);
+        expect(hud.textContent).not.toContain('SCORE');
+        expect(hud.classList.contains('rolling-out')).toBe(false);
+    });
+
+    it('stays in when it rolls in again before it is out', () => {
+        const { hud } = givenAHud();
+        hud.rollIn();
+        hud.show({ lives: 0, score: 120 });
+        hud.rollOut();
+
+        hud.rollIn();
+        hud.show({ lives: 3, score: 0 });
+        jest.advanceTimersByTime(HUD_ROLL_MS);
+
+        expect(hud.hidden).toBe(false);
+        expect(hud.classList.contains('rolling-in')).toBe(true);
+        expect(hud.textContent).toContain('SCORE');
     });
 
     it('shows the score again for the next game', () => {
         const { hud, score } = givenAHud();
         hud.show({ lives: 0, score: 120 });
-        hud.clearScore();
+        hud.rollOut();
+        jest.advanceTimersByTime(HUD_ROLL_MS);
 
+        hud.rollIn();
         hud.show({ lives: 3, score: 0 });
 
         expect(score()).toBe('0');

@@ -7,7 +7,7 @@ import {
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './pixel-art/pixel-art';
 import type { Theme } from './theme/theme';
-import { LIFE_BLINK_MS } from './hud/hud';
+import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ABOUT_ZOOM_MS } from './about/about';
 
@@ -218,6 +218,7 @@ describe('game page before the start', () => {
         // no pixel of the ball's highlight anywhere on the board
         expect(drawnBall().x).toBeNaN();
         expect(drawnPlatforms()).toEqual([]);
+        expect(elementById('hud', HTMLElement).hidden).toBe(true);
         expect(score()).toBe('');
     });
 });
@@ -243,12 +244,15 @@ describe('the about screen', () => {
 });
 
 describe('starting a game', () => {
-    it('hides the menu, focuses the canvas and shows 3 lives and a score of 0', async () => {
+    it('hides the menu, focuses the canvas and rolls in the HUD with 3 lives and a score of 0', async () => {
         const { startButton, menu, canvas, lives, score } = await givenTheGamePage({ randomNumbers: NO_PLATFORMS });
+        const hud = elementById('hud', HTMLElement);
 
         startButton.click();
 
         expect(menu.hidden).toBe(true);
+        expect(hud.hidden).toBe(false);
+        expect(hud.classList.contains('rolling-in')).toBe(true);
         expect(document.activeElement).toBe(canvas);
         expect(lives()).toBe('3');
         expect(score()).toBe('0');
@@ -483,7 +487,20 @@ describe('game over', () => {
         expect(finalScore()).toBe(scoreBeforeGameOver);
     });
 
-    it('clears the ball, the platforms and the score, and keeps the stars scrolling', async () => {
+    it('rolls the HUD out and then hides it without a score', async () => {
+        const { menu, score } = await givenAGameAfterThreeFalls();
+        const hud = elementById('hud', HTMLElement);
+
+        expect(menu.hidden).toBe(false);
+        expect(hud.classList.contains('rolling-out')).toBe(true);
+
+        jest.advanceTimersByTime(HUD_ROLL_MS);
+
+        expect(hud.hidden).toBe(true);
+        expect(score()).toBe('');
+    });
+
+    it('clears the ball and the platforms, and keeps the stars scrolling', async () => {
         const platformsEveryTick = Array.from({ length: 200 }, () => [0, 0.5]).flat();
         const { startButton, menu, score, drawnBall, drawnPlatforms, drawnStars } = await givenTheGamePage({
             randomNumbers: platformsEveryTick,

@@ -90,6 +90,7 @@ class Application {
 
         game.gameStatsChanged = (gs) => this.updateGameStats(gs);
         game.gameStarted(() => this.gameOver(game.gameStats));
+        this.view.hud.rollIn();
 
         this.game = game;
         this.renderer.show(game);
@@ -101,7 +102,7 @@ class Application {
         clearInterval(this.gameLoop);
         clearInterval(this.platformGeneratorLoop);
         this.renderer.clear();
-        this.view.hud.clearScore();
+        this.view.hud.rollOut();
         this.view.menu.showGameOver(gameStats.score);
     }
 
