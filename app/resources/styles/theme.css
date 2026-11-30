@@ -42,5 +42,10 @@
     --color-button-border: var(--palette-white);
     --color-button-fill: rgba(255, 255, 255, 0.15);
     --color-button-fill-active: rgba(255, 255, 255, 0.35);
+    --color-menu-button-face: var(--palette-blue);
+    --color-menu-button-face-pressed: var(--palette-navy);
+    --color-menu-button-light: var(--palette-sky);
+    --color-menu-button-dark: var(--palette-navy);
+    --color-menu-button-outline: var(--palette-ink);
     --color-welcome-background: #000000;
 }

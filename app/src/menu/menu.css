@@ -22,9 +22,27 @@ div.game-over-title {
 }
 
 .game-control {
-    background: transparent;
-    border: 1px solid var(--color-button-border);
+    min-width: var(--menu-button-min-width);
+    height: var(--menu-button-height);
+    padding: 0 16px;
+    border: 2px solid;
+    border-radius: 0;
+    border-color: var(--color-menu-button-light) var(--color-menu-button-dark) var(--color-menu-button-dark) var(--color-menu-button-light);
+    box-shadow: 0 0 0 2px var(--color-menu-button-outline);
+    background: var(--color-menu-button-face);
     color: var(--color-text);
-    width: var(--menu-button-width);
     font: inherit;
+    text-shadow: 2px 2px 0 var(--color-text-shadow);
+}
+
+/* Pressed, the bevel turns inside out and the label sinks by one art pixel. */
+.game-control:active {
+    border-color: var(--color-menu-button-dark) var(--color-menu-button-light) var(--color-menu-button-light) var(--color-menu-button-dark);
+    background: var(--color-menu-button-face-pressed);
+    padding-top: 4px;
+}
+
+.game-control:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 4px;
 }
