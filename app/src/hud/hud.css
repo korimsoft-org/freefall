@@ -8,7 +8,7 @@ game-hud {
     align-items: center;
     padding: 6px 8px;
     color: var(--color-text);
-    font-family: 'Press Start 2P', monospace;
+    font-family: var(--font-arcade);
     font-size: 10px;
     text-shadow: 1px 1px 0 var(--color-text-shadow);
     /* The HUD lies over the board but must never take a click or a touch from it. */

@@ -5,7 +5,9 @@
 :root {
     --board-width: 300px;
     --board-height: 500px;
-    --menu-button-width: 150px;
+    --font-arcade: 'Press Start 2P', monospace;
+    --menu-button-min-width: 120px;
+    --menu-button-height: 44px;
     --touch-button-size: 88px;
     --touch-arrow-size: 44px;
     --touch-controls-margin: 16px;
