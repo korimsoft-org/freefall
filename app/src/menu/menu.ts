@@ -1,3 +1,4 @@
+import './menu.css';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const MENU_START_EVENT = 'start';

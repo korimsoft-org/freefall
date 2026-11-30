@@ -1,3 +1,4 @@
+import './welcome.css';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const WELCOME_DONE_EVENT = 'done';

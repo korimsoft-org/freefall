@@ -1,0 +1,40 @@
+game-hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 8px;
+    color: var(--color-text);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 10px;
+    text-shadow: 1px 1px 0 var(--color-text-shadow);
+    /* The HUD lies over the board but must never take a click or a touch from it. */
+    pointer-events: none;
+}
+
+.lives {
+    display: flex;
+    gap: 4px;
+}
+
+/* hud.ts fills each life with the ball's pixels as an SVG, 6 art pixels across. */
+.life svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+}
+
+/* hud.ts sets how long and how often the lost ball blinks. */
+.life.life-lost {
+    animation-name: life-blink;
+    animation-timing-function: steps(1);
+}
+
+@keyframes life-blink {
+    50% {
+        opacity: 0;
+    }
+}

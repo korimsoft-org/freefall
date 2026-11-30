@@ -17,6 +17,7 @@ Colours live only in `app/resources/styles/theme.css`, as CSS variables of the o
 - Jest runs on the jsdom installed in the project through `jest-environment.js` (built on `@jest/environment-jsdom-abstract`), not on `jest-environment-jsdom`, which still pins jsdom 26 and with it the deprecated `whatwg-encoding`. Update jsdom with `pnpm add -D jsdom@latest`.
 - The tests draw on real canvases: jsdom uses `@napi-rs/canvas`, its optional peer, which comes as a ready-made binary in a platform package with no install script. Tests check the colours of the drawn pixels (`pixelAt`, `pixelsOf` in `app/src/fixtures/fixtures.ts`), not the calls that drew them.
 - Each component has its own folder in `app/src`, holding its code and its test (e.g. `app/src/ball/ball.ts` and `app/src/ball/ball.test.ts`). Shared test helpers are in `app/src/fixtures/fixtures.ts`. The entry point `app/src/game.ts` and its test stay at the top of `app/src`. The build leaves the tests and fixtures out of `dist/`.
+- A component's styles are in its own folder (e.g. `app/src/hud/hud.css`), imported by its code (`import './hud.css';`), so Vite bundles them. Page-wide rules and the size variables stay in `app/resources/styles/style.css`, colours only in `theme.css`. Jest maps CSS imports to `jest-style-stub.cjs`, and `app/src/styles.d.ts` lets `tsc` accept them.
 - TypeScript stays on 6.x: ts-jest does not support TypeScript 7 yet.
 
 ## Releases
