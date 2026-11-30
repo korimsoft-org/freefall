@@ -1,5 +1,5 @@
 import { readTheme } from './theme';
-import { givenTheme } from '../test/fixtures';
+import { givenTheme } from '../test/fixtures/fixtures';
 
 afterEach(() => {
     document.documentElement.removeAttribute('style');

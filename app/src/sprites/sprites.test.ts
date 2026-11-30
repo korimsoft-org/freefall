@@ -1,5 +1,5 @@
 import { createSprites } from './sprites';
-import { givenTheme, paintedOver, pixelAt, pixelsOf } from '../test/fixtures';
+import { givenTheme, paintedOver, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
 import { ballPixels } from '../pixel-art/pixel-art';
 
 afterEach(() => {

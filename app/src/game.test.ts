@@ -7,7 +7,7 @@ import {
     pixelAt,
     pixelsOf,
     Size,
-} from './test/fixtures';
+} from './test/fixtures/fixtures';
 import { ballPixels } from './pixel-art/pixel-art';
 import { contextOf, paintRects } from './canvas/canvas';
 import type { Theme } from './theme/theme';

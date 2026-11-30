@@ -11,7 +11,7 @@ import {
     pixelsOf,
     pixelsUnder,
     Size,
-} from '../test/fixtures';
+} from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 

@@ -1,5 +1,5 @@
 import { BOARD_SIZE, boardFit, fitBoard, keepBoardFitted } from './board-fit';
-import { givenTheme, pixelAt } from '../test/fixtures';
+import { givenTheme, pixelAt } from '../test/fixtures/fixtures';
 import type { Theme } from '../theme/theme';
 
 const PHONE_WIDTH = 390;
