@@ -20,6 +20,14 @@ const SIDEWAYS_PHONE = {
     button: { right: BUTTON_RIGHT, top: PHONE_WIDTH - BUTTON_MARGIN - BUTTON_SIZE },
 };
 
+const SHORT_PHONE_HEIGHT = 640;
+
+const SHORT_PHONE = {
+    ...UPRIGHT_PHONE,
+    screen: { width: PHONE_WIDTH, height: SHORT_PHONE_HEIGHT },
+    button: { right: BUTTON_RIGHT, top: SHORT_PHONE_HEIGHT - BUTTON_MARGIN - BUTTON_SIZE },
+};
+
 const DESKTOP = { screen: { width: 1000, height: 700 }, pixelRatio: 1 };
 
 function devicePixelsPerArtPixel(scale: number, pixelRatio: number): number {
@@ -117,12 +125,10 @@ describe('boardFit', () => {
     });
 
     it('keeps the board at least 16 px from the top and above the buttons when the phone is too short to fill its width', () => {
-        const shortPhone = { ...UPRIGHT_PHONE, screen: { width: PHONE_WIDTH, height: 640 }, button: { right: BUTTON_RIGHT, top: 536 } };
-
-        const { scale, top } = boardFit(shortPhone);
+        const { scale, top } = boardFit(SHORT_PHONE);
 
         expect(top).toBeGreaterThanOrEqual(BUTTON_MARGIN);
-        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(536 - BUTTON_MARGIN);
+        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(SHORT_PHONE.button.top - BUTTON_MARGIN);
     });
 
     it('fits the board between the buttons, at least 16 px from the top and the bottom, on a phone turned sideways', () => {
