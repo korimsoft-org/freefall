@@ -22,6 +22,6 @@ describe('readTheme', () => {
     it('reads the 8 bands from the bottom of the screen to the top', () => {
         givenTheme();
 
-        expect(readTheme().bands).toEqual(['#000000', '#000001', '#000002', '#000003', '#000004', '#000005', '#000006', '#000007']);
+        expect(readTheme().backgroundBands).toEqual(['#000000', '#000001', '#000002', '#000003', '#000004', '#000005', '#000006', '#000007']);
     });
 });

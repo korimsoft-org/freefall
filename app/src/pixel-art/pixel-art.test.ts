@@ -50,16 +50,16 @@ describe('ditheredBands', () => {
                 expect(pixelAt(rects, x, y)).toBeDefined();
             }
         }
-        expect(pixelAt(rects, 10, 0)).toBe(theme.bands[7]);
-        expect(pixelAt(rects, 10, 249)).toBe(theme.bands[0]);
+        expect(pixelAt(rects, 10, 0)).toBe(theme.backgroundBands[7]);
+        expect(pixelAt(rects, 10, 249)).toBe(theme.backgroundBands[0]);
     });
 
     it('blends two bands where they meet in rows that alternate their colours like a checkerboard', () => {
         const theme = givenTheme();
         const rects = ditheredBands(150, 250, theme);
         // 250 / 8 = 31.25 rows a band, so the top two bands meet at row 31, with 5 seam rows on each side
-        const upper = theme.bands[7];
-        const lower = theme.bands[6];
+        const upper = theme.backgroundBands[7];
+        const lower = theme.backgroundBands[6];
 
         const row = (y: number) => [0, 1, 2, 3].map(x => pixelAt(rects, x, y));
         expect(row(25)).toEqual([upper, upper, upper, upper]);

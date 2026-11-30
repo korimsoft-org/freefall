@@ -30,7 +30,7 @@ export function givenAPlatform(platform: { x: number, y: number, speed: number }
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.
 export function givenTheme(): Theme {
     const theme: Theme = {
-        bands: Array.from({ length: BAND_COUNT }, (_, i) => `#00000${i}`),
+        backgroundBands: Array.from({ length: BAND_COUNT }, (_, i) => `#00000${i}`),
         boardShade: 'rgba(0, 0, 0, 0.1)',
         ball: { highlight: '#ba1101', light: '#ba1102', mid: '#ba1103', shadow: '#ba1104', rimLit: '#ba1105', rimDark: '#ba1106' },
         platform: { face: '#91a701', top: '#91a702', shadow: '#91a703', glint: '#91a704' },
@@ -53,7 +53,7 @@ export function givenTheme(): Theme {
         'star-bright': theme.star.bright,
         'star-glow': theme.star.glow,
     };
-    theme.bands.forEach((band, i) => { variables[`band-${i}`] = band; });
+    theme.backgroundBands.forEach((band, i) => { variables[`background-band-${i}`] = band; });
     for (const [name, value] of Object.entries(variables)) {
         document.documentElement.style.setProperty(`--color-${name}`, value);
     }

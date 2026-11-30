@@ -45,7 +45,7 @@ const BAND_ROWS_PER_SEAM_ROW = 6;
 // The bands from the darkest at the bottom to the lightest at the top. Where two bands meet,
 // each reaches into the other in a checkerboard, which blends them without a new colour.
 export function ditheredBands(width: number, height: number, theme: Theme): Rect[] {
-    const bands = theme.bands;
+    const bands = theme.backgroundBands;
     const count = bands.length;
     const bandHeight = height / count;
     const seamRows = Math.max(1, Math.round(bandHeight / BAND_ROWS_PER_SEAM_ROW));

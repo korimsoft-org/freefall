@@ -1,16 +1,4 @@
-/*
- * The one place where the game's colours are defined: the page's stylesheet and the canvas
- * (through readTheme() in app/src/theme/theme.ts) use only the role variables below.
- *
- * There is one theme, the default. Switching themes is not built. A later theme would be one more
- * block after this one that overrides the role variables (and, if it needs to, the palette), such as
- *     :root[data-theme="sunset"] { --color-band-0: …; … }
- *
- * The canvas reads these colours once, when the page loads. Values it reads must be plain colours
- * (a hex, rgb() or a var() of one), not color-mix(), which a canvas does not take as a colour.
- */
 :root {
-    /* Palette: the colours of the logo. */
     --palette-ink: #05051c;
     --palette-navy: #0c0c40;
     --palette-blue: #2050c8;
@@ -20,21 +8,17 @@
     --palette-ice: #e8f8ff;
     --palette-white: #ffffff;
 
-    /* Roles: what each colour is used for. */
-
-    /* The background's bands, from the logo's darkest ink at the bottom to dark blue at the top. */
-    --color-band-0: var(--palette-ink);
-    --color-band-1: #04042c;
-    --color-band-2: #04043c;
-    --color-band-3: #03034c;
-    --color-band-4: #02025b;
-    --color-band-5: #01016b;
-    --color-band-6: #01017b;
-    --color-band-7: #00008b;
+    --color-background-band-0: var(--palette-ink);
+    --color-background-band-1: #04042c;
+    --color-background-band-2: #04043c;
+    --color-background-band-3: #03034c;
+    --color-background-band-4: #02025b;
+    --color-background-band-5: #01016b;
+    --color-background-band-6: #01017b;
+    --color-background-band-7: #00008b;
     /* Laid over the board's backdrop, so the board stands out from the page as a slightly darker area. */
     --color-board-shade: rgba(0, 0, 0, 0.1);
 
-    /* The ball, lit from the upper left: from the brightest spot to its far side, and its rim. */
     --color-ball-highlight: var(--palette-ice);
     --color-ball-light: var(--palette-pale);
     --color-ball-mid: var(--palette-sky);
@@ -42,13 +26,11 @@
     --color-ball-rim-lit: var(--palette-mid);
     --color-ball-rim-dark: var(--palette-blue);
 
-    /* The platform block: its face, its lit top and left edge, its dark bottom and right edge, and a glint. */
     --color-platform-face: var(--palette-mid);
     --color-platform-top: var(--palette-pale);
     --color-platform-shadow: var(--palette-blue);
     --color-platform-glint: var(--palette-white);
 
-    /* Stars: the far layer, the near layer, the brightest near stars and the glow around them. */
     --color-star-far: var(--palette-blue);
     --color-star-near: var(--palette-sky);
     --color-star-bright: var(--palette-white);

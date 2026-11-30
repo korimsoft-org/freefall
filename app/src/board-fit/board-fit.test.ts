@@ -2,18 +2,22 @@ import { BOARD_SIZE, boardFit, fitBoard, keepBoardFitted } from './board-fit';
 import { givenTheme, pixelAt } from '../fixtures/fixtures';
 import type { Theme } from '../theme/theme';
 
-// A 390 × 844 phone held upright, with 3 device pixels to a CSS pixel: the 88 px left button sits 16 px from the bottom left corner.
+const PHONE_WIDTH = 390;
+const PHONE_HEIGHT = 844;
+const BUTTON_SIZE = 88;
+const BUTTON_MARGIN = 16;
+const BUTTON_RIGHT = BUTTON_MARGIN + BUTTON_SIZE;
+
 const UPRIGHT_PHONE = {
-    screen: { width: 390, height: 844 },
+    screen: { width: PHONE_WIDTH, height: PHONE_HEIGHT },
     pixelRatio: 3,
-    button: { right: 104, top: 740 },
+    button: { right: BUTTON_RIGHT, top: PHONE_HEIGHT - BUTTON_MARGIN - BUTTON_SIZE },
 };
 
-// The same phone turned sideways.
 const SIDEWAYS_PHONE = {
-    screen: { width: 844, height: 390 },
+    screen: { width: PHONE_HEIGHT, height: PHONE_WIDTH },
     pixelRatio: 3,
-    button: { right: 104, top: 286 },
+    button: { right: BUTTON_RIGHT, top: PHONE_WIDTH - BUTTON_MARGIN - BUTTON_SIZE },
 };
 
 const DESKTOP = { screen: { width: 1000, height: 700 }, pixelRatio: 1 };
@@ -46,7 +50,7 @@ function givenAPage(page: { screen: { width: number, height: number }, pixelRati
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: page.pixelRatio });
     // jsdom lays nothing out, so every element measures 0 × 0, as hidden controls do in a browser.
     if (page.button) {
-        jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(page.button.right - 88, page.button.top, 88, 88));
+        jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(page.button.right - BUTTON_SIZE, page.button.top, BUTTON_SIZE, BUTTON_SIZE));
     }
 
     return {
@@ -63,7 +67,7 @@ function givenTheScreenTurned(controls: HTMLElement, turned: typeof SIDEWAYS_PHO
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: turned.screen.width });
     Object.defineProperty(window, 'innerHeight', { configurable: true, value: turned.screen.height });
     const button = controls.querySelector('.touch-control') as HTMLElement;
-    jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(turned.button.right - 88, turned.button.top, 88, 88));
+    jest.spyOn(button, 'getBoundingClientRect').mockReturnValue(new DOMRect(turned.button.right - BUTTON_SIZE, turned.button.top, BUTTON_SIZE, BUTTON_SIZE));
 }
 
 afterEach(() => {
@@ -109,25 +113,25 @@ describe('boardFit', () => {
         const { scale, top } = boardFit(UPRIGHT_PHONE);
 
         expect(scale).toBeCloseTo(7 / 6);
-        expect(top + BOARD_SIZE.height * scale / 2).toBeCloseTo(740 / 2, 0);
+        expect(top + BOARD_SIZE.height * scale / 2).toBeCloseTo(UPRIGHT_PHONE.button.top / 2, 0);
     });
 
     it('keeps the board at least 16 px from the top and above the buttons when the phone is too short to fill its width', () => {
-        const shortPhone = { ...UPRIGHT_PHONE, screen: { width: 390, height: 640 }, button: { right: 104, top: 536 } };
+        const shortPhone = { ...UPRIGHT_PHONE, screen: { width: PHONE_WIDTH, height: 640 }, button: { right: BUTTON_RIGHT, top: 536 } };
 
         const { scale, top } = boardFit(shortPhone);
 
-        expect(top).toBeGreaterThanOrEqual(16);
-        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(536 - 16);
+        expect(top).toBeGreaterThanOrEqual(BUTTON_MARGIN);
+        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(536 - BUTTON_MARGIN);
     });
 
     it('fits the board between the buttons, at least 16 px from the top and the bottom, on a phone turned sideways', () => {
         const { scale, top, left } = boardFit(SIDEWAYS_PHONE);
 
-        expect(top).toBeGreaterThanOrEqual(16);
-        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(390 - 16);
-        expect(left).toBeGreaterThanOrEqual(104 + 16);
-        expect(left + BOARD_SIZE.width * scale).toBeLessThanOrEqual(844 - 104 - 16);
+        expect(top).toBeGreaterThanOrEqual(BUTTON_MARGIN);
+        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(PHONE_WIDTH - BUTTON_MARGIN);
+        expect(left).toBeGreaterThanOrEqual(BUTTON_RIGHT + BUTTON_MARGIN);
+        expect(left + BOARD_SIZE.width * scale).toBeLessThanOrEqual(PHONE_HEIGHT - BUTTON_RIGHT - BUTTON_MARGIN);
     });
 });
 
@@ -171,9 +175,9 @@ describe('fitBoard', () => {
         fitBoard({ backdrop, controls }, theme);
 
         // 8 bands of 350 / 8 = 43.75 rows; the middle row of each is out of reach of the dithered seams
-        const bandMiddles = theme.bands.map((_, i) => Math.floor((i + 0.5) * backdrop.height / 8));
-        expect(bandMiddles.map(y => pixelAt(backdrop, 0, y))).toEqual([...theme.bands].reverse());
-        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.bands[0]);
+        const bandMiddles = theme.backgroundBands.map((_, i) => Math.floor((i + 0.5) * backdrop.height / 8));
+        expect(bandMiddles.map(y => pixelAt(backdrop, 0, y))).toEqual([...theme.backgroundBands].reverse());
+        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.backgroundBands[0]);
     });
 
     it('fits the board and paints the backdrop again when the screen changes size, as when the phone is turned', () => {
@@ -185,8 +189,8 @@ describe('fitBoard', () => {
 
         expect(Number(scale())).toBeCloseTo(boardFit(SIDEWAYS_PHONE).scale);
         expect(parseFloat(top())).toBeCloseTo(boardFit(SIDEWAYS_PHONE).top);
-        expect(backdrop.width).toBe(Math.ceil(844 / (2 * boardFit(SIDEWAYS_PHONE).scale)));
+        expect(backdrop.width).toBe(Math.ceil(PHONE_HEIGHT / (2 * boardFit(SIDEWAYS_PHONE).scale)));
         // a canvas is cleared when its size changes, so this pixel shows it was painted again
-        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.bands[0]);
+        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.backgroundBands[0]);
     });
 });

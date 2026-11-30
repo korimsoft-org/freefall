@@ -1,5 +1,4 @@
 @import '@fontsource/press-start-2p/400.css';
-/* Every colour is a variable defined in theme.css. */
 @import './theme.css';
 
 /* BOARD_SIZE in board-fit.ts must match --board-width and --board-height. */
@@ -14,7 +13,7 @@
 
 html {
     height: 100%;
-    background: var(--color-band-0);
+    background: var(--color-background-band-0);
 }
 
 /* No margin: board-fit.ts places the board measuring from the screen's top edge. */
@@ -130,7 +129,6 @@ div.game-over-title {
     font-weight: bold;
 }
 
-/* The canvas's own width and height are its art pixels, which game.ts sets; this is its size on the board. */
 #canvas {
     width: var(--board-width);
     height: var(--board-height);

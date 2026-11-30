@@ -1,7 +1,7 @@
 // The colours themselves are in app/resources/styles/theme.css; this only reads the ones the canvas needs.
 export type Theme = {
     // From the bottom of the screen to the top.
-    bands: string[],
+    backgroundBands: string[],
     boardShade: string,
     ball: {
         highlight: string,
@@ -31,7 +31,7 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
     const style = getComputedStyle(root);
     const color = (name: string): string => style.getPropertyValue(`--color-${name}`).trim();
     return {
-        bands: Array.from({ length: BAND_COUNT }, (_, i) => color(`band-${i}`)),
+        backgroundBands: Array.from({ length: BAND_COUNT }, (_, i) => color(`background-band-${i}`)),
         boardShade: color('board-shade'),
         ball: {
             highlight: color('ball-highlight'),
