@@ -4,6 +4,7 @@ import { BAND_COUNT, Theme } from '../../theme/theme';
 import { createSprites, Sprites } from '../../sprites/sprites';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import type { Rect } from '../../pixel-art/pixel-art';
+import { GAME_LAYOUT } from './layout';
 
 export type Size = {
     width: number,
@@ -61,7 +62,7 @@ export function givenTheme(): Theme {
 }
 
 export function givenSprites(): Sprites {
-    return createSprites(givenTheme());
+    return createSprites(givenTheme(), GAME_LAYOUT.board);
 }
 
 // Sprites in one plain colour each, with one star in each layer, so a test can tell where each was drawn.
@@ -134,13 +135,6 @@ function colorOf(data: Uint8ClampedArray, i: number): string {
         return `rgba(${r}, ${g}, ${b}, ${Math.round(a / 255 * 100) / 100})`;
     }
     return `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`;
-}
-
-// jsdom lays nothing out, so the canvas gets the size a browser would lay it out at.
-export function givenACanvasLaidOutAt(layoutSize: Size, canvas: HTMLCanvasElement): HTMLCanvasElement {
-    Object.defineProperty(canvas, 'offsetWidth', { value: layoutSize.width });
-    Object.defineProperty(canvas, 'offsetHeight', { value: layoutSize.height });
-    return canvas;
 }
 
 // Math.random gives these numbers in order and then keeps giving the last one.

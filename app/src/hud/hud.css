@@ -20,11 +20,11 @@ game-hud {
     gap: 4px;
 }
 
-/* hud.ts fills each life with the ball's pixels as an SVG, 6 art pixels across. */
+/* hud.ts fills each life with the ball's pixels as an SVG, one pixel per art pixel of --hud-life-size. */
 .life svg {
     display: block;
-    width: 12px;
-    height: 12px;
+    width: var(--hud-life-size);
+    height: var(--hud-life-size);
 }
 
 /* hud.ts sets how long and how often the lost ball blinks. */

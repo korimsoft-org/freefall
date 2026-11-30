@@ -1,6 +1,6 @@
 import './hud.css';
 import { defineOnce } from '../custom-element/custom-element';
-import { ballSvg } from '../pixel-art/pixel-art';
+import { ART_PIXEL, ballSvg } from '../pixel-art/pixel-art';
 import type { Theme } from '../theme/theme';
 
 const BLINK_PERIOD_MS = 300;
@@ -9,8 +9,6 @@ export const LIFE_BLINK_MS = BLINK_PERIOD_MS * BLINKS;
 
 const LIFE_CLASS = 'life';
 const LIFE_LOST_CLASS = 'life-lost';
-// In art pixels: 12 × 12 px on the page, at 2 px per art pixel.
-const LIFE_BALL_DIAMETER = 6;
 
 export type HudStats = {
     lives: number,
@@ -38,8 +36,8 @@ class GameHudElement extends HTMLElement {
     }
 
     // The ball's markup is built once and shared by every life of every game.
-    useTheme(theme: Theme): void {
-        this.lifeBall = ballSvg(LIFE_BALL_DIAMETER, theme);
+    useTheme(theme: Theme, lifeBallSize: number): void {
+        this.lifeBall = ballSvg(lifeBallSize / ART_PIXEL, theme);
     }
 
     show(stats: HudStats): void {

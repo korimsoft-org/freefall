@@ -4,9 +4,10 @@ import { Platform, PlatformGenerator } from './platform/platform';
 import { GameHud } from './hud/hud';
 import { GameMenu, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls/controls';
-import { BOARD_SIZE, keepBoardFitted } from './board-fit/board-fit';
+import { keepBoardFitted } from './board-fit/board-fit';
 import { GameWelcome } from './welcome/welcome';
 import { readTheme, Theme } from './theme/theme';
+import { Layout, readLayout } from './layout/layout';
 import { createSprites, Sprites } from './sprites/sprites';
 import { Starfield } from './starfield/starfield';
 import { ART_PIXEL } from './pixel-art/pixel-art';
@@ -24,6 +25,7 @@ type View = {
     canvas: HTMLCanvasElement,
     backdrop: HTMLCanvasElement,
     theme: Theme,
+    layout: Layout,
     hud: GameHud,
     menu: GameMenu,
     controls: GameControls,
@@ -41,21 +43,23 @@ function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
 const initView = (): View => {
     // The colours of theme.css, read once.
     const theme = readTheme();
+    const layout = readLayout();
     const view = {
         board: elementById('board', HTMLElement),
         canvas: elementById('canvas', HTMLCanvasElement),
         backdrop: elementById('backdrop', HTMLCanvasElement),
         theme,
+        layout,
         hud: elementById('hud', GameHud),
         menu: elementById('menu', GameMenu),
         controls: elementById('controls', GameControls),
         welcome: elementById('welcome', GameWelcome),
     };
     // One canvas pixel per art pixel; CSS scales the canvas up to the board.
-    view.canvas.width = BOARD_SIZE.width / ART_PIXEL;
-    view.canvas.height = BOARD_SIZE.height / ART_PIXEL;
-    view.hud.useTheme(theme);
-    keepBoardFitted(view, theme);
+    view.canvas.width = layout.board.width / ART_PIXEL;
+    view.canvas.height = layout.board.height / ART_PIXEL;
+    view.hud.useTheme(theme, layout.lifeBall);
+    keepBoardFitted(view, theme, layout);
     return view;
 };
 
@@ -73,14 +77,11 @@ class Application {
     constructor(view: View) {
         this.view = view;
         this.canvas = view.canvas;
-        this.boardDimensions = {
-            width: this.canvas.offsetWidth,
-            height: this.canvas.offsetHeight,
-        };
+        this.boardDimensions = view.layout.board;
 
         this.platformGenerator = new PlatformGenerator(this.boardDimensions);
         // Drawn once for every game, so a frame only copies images.
-        this.sprites = createSprites(view.theme);
+        this.sprites = createSprites(view.theme, view.layout.board);
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
         this.view.controls.addEventListener(CONTROLS_STEER_EVENT, (event) => {

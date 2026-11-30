@@ -1,6 +1,7 @@
 import { createSprites } from './sprites';
 import { givenTheme, paintedOver, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
 import { ballPixels } from '../pixel-art/pixel-art';
+import { GAME_LAYOUT } from '../test/fixtures/layout';
 
 afterEach(() => {
     jest.restoreAllMocks();
@@ -18,7 +19,7 @@ describe('createSprites', () => {
     it('makes one canvas for each image, at its size in art pixels', () => {
         const createElement = jest.spyOn(document, 'createElement');
 
-        const sprites = createSprites(givenTheme());
+        const sprites = createSprites(givenTheme(), GAME_LAYOUT.board);
 
         const size = (canvas: HTMLCanvasElement) => [canvas.width, canvas.height];
         expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(5);
@@ -28,10 +29,18 @@ describe('createSprites', () => {
         expect(sprites.starLayers.map(size)).toEqual([[150, 250], [150, 250]]);
     });
 
+    it('makes the backdrop and the star layers one pixel per art pixel of the board it is given', () => {
+        const sprites = createSprites(givenTheme(), { width: 320, height: 480 });
+
+        const size = (canvas: HTMLCanvasElement) => [canvas.width, canvas.height];
+        expect(size(sprites.backdrop)).toEqual([160, 240]);
+        expect(sprites.starLayers.map(size)).toEqual([[160, 240], [160, 240]]);
+    });
+
     it('paints the ball pixel by pixel from the shaded ball, transparent around it', () => {
         const theme = givenTheme();
 
-        const sprites = createSprites(theme);
+        const sprites = createSprites(theme, GAME_LAYOUT.board);
 
         const expected = ballPixels(10, theme).map(row => row.map(color => color ?? 'transparent'));
         expect(pixelsOf(sprites.ball)).toEqual(expected);
@@ -40,7 +49,7 @@ describe('createSprites', () => {
     it('paints the platform as a block lit at its top left edge and dark at its bottom right edge, with a glint', () => {
         const { platform: colors } = givenTheme();
 
-        const { platform } = createSprites(givenTheme());
+        const { platform } = createSprites(givenTheme(), GAME_LAYOUT.board);
 
         const pixels = pixelsOf(platform);
         expect(pixels[0].slice(0, 49)).toEqual(Array(49).fill(colors.top));
@@ -55,7 +64,7 @@ describe('createSprites', () => {
     it('lays the board shade over the backdrop\'s bands, lightest at the top', () => {
         const theme = givenTheme();
 
-        const { backdrop } = createSprites(theme);
+        const { backdrop } = createSprites(theme, GAME_LAYOUT.board);
 
         expect(pixelAt(backdrop, 0, 0)).toBe(paintedOver(theme.backgroundBands[7], theme.boardShade));
         expect(pixelAt(backdrop, 0, 249)).toBe(paintedOver(theme.backgroundBands[0], theme.boardShade));
@@ -64,8 +73,8 @@ describe('createSprites', () => {
     it('puts the stars on the same spots every time, the far and the near ones in their own colours', () => {
         const theme = givenTheme();
 
-        const [far, near] = createSprites(theme).starLayers;
-        const [farAgain, nearAgain] = createSprites(theme).starLayers;
+        const [far, near] = createSprites(theme, GAME_LAYOUT.board).starLayers;
+        const [farAgain, nearAgain] = createSprites(theme, GAME_LAYOUT.board).starLayers;
 
         expect([pixelsOf(farAgain), pixelsOf(nearAgain)]).toEqual([pixelsOf(far), pixelsOf(near)]);
         expect(paintedPixels(far)).toBeGreaterThan(paintedPixels(near));
