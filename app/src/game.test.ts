@@ -12,6 +12,7 @@ import { contextOf, paintRects } from './canvas/canvas';
 import type { Theme } from './theme/theme';
 import { LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
+import { ABOUT_ZOOM_MS } from './about/about';
 
 const BOARD_ART_HEIGHT = 250;
 
@@ -213,6 +214,26 @@ describe('game page before the start', () => {
 
         expect(new Set(pixelsOf(canvas).flat())).toEqual(new Set(['transparent']));
         expect(score()).toBe('0');
+    });
+});
+
+describe('the about screen', () => {
+    it('opens over the board from About and closes with Back, leaving the menu', async () => {
+        const { menu } = await givenTheGamePage({ randomNumbers: NO_PLATFORMS });
+        const about = elementById('about', HTMLElement);
+        jest.advanceTimersByTime(WELCOME_TOTAL_MS);
+
+        within(menu).getByRole('button', { name: 'About' }).click();
+
+        expect(about.hidden).toBe(false);
+        expect(within(about).getByText('Created by Korimsoft in 2019–2026')).toBeTruthy();
+
+        within(about).getByRole('button', { name: 'Back' }).click();
+        jest.advanceTimersByTime(ABOUT_ZOOM_MS);
+
+        expect(about.hidden).toBe(true);
+        expect(menu.hidden).toBe(false);
+        expect(within(menu).getByRole('button', { name: 'Start' })).toBeTruthy();
     });
 });
 

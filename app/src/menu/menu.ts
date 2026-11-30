@@ -2,6 +2,7 @@ import './menu.css';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const MENU_START_EVENT = 'start';
+export const MENU_ABOUT_EVENT = 'about';
 
 class GameMenuElement extends HTMLElement {
     private rendered = false;
@@ -27,6 +28,11 @@ class GameMenuElement extends HTMLElement {
         this.querySelector<HTMLButtonElement>('.start')?.addEventListener('click', (event) => {
             event.preventDefault();
             this.dispatchEvent(new CustomEvent(MENU_START_EVENT));
+        });
+        const aboutButton = this.querySelector<HTMLButtonElement>('.about');
+        aboutButton?.addEventListener('click', (event) => {
+            event.preventDefault();
+            this.dispatchEvent(new CustomEvent<HTMLElement>(MENU_ABOUT_EVENT, { detail: aboutButton }));
         });
     }
 

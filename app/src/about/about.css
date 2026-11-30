@@ -1,0 +1,57 @@
+/* about.ts sets the --about-from-* variables to the About button's place and size, and how long the zoom takes. */
+game-about {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    padding: 32px 16px;
+    box-sizing: border-box;
+    background: var(--color-about-background);
+    color: var(--color-text);
+    font-family: var(--font-arcade);
+    font-size: 8px;
+    line-height: 2;
+    text-align: center;
+    text-shadow: 2px 2px 0 var(--color-text-shadow);
+    transform-origin: top left;
+}
+
+/* One board unit per logo pixel. */
+.about-logo {
+    display: block;
+    width: 186px;
+    image-rendering: pixelated;
+}
+
+.about-lines {
+    flex: 1;
+}
+
+.about-lines p {
+    margin: 0;
+}
+
+game-about.zooming-in {
+    animation-name: about-zoom-in;
+    animation-timing-function: ease-out;
+}
+
+game-about.zooming-out {
+    animation-name: about-zoom-out;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+}
+
+@keyframes about-zoom-in {
+    from {
+        transform: translate(var(--about-from-x), var(--about-from-y)) scale(var(--about-from-scale-x), var(--about-from-scale-y));
+    }
+}
+
+@keyframes about-zoom-out {
+    to {
+        transform: translate(var(--about-from-x), var(--about-from-y)) scale(var(--about-from-scale-x), var(--about-from-scale-y));
+    }
+}

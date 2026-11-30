@@ -1,10 +1,11 @@
 import { within } from '@testing-library/dom';
-import { GameMenu, MENU_START_EVENT } from './menu';
+import { GameMenu, MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu';
 
 type MenuPage = {
     menu: GameMenu,
     buttons: () => string[],
     startButton: () => HTMLElement,
+    aboutButton: () => HTMLElement,
     gameOverMessage: () => HTMLElement,
     finalScore: () => string,
 };
@@ -17,6 +18,7 @@ function givenAMenu(): MenuPage {
         menu,
         buttons: () => within(menu).getAllByRole('button').map(button => button.textContent ?? ''),
         startButton: () => within(menu).getByRole('button', { name: 'Start' }),
+        aboutButton: () => within(menu).getByRole('button', { name: 'About' }),
         gameOverMessage: () => menu.querySelector('.game-over') as HTMLElement,
         finalScore: () => menu.querySelector('.final-score')?.textContent ?? '',
     };
@@ -40,6 +42,17 @@ describe('GameMenu', () => {
         startButton().click();
 
         expect(started).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends an about event from the About button when About is clicked', () => {
+        const { menu, aboutButton } = givenAMenu();
+        const about = jest.fn();
+        menu.addEventListener(MENU_ABOUT_EVENT, about);
+
+        aboutButton().click();
+
+        expect(about).toHaveBeenCalledTimes(1);
+        expect((about.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(aboutButton());
     });
 
     it('hides itself', () => {
