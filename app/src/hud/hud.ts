@@ -82,7 +82,6 @@ class GameHudElement extends HTMLElement {
     }
 
     private render(): void {
-        // The keys keep each ball in its own element, so a ball still blinking is not cut short when the one before it goes.
         render(html`
             ${this.score === undefined ? nothing : html`<span class="score">SCORE <span class="score-counter">${this.score}</span></span>`}
             <span class="lives">${repeat(this.lives, life => life.id, life => html`
