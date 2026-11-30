@@ -1,4 +1,4 @@
-import { BOARD_SIZE, boardFit, fitBoard, keepBoardFitted } from './board-fit';
+import { BOARD_FRAME, BOARD_MARGIN, BOARD_SIZE, boardFit, fitBoard, keepBoardFitted } from './board-fit';
 import { givenTheme, pixelAt } from '../test/fixtures/fixtures';
 import type { Theme } from '../theme/theme';
 
@@ -29,6 +29,16 @@ const SHORT_PHONE = {
 };
 
 const DESKTOP = { screen: { width: 1000, height: 700 }, pixelRatio: 1 };
+
+function frameEdges(fit: { scale: number, top: number, left: number }): { top: number, bottom: number, left: number, right: number } {
+    const frame = BOARD_FRAME * fit.scale;
+    return {
+        top: fit.top - frame,
+        bottom: fit.top + BOARD_SIZE.height * fit.scale + frame,
+        left: fit.left - frame,
+        right: fit.left + BOARD_SIZE.width * fit.scale + frame,
+    };
+}
 
 function devicePixelsPerArtPixel(scale: number, pixelRatio: number): number {
     return 2 * scale * pixelRatio;
@@ -116,28 +126,39 @@ describe('boardFit', () => {
         expect(Math.abs(left + BOARD_SIZE.width * scale / 2 - 1001 / 2)).toBeLessThanOrEqual(0.25);
     });
 
-    it('fills the width of an upright phone as far as whole device pixels allow, centred above the buttons', () => {
-        // 358 / 300 would fit; 7 device pixels an art pixel is 7 / 6
+    it('fills the width of an upright phone, frame included, as far as whole device pixels allow, centred above the buttons', () => {
+        // 358 / 320 would fit; 6 device pixels an art pixel is 1
         const { scale, top } = boardFit(UPRIGHT_PHONE);
 
-        expect(scale).toBeCloseTo(7 / 6);
+        expect(scale).toBe(1);
         expect(top + BOARD_SIZE.height * scale / 2).toBeCloseTo(UPRIGHT_PHONE.button.top / 2, 0);
     });
 
-    it('keeps the board at least 16 px from the top and above the buttons when the phone is too short to fill its width', () => {
-        const { scale, top } = boardFit(SHORT_PHONE);
+    it('keeps the board\'s frame at least 16 px from the top and above the buttons when the phone is too short to fill its width', () => {
+        const { top, bottom } = frameEdges(boardFit(SHORT_PHONE));
 
         expect(top).toBeGreaterThanOrEqual(BUTTON_MARGIN);
-        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(SHORT_PHONE.button.top - BUTTON_MARGIN);
+        expect(bottom).toBeLessThanOrEqual(SHORT_PHONE.button.top - BUTTON_MARGIN);
     });
 
-    it('fits the board between the buttons, at least 16 px from the top and the bottom, on a phone turned sideways', () => {
-        const { scale, top, left } = boardFit(SIDEWAYS_PHONE);
+    it('fits the board and its frame between the buttons, at least 16 px from the top and the bottom, on a phone turned sideways', () => {
+        const { top, bottom, left, right } = frameEdges(boardFit(SIDEWAYS_PHONE));
 
         expect(top).toBeGreaterThanOrEqual(BUTTON_MARGIN);
-        expect(top + BOARD_SIZE.height * scale).toBeLessThanOrEqual(PHONE_WIDTH - BUTTON_MARGIN);
+        expect(bottom).toBeLessThanOrEqual(PHONE_WIDTH - BUTTON_MARGIN);
         expect(left).toBeGreaterThanOrEqual(BUTTON_RIGHT + BUTTON_MARGIN);
-        expect(left + BOARD_SIZE.width * scale).toBeLessThanOrEqual(PHONE_HEIGHT - BUTTON_RIGHT - BUTTON_MARGIN);
+        expect(right).toBeLessThanOrEqual(PHONE_HEIGHT - BUTTON_RIGHT - BUTTON_MARGIN);
+    });
+
+    it('keeps the board\'s frame at least 16 px from the edges of a screen without touch controls', () => {
+        const room = { screen: { width: 340, height: 900 }, pixelRatio: 2 };
+
+        const { top, bottom, left, right } = frameEdges(boardFit(room));
+
+        expect(left).toBeGreaterThanOrEqual(BOARD_MARGIN);
+        expect(right).toBeLessThanOrEqual(340 - BOARD_MARGIN);
+        expect(top).toBeGreaterThanOrEqual(BOARD_MARGIN);
+        expect(bottom).toBeLessThanOrEqual(900 - BOARD_MARGIN);
     });
 });
 
@@ -147,7 +168,7 @@ describe('fitBoard', () => {
 
         fitBoard({ backdrop, controls }, theme);
 
-        expect(Number(scale())).toBeCloseTo(7 / 6);
+        expect(scale()).toBe('1');
         expect(top()).toBe(`${boardFit(UPRIGHT_PHONE).top}px`);
         expect(left()).toBe(`${boardFit(UPRIGHT_PHONE).left}px`);
     });
