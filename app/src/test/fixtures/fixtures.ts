@@ -1,5 +1,5 @@
 import { Ball } from '../../ball/ball';
-import { PlatformGenerator } from '../../platform/platform';
+import { Platform } from '../../platform/platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
 import { createSprites, Sprites } from '../../sprites/sprites';
 import { contextOf, paintRects } from '../../canvas/canvas';
@@ -11,21 +11,14 @@ export type Size = {
     height: number,
 };
 
-export type Platform = PlatformGenerator['lastPlatform'];
+export type { Platform };
 
 export function givenABall(ball: { x: number, y: number, radius: number, board: Size }): Ball {
     return new Ball(ball.x, ball.y, ball.radius, ball.board);
 }
 
-// Platform is not exported yet, so this takes the motionless placeholder platform
-// that a new generator holds. The TypeScript migration exports Platform and
-// replaces this with `new Platform(x, y, speed)`.
 export function givenAPlatform(platform: { x: number, y: number, speed: number }): Platform {
-    const placeholder = new PlatformGenerator({ width: 0, height: 0 }).lastPlatform;
-    placeholder.x = platform.x;
-    placeholder.y = platform.y;
-    placeholder.speed = platform.speed;
-    return placeholder;
+    return new Platform(platform.x, platform.y, platform.speed);
 }
 
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.

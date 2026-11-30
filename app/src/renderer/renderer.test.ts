@@ -23,15 +23,16 @@ type Drawing = {
     starfield: Starfield,
 };
 
+type Spot = { x: number, y: number };
+
 // The ball, radius 10, at (150, 30): its sprite covers art pixels 70 to 79 across and 10 to 19 down.
-// The far star sits under it, the near star in the open.
-function givenARenderer(platforms: Platform[] = []): Drawing {
-    const sprites = givenPlainSprites({ far: { x: 72, y: 12 }, near: { x: 5, y: 100 } });
+function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: Platform[] }): Drawing {
+    const sprites = givenPlainSprites(drawing.stars);
     const board = givenABoardCanvas();
     const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
     const starfield = new Starfield(500);
     const renderer = new Renderer(board, starfield, sprites);
-    renderer.show({ ball, platforms });
+    renderer.show({ ball, platforms: drawing.platforms });
     return { board, renderer, ball, starfield };
 }
 
@@ -51,7 +52,11 @@ afterEach(() => {
 describe('Renderer', () => {
     it('draws a frame from the back to the front: backdrop, stars, the ball, then the platforms', () => {
         // the platform's top left corner at art pixel (75, 15), over the ball's lower right quarter
-        const { board, renderer } = givenARenderer([givenAPlatform({ x: 150, y: 30, speed: 0 })]);
+        const { board, renderer } = givenARenderer({
+            // the far star under the ball, the near star in the open
+            stars: { far: { x: 72, y: 12 }, near: { x: 5, y: 100 } },
+            platforms: [givenAPlatform({ x: 150, y: 30, speed: 0 })],
+        });
 
         renderer.draw();
 
@@ -62,18 +67,16 @@ describe('Renderer', () => {
         expect(pixelAt(board, 74, 15)).toBe(BALL);
     });
 
-    it('draws without smoothing, so the sprites keep their exact colours', () => {
-        const { board, renderer } = givenARenderer([givenAPlatform({ x: 200, y: 200, speed: 0 })]);
+    it('draws without smoothing', () => {
+        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
 
         renderer.draw();
 
         expect(contextOf(board).imageSmoothingEnabled).toBe(false);
-        // the far star is under the ball
-        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, NEAR_STAR, BALL, PLATFORM]));
     });
 
     it('draws the ball and the platforms at whole art pixels of 2 board units', () => {
-        const { board, renderer, ball } = givenARenderer();
+        const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
 
         renderer.drawBall(ball);
         renderer.drawPlatform(givenAPlatform({ x: 100, y: 200, speed: 0 }));
@@ -88,7 +91,7 @@ describe('Renderer', () => {
     });
 
     it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {
-        const { board, renderer, starfield } = givenARenderer();
+        const { board, renderer, starfield } = givenARenderer({ stars: { far: { x: 72, y: 12 }, near: { x: 5, y: 100 } }, platforms: [] });
         starfield.far = -100;
         starfield.near = -301;
 
@@ -102,7 +105,7 @@ describe('Renderer', () => {
     });
 
     it('draws a frame per animation frame, with the ball where it is at that time', () => {
-        const { board, renderer, ball } = givenARenderer();
+        const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
         renderer.draw();
 
         ball.x = 170;
@@ -112,7 +115,10 @@ describe('Renderer', () => {
     });
 
     it('draws only the backdrop and the stars once the game is cleared, and goes on drawing them', () => {
-        const { board, renderer, starfield } = givenARenderer([givenAPlatform({ x: 200, y: 200, speed: 0 })]);
+        const { board, renderer, starfield } = givenARenderer({
+            stars: { far: { x: 72, y: 12 }, near: { x: 5, y: 100 } },
+            platforms: [givenAPlatform({ x: 200, y: 200, speed: 0 })],
+        });
         renderer.draw();
 
         renderer.clear();

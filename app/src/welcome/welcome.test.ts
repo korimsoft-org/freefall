@@ -7,8 +7,9 @@ type WelcomePage = {
     fading: () => boolean,
 };
 
-function givenAWelcome(): WelcomePage {
+function givenAWelcome(screen: { pixelRatio: number } = { pixelRatio: 1 }): WelcomePage {
     document.body.innerHTML = '';
+    Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: screen.pixelRatio });
     const welcome = document.createElement('game-welcome') as GameWelcome;
     document.body.append(welcome);
     return {
@@ -43,12 +44,21 @@ describe('GameWelcome', () => {
         expect(fading()).toBe(false);
     });
 
-    it('draws the 186 pixels wide logo 2 screen pixels per logo pixel within a 441.6 px wide board', () => {
-        const { welcome, logo } = givenAWelcome();
+    it('draws the 186 pixels wide logo 2 screen pixels per logo pixel within a 441.6 px wide board, at 1 device pixel per CSS pixel', () => {
+        const { welcome, logo } = givenAWelcome({ pixelRatio: 1 });
 
         welcome.play(BOARD_WIDTH);
 
         expect(logo.style.width).toBe('372px');
+    });
+
+    it('draws the logo in whole device pixels on a screen with 3 of them per CSS pixel', () => {
+        const { welcome, logo } = givenAWelcome({ pixelRatio: 3 });
+
+        welcome.play(BOARD_WIDTH);
+
+        // 441.6 × 3 = 1324.8 device px: 7 × 186 = 1302 fit, which is 434 CSS px
+        expect(logo.style.width).toBe('434px');
     });
 
     it('starts fading once the logo has rolled down and rested', () => {
