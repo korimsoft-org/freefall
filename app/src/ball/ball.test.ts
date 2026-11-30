@@ -137,7 +137,7 @@ describe('Ball', () => {
         expect(afterHit.x).toBeLessThan(98);
 
         ball.move([platform]);
-        expect(ball.x).toBeCloseTo(afterHit.x - 2);
+        expect(ball.x).toBeCloseTo(afterHit.x - .5);
 
         moveTimes(ball, 30, [platform]);
         expect(ball.x).toBeLessThan(90);
@@ -151,7 +151,7 @@ describe('Ball', () => {
         ball.move([platform]);
         const afterHit = ball.x;
         ball.move([platform]);
-        expect(ball.x).toBeCloseTo(afterHit + 2);
+        expect(ball.x).toBeCloseTo(afterHit + .5);
 
         moveTimes(ball, 30, [platform]);
         expect(ball.x).toBeGreaterThan(210);
@@ -171,8 +171,8 @@ describe('Ball', () => {
         ball.move([]);
         const secondStep = afterFirst - ball.x;
 
-        expect(firstStep).toBeCloseTo(2);
-        expect(secondStep).toBeCloseTo(1.8);
+        expect(firstStep).toBeCloseTo(.5);
+        expect(secondStep).toBeCloseTo(.45);
     });
 
     it('climbs back onto the platform from a corner when steered toward it', () => {

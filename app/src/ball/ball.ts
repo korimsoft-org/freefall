@@ -9,7 +9,7 @@ export type Size = {
 const BALL_HORIZONTAL_SPEED = 5;
 const GRAVITY = .1;
 const BOUNCE = .25;
-const EDGE_KICK = 2;
+const EDGE_KICK = .5;
 const KICK_FADE = .9;
 
 export class Ball {
