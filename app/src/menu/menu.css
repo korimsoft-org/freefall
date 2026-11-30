@@ -26,6 +26,5 @@ div.game-over-title {
     border: 1px solid var(--color-button-border);
     color: var(--color-text);
     width: var(--menu-button-width);
-    /* Buttons do not inherit the font by default. */
     font: inherit;
 }
