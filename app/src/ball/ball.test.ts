@@ -127,6 +127,64 @@ describe('Ball', () => {
         expect(ball.y).toBeCloseTo(90 - 3.25);
     });
 
+    it('bounces off the left corner of a platform when its centre is past the edge, and falls past it', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 98, y: 91, radius: 10, board: BOARD_300_BY_500 });
+
+        ball.move([platform]);
+        const afterHit = { x: ball.x, y: ball.y };
+        expect(Math.hypot(afterHit.x - 100, afterHit.y - 100)).toBeCloseTo(10);
+        expect(afterHit.x).toBeLessThan(98);
+
+        ball.move([platform]);
+        expect(ball.x).toBeCloseTo(afterHit.x - .5);
+
+        moveTimes(ball, 30, [platform]);
+        expect(ball.x).toBeLessThan(90);
+        expect(ball.y).toBeGreaterThan(100);
+    });
+
+    it('bounces off the right corner of a platform to the right', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 202, y: 91, radius: 10, board: BOARD_300_BY_500 });
+
+        ball.move([platform]);
+        const afterHit = ball.x;
+        ball.move([platform]);
+        expect(ball.x).toBeCloseTo(afterHit + .5);
+
+        moveTimes(ball, 30, [platform]);
+        expect(ball.x).toBeGreaterThan(210);
+        expect(ball.y).toBeGreaterThan(100);
+    });
+
+    it('keeps the kick from a corner after the player lets go of the keys, and it fades', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 98, y: 91, radius: 10, board: BOARD_300_BY_500 });
+        ball.move([platform]);
+        ball.stopHorizontal();
+
+        const before = ball.x;
+        ball.move([]);
+        const firstStep = before - ball.x;
+        const afterFirst = ball.x;
+        ball.move([]);
+        const secondStep = afterFirst - ball.x;
+
+        expect(firstStep).toBeCloseTo(.5);
+        expect(secondStep).toBeCloseTo(.45);
+    });
+
+    it('climbs back onto the platform from a corner when steered toward it', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 98, y: 91, radius: 10, board: BOARD_300_BY_500 });
+        ball.goRight();
+
+        ball.move([platform]);
+
+        expect(ball).toMatchObject({ x: 103, y: 90 });
+    });
+
     it('is stopped by the left side of a platform while going right', () => {
         const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
         const ball = givenABall({ x: 90, y: 105, radius: 10, board: BOARD_300_BY_500 });
