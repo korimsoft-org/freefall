@@ -155,6 +155,7 @@ export function givenGameMarkup(): string {
                     <canvas id="canvas" tabindex="0"></canvas>
                     <game-hud id="hud"></game-hud>
                     <game-menu id="menu"></game-menu>
+                    <game-about id="about" hidden></game-about>
                 </div>
             </div>
         </div>

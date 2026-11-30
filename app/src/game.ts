@@ -2,7 +2,8 @@ import { Ball, Size } from './ball/ball';
 import { Renderer } from './renderer/renderer';
 import { Platform, PlatformGenerator } from './platform/platform';
 import { GameHud } from './hud/hud';
-import { GameMenu, MENU_START_EVENT } from './menu/menu';
+import { GameMenu, MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
+import { GameAbout } from './about/about';
 import { CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls/controls';
 import { keepBoardFitted } from './board-fit/board-fit';
 import { GameWelcome } from './welcome/welcome';
@@ -28,6 +29,7 @@ type View = {
     layout: Layout,
     hud: GameHud,
     menu: GameMenu,
+    about: GameAbout,
     controls: GameControls,
     welcome: GameWelcome,
 };
@@ -52,6 +54,7 @@ const initView = (): View => {
         layout,
         hud: elementById('hud', GameHud),
         menu: elementById('menu', GameMenu),
+        about: elementById('about', GameAbout),
         controls: elementById('controls', GameControls),
         welcome: elementById('welcome', GameWelcome),
     };
@@ -84,6 +87,9 @@ class Application {
         this.sprites = createSprites(view.theme, view.layout.board);
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
+        this.view.menu.addEventListener(MENU_ABOUT_EVENT, (event) => {
+            this.view.about.open((event as CustomEvent<HTMLElement>).detail);
+        });
         this.view.controls.addEventListener(CONTROLS_STEER_EVENT, (event) => {
             if (this.game) {
                 this.steer((event as CustomEvent<SteerDirection>).detail, this.game);
