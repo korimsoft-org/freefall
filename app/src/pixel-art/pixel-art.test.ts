@@ -1,4 +1,4 @@
-import { ballPixels, ballSvg, ditheredBands, Rect } from './pixel-art';
+import { ballPixels, ballSvg, ditheredBands, Rect, spikeStrip } from './pixel-art';
 import { givenTheme } from '../test/fixtures/fixtures';
 
 const BALL_DIAMETER = 10;
@@ -95,5 +95,30 @@ describe('ballSvg', () => {
             .map(r => [Number(r.getAttribute('x')), Number(r.getAttribute('y')), r.getAttribute('fill')]);
         const expected = pixels.flatMap((row, y) => row.flatMap((color, x) => color === null ? [] : [[x, y, color]]));
         expect(squares).toEqual(expected);
+    });
+});
+
+describe('spikeStrip', () => {
+    it('is a saw of spikes 6 pixels wide and 4 tall pointing down from a base row, lit on the left and shaded on the right', () => {
+        const theme = givenTheme();
+        const { base: b, light: l, shade: s, tip: t } = theme.spike;
+        const rects = spikeStrip(12, theme);
+
+        const rows = Array.from({ length: 4 }, (_, y) => Array.from({ length: 12 }, (_, x) => pixelAt(rects, x, y)));
+
+        const _ = undefined;
+        expect(rows).toEqual([
+            [b, b, b, b, b, b, b, b, b, b, b, b],
+            [l, l, l, s, s, s, l, l, l, s, s, s],
+            [_, l, l, s, s, _, _, l, l, s, s, _],
+            [_, _, t, s, _, _, _, _, t, s, _, _],
+        ]);
+    });
+
+    it('fills the whole width it is given, and nothing below the 4 rows', () => {
+        const rects = spikeStrip(150, givenTheme());
+
+        expect(Math.max(...rects.map(r => r.x + r.w))).toBe(150);
+        expect(Math.max(...rects.map(r => r.y + r.h))).toBe(4);
     });
 });

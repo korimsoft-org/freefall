@@ -1,7 +1,7 @@
 import { Ball } from './ball';
 import { Renderer } from '../renderer/renderer';
 import { Starfield } from '../starfield/starfield';
-import { givenABall, givenABoardCanvas, givenAPlatform, givenSprites, Platform, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
+import { givenABall, givenABoardCanvas, givenAPlatform, givenSpikes, givenSprites, Platform, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
@@ -67,24 +67,35 @@ describe('Ball', () => {
         expect(ball.y).toBeCloseTo(100.6);
     });
 
-    it('hits a trap when its top edge goes above the board', () => {
-        // top edge at 5.1 − 10 < 0 after one move
-        const ball = givenABall({ x: 150, y: 5, radius: 10, board: BOARD_300_BY_500 });
+    it('hits a trap when its top edge reaches the tips of the top spikes, 8 px below the top', () => {
+        // top edge at 17.1 − 10 = 7.1 after one move
+        const ball = givenABall({ x: 150, y: 17, radius: 10, board: BOARD_300_BY_500 });
         ball.hitsTrap = jest.fn();
 
         ball.move([]);
 
         expect(ball.hitsTrap).toHaveBeenCalledTimes(1);
-        expect(ball.y).toBeCloseTo(5.1);
+        expect(ball.y).toBeCloseTo(17.1);
     });
 
-    it('stops with its bottom edge on the bottom of the board and hits a trap there', () => {
-        const ball = givenABall({ x: 150, y: 495, radius: 10, board: BOARD_300_BY_500 });
+    it('hits no trap while its top edge is still below the top spikes', () => {
+        // top edge at 18.1 − 10 = 8.1 after one move
+        const ball = givenABall({ x: 150, y: 18, radius: 10, board: BOARD_300_BY_500 });
         ball.hitsTrap = jest.fn();
 
         ball.move([]);
 
-        expect(ball.y).toBe(500 - 10);
+        expect(ball.hitsTrap).not.toHaveBeenCalled();
+    });
+
+    it('stops with its bottom edge on the tips of the bottom spikes, 8 px above the bottom, and hits a trap there', () => {
+        // bottom edge at 482.1 + 10 after one move, past 500 − 8
+        const ball = givenABall({ x: 150, y: 482, radius: 10, board: BOARD_300_BY_500 });
+        ball.hitsTrap = jest.fn();
+
+        ball.move([]);
+
+        expect(ball.y).toBe(500 - 8 - 10);
         expect(ball.hitsTrap).toHaveBeenCalledTimes(1);
     });
 
@@ -211,7 +222,7 @@ describe('Ball', () => {
         const board = givenABoardCanvas();
         const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
         const starfield = new Starfield(500);
-        const renderer = new Renderer(board, starfield, sprites);
+        const renderer = new Renderer(board, starfield, sprites, givenSpikes({ movesGrown: 0 }));
 
         ball.render(renderer);
 

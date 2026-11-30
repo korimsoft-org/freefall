@@ -5,6 +5,7 @@ import { createSprites, Sprites } from '../../sprites/sprites';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import type { Rect } from '../../pixel-art/pixel-art';
 import { GAME_LAYOUT } from './layout';
+import { Spikes } from '../../spikes/spikes';
 
 export type Size = {
     width: number,
@@ -21,6 +22,18 @@ export function givenAPlatform(platform: { x: number, y: number, speed: number }
     return new Platform(platform.x, platform.y, platform.speed);
 }
 
+// 15 moves for the spikes to grow all the way out, as in the game.
+export const SPIKE_TIMING = { tickMs: 20, growMs: 300 };
+
+export function givenSpikes(spikes: { movesGrown: number }): Spikes {
+    const made = new Spikes(SPIKE_TIMING);
+    made.grow();
+    for (let i = 0; i < spikes.movesGrown; i++) {
+        made.move();
+    }
+    return made;
+}
+
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.
 export function givenTheme(): Theme {
     const theme: Theme = {
@@ -29,6 +42,7 @@ export function givenTheme(): Theme {
         ball: { highlight: '#ba1101', light: '#ba1102', mid: '#ba1103', shadow: '#ba1104', rimLit: '#ba1105', rimDark: '#ba1106' },
         platform: { face: '#91a701', top: '#91a702', shadow: '#91a703', glint: '#91a704' },
         star: { far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204' },
+        spike: { base: '#5b1c01', light: '#5b1c02', shade: '#5b1c03', tip: '#5b1c04' },
     };
     const variables: Record<string, string> = {
         'board-shade': theme.boardShade,
@@ -46,6 +60,10 @@ export function givenTheme(): Theme {
         'star-near': theme.star.near,
         'star-bright': theme.star.bright,
         'star-glow': theme.star.glow,
+        'spike-base': theme.spike.base,
+        'spike-light': theme.spike.light,
+        'spike-shade': theme.spike.shade,
+        'spike-tip': theme.spike.tip,
     };
     theme.backgroundBands.forEach((band, i) => { variables[`background-band-${i}`] = band; });
     for (const [name, value] of Object.entries(variables)) {
@@ -65,6 +83,7 @@ export const PLAIN_SPRITE_COLORS = {
     nearStar: '#ea0001',
     ball: '#ba1101',
     platform: '#91a701',
+    spike: '#5b1c01',
 };
 
 export function givenPlainSprites(stars: { far: { x: number, y: number }, near: { x: number, y: number } }): Sprites {
@@ -75,6 +94,10 @@ export function givenPlainSprites(stars: { far: { x: number, y: number }, near: 
         ball: givenACanvasPainted(10, 10, [{ x: 0, y: 0, w: 10, h: 10, color: colors.ball }]),
         platform: givenACanvasPainted(50, 5, [{ x: 0, y: 0, w: 50, h: 5, color: colors.platform }]),
         starLayers: [star(stars.far, colors.farStar), star(stars.near, colors.nearStar)],
+        spikes: {
+            top: givenACanvasPainted(150, 4, [{ x: 0, y: 0, w: 150, h: 4, color: colors.spike }]),
+            bottom: givenACanvasPainted(150, 4, [{ x: 0, y: 0, w: 150, h: 4, color: colors.spike }]),
+        },
     };
 }
 

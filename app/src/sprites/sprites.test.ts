@@ -22,11 +22,24 @@ describe('createSprites', () => {
         const sprites = createSprites(givenTheme(), GAME_LAYOUT.board);
 
         const size = (canvas: HTMLCanvasElement) => [canvas.width, canvas.height];
-        expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(5);
+        expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(7);
         expect(size(sprites.backdrop)).toEqual([150, 250]);
         expect(size(sprites.ball)).toEqual([10, 10]);
         expect(size(sprites.platform)).toEqual([50, 5]);
         expect(sprites.starLayers.map(size)).toEqual([[150, 250], [150, 250]]);
+        expect([size(sprites.spikes.top), size(sprites.spikes.bottom)]).toEqual([[150, 4], [150, 4]]);
+    });
+
+    it('paints the top spikes pointing down from the board\'s edge and the bottom ones the same, mirrored to point up', () => {
+        const theme = givenTheme();
+        const { base, tip } = theme.spike;
+
+        const { spikes } = createSprites(theme, GAME_LAYOUT.board);
+
+        const top = pixelsOf(spikes.top);
+        expect(top[0]).toEqual(Array(150).fill(base));
+        expect(top[3][2]).toBe(tip);
+        expect(pixelsOf(spikes.bottom)).toEqual([...top].reverse());
     });
 
     it('makes the backdrop and the star layers one pixel per art pixel of the board it is given', () => {

@@ -9,6 +9,8 @@ import { readTheme, Theme } from './theme/theme';
 import { Layout, readLayout } from './layout/layout';
 import { createSprites, Sprites } from './sprites/sprites';
 import { Starfield } from './starfield/starfield';
+import { Spikes } from './spikes/spikes';
+import { HUD_ROLL_MS } from './hud/hud';
 import { ART_PIXEL } from './pixel-art/pixel-art';
 
 const KEY_LEFT = 37;
@@ -44,6 +46,7 @@ class Application {
     platformGenerator: PlatformGenerator;
     sprites: Sprites;
     renderer: Renderer;
+    spikes: Spikes;
     game?: Game;
     gameLoop?: number;
     platformGeneratorLoop?: number;
@@ -58,9 +61,14 @@ class Application {
         this.sprites = createSprites(view.theme, view.layout.board);
         // The stars scroll behind the menu too, so they outlive every game.
         const starfield = new Starfield(this.boardDimensions.height);
-        this.renderer = new Renderer(this.canvas, starfield, this.sprites);
+        // In step with the HUD, which rolls in and out at the same time.
+        this.spikes = new Spikes({ tickMs: GAME_LOOP_PERIOD, growMs: HUD_ROLL_MS });
+        this.renderer = new Renderer(this.canvas, starfield, this.sprites, this.spikes);
         this.renderer.draw();
-        window.setInterval(() => starfield.move(), GAME_LOOP_PERIOD);
+        window.setInterval(() => {
+            starfield.move();
+            this.spikes.move();
+        }, GAME_LOOP_PERIOD);
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
         this.view.menu.addEventListener(MENU_ABOUT_EVENT, (event) => {
@@ -91,6 +99,7 @@ class Application {
         game.gameStatsChanged = (gs) => this.updateGameStats(gs);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
+        this.spikes.grow();
 
         this.game = game;
         this.renderer.show(game);
@@ -103,6 +112,7 @@ class Application {
         clearInterval(this.platformGeneratorLoop);
         this.renderer.clear();
         this.view.hud.rollOut();
+        this.spikes.retract();
         this.view.menu.showGameOver(gameStats.score);
     }
 

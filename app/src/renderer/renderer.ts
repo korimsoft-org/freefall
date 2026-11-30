@@ -2,6 +2,7 @@ import type { Ball } from '../ball/ball';
 import type { Platform } from '../platform/platform';
 import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from '../sprites/sprites';
+import { SPIKE_HEIGHT, Spikes } from '../spikes/spikes';
 import { ART_PIXEL } from '../pixel-art/pixel-art';
 import { contextOf } from '../canvas/canvas';
 
@@ -16,14 +17,16 @@ export class Renderer {
     ctx: CanvasRenderingContext2D;
     starfield: Starfield;
     sprites: Sprites;
+    spikes: Spikes;
     gameState?: GameState;
 
-    constructor(canvas: HTMLCanvasElement, starfield: Starfield, sprites: Sprites) {
+    constructor(canvas: HTMLCanvasElement, starfield: Starfield, sprites: Sprites, spikes: Spikes) {
         this.canvas = canvas;
         this.ctx = contextOf(canvas);
         this.ctx.imageSmoothingEnabled = false;
         this.starfield = starfield;
         this.sprites = sprites;
+        this.spikes = spikes;
     }
 
     show(gameState: GameState): void {
@@ -48,6 +51,8 @@ export class Renderer {
                 platform.render(this);
             }
         }
+        // Outside the game, so they can retract after it is cleared; last, so platforms leaving at the top go behind them.
+        this.drawSpikes();
 
         window.requestAnimationFrame(this.draw);
     };
@@ -58,6 +63,13 @@ export class Renderer {
 
     drawPlatform(platform: Platform): void {
         this.ctx.drawImage(this.sprites.platform, artPixels(platform.x), artPixels(platform.y));
+    }
+
+    // Hidden spikes lie just outside the canvas and grow in from its edges.
+    private drawSpikes(): void {
+        const shown = artPixels(this.spikes.shown);
+        this.ctx.drawImage(this.sprites.spikes.top, 0, shown - artPixels(SPIKE_HEIGHT));
+        this.ctx.drawImage(this.sprites.spikes.bottom, 0, this.canvas.height - shown);
     }
 
     // Twice, one copy right below the other, so the layer scrolls up without a gap.

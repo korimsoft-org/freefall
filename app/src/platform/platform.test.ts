@@ -6,6 +6,7 @@ import {
     givenABoardCanvas,
     givenAPlatform,
     givenRandomNumbers,
+    givenSpikes,
     givenSprites,
     Platform,
     pixelsOf,
@@ -208,7 +209,7 @@ describe('Platform', () => {
         const board = givenABoardCanvas();
         const platform = givenAPlatform({ x: 100, y: 200, speed: 0 });
         const starfield = new Starfield(500);
-        const renderer = new Renderer(board, starfield, sprites);
+        const renderer = new Renderer(board, starfield, sprites, givenSpikes({ movesGrown: 0 }));
 
         platform.render(renderer);
 

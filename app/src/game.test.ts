@@ -28,10 +28,10 @@ const FOUR_TICKS_BETWEEN_FRAMES_MS = 80;
 // never below 0.5, so no platform ever appears.
 const NO_PLATFORMS = [0.99];
 // The game puts the ball, radius 10, at the middle of the board (300 / 2) and
-// three radii down, so it starts at (150, 30) and touches the bottom of the
-// 500 px board below y = 490. From rest it falls 0.1·n(n+1)/2 px in n ticks:
-// 456 px after 95 ticks (y = 486), 465.6 px after 96 (past 490).
-const TICKS_TO_FALL_TO_THE_BOTTOM = 96;
+// three radii down, so it starts at (150, 30) and touches the bottom spikes,
+// 8 px tall on the 500 px board, below y = 482. From rest it falls 0.1·n(n+1)/2 px
+// in n ticks: 446.5 px after 94 ticks (y = 476.5), 456 px after 95 (past 482).
+const TICKS_TO_FALL_TO_THE_BOTTOM = 95;
 const ONE_FALL_TO_THE_BOTTOM_MS = TICKS_TO_FALL_TO_THE_BOTTOM * GAME_TICK_MS;
 // A platform is made at y = 500 and rises 3 px per tick: after 167 ticks it is
 // at 500 − 3 · 167 = −1, over the top.
@@ -52,6 +52,8 @@ type GamePage = {
     // The art-pixel rows the far and the near star layers are drawn at.
     drawnStars: () => { far: number, near: number },
     canvasesMade: () => number,
+    // How many art-pixel rows of spikes show at the board's top and at its bottom.
+    drawnSpikes: () => { top: number, bottom: number },
 };
 
 // The ball is found by the first pixel of its highlight, which nothing else on the board has.
@@ -81,6 +83,16 @@ function layerRowOn(board: string[][], layer: HTMLCanvasElement, color: string):
         board[y + row]?.[x] === color || board[y + row + BOARD_ART_HEIGHT]?.[x] === color).length;
     const rows = Array.from({ length: BOARD_ART_HEIGHT }, (_, i) => -i);
     return rows.reduce((best, row) => shown(row) > shown(best) ? row : best);
+}
+
+function spikeRowsOn(board: string[][], theme: Theme): { top: number, bottom: number } {
+    const spikeColors = Object.values(theme.spike);
+    const hasSpikes = (row: string[]) => row.some(color => spikeColors.includes(color));
+    const fromTheEdge = (rows: string[][]) => {
+        const firstWithout = rows.findIndex(row => !hasSpikes(row));
+        return firstWithout === -1 ? rows.length : firstWithout;
+    };
+    return { top: fromTheEdge(board), bottom: fromTheEdge([...board].reverse()) };
 }
 
 function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -137,6 +149,7 @@ async function givenTheGamePage(page: { screen: { width: number, height: number,
             return { far: layerRowOn(board, far, theme.star.far), near: layerRowOn(board, near, theme.star.bright) };
         },
         canvasesMade: () => madeCanvases().length,
+        drawnSpikes: () => spikeRowsOn(pixelsOf(canvas), theme),
     };
 }
 
@@ -276,6 +289,45 @@ describe('starting a game', () => {
     });
 });
 
+describe('spikes', () => {
+    it('are not on the board behind the menu', async () => {
+        const { drawnSpikes } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        jest.advanceTimersByTime(HUD_ROLL_MS);
+        jest.advanceTimersToNextFrame();
+
+        expect(drawnSpikes()).toEqual({ top: 0, bottom: 0 });
+    });
+
+    it('grow out of the top and the bottom edge while the HUD rolls in, 4 art pixels tall', async () => {
+        const { startButton, drawnSpikes } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+
+        jest.advanceTimersByTime(HUD_ROLL_MS / 2);
+        jest.advanceTimersToNextFrame();
+        const halfway = drawnSpikes();
+        jest.advanceTimersByTime(HUD_ROLL_MS / 2);
+        jest.advanceTimersToNextFrame();
+
+        expect(halfway.top).toBeGreaterThan(0);
+        expect(halfway.top).toBeLessThan(4);
+        expect(halfway.bottom).toBe(halfway.top);
+        expect(drawnSpikes()).toEqual({ top: 4, bottom: 4 });
+    });
+
+    it('retract into the edges at game over while the HUD rolls out', async () => {
+        const { startButton, menu, drawnSpikes } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+        jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+        expect(menu.hidden).toBe(false);
+
+        jest.advanceTimersByTime(HUD_ROLL_MS);
+        jest.advanceTimersToNextFrame();
+
+        expect(drawnSpikes()).toEqual({ top: 0, bottom: 0 });
+    });
+});
+
 describe('a running game', () => {
     it('lets the ball fall and scores the whole pixels it has fallen', async () => {
         const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
@@ -383,9 +435,9 @@ describe('a running game', () => {
         const scoreBeforeLifeLost = score();
         jest.advanceTimersByTime(GAME_TICK_MS);
 
-        // 456 px fallen in 95 ticks; adding up 0.1 steps may land just below 456
-        expect(Number(scoreBeforeLifeLost)).toBeGreaterThanOrEqual(455);
-        expect(Number(scoreBeforeLifeLost)).toBeLessThanOrEqual(456);
+        // 446.5 px fallen in 94 ticks; adding up 0.1 steps may land just below it
+        expect(Number(scoreBeforeLifeLost)).toBeGreaterThanOrEqual(445);
+        expect(Number(scoreBeforeLifeLost)).toBeLessThanOrEqual(446);
         expect(score()).toBe(scoreBeforeLifeLost);
     });
 });
@@ -560,20 +612,21 @@ describe('platforms in a running game', () => {
     const ONE_PLATFORM_AT_X_50 = [0, 0.25, 0.99];
     const ONE_PLATFORM_AT_X_100_UNDER_THE_BALL = [0, 0.5, 0.99];
 
-    it('appears at the bottom on a platform tick (every 200 ms) and is drawn', async () => {
+    it('appears at the bottom on a platform tick (every 200 ms) behind the bottom spikes and rises out from behind them', async () => {
         const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
 
-        jest.advanceTimersByTime(PLATFORM_TICK_MS - 10);
+        // to the first animation frame after the platform tick, at 208 ms: made at
+        // 500 px, at most one tick up, its top row is under the spikes' 4 bottom rows
+        jest.advanceTimersByTime(PLATFORM_TICK_MS + 8);
         expect(drawnPlatforms()).toEqual([]);
 
-        // to the first animation frame after the platform tick, at 208 ms
-        jest.advanceTimersByTime(18);
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         const { x, y } = drawnPlatforms().at(-1) ?? { x: NaN, y: NaN };
         expect(x).toBe(50);
-        // made at 500 px; it may already have risen one tick by the next frame
-        expect(y).toBeGreaterThanOrEqual(497);
-        expect(y).toBeLessThanOrEqual(500);
+        // 4 or 5 ticks of 3 px up from 500 px, depending on which 200 ms timer runs first
+        expect(y).toBeGreaterThanOrEqual(484);
+        expect(y).toBeLessThanOrEqual(488);
     });
 
     it('rises 3 px per game tick', async () => {
