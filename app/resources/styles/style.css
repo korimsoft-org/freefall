@@ -75,3 +75,8 @@ div.board {
     background-color: var(--color-board-shade);
 }
 
+/* The game focuses the canvas when it starts; the board's frame already shows where it is. */
+#canvas:focus {
+    outline: none;
+}
+
