@@ -4,7 +4,7 @@
     "module": "commonjs",
     "target": "es2022",
     "lib": ["es2022", "dom"],
-    "types": ["jest"],
+    "types": ["jest", "vite/client"],
     "esModuleInterop": true,
     "noEmit": true
   },
