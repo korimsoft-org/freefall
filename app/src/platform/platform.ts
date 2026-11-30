@@ -45,7 +45,7 @@ export class Platform {
         return xCriterium && yCriterium;
     }
 
-    // A ball whose centre is past an edge still rests on the top corner while its outline reaches it.
+    // A ball whose centre is past an edge still hits the top corner while its outline reaches it.
     ballOnCorner(ball: Ball): Corner | undefined {
         const rightEdge = this.x + this.width;
         let corner: Corner;
@@ -64,7 +64,7 @@ export class Platform {
     }
 
     ballHitsLeft(ball: Ball): boolean {
-        const directionCriterium = ball.speedX > 0;
+        const directionCriterium = ball.speedX + ball.kickX > 0;
         const xCriterium = (ball.x - ball.radius) < this.x && this.x < (ball.x + ball.radius);
 
         return directionCriterium && xCriterium && isYoverlap(this, ball);
@@ -72,7 +72,7 @@ export class Platform {
 
     ballHitsRight(ball: Ball): boolean {
         const rightEdge = this.x + this.width;
-        const directionCriterium = ball.speedX < 0;
+        const directionCriterium = ball.speedX + ball.kickX < 0;
         const xCriterium = (ball.x - ball.radius) < rightEdge && rightEdge < (ball.x + ball.radius);
 
         return directionCriterium && xCriterium && isYoverlap(this, ball);

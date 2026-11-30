@@ -1,4 +1,4 @@
-import type { Platform } from '../platform/platform';
+import type { Corner, Platform } from '../platform/platform';
 import type { Renderer } from '../renderer/renderer';
 
 export type Size = {
@@ -9,7 +9,8 @@ export type Size = {
 const BALL_HORIZONTAL_SPEED = 5;
 const GRAVITY = .1;
 const BOUNCE = .25;
-const ROLL_SPEED = 1;
+const EDGE_KICK = 2;
+const KICK_FADE = .9;
 
 export class Ball {
     x: number;
@@ -18,6 +19,8 @@ export class Ball {
     initialY: number;
     radius: number;
     speedX = 0;
+    // Separate from speedX, which the controls overwrite, so a kick outlasts a key release.
+    kickX = 0;
     speedY = 0;
     boardDimensions: Size;
     hitsTrap: () => void = () => {};
@@ -35,6 +38,7 @@ export class Ball {
         this.x = this.initialX;
         this.y = this.initialY;
         this.speedX = 0;
+        this.kickX = 0;
         this.speedY = 0;
     }
 
@@ -51,7 +55,8 @@ export class Ball {
     }
 
     move(platforms: Platform[]): void {
-        this.x = this.x + this.speedX;
+        this.x = this.x + this.speedX + this.kickX;
+        this.kickX *= KICK_FADE;
 
         this.speedY += GRAVITY;
         this.y = this.y + this.speedY;
@@ -83,15 +88,26 @@ export class Ball {
             this.y = platform.y - this.radius;
             this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
         } else if (corner) {
-            this.x += corner.outward * ROLL_SPEED;
-            const dx = Math.min(Math.abs(this.x - corner.x), this.radius);
-            this.y = platform.y - Math.sqrt(this.radius ** 2 - dx ** 2);
-            this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
+            this.bounceOffCorner(corner, platform);
         } else if (platform.ballHitsLeft(this)) {
             this.x = platform.x - this.radius;
         } else if (platform.ballHitsRight(this)) {
             this.x = platform.x + platform.width + this.radius;
         }
+    }
+
+    private bounceOffCorner(corner: Corner, platform: Platform): void {
+        const dx = this.x - corner.x;
+        const dy = this.y - platform.y;
+        const distance = Math.hypot(dx, dy);
+        if (distance > 0) {
+            this.x = corner.x + dx / distance * this.radius;
+            this.y = platform.y + dy / distance * this.radius;
+        } else {
+            this.y = platform.y - this.radius;
+        }
+        this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
+        this.kickX = corner.outward * EDGE_KICK;
     }
 
     hitSide(): void {
@@ -100,8 +116,10 @@ export class Ball {
 
         if (this.x < leftSide) {
             this.x = leftSide;
+            this.kickX = 0;
         } else if (this.x > rightSide) {
             this.x = rightSide;
+            this.kickX = 0;
         }
     }
 
