@@ -36,7 +36,7 @@ export function renderPage(container: HTMLElement): Page {
             <div class="game">
                 <div class="board" id="board" ${ref(refs.board)}>
                     <canvas id="canvas" tabindex="0" ${ref(refs.canvas)}></canvas>
-                    <game-hud id="hud" ${ref(refs.hud)}></game-hud>
+                    <game-hud id="hud" hidden ${ref(refs.hud)}></game-hud>
                     <game-menu id="menu" ${ref(refs.menu)}></game-menu>
                     <game-about id="about" hidden ${ref(refs.about)}></game-about>
                 </div>

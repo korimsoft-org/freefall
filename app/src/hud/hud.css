@@ -1,3 +1,4 @@
+/* hud.ts sets how long the HUD rolls in and out. */
 game-hud {
     position: absolute;
     top: 0;
@@ -16,6 +17,7 @@ game-hud {
 }
 
 .lives {
+    margin-left: auto;
     display: flex;
     gap: 4px;
 }
@@ -36,5 +38,28 @@ game-hud {
 @keyframes life-blink {
     50% {
         opacity: 0;
+    }
+}
+
+game-hud.rolling-in {
+    animation-name: hud-roll-in;
+    animation-timing-function: ease-out;
+}
+
+game-hud.rolling-out {
+    animation-name: hud-roll-out;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+}
+
+@keyframes hud-roll-in {
+    from {
+        transform: translateY(-100%);
+    }
+}
+
+@keyframes hud-roll-out {
+    to {
+        transform: translateY(-100%);
     }
 }

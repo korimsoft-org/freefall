@@ -153,7 +153,7 @@ describe('Ball', () => {
         const board = givenABoardCanvas();
         const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
         const starfield = new Starfield(500);
-        const renderer = new Renderer(board, { ball, platforms: [], starfield }, sprites);
+        const renderer = new Renderer(board, starfield, sprites);
 
         ball.render(renderer);
 

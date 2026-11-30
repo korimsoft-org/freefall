@@ -8,45 +8,49 @@ import { contextOf } from '../canvas/canvas';
 export type GameState = {
     ball: Ball,
     platforms: Platform[],
-    starfield: Starfield,
 };
 
 // The canvas has one pixel per art pixel; CSS scales it up without blurring it (image-rendering: pixelated).
 export class Renderer {
     canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
-    gameState: GameState;
+    starfield: Starfield;
     sprites: Sprites;
-    frameRequest = 0;
+    gameState?: GameState;
 
-    constructor(canvas: HTMLCanvasElement, gameState: GameState, sprites: Sprites) {
+    constructor(canvas: HTMLCanvasElement, starfield: Starfield, sprites: Sprites) {
         this.canvas = canvas;
         this.ctx = contextOf(canvas);
         this.ctx.imageSmoothingEnabled = false;
-        this.gameState = gameState;
+        this.starfield = starfield;
         this.sprites = sprites;
+    }
+
+    show(gameState: GameState): void {
+        this.gameState = gameState;
+    }
+
+    clear(): void {
+        this.gameState = undefined;
     }
 
     // An arrow function, so that requestAnimationFrame calls it with this bound.
     // The backdrop covers the whole canvas, so nothing needs clearing first.
     draw = (): void => {
-        const { starfield } = this.gameState;
         const [farStars, nearStars] = this.sprites.starLayers;
         this.ctx.drawImage(this.sprites.backdrop, 0, 0);
-        this.drawStarLayer(farStars, starfield.far);
-        this.drawStarLayer(nearStars, starfield.near);
-        this.gameState.ball.render(this);
+        this.drawStarLayer(farStars, this.starfield.far);
+        this.drawStarLayer(nearStars, this.starfield.near);
 
-        for (const platform of this.gameState.platforms) {
-            platform.render(this);
+        if (this.gameState) {
+            this.gameState.ball.render(this);
+            for (const platform of this.gameState.platforms) {
+                platform.render(this);
+            }
         }
 
-        this.frameRequest = window.requestAnimationFrame(this.draw);
+        window.requestAnimationFrame(this.draw);
     };
-
-    stop(): void {
-        window.cancelAnimationFrame(this.frameRequest);
-    }
 
     drawBall(ball: Ball): void {
         this.ctx.drawImage(this.sprites.ball, artPixels(ball.x - ball.radius), artPixels(ball.y - ball.radius));

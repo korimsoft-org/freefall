@@ -61,6 +61,8 @@ div.board {
     height: var(--board-height);
     transform: scale(var(--board-scale, 1));
     transform-origin: top left;
+    /* The HUD rolls in and out above the board's top edge, which must not show over the frame. */
+    overflow: hidden;
     box-shadow:
         0 0 0 2px var(--color-board-frame-outline),
         0 0 0 6px var(--color-board-frame-face),
