@@ -9,6 +9,7 @@ export type Size = {
 const BALL_HORIZONTAL_SPEED = 5;
 const GRAVITY = .1;
 const BOUNCE = .25;
+const ROLL_SPEED = 1;
 
 export class Ball {
     x: number;
@@ -77,8 +78,14 @@ export class Ball {
     }
 
     hitPlatform(platform: Platform): void {
+        const corner = platform.ballOnCorner(this);
         if (platform.ballHitsTop(this)) {
             this.y = platform.y - this.radius;
+            this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
+        } else if (corner) {
+            this.x += corner.outward * ROLL_SPEED;
+            const dx = Math.min(Math.abs(this.x - corner.x), this.radius);
+            this.y = platform.y - Math.sqrt(this.radius ** 2 - dx ** 2);
             this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
         } else if (platform.ballHitsLeft(this)) {
             this.x = platform.x - this.radius;

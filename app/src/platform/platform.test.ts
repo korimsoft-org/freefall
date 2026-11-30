@@ -121,6 +121,24 @@ describe('Platform', () => {
         });
     });
 
+    describe('corner, for a 100 × 10 px platform at (100, 100) and a ball of radius 10', () => {
+        it.each([
+            ['centre 2 px left of the left edge, outline over the corner', 98, 91, { x: 100, outward: -1 }],
+            ['centre 2 px right of the right edge, outline over the corner', 202, 91, { x: 200, outward: 1 }],
+            ['centre exactly on the left edge', 100, 90, { x: 100, outward: -1 }],
+            ['centre exactly on the right edge', 200, 90, { x: 200, outward: 1 }],
+            ['centre a whole radius past the edge', 90, 95, undefined],
+            ['centre over the platform', 150, 95, undefined],
+            ['centre below the platform top', 98, 101, undefined],
+            ['outline still above the corner', 98, 90, undefined],
+        ])('%s (x %d, y %d) → %o', (_case, x, y, corner) => {
+            const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+            const ball = givenABall({ x, y, radius: 10, board: BOARD_300_BY_500 });
+
+            expect(platform.ballOnCorner(ball)).toEqual(corner);
+        });
+    });
+
     describe('left side, for a 100 × 10 px platform at (100, 100) and a ball of radius 10', () => {
         it('is hit by a ball going right whose width covers the left edge', () => {
             const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });

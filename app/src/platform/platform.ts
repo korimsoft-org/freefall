@@ -8,6 +8,11 @@ export const PLATFORM_SPEED = -3;
 const MINIMUM_PLATFORM_DISTANCE = 30;
 const PLATFORM_PROBABILITY = .5;
 
+export type Corner = {
+    x: number,
+    outward: -1 | 1,
+};
+
 export class Platform {
     x: number;
     y: number;
@@ -38,6 +43,24 @@ export class Platform {
         const yCriterium = (this.y <= (ball.y + ball.radius)) && (ball.y <= this.y);
 
         return xCriterium && yCriterium;
+    }
+
+    // A ball whose centre is past an edge still rests on the top corner while its outline reaches it.
+    ballOnCorner(ball: Ball): Corner | undefined {
+        const rightEdge = this.x + this.width;
+        let corner: Corner;
+        if (ball.x <= this.x) {
+            corner = { x: this.x, outward: -1 };
+        } else if (ball.x >= rightEdge) {
+            corner = { x: rightEdge, outward: 1 };
+        } else {
+            return undefined;
+        }
+        const dx = Math.abs(ball.x - corner.x);
+        const touches = dx < ball.radius
+            && ball.y <= this.y
+            && ball.y + Math.sqrt(ball.radius ** 2 - dx ** 2) >= this.y;
+        return touches ? corner : undefined;
     }
 
     ballHitsLeft(ball: Ball): boolean {

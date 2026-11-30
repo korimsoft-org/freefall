@@ -127,6 +127,45 @@ describe('Ball', () => {
         expect(ball.y).toBeCloseTo(90 - 3.25);
     });
 
+    it('rests on the left corner of a platform when its centre is past the edge, and rolls off it, 1 px per move', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 98, y: 91, radius: 10, board: BOARD_300_BY_500 });
+
+        // Rolled to 3 px from the corner, where the outline of a radius-10 ball is √(100 − 9) px below its centre.
+        ball.move([platform]);
+        expect(ball.y).toBeCloseTo(100 - Math.sqrt(91));
+        expect(ball.x).toBe(97);
+
+        moveTimes(ball, 7, [platform]);
+        // A whole radius past the corner, its centre is level with the platform top.
+        expect(ball).toMatchObject({ x: 90, y: 100 });
+
+        moveTimes(ball, 30, [platform]);
+        expect(ball.x).toBe(90);
+        expect(ball.y).toBeGreaterThan(100);
+    });
+
+    it('rolls off the right corner of a platform to the right', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 202, y: 91, radius: 10, board: BOARD_300_BY_500 });
+
+        moveTimes(ball, 8, [platform]);
+        expect(ball).toMatchObject({ x: 210, y: 100 });
+
+        moveTimes(ball, 30, [platform]);
+        expect(ball.y).toBeGreaterThan(100);
+    });
+
+    it('climbs back onto the platform from a corner when steered toward it', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 98, y: 91, radius: 10, board: BOARD_300_BY_500 });
+        ball.goRight();
+
+        ball.move([platform]);
+
+        expect(ball).toMatchObject({ x: 103, y: 90 });
+    });
+
     it('is stopped by the left side of a platform while going right', () => {
         const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
         const ball = givenABall({ x: 90, y: 105, radius: 10, board: BOARD_300_BY_500 });
