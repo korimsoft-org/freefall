@@ -1,7 +1,8 @@
 /* hud.ts sets how long the HUD rolls in and out. */
 game-hud {
     position: absolute;
-    top: 0;
+    /* Below the top spikes, SPIKE_HEIGHT in spikes.ts. */
+    top: 8px;
     left: 0;
     right: 0;
     display: flex;
