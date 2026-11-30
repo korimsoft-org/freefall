@@ -8,6 +8,8 @@ game-menu {
     gap: 10px;
     background: var(--color-menu-overlay);
     color: var(--color-text);
+    font-family: var(--font-arcade);
+    font-size: 10px;
 }
 
 div.game-over {
@@ -17,7 +19,6 @@ div.game-over {
 
 div.game-over-title {
     font-size: 2em;
-    font-weight: bold;
 }
 
 .game-control {
@@ -25,4 +26,6 @@ div.game-over-title {
     border: 1px solid var(--color-button-border);
     color: var(--color-text);
     width: var(--menu-button-width);
+    /* Buttons do not inherit the font by default. */
+    font: inherit;
 }
