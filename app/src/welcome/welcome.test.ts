@@ -7,7 +7,9 @@ type WelcomePage = {
     fading: () => boolean,
 };
 
-function givenAWelcome(screen: { pixelRatio: number } = { pixelRatio: 1 }): WelcomePage {
+const ONE_DEVICE_PIXEL_PER_CSS_PIXEL = { pixelRatio: 1 };
+
+function givenAWelcome(screen: { pixelRatio: number }): WelcomePage {
     document.body.innerHTML = '';
     Object.defineProperty(window, 'devicePixelRatio', { configurable: true, value: screen.pixelRatio });
     const welcome = document.createElement('game-welcome') as GameWelcome;
@@ -34,7 +36,7 @@ afterEach(() => {
 
 describe('GameWelcome', () => {
     it('rolls the logo down at once, before any fading', () => {
-        const { welcome, rolling, fading } = givenAWelcome();
+        const { welcome, rolling, fading } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
 
         welcome.play(BOARD_WIDTH);
 
@@ -62,7 +64,7 @@ describe('GameWelcome', () => {
     });
 
     it('starts fading once the logo has rolled down and rested', () => {
-        const { welcome, fading } = givenAWelcome();
+        const { welcome, fading } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
         welcome.play(BOARD_WIDTH);
 
         jest.advanceTimersByTime(WELCOME_FADE_START_MS - 1);
@@ -74,7 +76,7 @@ describe('GameWelcome', () => {
     });
 
     it('hides itself and says it is done once it has faded out', () => {
-        const { welcome } = givenAWelcome();
+        const { welcome } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
         const done = jest.fn();
         welcome.addEventListener(WELCOME_DONE_EVENT, done);
         welcome.play(BOARD_WIDTH);
@@ -89,7 +91,7 @@ describe('GameWelcome', () => {
     });
 
     it('plays only once when asked again', () => {
-        const { welcome } = givenAWelcome();
+        const { welcome } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
         const done = jest.fn();
         welcome.addEventListener(WELCOME_DONE_EVENT, done);
 
