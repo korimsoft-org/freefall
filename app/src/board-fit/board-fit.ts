@@ -2,17 +2,9 @@ import type { Size } from '../ball/ball';
 import type { Theme } from '../theme/theme';
 import { ART_PIXEL, ditheredBands } from '../pixel-art/pixel-art';
 import { contextOf, paintRects } from '../canvas/canvas';
-
-// The game plays on a board of this many units; it is only drawn bigger to fill the screen,
-// so the ball and the platforms move the same on every screen.
-export const BOARD_SIZE: Size = { width: 300, height: 500 };
+import type { Layout } from '../layout/layout';
 
 export const BOARD_MARGIN = 16;
-
-// --board-frame in style.css must match.
-export const BOARD_FRAME = 10;
-
-const FRAMED_BOARD: Size = { width: BOARD_SIZE.width + 2 * BOARD_FRAME, height: BOARD_SIZE.height + 2 * BOARD_FRAME };
 
 export type Room = {
     screen: Size,
@@ -35,29 +27,36 @@ export type FitView = {
 
 // The board is drawn as big as fits, then shrunk so that an art pixel covers a whole number of device pixels,
 // at least one: otherwise some art pixels come out a device pixel wider than others. The space left over pads the board.
-export function boardFit(room: Room): BoardFit {
-    const { roomHeight, scale: largestScale } = largestFit(room);
+// The board keeps its size in units; it is only drawn bigger to fill the screen,
+// so the ball and the platforms move the same on every screen.
+export function boardFit(room: Room, layout: Layout): BoardFit {
+    const { board } = layout;
+    const { roomHeight, scale: largestScale } = largestFit(room, framed(layout));
     const scale = Math.max(1, Math.floor(ART_PIXEL * largestScale * room.pixelRatio)) / (ART_PIXEL * room.pixelRatio);
     return {
         scale,
-        top: toDevicePixels((roomHeight - BOARD_SIZE.height * scale) / 2, room.pixelRatio),
-        left: toDevicePixels((room.screen.width - BOARD_SIZE.width * scale) / 2, room.pixelRatio),
+        top: toDevicePixels((roomHeight - board.height * scale) / 2, room.pixelRatio),
+        left: toDevicePixels((room.screen.width - board.width * scale) / 2, room.pixelRatio),
     };
 }
 
-function largestFit(room: Room): { scale: number, roomHeight: number } {
+function framed({ board, boardFrame }: Layout): Size {
+    return { width: board.width + 2 * boardFrame, height: board.height + 2 * boardFrame };
+}
+
+function largestFit(room: Room, framedBoard: Size): { scale: number, roomHeight: number } {
     const { screen, button } = room;
-    const fillingScreenHeight = (screen.height - 2 * BOARD_MARGIN) / FRAMED_BOARD.height;
+    const fillingScreenHeight = (screen.height - 2 * BOARD_MARGIN) / framedBoard.height;
     if (!button) {
-        const scale = Math.min((screen.width - 2 * BOARD_MARGIN) / FRAMED_BOARD.width, fillingScreenHeight);
+        const scale = Math.min((screen.width - 2 * BOARD_MARGIN) / framedBoard.width, fillingScreenHeight);
         return { scale, roomHeight: screen.height };
     }
     const scaleAboveButtons = Math.min(
-        (screen.width - 2 * BOARD_MARGIN) / FRAMED_BOARD.width,
-        (button.top - 2 * BOARD_MARGIN) / FRAMED_BOARD.height,
+        (screen.width - 2 * BOARD_MARGIN) / framedBoard.width,
+        (button.top - 2 * BOARD_MARGIN) / framedBoard.height,
     );
     const scaleBetweenButtons = Math.min(
-        (screen.width - 2 * (button.right + BOARD_MARGIN)) / FRAMED_BOARD.width,
+        (screen.width - 2 * (button.right + BOARD_MARGIN)) / framedBoard.width,
         fillingScreenHeight,
     );
     if (isHorizontalLayout(scaleAboveButtons, scaleBetweenButtons)) {
@@ -70,17 +69,17 @@ function toDevicePixels(cssPixels: number, pixelRatio: number): number {
     return Math.round(cssPixels * pixelRatio) / pixelRatio;
 }
 
-export function fitBoard(view: FitView, theme: Theme): void {
-    const { scale, top, left } = boardFit(measureRoom(view));
+export function fitBoard(view: FitView, theme: Theme, layout: Layout): void {
+    const { scale, top, left } = boardFit(measureRoom(view), layout);
     document.documentElement.style.setProperty('--board-scale', String(scale));
     document.documentElement.style.setProperty('--board-top', `${top}px`);
     document.documentElement.style.setProperty('--board-left', `${left}px`);
     paintPageBackdrop(view.backdrop, scale, theme);
 }
 
-export function keepBoardFitted(view: FitView, theme: Theme): void {
-    fitBoard(view, theme);
-    window.addEventListener('resize', () => fitBoard(view, theme));
+export function keepBoardFitted(view: FitView, theme: Theme, layout: Layout): void {
+    fitBoard(view, theme, layout);
+    window.addEventListener('resize', () => fitBoard(view, theme, layout));
 }
 
 function paintPageBackdrop(backdrop: HTMLCanvasElement, scale: number, theme: Theme): void {
