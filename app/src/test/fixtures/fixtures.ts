@@ -145,20 +145,3 @@ export function givenRandomNumbers(...numbers: number[]): void {
     }
     random.mockReturnValue(numbers[numbers.length - 1]);
 }
-
-export function givenGameMarkup(): string {
-    return `
-        <canvas id="backdrop"></canvas>
-        <div class="center">
-            <div class="game">
-                <div class="board" id="board">
-                    <canvas id="canvas" tabindex="0"></canvas>
-                    <game-hud id="hud"></game-hud>
-                    <game-menu id="menu"></game-menu>
-                    <game-about id="about" hidden></game-about>
-                </div>
-            </div>
-        </div>
-        <game-controls id="controls"></game-controls>
-        <game-welcome id="welcome"><img class="welcome-logo" src="./resources/images/logo.svg" alt="Freefall"></game-welcome>`;
-}

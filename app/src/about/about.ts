@@ -1,4 +1,6 @@
 import './about.css';
+import { html, render } from 'lit-html';
+import { createRef, ref } from 'lit-html/directives/ref.js';
 import logoUrl from '../../resources/images/logo.svg';
 import { defineOnce } from '../custom-element/custom-element';
 
@@ -9,9 +11,8 @@ const ZOOMING_IN_CLASS = 'zooming-in';
 const ZOOMING_OUT_CLASS = 'zooming-out';
 
 class GameAboutElement extends HTMLElement {
-    private rendered = false;
     private origin?: HTMLElement;
-    private backButton?: HTMLButtonElement;
+    private readonly backButton = createRef<HTMLButtonElement>();
     private readonly onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
             this.close();
@@ -19,23 +20,12 @@ class GameAboutElement extends HTMLElement {
     };
 
     connectedCallback(): void {
-        // Moving the element connects it again, which must not build a second header and Back button.
-        if (this.rendered) {
-            return;
-        }
-        this.rendered = true;
-
-        this.innerHTML = `
-            <header><img class="about-logo" src="${logoUrl}" alt="Freefall"></header>
+        render(html`
+            <header><img class="about-logo" src=${logoUrl} alt="Freefall"></header>
             <div class="about-lines">
                 <p class="about-credit">${ABOUT_CREDIT}</p>
             </div>
-            <button class="game-control back">Back</button>`;
-        this.backButton = this.querySelector<HTMLButtonElement>('.back') ?? undefined;
-        this.backButton?.addEventListener('click', (event) => {
-            event.preventDefault();
-            this.close();
-        });
+            <button class="game-control back" ${ref(this.backButton)} @click=${this.onBack}>Back</button>`, this);
     }
 
     open(origin: HTMLElement): void {
@@ -51,7 +41,7 @@ class GameAboutElement extends HTMLElement {
         this.style.animationDuration = `${ABOUT_ZOOM_MS}ms`;
         this.classList.remove(ZOOMING_OUT_CLASS);
         this.classList.add(ZOOMING_IN_CLASS);
-        this.backButton?.focus();
+        this.backButton.value?.focus();
         document.addEventListener('keydown', this.onKeyDown);
     }
 
@@ -64,6 +54,11 @@ class GameAboutElement extends HTMLElement {
             this.origin?.focus();
         }, ABOUT_ZOOM_MS);
     }
+
+    private readonly onBack = (event: Event) => {
+        event.preventDefault();
+        this.close();
+    };
 }
 
 export const GameAbout = defineOnce('game-about', GameAboutElement);

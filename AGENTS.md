@@ -1,6 +1,7 @@
 # freefall
 
 A casual arcade game inspired by the 16-bit era: a page and its TypeScript in `app/`, bundled and served by Vite (`vite.config.js`).
+The markup is written as lit-html templates: the page in `app/src/page/page.ts`, each custom element's insides in its own `render()`; `app/index.html` has an empty body.
 New graphics should look like 16-bit era pixel art, like the welcome logo.
 Colours live only in `app/resources/styles/theme.css`, as CSS variables of the one default theme; the canvas reads them through `readTheme()` in `app/src/theme/theme.ts`.
 The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame`, `--hud-life-size`) live only in `app/resources/styles/style.css`; the code reads them through `readLayout()` in `app/src/layout/layout.ts`. The board is drawn in art pixels of 2 × 2 units (`ART_PIXEL` in `app/src/pixel-art/pixel-art.ts`), from sprites drawn once when the page loads (`app/src/sprites/sprites.ts`).
@@ -16,6 +17,7 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
 - Run the built game: `pnpm start` (builds, then serves `dist/` with `vite preview`), then open http://localhost:8080
 - Test: `pnpm test` (Jest with ts-jest, jsdom); type check: `pnpm typecheck`.
 - Jest runs on the jsdom installed in the project through `jest-environment.js` (built on `@jest/environment-jsdom-abstract`), not on `jest-environment-jsdom`, which still pins jsdom 26 and with it the deprecated `whatwg-encoding`. Update jsdom with `pnpm add -D jsdom@latest`.
+- lit-html is published only as ES modules; `jest.config.js` lets ts-jest turn it into CommonJS (`transformIgnorePatterns`). lit-html remembers what it rendered into a container, so a test that renders the page again gives it a new `document.body`, and it draws one `Math.random()` number when it loads.
 - The tests draw on real canvases: jsdom uses `@napi-rs/canvas`, its optional peer, which comes as a ready-made binary in a platform package with no install script. Tests check the colours of the drawn pixels (`pixelAt`, `pixelsOf` in `app/src/test/fixtures/fixtures.ts`), not the calls that drew them.
 - Each component has its own folder in `app/src`, holding its code and its test (e.g. `app/src/ball/ball.ts` and `app/src/ball/ball.test.ts`). Test scaffolding shared by the tests (helpers in `fixtures/`, the CSS stub for Jest) is in `app/src/test`. The entry point `app/src/game.ts` and its test stay at the top of `app/src`. The build leaves the tests and fixtures out of `dist/`.
 - A component's styles are in its own folder (e.g. `app/src/hud/hud.css`), imported by its code (`import './hud.css';`), so Vite bundles them. Page-wide rules and the size variables stay in `app/resources/styles/style.css`, colours only in `theme.css`. Jest maps CSS imports to `app/src/test/style-stub.cjs` and SVG imports to `app/src/test/image-stub.cjs`, and `vite/client` in the `types` of `tsconfig.json` lets `tsc` accept them.

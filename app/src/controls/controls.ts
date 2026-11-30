@@ -1,4 +1,5 @@
 import './controls.css';
+import { html, render } from 'lit-html';
 import { defineOnce } from '../custom-element/custom-element';
 
 export const CONTROLS_STEER_EVENT = 'steer';
@@ -17,51 +18,41 @@ type Held = {
 };
 
 class GameControlsElement extends HTMLElement {
-    private rendered = false;
     private directionButtonsHeld: Held[] = [];
 
     connectedCallback(): void {
-        if (this.rendered) {
-            return;
-        }
-        this.rendered = true;
-
-        this.innerHTML = `
-            <button class="touch-control left" aria-label="Left">
+        render(html`
+            <button class="touch-control left" aria-label="Left"
+                @pointerdown=${(event: PointerEvent) => this.press(event, SteerDirection.left)}
+                @pointerup=${this.lift} @pointercancel=${this.lift} @contextmenu=${this.keepContextMenuClosed}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="16,5 5,12 16,19"/></svg>
             </button>
-            <button class="touch-control right" aria-label="Right">
+            <button class="touch-control right" aria-label="Right"
+                @pointerdown=${(event: PointerEvent) => this.press(event, SteerDirection.right)}
+                @pointerup=${this.lift} @pointercancel=${this.lift} @contextmenu=${this.keepContextMenuClosed}>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 19,12 8,19"/></svg>
-            </button>`;
-        this.listenToButtonActions(this.querySelector<HTMLButtonElement>('.left'), SteerDirection.left);
-        this.listenToButtonActions(this.querySelector<HTMLButtonElement>('.right'), SteerDirection.right);
+            </button>`, this);
     }
 
-    private listenToButtonActions(button: HTMLButtonElement | null, direction: SteerDirection): void {
-        if (!button) {
-            return;
-        }
-        button.addEventListener('pointerdown', (event) => {
-            event.preventDefault();
-            button.setPointerCapture?.(event.pointerId);
-            this.directionButtonsHeld = [
-                ...this.directionButtonsHeld.filter(h => h.pointerId !== event.pointerId),
-                { pointerId: event.pointerId, direction },
-            ];
-            this.steer();
-        });
-        button.addEventListener('pointerup', (event) => this.lift(event));
-        button.addEventListener('pointercancel', (event) => this.lift(event));
-        button.addEventListener('contextmenu', (event) => event.preventDefault());
+    private press(event: PointerEvent, direction: SteerDirection): void {
+        event.preventDefault();
+        (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId);
+        this.directionButtonsHeld = [
+            ...this.directionButtonsHeld.filter(h => h.pointerId !== event.pointerId),
+            { pointerId: event.pointerId, direction },
+        ];
+        this.steer();
     }
 
-    private lift(event: PointerEvent): void {
+    private readonly lift = (event: PointerEvent) => {
         const before = this.directionButtonsHeld.length;
         this.directionButtonsHeld = this.directionButtonsHeld.filter(h => h.pointerId !== event.pointerId);
         if (this.directionButtonsHeld.length !== before) {
             this.steer();
         }
-    }
+    };
+
+    private readonly keepContextMenuClosed = (event: Event) => event.preventDefault();
 
     private steer(): void {
         const direction = this.directionButtonsHeld.at(-1)?.direction ?? SteerDirection.none;

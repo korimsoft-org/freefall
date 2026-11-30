@@ -7,5 +7,8 @@ export default {
     },
     transform: {
         '^.+\\.ts$': 'ts-jest',
+        // lit-html is published only as ES modules, which Jest cannot load without turning them into CommonJS.
+        '^.+\\.js$': ['ts-jest', { tsconfig: { allowJs: true } }],
     },
+    transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/lit-html@|lit-html/)'],
 };
