@@ -8,16 +8,16 @@ Colours live only in `app/resources/styles/theme.css`, as CSS variables of the o
 
 - Package manager: pnpm (version in `packageManager` in package.json). Never use npm or yarn, and never commit a `package-lock.json`.
 - Install: `pnpm install`
-- Build: `pnpm build` (`vite build`) bundles what `app/index.html` loads (`app/src/game.ts` and everything it imports, and the stylesheet) into `dist/index.html` and hashed files in `dist/assets/`, with relative paths (`base: './'`). The tests and `app/src/fixtures/fixtures.ts` are not imported by the game, so they are not in the bundle. `tsc` only type checks.
+- Build: `pnpm build` (`vite build`) bundles what `app/index.html` loads (`app/src/game.ts` and everything it imports, and the stylesheet) into `dist/index.html` and hashed files in `dist/assets/`, with relative paths (`base: './'`). The tests and `app/src/test/fixtures.ts` are not imported by the game, so they are not in the bundle. `tsc` only type checks.
 - Sources import each other without a file ending (`../ball/ball`); Vite and Jest find the `.ts` file.
 - esbuild is still installed, as an optional peer of Vite and ts-jest. Its install script stays off (`allowBuilds` in `pnpm-workspace.yaml`): it is not needed, because its binary comes as a platform package.
 - Develop: `pnpm dev` (Vite's dev server at http://localhost:5173, updates the page on every save).
 - Run the built game: `pnpm start` (builds, then serves `dist/` with `vite preview`), then open http://localhost:8080
 - Test: `pnpm test` (Jest with ts-jest, jsdom); type check: `pnpm typecheck`.
 - Jest runs on the jsdom installed in the project through `jest-environment.js` (built on `@jest/environment-jsdom-abstract`), not on `jest-environment-jsdom`, which still pins jsdom 26 and with it the deprecated `whatwg-encoding`. Update jsdom with `pnpm add -D jsdom@latest`.
-- The tests draw on real canvases: jsdom uses `@napi-rs/canvas`, its optional peer, which comes as a ready-made binary in a platform package with no install script. Tests check the colours of the drawn pixels (`pixelAt`, `pixelsOf` in `app/src/fixtures/fixtures.ts`), not the calls that drew them.
-- Each component has its own folder in `app/src`, holding its code and its test (e.g. `app/src/ball/ball.ts` and `app/src/ball/ball.test.ts`). Shared test helpers are in `app/src/fixtures/fixtures.ts`. The entry point `app/src/game.ts` and its test stay at the top of `app/src`. The build leaves the tests and fixtures out of `dist/`.
-- A component's styles are in its own folder (e.g. `app/src/hud/hud.css`), imported by its code (`import './hud.css';`), so Vite bundles them. Page-wide rules and the size variables stay in `app/resources/styles/style.css`, colours only in `theme.css`. Jest maps CSS imports to `jest-style-stub.cjs`, and `vite/client` in the `types` of `tsconfig.json` lets `tsc` accept them.
+- The tests draw on real canvases: jsdom uses `@napi-rs/canvas`, its optional peer, which comes as a ready-made binary in a platform package with no install script. Tests check the colours of the drawn pixels (`pixelAt`, `pixelsOf` in `app/src/test/fixtures.ts`), not the calls that drew them.
+- Each component has its own folder in `app/src`, holding its code and its test (e.g. `app/src/ball/ball.ts` and `app/src/ball/ball.test.ts`). Test scaffolding shared by the tests (helpers in `fixtures.ts`, the CSS stub for Jest) is in `app/src/test`. The entry point `app/src/game.ts` and its test stay at the top of `app/src`. The build leaves the tests and fixtures out of `dist/`.
+- A component's styles are in its own folder (e.g. `app/src/hud/hud.css`), imported by its code (`import './hud.css';`), so Vite bundles them. Page-wide rules and the size variables stay in `app/resources/styles/style.css`, colours only in `theme.css`. Jest maps CSS imports to `app/src/test/style-stub.cjs`, and `vite/client` in the `types` of `tsconfig.json` lets `tsc` accept them.
 - TypeScript stays on 6.x: ts-jest does not support TypeScript 7 yet.
 
 ## Releases

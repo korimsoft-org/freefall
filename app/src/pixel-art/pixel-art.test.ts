@@ -1,5 +1,5 @@
 import { ballPixels, ballSvg, ditheredBands, Rect } from './pixel-art';
-import { givenTheme } from '../fixtures/fixtures';
+import { givenTheme } from '../test/fixtures';
 
 const BALL_DIAMETER = 10;
 

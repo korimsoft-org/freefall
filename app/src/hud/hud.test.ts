@@ -1,5 +1,5 @@
 import { GameHud, LIFE_BLINK_MS } from './hud';
-import { givenTheme } from '../fixtures/fixtures';
+import { givenTheme } from '../test/fixtures';
 import { ballSvg } from '../pixel-art/pixel-art';
 
 type HudPage = {

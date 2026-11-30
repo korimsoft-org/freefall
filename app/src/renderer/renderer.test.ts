@@ -8,7 +8,7 @@ import {
     pixelAt,
     pixelsOf,
     PLAIN_SPRITE_COLORS,
-} from '../fixtures/fixtures';
+} from '../test/fixtures';
 import { contextOf } from '../canvas/canvas';
 import type { Ball } from '../ball/ball';
 import type { Platform } from '../platform/platform';

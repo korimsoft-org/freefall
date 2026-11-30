@@ -1,5 +1,5 @@
 import { contextOf, paintRects } from './canvas';
-import { pixelsOf } from '../fixtures/fixtures';
+import { pixelsOf } from '../test/fixtures';
 
 afterEach(() => {
     jest.restoreAllMocks();
