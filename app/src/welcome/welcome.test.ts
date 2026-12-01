@@ -69,8 +69,8 @@ describe('GameWelcome', () => {
 
         welcome.play(400);
 
-        // 400 × 3 = 1200 device px: 6 × 186 = 1116 fit, which is 372 CSS px, 93% of the board
-        expect(logo.style.width).toBe('93%');
+        // 400 × 3 = 1200 device px: 5 × 186 = 930, popped to 1041.6, fit, which is 310 CSS px, 77.5% of the board
+        expect(logo.style.width).toBe('77.5%');
     });
 
     it('pops the logo once it has dropped in and stopped', () => {
@@ -198,13 +198,18 @@ describe('GameWelcome', () => {
 });
 
 describe('welcomeLogoScale', () => {
-    it('fits the logo within the board with a whole number of screen pixels per logo pixel', () => {
-        // 2 × 186 = 372 fits a 461 px wide board, 3 × 186 = 558 does not.
+    it('fits the logo, popped to 112%, within the board with a whole number of screen pixels per logo pixel', () => {
+        // Popped, 2 × 186 = 372 is 416.64 and fits a 461 px wide board; 3 × 186 = 558 is 624.96 and does not.
         expect(welcomeLogoScale(461, 1)).toBe(2);
     });
 
+    it('makes the logo smaller when it would fit at rest but go past the frame popped', () => {
+        // A 400 CSS px wide board at 2 device pixels each is 800 device px: 4 × 186 = 744 fits, but popped it is 833.28.
+        expect(welcomeLogoScale(400, 2)).toBe(3);
+    });
+
     it('counts device pixels on a screen with more of them per CSS pixel', () => {
-        // A 358 CSS px wide board at 3 device pixels each is 1074 device px: 5 × 186 = 930 fits, 6 × 186 = 1116 does not.
+        // A 358 CSS px wide board at 3 device pixels each is 1074 device px: 5 × 186 popped is 1041.6 and fits, 6 × 186 popped is 1249.92 and does not.
         expect(welcomeLogoScale(358, 3)).toBe(5);
     });
 

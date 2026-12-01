@@ -1,4 +1,4 @@
-/* welcome.ts sets how long the logo drops, pops and falls, and the logo's width. */
+/* welcome.ts sets how long the logo drops, pops and falls, the logo's width and --welcome-pop-scale, which it fits the popped logo into the board with. */
 game-welcome {
     position: absolute;
     inset: 0;
@@ -40,7 +40,7 @@ game-welcome.falling .welcome-logo {
 
 @keyframes welcome-pop {
     40% {
-        transform: translate(-50%, -50%) scale(1.12);
+        transform: translate(-50%, -50%) scale(var(--welcome-pop-scale));
     }
 }
 

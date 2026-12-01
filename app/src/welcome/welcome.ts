@@ -17,6 +17,7 @@ export const WELCOME_FALL_START_MS = DROP_MS + HOLD_MS;
 export const WELCOME_TOTAL_MS = WELCOME_FALL_START_MS + FALL_MS + GONE_MS;
 
 const LOGO_PIXELS_WIDE = 186;
+const POP_SCALE = 1.12;
 
 const DROPPING_CLASS = 'dropping';
 const POPPING_CLASS = 'popping';
@@ -24,9 +25,9 @@ const FALLING_CLASS = 'falling';
 const SKIP_KEYS = [' ', 'Escape'];
 
 // Device pixels per logo pixel: a whole number, so every step of the pixel logo is drawn equally wide,
-// and as many as fit the logo within the board's width.
+// and as many as fit the popped logo within the board's width, so the pop never reaches the frame.
 export function welcomeLogoScale(boardWidth: number, devicePixelRatio: number): number {
-    return Math.max(1, Math.floor(boardWidth * devicePixelRatio / LOGO_PIXELS_WIDE));
+    return Math.max(1, Math.floor(boardWidth * devicePixelRatio / (LOGO_PIXELS_WIDE * POP_SCALE)));
 }
 
 class GameWelcomeElement extends HTMLElement {
@@ -48,7 +49,7 @@ class GameWelcomeElement extends HTMLElement {
         const scale = welcomeLogoScale(boardWidth, window.devicePixelRatio);
         // A share of the board, which --board-scale scales, so the logo keeps whole device pixels on the screen.
         const logoWidth = LOGO_PIXELS_WIDE * scale / window.devicePixelRatio;
-        this.logoStyle = { width: `${logoWidth / boardWidth * 100}%` };
+        this.logoStyle = { width: `${logoWidth / boardWidth * 100}%`, '--welcome-pop-scale': String(POP_SCALE) };
         this.render();
         this.setLogoAnimation(DROPPING_CLASS, DROP_MS);
         document.addEventListener('keydown', this.onKeyDown);
