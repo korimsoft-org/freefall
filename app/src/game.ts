@@ -12,6 +12,7 @@ import { Starfield } from './starfield/starfield';
 import { HUD_ROLL_MS } from './hud/hud';
 import { ART_PIXEL } from './pixel-art/pixel-art';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
+import { CursorHider } from './cursor/cursor';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
@@ -20,8 +21,6 @@ const GAME_LOOP_PERIOD = 20;
 const GENERATOR_LOOP_PERIOD = 200;
 
 const BALL_RADIUS = 10;
-
-const PLAYING_CLASS = 'playing';
 
 type View = Page & {
     theme: Theme,
@@ -50,6 +49,7 @@ class Application {
     platformGenerator: PlatformGenerator;
     sprites: Sprites;
     renderer: Renderer;
+    cursor = new CursorHider(document.body);
     game?: Game;
     gameLoop?: number;
     platformGeneratorLoop?: number;
@@ -85,7 +85,7 @@ class Application {
 
     startClick(): void {
         this.view.menu.hide();
-        document.body.classList.add(PLAYING_CLASS);
+        this.cursor.start();
 
         this.view.canvas.focus();
 
@@ -113,7 +113,7 @@ class Application {
         this.renderer.clear();
         this.view.hud.rollOut();
         this.view.spikes.retract();
-        document.body.classList.remove(PLAYING_CLASS);
+        this.cursor.stop();
         this.view.menu.showGameOver(gameStats.score);
     }
 
