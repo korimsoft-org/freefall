@@ -83,3 +83,26 @@ export function ballSvg(diameter: number, theme: Theme): string {
         color === null ? [] : [`<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`]));
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${diameter} ${diameter}" shape-rendering="crispEdges" aria-hidden="true">${rects.join('')}</svg>`;
 }
+
+// One spike pointing down from its base at the top: b base, l lit, s shaded, t tip, . empty.
+// Its 6 pixels repeat across the strip, so the spikes stand side by side like the teeth of a saw.
+const SPIKE_PATTERN = [
+    'bbbbbb',
+    'lllsss',
+    '.llss.',
+    '..ts..',
+];
+
+export const SPIKE_ART_HEIGHT = SPIKE_PATTERN.length;
+
+export function rectsSvg(width: number, height: number, rects: Rect[]): string {
+    const squares = rects.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.color}"/>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges" aria-hidden="true">${squares.join('')}</svg>`;
+}
+
+export function spikeStrip(width: number, theme: Theme): Rect[] {
+    const { base, light, shade, tip } = theme.spike;
+    const colors: Record<string, string> = { b: base, l: light, s: shade, t: tip };
+    return SPIKE_PATTERN.flatMap((row, y) => Array.from({ length: width }, (_, x) => row[x % row.length])
+        .flatMap((pixel, x) => pixel in colors ? [{ x, y, w: 1, h: 1, color: colors[pixel] }] : []));
+}

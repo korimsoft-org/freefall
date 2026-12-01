@@ -9,6 +9,7 @@ import { readTheme, Theme } from './theme/theme';
 import { Layout, readLayout } from './layout/layout';
 import { createSprites, Sprites } from './sprites/sprites';
 import { Starfield } from './starfield/starfield';
+import { HUD_ROLL_MS } from './hud/hud';
 import { ART_PIXEL } from './pixel-art/pixel-art';
 
 const KEY_LEFT = 37;
@@ -33,6 +34,8 @@ const initView = (): View => {
     view.canvas.width = layout.board.width / ART_PIXEL;
     view.canvas.height = layout.board.height / ART_PIXEL;
     view.hud.useTheme(theme, layout.lifeBall);
+    // In step with the HUD, which rolls in and out at the same time.
+    view.spikes.setUp({ theme, boardWidth: layout.board.width, moveMs: HUD_ROLL_MS });
     keepBoardFitted(view, theme, layout);
     return view;
 };
@@ -91,6 +94,7 @@ class Application {
         game.gameStatsChanged = (gs) => this.updateGameStats(gs);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
+        this.view.spikes.grow();
 
         this.game = game;
         this.renderer.show(game);
@@ -103,6 +107,7 @@ class Application {
         clearInterval(this.platformGeneratorLoop);
         this.renderer.clear();
         this.view.hud.rollOut();
+        this.view.spikes.retract();
         this.view.menu.showGameOver(gameStats.score);
     }
 

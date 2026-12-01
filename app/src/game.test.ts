@@ -28,10 +28,10 @@ const FOUR_TICKS_BETWEEN_FRAMES_MS = 80;
 // never below 0.5, so no platform ever appears.
 const NO_PLATFORMS = [0.99];
 // The game puts the ball, radius 10, at the middle of the board (300 / 2) and
-// three radii down, so it starts at (150, 30) and touches the bottom of the
-// 500 px board below y = 490. From rest it falls 0.1·n(n+1)/2 px in n ticks:
-// 456 px after 95 ticks (y = 486), 465.6 px after 96 (past 490).
-const TICKS_TO_FALL_TO_THE_BOTTOM = 96;
+// three radii down, so it starts at (150, 30) and touches the bottom spikes,
+// 8 px tall on the 500 px board, below y = 482. From rest it falls 0.1·n(n+1)/2 px
+// in n ticks: 446.5 px after 94 ticks (y = 476.5), 456 px after 95 (past 482).
+const TICKS_TO_FALL_TO_THE_BOTTOM = 95;
 const ONE_FALL_TO_THE_BOTTOM_MS = TICKS_TO_FALL_TO_THE_BOTTOM * GAME_TICK_MS;
 // A platform is made at y = 500 and rises 3 px per tick: after 167 ticks it is
 // at 500 − 3 · 167 = −1, over the top.
@@ -276,6 +276,36 @@ describe('starting a game', () => {
     });
 });
 
+describe('spikes', () => {
+    const spikesHaveGrown = () => elementById('spikes', HTMLElement).classList.contains('grown');
+
+    it('stay retracted behind the menu', async () => {
+        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        expect(spikesHaveGrown()).toBe(false);
+    });
+
+    it('grow out of the top and the bottom edge in the 300 ms the HUD rolls in', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        startButton.click();
+
+        const strips = Array.from(document.querySelectorAll<HTMLElement>('#spikes .spike-strip'));
+        expect(spikesHaveGrown()).toBe(true);
+        expect(strips.map(strip => strip.style.transitionDuration)).toEqual(['300ms', '300ms']);
+    });
+
+    it('retract into the edges at game over while the HUD rolls out', async () => {
+        const { startButton, menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+
+        jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+
+        expect(menu.hidden).toBe(false);
+        expect(spikesHaveGrown()).toBe(false);
+    });
+});
+
 describe('a running game', () => {
     it('lets the ball fall and scores the whole pixels it has fallen', async () => {
         const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
@@ -383,9 +413,9 @@ describe('a running game', () => {
         const scoreBeforeLifeLost = score();
         jest.advanceTimersByTime(GAME_TICK_MS);
 
-        // 456 px fallen in 95 ticks; adding up 0.1 steps may land just below 456
-        expect(Number(scoreBeforeLifeLost)).toBeGreaterThanOrEqual(455);
-        expect(Number(scoreBeforeLifeLost)).toBeLessThanOrEqual(456);
+        // 446.5 px fallen in 94 ticks; adding up 0.1 steps may land just below it
+        expect(Number(scoreBeforeLifeLost)).toBeGreaterThanOrEqual(445);
+        expect(Number(scoreBeforeLifeLost)).toBeLessThanOrEqual(446);
         expect(score()).toBe(scoreBeforeLifeLost);
     });
 });

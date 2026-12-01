@@ -23,6 +23,12 @@ export type Theme = {
         bright: string,
         glow: string,
     },
+    spike: {
+        base: string,
+        light: string,
+        shade: string,
+        tip: string,
+    },
 };
 
 export const BAND_COUNT = 8;
@@ -52,6 +58,12 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
             near: color('star-near'),
             bright: color('star-bright'),
             glow: color('star-glow'),
+        },
+        spike: {
+            base: color('spike-base'),
+            light: color('spike-light'),
+            shade: color('spike-shade'),
+            tip: color('spike-tip'),
         },
     };
 }

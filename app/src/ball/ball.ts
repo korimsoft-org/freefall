@@ -1,5 +1,6 @@
 import type { Corner, Platform } from '../platform/platform';
 import type { Renderer } from '../renderer/renderer';
+import { SPIKE_HEIGHT } from '../spikes/spikes';
 
 export type Size = {
     width: number,
@@ -69,13 +70,13 @@ export class Ball {
     }
 
     hitTop(): void {
-        if (this.y - this.radius < 0) {
+        if (this.y - this.radius < SPIKE_HEIGHT) {
             this.hitsTrap();
         }
     }
 
     hitBottom(): void {
-        const bottom = this.boardDimensions.height - this.radius;
+        const bottom = this.boardDimensions.height - SPIKE_HEIGHT - this.radius;
         if (this.y > bottom) {
             this.y = bottom;
             this.hitsTrap();

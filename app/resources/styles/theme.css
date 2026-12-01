@@ -41,6 +41,11 @@
     --color-star-bright: var(--palette-white);
     --color-star-glow: var(--palette-mid);
 
+    --color-spike-base: var(--palette-deep);
+    --color-spike-light: var(--palette-pale);
+    --color-spike-shade: var(--palette-blue);
+    --color-spike-tip: var(--palette-white);
+
     --color-text: var(--palette-white);
     --color-text-shadow: var(--palette-ink);
     --color-menu-overlay: color-mix(in srgb, var(--palette-ink) 60%, transparent);
