@@ -1,5 +1,6 @@
 import type { Corner, Platform } from '../platform/platform';
 import type { Renderer } from '../renderer/renderer';
+import { firstContact } from '../platform-contact/platform-contact';
 import { SPIKE_HEIGHT } from '../spikes/spikes';
 
 export type Size = {
@@ -18,6 +19,8 @@ export class Ball {
     initialX: number;
     y: number;
     initialY: number;
+    previousX: number;
+    previousY: number;
     radius: number;
     speedX = 0;
     // Separate from speedX, which the controls overwrite, so a kick outlasts a key release.
@@ -31,6 +34,8 @@ export class Ball {
         this.initialX = x;
         this.y = y;
         this.initialY = y;
+        this.previousX = x;
+        this.previousY = y;
         this.radius = radius;
         this.boardDimensions = boardDimensions;
     }
@@ -38,6 +43,8 @@ export class Ball {
     toInitialPosition(): void {
         this.x = this.initialX;
         this.y = this.initialY;
+        this.previousX = this.initialX;
+        this.previousY = this.initialY;
         this.speedX = 0;
         this.kickX = 0;
         this.speedY = 0;
@@ -56,17 +63,20 @@ export class Ball {
     }
 
     move(platforms: Platform[]): void {
+        this.previousX = this.x;
+        this.previousY = this.y;
         this.x = this.x + this.speedX + this.kickX;
         this.kickX *= KICK_FADE;
 
         this.speedY += GRAVITY;
         this.y = this.y + this.speedY;
-        this.hitTop();
         this.hitSide();
-        this.hitBottom();
-        for (const platform of platforms.filter(p => Math.abs(p.y - this.y) <= 50)) {
+        // Before the traps: a trap puts the ball back at its start, and the path of this move is then lost.
+        for (const platform of platforms) {
             this.hitPlatform(platform);
         }
+        this.hitTop();
+        this.hitBottom();
     }
 
     hitTop(): void {
@@ -86,15 +96,37 @@ export class Ball {
     hitPlatform(platform: Platform): void {
         const corner = platform.ballOnCorner(this);
         if (platform.ballHitsTop(this)) {
-            this.y = platform.y - this.radius;
-            this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
+            this.landOn(platform);
         } else if (corner) {
             this.bounceOffCorner(corner, platform);
         } else if (platform.ballHitsLeft(this)) {
             this.x = platform.x - this.radius;
         } else if (platform.ballHitsRight(this)) {
             this.x = platform.x + platform.width + this.radius;
+        } else {
+            this.hitAlongPath(platform);
         }
+    }
+
+    // A fast ball can pass the platform top within one move, so the checks above, of where it ended up, miss it.
+    private hitAlongPath(platform: Platform): void {
+        const from = { x: this.previousX, y: this.previousY };
+        const contact = firstContact(from, { x: this.x, y: this.y }, this.radius, platform);
+        if (!contact) {
+            return;
+        }
+        this.x = contact.x;
+        this.y = contact.y;
+        if (contact.corner) {
+            this.bounceOffCorner(contact.corner, platform);
+        } else {
+            this.landOn(platform);
+        }
+    }
+
+    private landOn(platform: Platform): void {
+        this.y = platform.y - this.radius;
+        this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
     }
 
     private bounceOffCorner(corner: Corner, platform: Platform): void {

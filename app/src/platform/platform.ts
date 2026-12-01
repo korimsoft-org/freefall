@@ -16,6 +16,7 @@ export type Corner = {
 export class Platform {
     x: number;
     y: number;
+    previousY: number;
     width = PLATFORM_WIDTH;
     height = PLATFORM_HEIGHT;
     speed: number;
@@ -24,10 +25,12 @@ export class Platform {
     constructor(x: number, y: number, speed: number) {
         this.x = x;
         this.y = y;
+        this.previousY = y;
         this.speed = speed;
     }
 
     move(): void {
+        this.previousY = this.y;
         this.y += this.speed;
         this.hitTop();
     }

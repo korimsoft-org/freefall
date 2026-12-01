@@ -217,6 +217,50 @@ describe('Ball', () => {
         expect(ball.x).toBe(200 + 10);
     });
 
+    it('lands on a platform it would pass in one move, falling 13 px a move against the rising platform', () => {
+        const platform = givenAPlatform({ x: 100, y: 103, speed: -3 });
+        const ball = givenABall({ x: 150, y: 91, radius: 10, board: BOARD_300_BY_500 });
+        ball.speedY = 9.9;
+
+        platform.move();
+        ball.move([platform]);
+
+        // 10 px of fall plus 3 px of rise: its centre would end 1 px below the platform top.
+        expect(ball.y).toBe(90);
+        expect(ball.speedY).toBeCloseTo(-3 - 10 / 4);
+    });
+
+    it('bounces off a corner it would pass in one move', () => {
+        const platform = givenAPlatform({ x: 100, y: 100, speed: 0 });
+        const ball = givenABall({ x: 95, y: 88, radius: 10, board: BOARD_300_BY_500 });
+        ball.speedY = 12.9;
+
+        ball.move([platform]);
+
+        expect(Math.hypot(ball.x - 100, ball.y - 100)).toBeCloseTo(10);
+        expect(ball.y).toBeLessThan(100);
+        expect(ball.speedY).toBeCloseTo(-13 / 4);
+    });
+
+    it('lands on a platform rising from the bottom, whenever that platform sets off while it falls', () => {
+        const fellThrough: number[] = [];
+        for (let setOff = 0; setOff <= 60; setOff++) {
+            const platform = givenAPlatform({ x: 100, y: 500, speed: -3 });
+            const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
+            for (let move = 0; move < 200 && ball.speedY >= 0 && ball.y <= platform.y; move++) {
+                if (move >= setOff) {
+                    platform.move();
+                }
+                ball.move([platform]);
+            }
+            if (ball.y > platform.y) {
+                fellThrough.push(setOff);
+            }
+        }
+
+        expect(fellThrough).toEqual([]);
+    });
+
     it('draws itself with the renderer', () => {
         const sprites = givenSprites();
         const board = givenABoardCanvas();

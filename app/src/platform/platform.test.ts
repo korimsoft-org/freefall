@@ -86,6 +86,16 @@ describe('Platform', () => {
         expect(platform.y).toBe(197);
     });
 
+    it('remembers where it was before its last move', () => {
+        const platform = givenAPlatform({ x: 100, y: 200, speed: -3 });
+        expect(platform.previousY).toBe(200);
+
+        platform.move();
+
+        expect(platform.previousY).toBe(200);
+        expect(platform.y).toBe(197);
+    });
+
     it('reports itself once it is over the top of the board', () => {
         const platform = givenAPlatform({ x: 100, y: 2, speed: -3 });
         platform.overTop = jest.fn();
