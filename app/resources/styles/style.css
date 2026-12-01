@@ -25,6 +25,10 @@ body {
     margin: 0;
 }
 
+body.playing {
+    cursor: none;
+}
+
 /* The page's banded background; board-fit.ts sizes and paints it, in art pixels as big as the board's. */
 #backdrop {
     position: fixed;

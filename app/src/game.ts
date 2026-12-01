@@ -21,6 +21,8 @@ const GENERATOR_LOOP_PERIOD = 200;
 
 const BALL_RADIUS = 10;
 
+const PLAYING_CLASS = 'playing';
+
 type View = Page & {
     theme: Theme,
     layout: Layout,
@@ -83,6 +85,7 @@ class Application {
 
     startClick(): void {
         this.view.menu.hide();
+        document.body.classList.add(PLAYING_CLASS);
 
         this.view.canvas.focus();
 
@@ -110,6 +113,7 @@ class Application {
         this.renderer.clear();
         this.view.hud.rollOut();
         this.view.spikes.retract();
+        document.body.classList.remove(PLAYING_CLASS);
         this.view.menu.showGameOver(gameStats.score);
     }
 

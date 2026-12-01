@@ -213,6 +213,12 @@ describe('game page before the start', () => {
         expect(gameOverMessage.hidden).toBe(true);
     });
 
+    it('shows the mouse cursor', async () => {
+        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        expect(document.body.classList.contains('playing')).toBe(false);
+    });
+
     it('lets the logo fall through the board over the dimmed menu and then slides the buttons in', async () => {
         const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         const welcome = elementById('welcome', HTMLElement);
@@ -300,6 +306,14 @@ describe('starting a game', () => {
         expect(document.activeElement).toBe(canvas);
         expect(lives()).toBe('3');
         expect(score()).toBe('0');
+    });
+
+    it('hides the mouse cursor over the whole page', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        startButton.click();
+
+        expect(document.body.classList.contains('playing')).toBe(true);
     });
 
     it('draws the ball at the top middle of the board', async () => {
@@ -599,13 +613,20 @@ describe('game over', () => {
         expect(drawnStars().near - before.near).toBe(-27);
     });
 
-    it('lets a new game start with 3 lives and hides the menu again', async () => {
+    it('shows the mouse cursor again', async () => {
+        await givenAGameAfterThreeFalls();
+
+        expect(document.body.classList.contains('playing')).toBe(false);
+    });
+
+    it('lets a new game start with 3 lives, hiding the menu and the mouse cursor again', async () => {
         const { startButton, menu, lives } = await givenAGameAfterThreeFalls();
 
         startButton.click();
 
         expect(lives()).toBe('3');
         expect(menu.hidden).toBe(true);
+        expect(document.body.classList.contains('playing')).toBe(true);
     });
 
     it('draws the new game with the same images, making no new canvas', async () => {
