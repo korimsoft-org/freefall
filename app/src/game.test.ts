@@ -229,10 +229,10 @@ describe('game page before the start', () => {
         expect(menu.classList.contains('sliding-in')).toBe(true);
     });
 
-    it('shows the menu buttons at once when the touchscreen is tapped during the welcome', async () => {
+    it.each(['touch', 'mouse'])('shows the menu buttons at once on a %s pointer down on the board during the welcome', async (pointerType) => {
         const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
 
-        elementById('board', HTMLElement).dispatchEvent(new PointerEvent('pointerdown', { pointerType: 'touch', bubbles: true }));
+        elementById('board', HTMLElement).dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
 
         expect(elementById('welcome', HTMLElement).hidden).toBe(true);
         expect(within(menu).queryByRole('button', { name: 'Start' })).not.toBeNull();

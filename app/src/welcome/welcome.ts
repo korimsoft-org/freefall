@@ -79,10 +79,8 @@ class GameWelcomeElement extends HTMLElement {
         }
     };
 
-    private readonly onPointerDown = (event: PointerEvent) => {
-        if (event.pointerType === 'touch') {
-            this.finish(WELCOME_SKIPPED_EVENT);
-        }
+    private readonly onPointerDown = () => {
+        this.finish(WELCOME_SKIPPED_EVENT);
     };
 
     private render(): void {
