@@ -29,6 +29,10 @@ function press(key: string): void {
     document.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
 }
 
+function tap(pointerType: string): void {
+    document.dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
+}
+
 beforeEach(() => {
     jest.useFakeTimers();
 });
@@ -110,6 +114,46 @@ describe('GameWelcome', () => {
         expect(welcome.hidden).toBe(true);
         expect(skipped).toHaveBeenCalledTimes(1);
         expect(done).not.toHaveBeenCalled();
+    });
+
+    it('hides itself at once and says it was skipped when the touchscreen is tapped', () => {
+        const { welcome } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
+        const done = jest.fn();
+        const skipped = jest.fn();
+        welcome.addEventListener(WELCOME_DONE_EVENT, done);
+        welcome.addEventListener(WELCOME_SKIPPED_EVENT, skipped);
+        welcome.play(BOARD_WIDTH);
+
+        tap('touch');
+        jest.advanceTimersByTime(WELCOME_TOTAL_MS);
+
+        expect(welcome.hidden).toBe(true);
+        expect(skipped).toHaveBeenCalledTimes(1);
+        expect(done).not.toHaveBeenCalled();
+    });
+
+    it('is not skipped by a mouse click', () => {
+        const { welcome } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
+        const skipped = jest.fn();
+        welcome.addEventListener(WELCOME_SKIPPED_EVENT, skipped);
+        welcome.play(BOARD_WIDTH);
+
+        tap('mouse');
+
+        expect(welcome.hidden).toBe(false);
+        expect(skipped).not.toHaveBeenCalled();
+    });
+
+    it('ignores a tap once it is done', () => {
+        const { welcome } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
+        const skipped = jest.fn();
+        welcome.addEventListener(WELCOME_SKIPPED_EVENT, skipped);
+        welcome.play(BOARD_WIDTH);
+        jest.advanceTimersByTime(WELCOME_TOTAL_MS);
+
+        tap('touch');
+
+        expect(skipped).not.toHaveBeenCalled();
     });
 
     it('is not skipped by other keys', () => {

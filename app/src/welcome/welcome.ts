@@ -49,6 +49,7 @@ class GameWelcomeElement extends HTMLElement {
         this.render();
         this.setLogoAnimation(DROPPING_CLASS, DROP_MS);
         document.addEventListener('keydown', this.onKeyDown);
+        document.addEventListener('pointerdown', this.onPointerDown);
 
         this.timers = [
             window.setTimeout(() => this.setLogoAnimation(FALLING_CLASS, FALL_MS), WELCOME_FALL_START_MS),
@@ -66,6 +67,7 @@ class GameWelcomeElement extends HTMLElement {
     private finish(eventName: string): void {
         this.timers.forEach(timer => window.clearTimeout(timer));
         document.removeEventListener('keydown', this.onKeyDown);
+        document.removeEventListener('pointerdown', this.onPointerDown);
         this.hidden = true;
         this.dispatchEvent(new CustomEvent(eventName));
     }
@@ -73,6 +75,12 @@ class GameWelcomeElement extends HTMLElement {
     private readonly onKeyDown = (event: KeyboardEvent) => {
         if (SKIP_KEYS.includes(event.key)) {
             event.preventDefault();
+            this.finish(WELCOME_SKIPPED_EVENT);
+        }
+    };
+
+    private readonly onPointerDown = (event: PointerEvent) => {
+        if (event.pointerType === 'touch') {
             this.finish(WELCOME_SKIPPED_EVENT);
         }
     };
