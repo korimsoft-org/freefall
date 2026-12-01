@@ -277,12 +277,12 @@ describe('starting a game', () => {
 });
 
 describe('spikes', () => {
-    const grown = () => elementById('spikes', HTMLElement).classList.contains('grown');
+    const spikesHaveGrown = () => elementById('spikes', HTMLElement).classList.contains('grown');
 
     it('stay retracted behind the menu', async () => {
         await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
 
-        expect(grown()).toBe(false);
+        expect(spikesHaveGrown()).toBe(false);
     });
 
     it('grow out of the top and the bottom edge in the 300 ms the HUD rolls in', async () => {
@@ -291,7 +291,7 @@ describe('spikes', () => {
         startButton.click();
 
         const strips = Array.from(document.querySelectorAll<HTMLElement>('#spikes .spike-strip'));
-        expect(grown()).toBe(true);
+        expect(spikesHaveGrown()).toBe(true);
         expect(strips.map(strip => strip.style.transitionDuration)).toEqual(['300ms', '300ms']);
     });
 
@@ -302,7 +302,7 @@ describe('spikes', () => {
         jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
 
         expect(menu.hidden).toBe(false);
-        expect(grown()).toBe(false);
+        expect(spikesHaveGrown()).toBe(false);
     });
 });
 
