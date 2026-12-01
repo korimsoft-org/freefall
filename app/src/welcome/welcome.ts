@@ -9,14 +9,17 @@ export const WELCOME_SKIPPED_EVENT = 'skipped';
 
 const DROP_MS = 1000;
 const HOLD_MS = 500;
+const POP_MS = 250;
 const FALL_MS = 600;
 const GONE_MS = 200;
+export const WELCOME_POP_START_MS = DROP_MS;
 export const WELCOME_FALL_START_MS = DROP_MS + HOLD_MS;
 export const WELCOME_TOTAL_MS = WELCOME_FALL_START_MS + FALL_MS + GONE_MS;
 
 const LOGO_PIXELS_WIDE = 186;
 
 const DROPPING_CLASS = 'dropping';
+const POPPING_CLASS = 'popping';
 const FALLING_CLASS = 'falling';
 const SKIP_KEYS = [' ', 'Escape'];
 
@@ -52,6 +55,7 @@ class GameWelcomeElement extends HTMLElement {
         document.addEventListener('pointerdown', this.onPointerDown);
 
         this.timers = [
+            window.setTimeout(() => this.setLogoAnimation(POPPING_CLASS, POP_MS), WELCOME_POP_START_MS),
             window.setTimeout(() => this.setLogoAnimation(FALLING_CLASS, FALL_MS), WELCOME_FALL_START_MS),
             window.setTimeout(() => this.finish(WELCOME_DONE_EVENT), WELCOME_TOTAL_MS),
         ];
@@ -60,7 +64,7 @@ class GameWelcomeElement extends HTMLElement {
     private setLogoAnimation(className: string, durationMs: number): void {
         this.logoStyle = { ...this.logoStyle, animationDuration: `${durationMs}ms` };
         this.render();
-        this.classList.remove(DROPPING_CLASS, FALLING_CLASS);
+        this.classList.remove(DROPPING_CLASS, POPPING_CLASS, FALLING_CLASS);
         this.classList.add(className);
     }
 

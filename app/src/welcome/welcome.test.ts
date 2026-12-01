@@ -1,9 +1,10 @@
-import { GameWelcome, WELCOME_DONE_EVENT, WELCOME_FALL_START_MS, WELCOME_SKIPPED_EVENT, WELCOME_TOTAL_MS, welcomeLogoScale } from './welcome';
+import { GameWelcome, WELCOME_DONE_EVENT, WELCOME_FALL_START_MS, WELCOME_POP_START_MS, WELCOME_SKIPPED_EVENT, WELCOME_TOTAL_MS, welcomeLogoScale } from './welcome';
 
 type WelcomePage = {
     welcome: GameWelcome,
     logo: HTMLElement,
     dropping: () => boolean,
+    popping: () => boolean,
     falling: () => boolean,
 };
 
@@ -18,6 +19,7 @@ function givenAWelcome(screen: { pixelRatio: number }): WelcomePage {
         welcome,
         logo: welcome.querySelector('.welcome-logo') as HTMLElement,
         dropping: () => welcome.classList.contains('dropping'),
+        popping: () => welcome.classList.contains('popping'),
         falling: () => welcome.classList.contains('falling'),
     };
 }
@@ -71,8 +73,20 @@ describe('GameWelcome', () => {
         expect(logo.style.width).toBe('93%');
     });
 
-    it('lets the logo fall once it has dropped in and rested', () => {
-        const { welcome, dropping, falling } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
+    it('pops the logo once it has dropped in and stopped', () => {
+        const { welcome, dropping, popping } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
+        welcome.play(BOARD_WIDTH);
+
+        jest.advanceTimersByTime(WELCOME_POP_START_MS - 1);
+        expect(popping()).toBe(false);
+
+        jest.advanceTimersByTime(1);
+        expect(popping()).toBe(true);
+        expect(dropping()).toBe(false);
+    });
+
+    it('lets the logo fall once it has popped and rested', () => {
+        const { welcome, popping, falling } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
         welcome.play(BOARD_WIDTH);
 
         jest.advanceTimersByTime(WELCOME_FALL_START_MS - 1);
@@ -80,7 +94,7 @@ describe('GameWelcome', () => {
 
         jest.advanceTimersByTime(1);
         expect(falling()).toBe(true);
-        expect(dropping()).toBe(false);
+        expect(popping()).toBe(false);
         expect(welcome.hidden).toBe(false);
     });
 

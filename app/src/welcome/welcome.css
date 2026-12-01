@@ -1,4 +1,4 @@
-/* welcome.ts sets how long the logo drops and falls, and the logo's width. */
+/* welcome.ts sets how long the logo drops, pops and falls, and the logo's width. */
 game-welcome {
     position: absolute;
     inset: 0;
@@ -19,6 +19,11 @@ game-welcome.dropping .welcome-logo {
     animation-timing-function: ease-out;
 }
 
+game-welcome.popping .welcome-logo {
+    animation-name: welcome-pop;
+    animation-timing-function: ease-out;
+}
+
 game-welcome.falling .welcome-logo {
     animation-name: welcome-fall;
     animation-timing-function: ease-in;
@@ -30,6 +35,12 @@ game-welcome.falling .welcome-logo {
     from {
         top: 0;
         transform: translate(-50%, -100%);
+    }
+}
+
+@keyframes welcome-pop {
+    40% {
+        transform: translate(-50%, -50%) scale(1.12);
     }
 }
 
