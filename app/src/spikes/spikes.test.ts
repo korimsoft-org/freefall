@@ -1,63 +1,77 @@
-import { SPIKE_HEIGHT, Spikes } from './spikes';
+import { GameSpikes, SPIKE_HEIGHT } from './spikes';
+import { givenTheme } from '../test/fixtures/fixtures';
 
-// 300 ms at a tick of 20 ms: 15 moves to grow all the way.
-const TIMING = { tickMs: 20, growMs: 300 };
+const BOARD_WIDTH = 300;
+const MOVE_MS = 300;
 
-function moved(spikes: Spikes, moves: number): Spikes {
-    for (let i = 0; i < moves; i++) {
-        spikes.move();
-    }
-    return spikes;
+type SpikesPage = {
+    spikes: GameSpikes,
+    strips: () => HTMLElement[],
+    // The colour of each art pixel of a strip's picture, row by row; undefined where nothing is painted.
+    pixels: (strip: HTMLElement) => (string | undefined)[][],
+};
+
+function givenSpikes(): SpikesPage {
+    document.body.innerHTML = '';
+    const spikes = document.createElement('game-spikes') as GameSpikes;
+    document.body.append(spikes);
+    spikes.setUp({ theme: givenTheme(), boardWidth: BOARD_WIDTH, moveMs: MOVE_MS });
+    return {
+        spikes,
+        strips: () => Array.from(spikes.querySelectorAll<HTMLElement>('.spike-strip')),
+        pixels: strip => {
+            const [, , width, height] = (strip.querySelector('svg')?.getAttribute('viewBox') ?? '').split(' ').map(Number);
+            const rows: (string | undefined)[][] = Array.from({ length: height }, () => Array(width).fill(undefined));
+            for (const rect of Array.from(strip.querySelectorAll('rect'))) {
+                rows[Number(rect.getAttribute('y'))][Number(rect.getAttribute('x'))] = rect.getAttribute('fill') ?? undefined;
+            }
+            return rows;
+        },
+    };
 }
 
-describe('Spikes', () => {
+describe('GameSpikes', () => {
     it('are 8 board units tall, 4 art pixels', () => {
         expect(SPIKE_HEIGHT).toBe(8);
     });
 
-    it('start hidden and stay hidden until told to grow', () => {
-        const spikes = moved(new Spikes(TIMING), 20);
+    it('show a strip pointing down from the top edge and the same strip mirrored at the bottom, 150 art pixels across for a 300 px board', () => {
+        const { base, tip } = givenTheme().spike;
+        const { strips, pixels } = givenSpikes();
 
-        expect(spikes.shown).toBe(0);
+        const [top, bottom] = strips().map(pixels);
+
+        expect(top).toHaveLength(4);
+        expect(top[0]).toEqual(Array(150).fill(base));
+        expect(top[3][2]).toBe(tip);
+        expect(bottom).toEqual([...top].reverse());
     });
 
-    it('grow by the same step each move and are all out after 15 moves, not before', () => {
-        const spikes = new Spikes(TIMING);
-        spikes.grow();
+    it('make each strip 8 px tall and move it in 4 steps of one art pixel over 300 ms', () => {
+        const { strips } = givenSpikes();
 
-        expect(moved(spikes, 1).shown).toBeCloseTo(8 / 15);
-        expect(moved(spikes, 13).shown).toBeLessThan(8);
-        expect(moved(spikes, 1).shown).toBe(8);
+        for (const strip of strips()) {
+            expect(strip.style.height).toBe('8px');
+            expect(strip.style.transitionDuration).toBe('300ms');
+            expect(strip.style.transitionTimingFunction).toBe('steps(4)');
+        }
     });
 
-    it('stay out once grown', () => {
-        const spikes = new Spikes(TIMING);
+    it('start retracted and grow when told to', () => {
+        const { spikes } = givenSpikes();
+        expect(spikes.classList.contains('grown')).toBe(false);
+
         spikes.grow();
 
-        expect(moved(spikes, 30).shown).toBe(8);
+        expect(spikes.classList.contains('grown')).toBe(true);
     });
 
-    it('retract into the edge in 15 moves and stay there', () => {
-        const spikes = new Spikes(TIMING);
+    it('retract when told to', () => {
+        const { spikes } = givenSpikes();
         spikes.grow();
-        moved(spikes, 15);
+
         spikes.retract();
 
-        expect(moved(spikes, 14).shown).toBeGreaterThan(0);
-        expect(moved(spikes, 1).shown).toBe(0);
-        expect(moved(spikes, 5).shown).toBe(0);
-    });
-
-    it('turn back and grow again when told to grow while retracting', () => {
-        const spikes = new Spikes(TIMING);
-        spikes.grow();
-        moved(spikes, 15);
-        spikes.retract();
-        moved(spikes, 5);
-
-        spikes.grow();
-
-        expect(moved(spikes, 4).shown).toBeLessThan(8);
-        expect(moved(spikes, 1).shown).toBe(8);
+        expect(spikes.classList.contains('grown')).toBe(false);
     });
 });

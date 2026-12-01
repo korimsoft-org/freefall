@@ -1,7 +1,7 @@
 import { Ball } from './ball';
 import { Renderer } from '../renderer/renderer';
 import { Starfield } from '../starfield/starfield';
-import { givenABall, givenABoardCanvas, givenAPlatform, givenSpikes, givenSprites, Platform, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
+import { givenABall, givenABoardCanvas, givenAPlatform, givenSprites, Platform, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
@@ -222,7 +222,7 @@ describe('Ball', () => {
         const board = givenABoardCanvas();
         const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
         const starfield = new Starfield(500);
-        const renderer = new Renderer(board, starfield, sprites, givenSpikes({ movesGrown: 0 }));
+        const renderer = new Renderer(board, starfield, sprites);
 
         ball.render(renderer);
 

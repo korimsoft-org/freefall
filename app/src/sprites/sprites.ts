@@ -1,4 +1,4 @@
-import { ART_PIXEL, ballPixels, ditheredBands, Rect, SPIKE_ART_HEIGHT, spikeStrip } from '../pixel-art/pixel-art';
+import { ART_PIXEL, ballPixels, ditheredBands, Rect } from '../pixel-art/pixel-art';
 import { contextOf, paintRects } from '../canvas/canvas';
 import type { Size } from '../ball/ball';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform/platform';
@@ -13,7 +13,6 @@ export type Sprites = {
     platform: HTMLCanvasElement,
     // The far layer first.
     starLayers: [HTMLCanvasElement, HTMLCanvasElement],
-    spikes: { top: HTMLCanvasElement, bottom: HTMLCanvasElement },
 };
 
 // One star for so many art pixels of each layer.
@@ -30,7 +29,6 @@ export function createSprites(theme: Theme, board: Size): Sprites {
         ball: ballSprite(theme),
         platform: platformBlock(theme),
         starLayers: [farStars(theme, boardArt), nearStars(theme, boardArt)],
-        spikes: spikeStrips(theme, boardArt.width),
     };
 }
 
@@ -74,15 +72,6 @@ function platformBlock(theme: Theme): HTMLCanvasElement {
         { x: w - 1, y: 0, w: 1, h, color: shadow },
         { x: 1, y: 1, w: Math.max(1, Math.floor(w / 6)), h: 1, color: glint },
     ]));
-}
-
-function spikeStrips(theme: Theme, width: number): Sprites['spikes'] {
-    const pointingDown = spikeStrip(width, theme);
-    const pointingUp = pointingDown.map(rect => ({ ...rect, y: SPIKE_ART_HEIGHT - rect.y - rect.h }));
-    return {
-        top: sprite(width, SPIKE_ART_HEIGHT, ctx => paintRects(ctx, pointingDown)),
-        bottom: sprite(width, SPIKE_ART_HEIGHT, ctx => paintRects(ctx, pointingUp)),
-    };
 }
 
 function farStars(theme: Theme, boardArt: Size): HTMLCanvasElement {

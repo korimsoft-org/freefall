@@ -5,7 +5,6 @@ import { createSprites, Sprites } from '../../sprites/sprites';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import type { Rect } from '../../pixel-art/pixel-art';
 import { GAME_LAYOUT } from './layout';
-import { Spikes } from '../../spikes/spikes';
 
 export type Size = {
     width: number,
@@ -20,18 +19,6 @@ export function givenABall(ball: { x: number, y: number, radius: number, board: 
 
 export function givenAPlatform(platform: { x: number, y: number, speed: number }): Platform {
     return new Platform(platform.x, platform.y, platform.speed);
-}
-
-// 15 moves for the spikes to grow all the way out, as in the game.
-export const SPIKE_TIMING = { tickMs: 20, growMs: 300 };
-
-export function givenSpikes(spikes: { movesGrown: number }): Spikes {
-    const made = new Spikes(SPIKE_TIMING);
-    made.grow();
-    for (let i = 0; i < spikes.movesGrown; i++) {
-        made.move();
-    }
-    return made;
 }
 
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.
@@ -83,7 +70,6 @@ export const PLAIN_SPRITE_COLORS = {
     nearStar: '#ea0001',
     ball: '#ba1101',
     platform: '#91a701',
-    spike: '#5b1c01',
 };
 
 export function givenPlainSprites(stars: { far: { x: number, y: number }, near: { x: number, y: number } }): Sprites {
@@ -94,10 +80,6 @@ export function givenPlainSprites(stars: { far: { x: number, y: number }, near: 
         ball: givenACanvasPainted(10, 10, [{ x: 0, y: 0, w: 10, h: 10, color: colors.ball }]),
         platform: givenACanvasPainted(50, 5, [{ x: 0, y: 0, w: 50, h: 5, color: colors.platform }]),
         starLayers: [star(stars.far, colors.farStar), star(stars.near, colors.nearStar)],
-        spikes: {
-            top: givenACanvasPainted(150, 4, [{ x: 0, y: 0, w: 150, h: 4, color: colors.spike }]),
-            bottom: givenACanvasPainted(150, 4, [{ x: 0, y: 0, w: 150, h: 4, color: colors.spike }]),
-        },
     };
 }
 

@@ -52,8 +52,6 @@ type GamePage = {
     // The art-pixel rows the far and the near star layers are drawn at.
     drawnStars: () => { far: number, near: number },
     canvasesMade: () => number,
-    // How many art-pixel rows of spikes show at the board's top and at its bottom.
-    drawnSpikes: () => { top: number, bottom: number },
 };
 
 // The ball is found by the first pixel of its highlight, which nothing else on the board has.
@@ -83,16 +81,6 @@ function layerRowOn(board: string[][], layer: HTMLCanvasElement, color: string):
         board[y + row]?.[x] === color || board[y + row + BOARD_ART_HEIGHT]?.[x] === color).length;
     const rows = Array.from({ length: BOARD_ART_HEIGHT }, (_, i) => -i);
     return rows.reduce((best, row) => shown(row) > shown(best) ? row : best);
-}
-
-function spikeRowsOn(board: string[][], theme: Theme): { top: number, bottom: number } {
-    const spikeColors = Object.values(theme.spike);
-    const hasSpikes = (row: string[]) => row.some(color => spikeColors.includes(color));
-    const fromTheEdge = (rows: string[][]) => {
-        const firstWithout = rows.findIndex(row => !hasSpikes(row));
-        return firstWithout === -1 ? rows.length : firstWithout;
-    };
-    return { top: fromTheEdge(board), bottom: fromTheEdge([...board].reverse()) };
 }
 
 function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
@@ -149,7 +137,6 @@ async function givenTheGamePage(page: { screen: { width: number, height: number,
             return { far: layerRowOn(board, far, theme.star.far), near: layerRowOn(board, near, theme.star.bright) };
         },
         canvasesMade: () => madeCanvases().length,
-        drawnSpikes: () => spikeRowsOn(pixelsOf(canvas), theme),
     };
 }
 
@@ -290,41 +277,32 @@ describe('starting a game', () => {
 });
 
 describe('spikes', () => {
-    it('are not on the board behind the menu', async () => {
-        const { drawnSpikes } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+    const grown = () => elementById('spikes', HTMLElement).classList.contains('grown');
 
-        jest.advanceTimersByTime(HUD_ROLL_MS);
-        jest.advanceTimersToNextFrame();
+    it('stay retracted behind the menu', async () => {
+        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
 
-        expect(drawnSpikes()).toEqual({ top: 0, bottom: 0 });
+        expect(grown()).toBe(false);
     });
 
-    it('grow out of the top and the bottom edge while the HUD rolls in, 4 art pixels tall', async () => {
-        const { startButton, drawnSpikes } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+    it('grow out of the top and the bottom edge in the 300 ms the HUD rolls in', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
         startButton.click();
 
-        jest.advanceTimersByTime(HUD_ROLL_MS / 2);
-        jest.advanceTimersToNextFrame();
-        const halfway = drawnSpikes();
-        jest.advanceTimersByTime(HUD_ROLL_MS / 2);
-        jest.advanceTimersToNextFrame();
-
-        expect(halfway.top).toBeGreaterThan(0);
-        expect(halfway.top).toBeLessThan(4);
-        expect(halfway.bottom).toBe(halfway.top);
-        expect(drawnSpikes()).toEqual({ top: 4, bottom: 4 });
+        const strips = Array.from(document.querySelectorAll<HTMLElement>('#spikes .spike-strip'));
+        expect(grown()).toBe(true);
+        expect(strips.map(strip => strip.style.transitionDuration)).toEqual(['300ms', '300ms']);
     });
 
     it('retract into the edges at game over while the HUD rolls out', async () => {
-        const { startButton, menu, drawnSpikes } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         startButton.click();
+
         jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+
         expect(menu.hidden).toBe(false);
-
-        jest.advanceTimersByTime(HUD_ROLL_MS);
-        jest.advanceTimersToNextFrame();
-
-        expect(drawnSpikes()).toEqual({ top: 0, bottom: 0 });
+        expect(grown()).toBe(false);
     });
 });
 
@@ -612,21 +590,20 @@ describe('platforms in a running game', () => {
     const ONE_PLATFORM_AT_X_50 = [0, 0.25, 0.99];
     const ONE_PLATFORM_AT_X_100_UNDER_THE_BALL = [0, 0.5, 0.99];
 
-    it('appears at the bottom on a platform tick (every 200 ms) behind the bottom spikes and rises out from behind them', async () => {
+    it('appears at the bottom on a platform tick (every 200 ms) and is drawn', async () => {
         const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
 
-        // to the first animation frame after the platform tick, at 208 ms: made at
-        // 500 px, at most one tick up, its top row is under the spikes' 4 bottom rows
-        jest.advanceTimersByTime(PLATFORM_TICK_MS + 8);
+        jest.advanceTimersByTime(PLATFORM_TICK_MS - 10);
         expect(drawnPlatforms()).toEqual([]);
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        // to the first animation frame after the platform tick, at 208 ms
+        jest.advanceTimersByTime(18);
         const { x, y } = drawnPlatforms().at(-1) ?? { x: NaN, y: NaN };
         expect(x).toBe(50);
-        // 4 or 5 ticks of 3 px up from 500 px, depending on which 200 ms timer runs first
-        expect(y).toBeGreaterThanOrEqual(484);
-        expect(y).toBeLessThanOrEqual(488);
+        // made at 500 px; it may already have risen one tick by the next frame
+        expect(y).toBeGreaterThanOrEqual(497);
+        expect(y).toBeLessThanOrEqual(500);
     });
 
     it('rises 3 px per game tick', async () => {

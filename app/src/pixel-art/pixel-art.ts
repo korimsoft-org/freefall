@@ -95,6 +95,11 @@ const SPIKE_PATTERN = [
 
 export const SPIKE_ART_HEIGHT = SPIKE_PATTERN.length;
 
+export function rectsSvg(width: number, height: number, rects: Rect[]): string {
+    const squares = rects.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.color}"/>`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges" aria-hidden="true">${squares.join('')}</svg>`;
+}
+
 export function spikeStrip(width: number, theme: Theme): Rect[] {
     const { base, light, shade, tip } = theme.spike;
     const colors: Record<string, string> = { b: base, l: light, s: shade, t: tip };

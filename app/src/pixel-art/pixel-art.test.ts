@@ -1,4 +1,4 @@
-import { ballPixels, ballSvg, ditheredBands, Rect, spikeStrip } from './pixel-art';
+import { ballPixels, ballSvg, ditheredBands, Rect, rectsSvg, spikeStrip } from './pixel-art';
 import { givenTheme } from '../test/fixtures/fixtures';
 
 const BALL_DIAMETER = 10;
@@ -95,6 +95,21 @@ describe('ballSvg', () => {
             .map(r => [Number(r.getAttribute('x')), Number(r.getAttribute('y')), r.getAttribute('fill')]);
         const expected = pixels.flatMap((row, y) => row.flatMap((color, x) => color === null ? [] : [[x, y, color]]));
         expect(squares).toEqual(expected);
+    });
+});
+
+describe('rectsSvg', () => {
+    it('is a sharp-edged SVG of the given size with one rectangle per rect, in its colour', () => {
+        const host = document.createElement('div');
+
+        host.innerHTML = rectsSvg(12, 4, [{ x: 1, y: 2, w: 3, h: 1, color: '#123456' }, { x: 0, y: 0, w: 12, h: 1, color: '#abcdef' }]);
+
+        const svg = host.querySelector('svg') as SVGSVGElement;
+        expect(svg.getAttribute('viewBox')).toBe('0 0 12 4');
+        expect(svg.getAttribute('shape-rendering')).toBe('crispEdges');
+        const rects = Array.from(svg.querySelectorAll('rect'))
+            .map(r => ['x', 'y', 'width', 'height', 'fill'].map(name => r.getAttribute(name)));
+        expect(rects).toEqual([['1', '2', '3', '1', '#123456'], ['0', '0', '12', '1', '#abcdef']]);
     });
 });
 

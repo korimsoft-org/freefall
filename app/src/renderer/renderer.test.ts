@@ -5,7 +5,6 @@ import {
     givenABoardCanvas,
     givenAPlatform,
     givenPlainSprites,
-    givenSpikes,
     pixelAt,
     pixelsOf,
     PLAIN_SPRITE_COLORS,
@@ -13,32 +12,28 @@ import {
 import { contextOf } from '../canvas/canvas';
 import type { Ball } from '../ball/ball';
 import type { Platform } from '../platform/platform';
-import type { Spikes } from '../spikes/spikes';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
-const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, spike: SPIKE } = PLAIN_SPRITE_COLORS;
+const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM } = PLAIN_SPRITE_COLORS;
 
 type Drawing = {
     board: HTMLCanvasElement,
     renderer: Renderer,
     ball: Ball,
     starfield: Starfield,
-    spikes: Spikes,
 };
 
 type Spot = { x: number, y: number };
 
 // The ball, radius 10, at (150, 30): its sprite covers art pixels 70 to 79 across and 10 to 19 down.
-// The spikes are hidden unless the drawing says how many of their 15 moves they have grown.
-function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: Platform[], spikesGrown?: number }): Drawing {
+function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: Platform[] }): Drawing {
     const sprites = givenPlainSprites(drawing.stars);
     const board = givenABoardCanvas();
     const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
     const starfield = new Starfield(500);
-    const spikes = givenSpikes({ movesGrown: drawing.spikesGrown ?? 0 });
-    const renderer = new Renderer(board, starfield, sprites, spikes);
+    const renderer = new Renderer(board, starfield, sprites);
     renderer.show({ ball, platforms: drawing.platforms });
-    return { board, renderer, ball, starfield, spikes };
+    return { board, renderer, ball, starfield };
 }
 
 function colorsIn(board: HTMLCanvasElement, area: { x: number, y: number, w: number, h: number }): Set<string> {
@@ -138,7 +133,7 @@ describe('Renderer', () => {
     it('draws the ball and the platforms of the game it is shown', () => {
         const sprites = givenPlainSprites({ far: { x: 0, y: 0 }, near: { x: 1, y: 0 } });
         const board = givenABoardCanvas();
-        const renderer = new Renderer(board, new Starfield(500), sprites, givenSpikes({ movesGrown: 0 }));
+        const renderer = new Renderer(board, new Starfield(500), sprites);
         renderer.draw();
         expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
 
@@ -147,61 +142,5 @@ describe('Renderer', () => {
         jest.advanceTimersToNextFrame();
 
         expect([pixelAt(board, 72, 12), pixelAt(board, 50, 100)]).toEqual([BALL, PLATFORM]);
-    });
-
-    it('draws no spikes while they are hidden in the edges', () => {
-        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
-
-        renderer.draw();
-
-        expect(pixelsOf(board).flat()).not.toContain(SPIKE);
-    });
-
-    it('draws the grown spikes along the top 4 and the bottom 4 rows of the board', () => {
-        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [], spikesGrown: 15 });
-
-        renderer.draw();
-
-        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 4 })).toEqual(new Set([SPIKE]));
-        expect(colorsIn(board, { x: 0, y: 246, w: 150, h: 4 })).toEqual(new Set([SPIKE]));
-        expect([pixelAt(board, 5, 4), pixelAt(board, 5, 245)]).toEqual([BACKDROP, BACKDROP]);
-    });
-
-    it('draws half-grown spikes 2 rows out of each edge', () => {
-        // 8 of 15 moves: 8 / 15 · 8 = 4.27 board units, 2 art pixels
-        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [], spikesGrown: 8 });
-
-        renderer.draw();
-
-        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 2 })).toEqual(new Set([SPIKE]));
-        expect(colorsIn(board, { x: 0, y: 248, w: 150, h: 2 })).toEqual(new Set([SPIKE]));
-        expect([pixelAt(board, 5, 2), pixelAt(board, 5, 247)]).toEqual([BACKDROP, BACKDROP]);
-    });
-
-    it('draws the spikes over a platform leaving at the top', () => {
-        // the platform's top row at art pixel row 1, under the spikes; its rows 4 and 5 below them
-        const { board, renderer } = givenARenderer({
-            stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } },
-            platforms: [givenAPlatform({ x: 100, y: 2, speed: 0 })],
-            spikesGrown: 15,
-        });
-
-        renderer.draw();
-
-        expect(pixelAt(board, 60, 1)).toBe(SPIKE);
-        expect(pixelAt(board, 60, 4)).toBe(PLATFORM);
-    });
-
-    it('goes on drawing the spikes once the game is cleared, so they can retract', () => {
-        const { board, renderer, spikes } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [], spikesGrown: 15 });
-        renderer.draw();
-
-        renderer.clear();
-        spikes.retract();
-        spikes.move();
-        jest.advanceTimersToNextFrame();
-
-        // 14 of 15 moves: 7.47 board units, 4 art pixels, still all out
-        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 4 })).toEqual(new Set([SPIKE]));
     });
 });

@@ -1,5 +1,6 @@
 import { renderPage } from './page';
 import { GameHud } from '../hud/hud';
+import { GameSpikes } from '../spikes/spikes';
 import { GameMenu } from '../menu/menu';
 import { GameAbout } from '../about/about';
 import { GameControls } from '../controls/controls';
@@ -12,19 +13,20 @@ function givenAnEmptyContainer(): HTMLElement {
 }
 
 describe('renderPage', () => {
-    it('renders the board with the canvas, a hidden HUD, the menu and a hidden about screen, and the controls and welcome beside it', () => {
+    it('renders the board with the canvas, the spikes over it, a hidden HUD, the menu and a hidden about screen, and the controls and welcome beside it', () => {
         const container = givenAnEmptyContainer();
 
         const page = renderPage(container);
 
         expect(page.backdrop).toBeInstanceOf(HTMLCanvasElement);
         expect(page.canvas).toBeInstanceOf(HTMLCanvasElement);
+        expect(page.spikes).toBeInstanceOf(GameSpikes);
         expect(page.hud).toBeInstanceOf(GameHud);
         expect(page.menu).toBeInstanceOf(GameMenu);
         expect(page.about).toBeInstanceOf(GameAbout);
         expect(page.controls).toBeInstanceOf(GameControls);
         expect(page.welcome).toBeInstanceOf(GameWelcome);
-        expect(Array.from(page.board.children)).toEqual([page.canvas, page.hud, page.menu, page.about]);
+        expect(Array.from(page.board.children)).toEqual([page.canvas, page.spikes, page.hud, page.menu, page.about]);
         expect(page.hud.hidden).toBe(true);
         expect(page.about.hidden).toBe(true);
         expect(container.contains(page.board)).toBe(true);
