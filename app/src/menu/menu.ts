@@ -4,11 +4,28 @@ import { defineOnce } from '../custom-element/custom-element';
 
 export const MENU_START_EVENT = 'start';
 export const MENU_ABOUT_EVENT = 'about';
+export const MENU_SLIDE_MS = 600;
+
+const SLIDING_IN_CLASS = 'sliding-in';
 
 class GameMenuElement extends HTMLElement {
     private finalScore?: number;
+    private buttonsShown = false;
 
     connectedCallback(): void {
+        this.render();
+    }
+
+    slideIn(): void {
+        this.showButtons();
+        this.style.animationDuration = `${MENU_SLIDE_MS}ms`;
+        this.classList.add(SLIDING_IN_CLASS);
+        // Showing the menu again after a game would otherwise play the slide again.
+        window.setTimeout(() => this.classList.remove(SLIDING_IN_CLASS), MENU_SLIDE_MS);
+    }
+
+    showButtons(): void {
+        this.buttonsShown = true;
         this.render();
     }
 
@@ -28,8 +45,10 @@ class GameMenuElement extends HTMLElement {
                 <div class="game-over-title">Game Over</div>
                 <div>Score: <span class="final-score">${this.finalScore ?? 0}</span></div>
             </div>
-            <button class="game-control start" @click=${this.onStart}>Start</button>
-            <button class="game-control about" @click=${this.onAbout}>About</button>`, this);
+            <div class="menu-buttons" ?hidden=${!this.buttonsShown}>
+                <button class="game-control start" @click=${this.onStart}>Start</button>
+                <button class="game-control about" @click=${this.onAbout}>About</button>
+            </div>`, this);
     }
 
     private readonly onStart = (event: Event) => {

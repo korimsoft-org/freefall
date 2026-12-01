@@ -43,11 +43,11 @@ export function renderPage(container: HTMLElement): Page {
                     <game-hud id="hud" hidden ${ref(refs.hud)}></game-hud>
                     <game-menu id="menu" ${ref(refs.menu)}></game-menu>
                     <game-about id="about" hidden ${ref(refs.about)}></game-about>
+                    <game-welcome id="welcome" ${ref(refs.welcome)}></game-welcome>
                 </div>
             </div>
         </div>
-        <game-controls id="controls" ${ref(refs.controls)}></game-controls>
-        <game-welcome id="welcome" ${ref(refs.welcome)}></game-welcome>`, container);
+        <game-controls id="controls" ${ref(refs.controls)}></game-controls>`, container);
     return {
         backdrop: rendered(refs.backdrop, HTMLCanvasElement),
         board: rendered(refs.board, HTMLElement),
