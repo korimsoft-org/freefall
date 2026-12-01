@@ -12,6 +12,27 @@ game-menu {
     font-size: 10px;
 }
 
+/* menu.ts sets how long the buttons slide in. */
+div.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
+game-menu.sliding-in div.menu-buttons {
+    animation-name: menu-slide-in;
+    animation-duration: inherit;
+    animation-timing-function: ease-out;
+}
+
+/* From just above the board's top edge, as the welcome logo comes in. */
+@keyframes menu-slide-in {
+    from {
+        transform: translateY(calc(-50% - var(--board-height) / 2));
+    }
+}
+
 div.game-over {
     text-align: center;
     margin-bottom: 10px;

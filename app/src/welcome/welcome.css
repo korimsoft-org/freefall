@@ -1,39 +1,42 @@
-/* welcome.ts sets how long the logo rolls down and the scene fades, and the logo's width. */
+/* welcome.ts sets how long the logo drops and falls, and the logo's width. */
 game-welcome {
-    position: fixed;
+    position: absolute;
     inset: 0;
-    z-index: 1;
-    background: var(--color-welcome-background);
+    pointer-events: none;
 }
 
-/* At rest, the logo's middle is at one third of the screen's height. */
+/* At rest, the logo's middle is at one third of the board's height. */
 .welcome-logo {
     position: absolute;
     left: 50%;
-    top: 33.333vh;
+    top: 33.333%;
     transform: translate(-50%, -50%);
     image-rendering: pixelated;
 }
 
-game-welcome.rolling .welcome-logo {
-    animation-name: welcome-roll;
+game-welcome.dropping .welcome-logo {
+    animation-name: welcome-drop;
     animation-timing-function: ease-out;
 }
 
-@keyframes welcome-roll {
-    from {
-        transform: translate(-50%, calc(-33.333vh - 100%));
-    }
-}
-
-game-welcome.fading {
-    animation-name: welcome-fade;
-    animation-timing-function: linear;
+game-welcome.falling .welcome-logo {
+    animation-name: welcome-fall;
+    animation-timing-function: ease-in;
     animation-fill-mode: forwards;
 }
 
-@keyframes welcome-fade {
+/* From just above the board's top edge. */
+@keyframes welcome-drop {
+    from {
+        top: 0;
+        transform: translate(-50%, -100%);
+    }
+}
+
+/* To just below the board's bottom edge. */
+@keyframes welcome-fall {
     to {
-        opacity: 0;
+        top: 100%;
+        transform: translate(-50%, 0);
     }
 }

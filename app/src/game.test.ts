@@ -91,9 +91,18 @@ function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
     return element;
 }
 
+type PageInputs = { screen: { width: number, height: number, pixelRatio: number }, randomNumbers: number[] };
+
+// Skipped with Escape, as a player would, so the menu's buttons are there.
+async function givenTheGamePage(page: PageInputs): Promise<GamePage> {
+    const gamePage = await givenTheGamePageWelcoming(page);
+    pressOnThePage('Escape');
+    return gamePage;
+}
+
 // game.js sets itself up on the page as soon as it is imported, so every test
 // imports a fresh copy into a fresh page.
-async function givenTheGamePage(page: { screen: { width: number, height: number, pixelRatio: number }, randomNumbers: number[] }): Promise<GamePage> {
+async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     // lit-html remembers what it rendered into a container, so a cleared body would not be rendered again.
     document.body = document.createElement('body');
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: page.screen.width });
@@ -123,7 +132,8 @@ async function givenTheGamePage(page: { screen: { width: number, height: number,
     return {
         theme,
         canvas,
-        startButton: within(menu).getByRole('button', { name: 'Start' }),
+        // Taken while the welcome may still hide it, which getByRole would refuse.
+        startButton: within(menu).getByRole('button', { name: 'Start', hidden: true }),
         menu,
         gameOverMessage,
         finalScore: () => within(gameOverMessage).getByText(/Score:/).textContent?.replace('Score: ', '') ?? '',
@@ -142,6 +152,10 @@ async function givenTheGamePage(page: { screen: { width: number, height: number,
 
 function press(keyCode: number): void {
     window.dispatchEvent(new KeyboardEvent('keydown', { keyCode }));
+}
+
+function pressOnThePage(key: string): void {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
 }
 
 function release(keyCode: number): void {
@@ -199,18 +213,31 @@ describe('game page before the start', () => {
         expect(gameOverMessage.hidden).toBe(true);
     });
 
-    it('shows the welcome screen over the page and then leaves the menu', async () => {
-        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+    it('lets the logo fall through the board over the dimmed menu and then slides the buttons in', async () => {
+        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         const welcome = elementById('welcome', HTMLElement);
 
-        expect(welcome.hidden).toBe(false);
+        expect(welcome.parentElement).toBe(elementById('board', HTMLElement));
         expect(within(welcome).queryByRole('img', { name: 'Freefall' })).not.toBeNull();
+        expect(menu.hidden).toBe(false);
+        expect(within(menu).queryByRole('button', { name: 'Start' })).toBeNull();
 
         jest.advanceTimersByTime(WELCOME_TOTAL_MS);
 
         expect(welcome.hidden).toBe(true);
-        expect(menu.hidden).toBe(false);
         expect(within(menu).queryByRole('button', { name: 'Start' })).not.toBeNull();
+        expect(menu.classList.contains('sliding-in')).toBe(true);
+    });
+
+    it.each([' ', 'Escape'])('shows the menu buttons at once when %j is pressed during the welcome', async (key) => {
+        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const welcome = elementById('welcome', HTMLElement);
+
+        pressOnThePage(key);
+
+        expect(welcome.hidden).toBe(true);
+        expect(within(menu).queryByRole('button', { name: 'Start' })).not.toBeNull();
+        expect(menu.classList.contains('sliding-in')).toBe(false);
     });
 
     it('draws the stars behind the menu, scrolling them as in a game, and runs no game', async () => {
@@ -235,7 +262,6 @@ describe('the about screen', () => {
     it('opens over the board from About and closes with Back, leaving the menu', async () => {
         const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         const about = elementById('about', HTMLElement);
-        jest.advanceTimersByTime(WELCOME_TOTAL_MS);
 
         within(menu).getByRole('button', { name: 'About' }).click();
 

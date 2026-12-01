@@ -11,6 +11,7 @@ import { createSprites, Sprites } from './sprites/sprites';
 import { Starfield } from './starfield/starfield';
 import { HUD_ROLL_MS } from './hud/hud';
 import { ART_PIXEL } from './pixel-art/pixel-art';
+import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
@@ -75,7 +76,8 @@ class Application {
             }
         });
 
-        // The welcome screen lies over the whole page and takes every click until it has faded out.
+        this.view.welcome.addEventListener(WELCOME_DONE_EVENT, () => this.view.menu.slideIn());
+        this.view.welcome.addEventListener(WELCOME_SKIPPED_EVENT, () => this.view.menu.showButtons());
         this.view.welcome.play(this.view.board.getBoundingClientRect().width);
     }
 
