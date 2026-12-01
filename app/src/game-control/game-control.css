@@ -1,3 +1,35 @@
+/* The menu and the pause screen over the board. */
+.game-screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--color-screen-overlay);
+    color: var(--color-text);
+    font-family: var(--font-arcade);
+    font-size: 10px;
+}
+
+div.game-screen-message {
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+div.game-screen-title {
+    font-size: 2em;
+    margin-bottom: 12px;
+}
+
+div.game-screen-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+}
+
 .game-control {
     min-width: var(--menu-button-min-width);
     height: var(--menu-button-height);

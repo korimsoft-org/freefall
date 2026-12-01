@@ -8,7 +8,7 @@ type ControlsPage = {
     right: () => HTMLElement,
     pause: () => HTMLElement,
     steered: SteerDirection[],
-    pauses: () => number,
+    paused: Event[],
 };
 
 function givenControls(): ControlsPage {
@@ -17,8 +17,8 @@ function givenControls(): ControlsPage {
     document.body.append(controls);
     const steered: SteerDirection[] = [];
     controls.addEventListener(CONTROLS_STEER_EVENT, (event) => steered.push((event as CustomEvent<SteerDirection>).detail));
-    let pauses = 0;
-    controls.addEventListener(CONTROLS_PAUSE_EVENT, () => pauses++);
+    const paused: Event[] = [];
+    controls.addEventListener(CONTROLS_PAUSE_EVENT, (event) => paused.push(event));
     return {
         controls,
         buttons: () => within(controls).getAllByRole('button').map(button => button.getAttribute('aria-label') ?? ''),
@@ -26,7 +26,7 @@ function givenControls(): ControlsPage {
         right: () => within(controls).getByRole('button', { name: 'Right' }),
         pause: () => within(controls).getByRole('button', { name: 'Pause' }),
         steered,
-        pauses: () => pauses,
+        paused,
     };
 }
 
@@ -115,12 +115,12 @@ describe('GameControls', () => {
     });
 
     it('sends a pause event when Pause is tapped, and no steering', () => {
-        const { controls, pause, pauses, steered } = givenControls();
+        const { controls, pause, paused, steered } = givenControls();
         controls.showPause();
 
         pause().click();
 
-        expect(pauses()).toBe(1);
+        expect(paused).toHaveLength(1);
         expect(steered).toEqual([]);
     });
 });

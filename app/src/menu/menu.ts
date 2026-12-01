@@ -2,7 +2,7 @@ import './menu.css';
 import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { moveFocusOnArrowKeys } from '../game-control/game-control';
+import { GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const MENU_START_EVENT = 'start';
 export const MENU_ABOUT_EVENT = 'about';
@@ -17,6 +17,7 @@ class GameMenuElement extends HTMLElement {
     private readonly startButton = createRef<HTMLButtonElement>();
 
     connectedCallback(): void {
+        this.classList.add(GAME_SCREEN_CLASS);
         this.render();
     }
 
@@ -47,11 +48,11 @@ class GameMenuElement extends HTMLElement {
 
     private render(): void {
         render(html`
-            <div class="game-over" ?hidden=${this.finalScore === undefined}>
-                <div class="game-over-title">Game Over</div>
+            <div class="game-over game-screen-message" ?hidden=${this.finalScore === undefined}>
+                <div class="game-screen-title">Game Over</div>
                 <div>Score: <span class="final-score">${this.finalScore ?? 0}</span></div>
             </div>
-            <div class="menu-buttons" ?hidden=${!this.buttonsShown} ${ref(this.buttons)} @keydown=${this.onKeyDown}>
+            <div class="menu-buttons game-screen-buttons" ?hidden=${!this.buttonsShown} ${ref(this.buttons)} @keydown=${this.onKeyDown}>
                 <button class="game-control start" ${ref(this.startButton)} @click=${this.onStart}>Start</button>
                 <button class="game-control about" @click=${this.onAbout}>About</button>
             </div>`, this);

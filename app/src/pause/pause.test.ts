@@ -25,7 +25,7 @@ function givenAPauseScreen(): PausePage {
         buttons: () => within(pause).getAllByRole('button').map(button => button.textContent ?? ''),
         resumeButton: () => within(pause).getByRole('button', { name: 'Resume' }),
         quitButton: () => within(pause).getByRole('button', { name: 'Quit' }),
-        title: () => pause.querySelector('.pause-title')?.textContent ?? '',
+        title: () => pause.querySelector('.game-screen-title')?.textContent ?? '',
         score: () => pause.querySelector('.pause-score')?.textContent ?? '',
         focused: () => document.activeElement?.textContent ?? '',
         events,

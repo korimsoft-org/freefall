@@ -1,5 +1,7 @@
 import './game-control.css';
 
+export const GAME_SCREEN_CLASS = 'game-screen';
+
 const SELECTION_STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
 export function moveFocusOnArrowKeys(event: KeyboardEvent, container: HTMLElement | undefined): void {

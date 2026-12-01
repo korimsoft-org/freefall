@@ -1,8 +1,7 @@
-import './pause.css';
 import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { moveFocusOnArrowKeys } from '../game-control/game-control';
+import { GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const PAUSE_RESUME_EVENT = 'resume';
 export const PAUSE_QUIT_EVENT = 'quit';
@@ -13,6 +12,7 @@ class GamePauseElement extends HTMLElement {
     private readonly resumeButton = createRef<HTMLButtonElement>();
 
     connectedCallback(): void {
+        this.classList.add(GAME_SCREEN_CLASS);
         this.render();
     }
 
@@ -29,11 +29,11 @@ class GamePauseElement extends HTMLElement {
 
     private render(): void {
         render(html`
-            <div class="pause-message">
-                <div class="pause-title">PAUSED</div>
+            <div class="game-screen-message">
+                <div class="game-screen-title">PAUSED</div>
                 <div>Score: <span class="pause-score">${this.score}</span></div>
             </div>
-            <div class="pause-buttons" ${ref(this.buttons)} @keydown=${this.onKeyDown}>
+            <div class="game-screen-buttons" ${ref(this.buttons)} @keydown=${this.onKeyDown}>
                 <button class="game-control resume" ${ref(this.resumeButton)} @click=${this.onResume}>Resume</button>
                 <button class="game-control quit" @click=${this.onQuit}>Quit</button>
             </div>`, this);
