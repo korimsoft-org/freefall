@@ -52,7 +52,7 @@ export class Renderer {
             }
         }
         // Outside the game, so they can retract after it is cleared; last, so platforms leaving at the top go behind them.
-        this.drawSpikes();
+        this.spikes.render(this);
 
         window.requestAnimationFrame(this.draw);
     };
@@ -66,8 +66,8 @@ export class Renderer {
     }
 
     // Hidden spikes lie just outside the canvas and grow in from its edges.
-    private drawSpikes(): void {
-        const shown = artPixels(this.spikes.shown);
+    drawSpikes(spikes: Spikes): void {
+        const shown = artPixels(spikes.shown);
         this.ctx.drawImage(this.sprites.spikes.top, 0, shown - artPixels(SPIKE_HEIGHT));
         this.ctx.drawImage(this.sprites.spikes.bottom, 0, this.canvas.height - shown);
     }

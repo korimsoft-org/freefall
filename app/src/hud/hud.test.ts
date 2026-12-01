@@ -61,6 +61,12 @@ describe('GameHud', () => {
         expect(hud.style.animationDuration).toBe('300ms');
     });
 
+    it('sits right below the 8 units tall top spikes', () => {
+        const { hud } = givenAHud();
+
+        expect(hud.style.top).toBe('8px');
+    });
+
     it('rolls out, keeping the score and the blinking last ball until it is out of sight', () => {
         const { hud, score, blinking } = givenAHud();
         hud.rollIn();
