@@ -3,6 +3,7 @@ import { createRef, ref, type Ref } from 'lit-html/directives/ref.js';
 import { GameHud } from '../hud/hud';
 import { GameSpikes } from '../spikes/spikes';
 import { GameMenu } from '../menu/menu';
+import { GamePause } from '../pause/pause';
 import { GameAbout } from '../about/about';
 import { GameControls } from '../controls/controls';
 import { GameWelcome } from '../welcome/welcome';
@@ -14,6 +15,7 @@ export type Page = {
     spikes: GameSpikes,
     hud: GameHud,
     menu: GameMenu,
+    pause: GamePause,
     about: GameAbout,
     controls: GameControls,
     welcome: GameWelcome,
@@ -29,6 +31,7 @@ export function renderPage(container: HTMLElement): Page {
         spikes: createRef(),
         hud: createRef(),
         menu: createRef(),
+        pause: createRef(),
         about: createRef(),
         controls: createRef(),
         welcome: createRef(),
@@ -42,6 +45,7 @@ export function renderPage(container: HTMLElement): Page {
                     <game-spikes id="spikes" ${ref(refs.spikes)}></game-spikes>
                     <game-hud id="hud" hidden ${ref(refs.hud)}></game-hud>
                     <game-menu id="menu" ${ref(refs.menu)}></game-menu>
+                    <game-pause id="pause" hidden ${ref(refs.pause)}></game-pause>
                     <game-about id="about" hidden ${ref(refs.about)}></game-about>
                     <game-welcome id="welcome" ${ref(refs.welcome)}></game-welcome>
                 </div>
@@ -55,6 +59,7 @@ export function renderPage(container: HTMLElement): Page {
         spikes: rendered(refs.spikes, GameSpikes),
         hud: rendered(refs.hud, GameHud),
         menu: rendered(refs.menu, GameMenu),
+        pause: rendered(refs.pause, GamePause),
         about: rendered(refs.about, GameAbout),
         controls: rendered(refs.controls, GameControls),
         welcome: rendered(refs.welcome, GameWelcome),

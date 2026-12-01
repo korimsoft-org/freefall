@@ -2,13 +2,13 @@ import './menu.css';
 import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
+import { moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const MENU_START_EVENT = 'start';
 export const MENU_ABOUT_EVENT = 'about';
 export const MENU_SLIDE_MS = 600;
 
 const SLIDING_IN_CLASS = 'sliding-in';
-const SELECTION_STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
 class GameMenuElement extends HTMLElement {
     private finalScore?: number;
@@ -57,16 +57,7 @@ class GameMenuElement extends HTMLElement {
             </div>`, this);
     }
 
-    private readonly onKeyDown = (event: KeyboardEvent) => {
-        const step = SELECTION_STEPS[event.key];
-        if (step === undefined) {
-            return;
-        }
-        event.preventDefault();
-        const buttons = [...this.buttons.value?.querySelectorAll('button') ?? []];
-        const selected = buttons.indexOf(document.activeElement as HTMLButtonElement);
-        buttons.at((selected + step) % buttons.length)?.focus();
-    };
+    private readonly onKeyDown = (event: KeyboardEvent) => moveFocusOnArrowKeys(event, this.buttons.value);
 
     private readonly onStart = (event: Event) => {
         event.preventDefault();

@@ -1,12 +1,14 @@
 import { within } from '@testing-library/dom';
-import { CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls';
+import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls';
 
 type ControlsPage = {
     controls: GameControls,
     buttons: () => string[],
     left: () => HTMLElement,
     right: () => HTMLElement,
+    pause: () => HTMLElement,
     steered: SteerDirection[],
+    pauses: () => number,
 };
 
 function givenControls(): ControlsPage {
@@ -15,12 +17,16 @@ function givenControls(): ControlsPage {
     document.body.append(controls);
     const steered: SteerDirection[] = [];
     controls.addEventListener(CONTROLS_STEER_EVENT, (event) => steered.push((event as CustomEvent<SteerDirection>).detail));
+    let pauses = 0;
+    controls.addEventListener(CONTROLS_PAUSE_EVENT, () => pauses++);
     return {
         controls,
         buttons: () => within(controls).getAllByRole('button').map(button => button.getAttribute('aria-label') ?? ''),
         left: () => within(controls).getByRole('button', { name: 'Left' }),
         right: () => within(controls).getByRole('button', { name: 'Right' }),
+        pause: () => within(controls).getByRole('button', { name: 'Pause' }),
         steered,
+        pauses: () => pauses,
     };
 }
 
@@ -29,7 +35,7 @@ function touch(button: HTMLElement, type: 'pointerdown' | 'pointerup' | 'pointer
 }
 
 describe('GameControls', () => {
-    it('shows a Left and a Right button', () => {
+    it('shows a Left and a Right button, and no Pause button at first', () => {
         const { controls, buttons } = givenControls();
 
         expect(controls).toBeInstanceOf(GameControls);
@@ -89,5 +95,32 @@ describe('GameControls', () => {
         document.body.append(controls);
 
         expect(buttons()).toEqual(['Left', 'Right']);
+    });
+
+    it('shows a Pause button between Left and Right when asked to', () => {
+        const { controls, buttons } = givenControls();
+
+        controls.showPause();
+
+        expect(buttons()).toEqual(['Left', 'Pause', 'Right']);
+    });
+
+    it('hides the Pause button again when asked to', () => {
+        const { controls, buttons } = givenControls();
+        controls.showPause();
+
+        controls.hidePause();
+
+        expect(buttons()).toEqual(['Left', 'Right']);
+    });
+
+    it('sends a pause event when Pause is tapped, and no steering', () => {
+        const { controls, pause, pauses, steered } = givenControls();
+        controls.showPause();
+
+        pause().click();
+
+        expect(pauses()).toBe(1);
+        expect(steered).toEqual([]);
     });
 });

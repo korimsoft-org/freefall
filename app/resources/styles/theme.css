@@ -49,6 +49,7 @@
     --color-text: var(--palette-white);
     --color-text-shadow: var(--palette-ink);
     --color-menu-overlay: color-mix(in srgb, var(--palette-ink) 60%, transparent);
+    --color-pause-overlay: color-mix(in srgb, var(--palette-ink) 60%, transparent);
     --color-button-border: var(--palette-white);
     --color-button-fill: rgba(255, 255, 255, 0.15);
     --color-button-fill-active: rgba(255, 255, 255, 0.35);

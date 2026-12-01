@@ -23,6 +23,8 @@ The menu works with the keyboard too: Start is selected whenever the menu appear
 
 Steer the falling ball with the left and right arrow keys. On a phone or tablet (a device whose main pointer is a finger), two buttons in the bottom corners of the screen do the same while held. When both are held, lifting one sends the ball the way of the one still held.
 
+Pause the game with Escape or, on a phone or tablet, with the Pause button between the two arrow buttons. The game also pauses by itself when the page goes to the background, for example on a tab switch or a locked screen. The pause screen dims the board and shows the score with Resume and Quit. Escape or Resume goes on with the game. Quit ends it and shows Game Over with the score.
+
 The board is drawn as big as the screen allows, with a 16 px margin, and centred: on a phone or tablet above the buttons or, with the phone turned sideways, between them. The game itself stays 300 × 500 units, so the ball and the platforms move the same on every screen.
 
 The board is drawn in 16-bit style pixel art, one art pixel for every 2 × 2 units, over a banded dark blue background with two layers of stars that drift upward slower than the platforms. The colours are all defined in `app/resources/styles/theme.css`.
