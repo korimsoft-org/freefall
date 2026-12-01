@@ -30,7 +30,7 @@ class GamePauseElement extends HTMLElement {
     private render(): void {
         render(html`
             <div class="pause-message">
-                <div class="pause-title">Paused</div>
+                <div class="pause-title">PAUSED</div>
                 <div>Score: <span class="pause-score">${this.score}</span></div>
             </div>
             <div class="pause-buttons" ${ref(this.buttons)} @keydown=${this.onKeyDown}>

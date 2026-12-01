@@ -44,13 +44,13 @@ describe('GamePause', () => {
         expect(pause.hidden).toBe(true);
     });
 
-    it('shows Paused, the score in whole points, Resume and Quit, with Resume selected', () => {
+    it('shows PAUSED, the score in whole points, Resume and Quit, with Resume selected', () => {
         const { pause, buttons, title, score, focused } = givenAPauseScreen();
 
         pause.show(1234.7);
 
         expect(pause.hidden).toBe(false);
-        expect(title()).toBe('Paused');
+        expect(title()).toBe('PAUSED');
         expect(score()).toBe('1234');
         expect(buttons()).toEqual(['Resume', 'Quit']);
         expect(focused()).toBe('Resume');

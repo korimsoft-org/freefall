@@ -40,4 +40,5 @@ div.game-over {
 
 div.game-over-title {
     font-size: 2em;
+    margin-bottom: 12px;
 }

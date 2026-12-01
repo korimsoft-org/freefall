@@ -19,6 +19,7 @@ div.pause-message {
 
 div.pause-title {
     font-size: 2em;
+    margin-bottom: 12px;
 }
 
 div.pause-buttons {
