@@ -43,6 +43,12 @@ function pressEscape(): void {
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 }
 
+function pressTab(modifiers: { shiftKey: boolean }): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key: 'Tab', ...modifiers, cancelable: true });
+    document.dispatchEvent(event);
+    return event;
+}
+
 beforeEach(() => {
     jest.useFakeTimers();
 });
@@ -113,6 +119,27 @@ describe('GameAbout', () => {
         jest.advanceTimersByTime(ABOUT_ZOOM_MS);
 
         expect(about.hidden).toBe(true);
+    });
+
+    it.each([{ shiftKey: false }, { shiftKey: true }])('keeps Back selected on Tab with %o', (modifiers) => {
+        const { about, aboutButton, backButton } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
+        about.open(aboutButton);
+
+        const event = pressTab(modifiers);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(backButton());
+    });
+
+    it('leaves Tab to the browser once it is closed', () => {
+        const { about, aboutButton } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
+        about.open(aboutButton);
+        pressEscape();
+        jest.advanceTimersByTime(ABOUT_ZOOM_MS);
+
+        const event = pressTab({ shiftKey: false });
+
+        expect(event.defaultPrevented).toBe(false);
     });
 
     it('ignores Escape while it is closed', () => {

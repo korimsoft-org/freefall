@@ -26,6 +26,12 @@ function givenAMenu(): MenuPage {
     };
 }
 
+function pressOn(target: HTMLElement, key: string): KeyboardEvent {
+    const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+    target.dispatchEvent(event);
+    return event;
+}
+
 function givenAMenuWithItsButtons(): MenuPage {
     const page = givenAMenu();
     page.menu.showButtons();
@@ -131,6 +137,43 @@ describe('GameMenu', () => {
         expect(gameOverMessage().hidden).toBe(false);
         expect(gameOverMessage().textContent).toContain('Game Over');
         expect(finalScore()).toBe('1234');
+    });
+
+    it.each([
+        ['slides its buttons in', (menu: GameMenu) => menu.slideIn()],
+        ['shows its buttons at once', (menu: GameMenu) => menu.showButtons()],
+        ['shows Game Over', (menu: GameMenu) => { menu.showButtons(); menu.hide(); document.body.focus(); menu.showGameOver(10); }],
+    ])('selects Start when it %s', (_, show) => {
+        const { menu, startButton } = givenAMenu();
+
+        show(menu);
+
+        expect(document.activeElement).toBe(startButton());
+    });
+
+    it.each([
+        ['ArrowDown', 'Start', 'About'],
+        ['ArrowDown', 'About', 'Start'],
+        ['ArrowUp', 'Start', 'About'],
+        ['ArrowUp', 'About', 'Start'],
+    ])('moves the selection with %s from %s to %s', (key, from, to) => {
+        const { menu } = givenAMenuWithItsButtons();
+        const button = (name: string) => within(menu).getByRole('button', { name });
+        button(from).focus();
+
+        const event = pressOn(button(from), key);
+
+        expect(document.activeElement).toBe(button(to));
+        expect(event.defaultPrevented).toBe(true);
+    });
+
+    it.each(['Enter', ' ', 'Tab', 'ArrowLeft'])('leaves %j to the browser', (key) => {
+        const { startButton } = givenAMenuWithItsButtons();
+
+        const event = pressOn(startButton(), key);
+
+        expect(document.activeElement).toBe(startButton());
+        expect(event.defaultPrevented).toBe(false);
     });
 
     it('keeps one set of buttons when it is moved', () => {

@@ -16,6 +16,10 @@ class GameAboutElement extends HTMLElement {
     private readonly onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
             this.close();
+        } else if (event.key === 'Tab') {
+            // Back is the screen's only control; Tab would otherwise leave for the browser or the menu hidden behind it.
+            event.preventDefault();
+            this.backButton.value?.focus();
         }
     };
 
