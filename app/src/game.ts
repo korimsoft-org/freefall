@@ -2,7 +2,8 @@ import { Ball, Size } from './ball/ball';
 import { Renderer } from './renderer/renderer';
 import { Platform, PlatformGenerator } from './platform/platform';
 import { MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
-import { CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
+import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
+import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT } from './pause/pause';
 import { keepBoardFitted } from './board-fit/board-fit';
 import { Page, renderPage } from './page/page';
 import { readTheme, Theme } from './theme/theme';
@@ -16,6 +17,7 @@ import { MouseCursor } from './mouse-cursor/mouse-cursor';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
+const PAUSE_KEY = 'Escape';
 
 const GAME_LOOP_PERIOD = 20;
 const GENERATOR_LOOP_PERIOD = 200;
@@ -51,6 +53,7 @@ class Application {
     renderer: Renderer;
     mouseCursor = new MouseCursor(document.body);
     game?: Game;
+    paused = false;
     gameLoop?: number;
     platformGeneratorLoop?: number;
 
@@ -73,8 +76,16 @@ class Application {
             this.view.about.open((event as CustomEvent<HTMLElement>).detail);
         });
         this.view.controls.addEventListener(CONTROLS_STEER_EVENT, (event) => {
-            if (this.game) {
+            if (this.game && !this.paused) {
                 this.steer((event as CustomEvent<SteerDirection>).detail, this.game);
+            }
+        });
+        this.view.controls.addEventListener(CONTROLS_PAUSE_EVENT, () => this.pause());
+        this.view.pause.addEventListener(PAUSE_RESUME_EVENT, () => this.resume());
+        this.view.pause.addEventListener(PAUSE_QUIT_EVENT, () => this.quit());
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                this.pause();
             }
         });
 
@@ -93,23 +104,81 @@ class Application {
         const ball = new Ball(Math.floor(this.boardDimensions.width / 2), 3 * BALL_RADIUS, BALL_RADIUS, this.boardDimensions);
         const game = new Game(ball, this.boardDimensions, platformGenerator);
 
-        window.onkeydown = (e) => this.keyDown(e.keyCode, game);
+        window.onkeydown = (e) => {
+            if (e.key === PAUSE_KEY) {
+                this.togglePause();
+            } else if (!this.paused) {
+                this.keyDown(e.keyCode, game);
+            }
+        };
         window.onkeyup = () => this.keyUp(game);
 
         game.gameStatsChanged = (gs) => this.updateGameStats(gs);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
         this.view.spikes.grow();
+        this.view.controls.showPause();
 
         this.game = game;
         this.renderer.show(game);
+        this.startLoops(game);
+    }
+
+    startLoops(game: Game): void {
         this.gameLoop = window.setInterval(() => game.onGameLoopTick(), GAME_LOOP_PERIOD);
         this.platformGeneratorLoop = window.setInterval(() => game.onGeneratorLoopTick(), GENERATOR_LOOP_PERIOD);
     }
 
-    gameOver(gameStats: GameStats): void {
+    stopLoops(): void {
         clearInterval(this.gameLoop);
         clearInterval(this.platformGeneratorLoop);
+    }
+
+    togglePause(): void {
+        if (this.paused) {
+            this.resume();
+        } else {
+            this.pause();
+        }
+    }
+
+    pause(): void {
+        if (!this.game?.running || this.paused) {
+            return;
+        }
+        this.paused = true;
+        this.stopLoops();
+        this.game.ball.stopHorizontal();
+        this.mouseCursor.stopAutoHide();
+        this.view.controls.hidePause();
+        this.view.pause.show(this.game.gameStats.score);
+    }
+
+    resume(): void {
+        if (!this.game || !this.paused) {
+            return;
+        }
+        this.paused = false;
+        this.view.pause.hide();
+        this.startLoops(this.game);
+        this.mouseCursor.startAutoHide();
+        this.view.controls.showPause();
+        this.view.canvas.focus();
+    }
+
+    quit(): void {
+        if (!this.game || !this.paused) {
+            return;
+        }
+        this.paused = false;
+        this.view.pause.hide();
+        this.game.running = false;
+        this.gameOver(this.game.gameStats);
+    }
+
+    gameOver(gameStats: GameStats): void {
+        this.stopLoops();
+        this.view.controls.hidePause();
         this.renderer.clear();
         this.view.hud.rollOut();
         this.view.spikes.retract();

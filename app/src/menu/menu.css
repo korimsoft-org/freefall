@@ -1,25 +1,4 @@
-game-menu {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    background: var(--color-menu-overlay);
-    color: var(--color-text);
-    font-family: var(--font-arcade);
-    font-size: 10px;
-}
-
 /* menu.ts sets how long the buttons slide in. */
-div.menu-buttons {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-}
-
 game-menu.sliding-in div.menu-buttons {
     animation-name: menu-slide-in;
     animation-duration: inherit;
@@ -31,38 +10,4 @@ game-menu.sliding-in div.menu-buttons {
     from {
         transform: translateY(calc(-50% - var(--board-height) / 2));
     }
-}
-
-div.game-over {
-    text-align: center;
-    margin-bottom: 10px;
-}
-
-div.game-over-title {
-    font-size: 2em;
-}
-
-.game-control {
-    min-width: var(--menu-button-min-width);
-    height: var(--menu-button-height);
-    padding: 0 16px;
-    border: 2px solid;
-    border-radius: 0;
-    border-color: var(--color-menu-button-light) var(--color-menu-button-dark) var(--color-menu-button-dark) var(--color-menu-button-light);
-    box-shadow: 0 0 0 2px var(--color-menu-button-outline);
-    background: var(--color-menu-button-face);
-    color: var(--color-text);
-    font: inherit;
-    text-shadow: 2px 2px 0 var(--color-text-shadow);
-}
-
-.game-control:active {
-    border-color: var(--color-menu-button-dark) var(--color-menu-button-light) var(--color-menu-button-light) var(--color-menu-button-dark);
-    background: var(--color-menu-button-face-pressed);
-    padding-top: 4px;
-}
-
-.game-control:focus-visible {
-    outline: 2px solid var(--color-text);
-    outline-offset: 4px;
 }

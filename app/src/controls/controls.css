@@ -47,6 +47,10 @@ game-controls {
     stroke-linejoin: miter;
 }
 
+.touch-control.pause svg {
+    fill: var(--color-button-border);
+}
+
 .touch-control:active {
     background: var(--color-button-fill-active);
 }

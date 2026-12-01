@@ -749,3 +749,246 @@ describe('platforms in a running game', () => {
         expect(score()).toBe(scoreBeforeTheTop);
     });
 });
+
+describe('pausing a game', () => {
+    // From x = 50 the platform rises clear of the ball, which falls at x = 150.
+    const ONE_PLATFORM_AT_X_50 = [0, 0.25, 0.99];
+    const LONG_PAUSE_MS = 2000;
+
+    type PauseScreen = {
+        element: HTMLElement,
+        score: () => string,
+        resumeButton: () => HTMLElement,
+        quitButton: () => HTMLElement,
+    };
+
+    function thePauseScreen(): PauseScreen {
+        const element = elementById('pause', HTMLElement);
+        return {
+            element,
+            score: () => element.querySelector('.pause-score')?.textContent ?? '',
+            resumeButton: () => within(element).getByRole('button', { name: 'Resume' }),
+            quitButton: () => within(element).getByRole('button', { name: 'Quit' }),
+        };
+    }
+
+    function pressEscape(): void {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    }
+
+    async function givenARunningGame(randomNumbers = NO_PLATFORMS): Promise<GamePage> {
+        const page = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers });
+        page.startButton.click();
+        jest.advanceTimersByTime(10 * GAME_TICK_MS);
+        return page;
+    }
+
+    it('shows no pause screen before Escape is pressed', async () => {
+        await givenARunningGame();
+
+        expect(thePauseScreen().element.hidden).toBe(true);
+    });
+
+    it('opens the pause screen with the score on Escape, with Resume selected', async () => {
+        const { score } = await givenARunningGame();
+        const pause = thePauseScreen();
+
+        pressEscape();
+
+        expect(pause.element.hidden).toBe(false);
+        expect(pause.score()).toBe(score());
+        expect(document.activeElement).toBe(pause.resumeButton());
+    });
+
+    it('holds the ball, the platforms and the score still while paused', async () => {
+        const { drawnBall, drawnPlatforms, score } = await givenARunningGame(ONE_PLATFORM_AT_X_50);
+        jest.advanceTimersByTime(PLATFORM_TICK_MS);
+        pressEscape();
+        jest.advanceTimersToNextFrame();
+        const before = { ball: drawnBall(), platforms: drawnPlatforms(), score: score() };
+
+        jest.advanceTimersByTime(LONG_PAUSE_MS);
+
+        expect(before.platforms).toHaveLength(1);
+        expect({ ball: drawnBall(), platforms: drawnPlatforms(), score: score() }).toEqual(before);
+    });
+
+    it('goes on with the game on Escape again, focusing the canvas', async () => {
+        const { canvas, drawnBall } = await givenARunningGame();
+        pressEscape();
+        jest.advanceTimersToNextFrame();
+        const before = drawnBall().y;
+
+        pressEscape();
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+
+        expect(thePauseScreen().element.hidden).toBe(true);
+        expect(document.activeElement).toBe(canvas);
+        expect(drawnBall().y).toBeGreaterThan(before);
+    });
+
+    it('goes on with the game when Resume is clicked', async () => {
+        const { drawnBall } = await givenARunningGame();
+        pressEscape();
+        jest.advanceTimersToNextFrame();
+        const before = drawnBall().y;
+
+        thePauseScreen().resumeButton().click();
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+
+        expect(thePauseScreen().element.hidden).toBe(true);
+        expect(drawnBall().y).toBeGreaterThan(before);
+    });
+
+    it('ends the game when Quit is clicked, showing Game Over with the score of the pause', async () => {
+        const { menu, gameOverMessage, finalScore, score } = await givenARunningGame();
+        pressEscape();
+        const scoreAtThePause = score();
+
+        thePauseScreen().quitButton().click();
+
+        expect(thePauseScreen().element.hidden).toBe(true);
+        expect(menu.hidden).toBe(false);
+        expect(gameOverMessage.hidden).toBe(false);
+        expect(finalScore()).toBe(scoreAtThePause);
+    });
+
+    it('lets a new game start after Quit', async () => {
+        const { startButton, lives } = await givenARunningGame();
+        pressEscape();
+        thePauseScreen().quitButton().click();
+
+        startButton.click();
+
+        expect(lives()).toBe('3');
+        expect(thePauseScreen().element.hidden).toBe(true);
+    });
+
+    it('does not open on Escape after game over', async () => {
+        const { menu } = await givenARunningGame();
+        jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+
+        pressEscape();
+
+        expect(menu.hidden).toBe(false);
+        expect(thePauseScreen().element.hidden).toBe(true);
+    });
+
+    it('does not open on Escape before the first game', async () => {
+        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        pressEscape();
+
+        expect(thePauseScreen().element.hidden).toBe(true);
+    });
+
+    it('ignores the arrow keys for steering while paused', async () => {
+        const { drawnBall } = await givenARunningGame();
+        pressEscape();
+
+        press(KEY_RIGHT);
+        pressEscape();
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+
+        expect(drawnBall().x).toBe(150);
+    });
+
+    it('stops the ball sideways, so it does not drift on when the game goes on', async () => {
+        const { drawnBall } = await givenARunningGame();
+        press(KEY_RIGHT);
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        pressEscape();
+        jest.advanceTimersToNextFrame();
+        const before = drawnBall().x;
+
+        pressEscape();
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+
+        expect(drawnBall().x).toBe(before);
+    });
+
+    it('ignores the touch arrows for steering while paused', async () => {
+        const { drawnBall } = await givenARunningGame();
+        pressEscape();
+
+        hold('Right');
+        pressEscape();
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+
+        expect(drawnBall().x).toBe(150);
+    });
+
+    it('shows the mouse cursor while paused and hides it again when the game goes on', async () => {
+        await givenARunningGame();
+
+        pressEscape();
+        const shownWhilePaused = !document.body.classList.contains(CURSOR_HIDDEN_CLASS);
+        pressEscape();
+
+        expect(shownWhilePaused).toBe(true);
+        expect(document.body.classList.contains(CURSOR_HIDDEN_CLASS)).toBe(true);
+    });
+
+    it('opens by itself when the page is hidden', async () => {
+        const { score } = await givenARunningGame();
+        jest.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+
+        document.dispatchEvent(new Event('visibilitychange'));
+
+        expect(thePauseScreen().element.hidden).toBe(false);
+        expect(thePauseScreen().score()).toBe(score());
+    });
+
+    it('does not open when the page is shown again', async () => {
+        await givenARunningGame();
+        jest.spyOn(document, 'hidden', 'get').mockReturnValue(false);
+
+        document.dispatchEvent(new Event('visibilitychange'));
+
+        expect(thePauseScreen().element.hidden).toBe(true);
+    });
+});
+
+describe('the touch Pause button', () => {
+    // A hidden button has no accessible name, so getByRole could not find it by its name.
+    function thePauseButton(): HTMLElement {
+        return within(elementById('controls', HTMLElement)).getByLabelText('Pause');
+    }
+
+    it('is hidden before the first game', async () => {
+        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        expect(thePauseButton().hidden).toBe(true);
+    });
+
+    it('shows while a game runs and pauses it when tapped, hiding itself', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+        const shownInTheGame = !thePauseButton().hidden;
+
+        thePauseButton().click();
+
+        expect(shownInTheGame).toBe(true);
+        expect(elementById('pause', HTMLElement).hidden).toBe(false);
+        expect(thePauseButton().hidden).toBe(true);
+    });
+
+    it('shows again when the game goes on', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+        thePauseButton().click();
+
+        within(elementById('pause', HTMLElement)).getByRole('button', { name: 'Resume' }).click();
+
+        expect(thePauseButton().hidden).toBe(false);
+    });
+
+    it('hides at game over', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+
+        jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+
+        expect(thePauseButton().hidden).toBe(true);
+    });
+});

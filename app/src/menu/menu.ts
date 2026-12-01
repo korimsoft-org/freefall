@@ -2,13 +2,13 @@ import './menu.css';
 import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
+import { GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const MENU_START_EVENT = 'start';
 export const MENU_ABOUT_EVENT = 'about';
 export const MENU_SLIDE_MS = 600;
 
 const SLIDING_IN_CLASS = 'sliding-in';
-const SELECTION_STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1 };
 
 class GameMenuElement extends HTMLElement {
     private finalScore?: number;
@@ -17,6 +17,7 @@ class GameMenuElement extends HTMLElement {
     private readonly startButton = createRef<HTMLButtonElement>();
 
     connectedCallback(): void {
+        this.classList.add(GAME_SCREEN_CLASS);
         this.render();
     }
 
@@ -47,26 +48,17 @@ class GameMenuElement extends HTMLElement {
 
     private render(): void {
         render(html`
-            <div class="game-over" ?hidden=${this.finalScore === undefined}>
-                <div class="game-over-title">Game Over</div>
+            <div class="game-over game-screen-message" ?hidden=${this.finalScore === undefined}>
+                <div class="game-screen-title">Game Over</div>
                 <div>Score: <span class="final-score">${this.finalScore ?? 0}</span></div>
             </div>
-            <div class="menu-buttons" ?hidden=${!this.buttonsShown} ${ref(this.buttons)} @keydown=${this.onKeyDown}>
+            <div class="menu-buttons game-screen-buttons" ?hidden=${!this.buttonsShown} ${ref(this.buttons)} @keydown=${this.onKeyDown}>
                 <button class="game-control start" ${ref(this.startButton)} @click=${this.onStart}>Start</button>
                 <button class="game-control about" @click=${this.onAbout}>About</button>
             </div>`, this);
     }
 
-    private readonly onKeyDown = (event: KeyboardEvent) => {
-        const step = SELECTION_STEPS[event.key];
-        if (step === undefined) {
-            return;
-        }
-        event.preventDefault();
-        const buttons = [...this.buttons.value?.querySelectorAll('button') ?? []];
-        const selected = buttons.indexOf(document.activeElement as HTMLButtonElement);
-        buttons.at((selected + step) % buttons.length)?.focus();
-    };
+    private readonly onKeyDown = (event: KeyboardEvent) => moveFocusOnArrowKeys(event, this.buttons.value);
 
     private readonly onStart = (event: Event) => {
         event.preventDefault();
