@@ -199,6 +199,12 @@ describe('game page before the start', () => {
         expect([canvas.width, canvas.height]).toEqual([150, 250]);
     });
 
+    it('leaves the board out of the Tab order, so Tab goes from Start to About', async () => {
+        const { canvas } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+
+        expect(canvas.tabIndex).toBe(-1);
+    });
+
     it('paints the page\'s backdrop behind the board', async () => {
         const { theme } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         const backdrop = elementById('backdrop', HTMLCanvasElement);
@@ -234,6 +240,7 @@ describe('game page before the start', () => {
         expect(welcome.hidden).toBe(true);
         expect(within(menu).queryByRole('button', { name: 'Start' })).not.toBeNull();
         expect(menu.classList.contains('sliding-in')).toBe(true);
+        expect(document.activeElement).toBe(within(menu).getByRole('button', { name: 'Start' }));
     });
 
     it.each(['touch', 'mouse'])('shows the menu buttons at once on a %s pointer down on the board during the welcome', async (pointerType) => {
@@ -253,7 +260,7 @@ describe('game page before the start', () => {
         pressOnThePage(key);
 
         expect(welcome.hidden).toBe(true);
-        expect(within(menu).queryByRole('button', { name: 'Start' })).not.toBeNull();
+        expect(document.activeElement).toBe(within(menu).getByRole('button', { name: 'Start' }));
         expect(menu.classList.contains('sliding-in')).toBe(false);
     });
 
@@ -557,6 +564,12 @@ describe('game over', () => {
         // three falls of 456 px each
         expect(Number(finalScore())).toBeGreaterThan(1300);
         expect(finalScore()).toBe(scoreBeforeTheLastFall);
+    });
+
+    it('selects Start again, so Enter can start the next game', async () => {
+        const { startButton } = await givenAGameAfterThreeFalls();
+
+        expect(document.activeElement).toBe(startButton);
     });
 
     it('shows the same final score as the counter when the last life is lost at the top', async () => {

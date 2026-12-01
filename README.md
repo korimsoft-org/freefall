@@ -19,6 +19,8 @@ While working on the game, run `pnpm dev` instead: it serves the game at http://
 
 When the game loads, its logo rolls down a black screen to one third of its height, and then the whole screen fades into the menu, about three seconds in all.
 
+The menu works with the keyboard too: Start is selected whenever the menu appears, the up and down arrow keys or Tab move between Start and About, and Enter or Space presses the selected button.
+
 Steer the falling ball with the left and right arrow keys. On a phone or tablet (a device whose main pointer is a finger), two buttons in the bottom corners of the screen do the same while held. When both are held, lifting one sends the ball the way of the one still held.
 
 The board is drawn as big as the screen allows, with a 16 px margin, and centred: on a phone or tablet above the buttons or, with the phone turned sideways, between them. The game itself stays 300 × 500 units, so the ball and the platforms move the same on every screen.
