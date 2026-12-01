@@ -1,9 +1,9 @@
-import './cursor.css';
+import './mouse-cursor.css';
 
 export const CURSOR_HIDDEN_CLASS = 'cursor-hidden';
 export const CURSOR_IDLE_MS = 2000;
 
-export class CursorHider {
+export class MouseCursor {
     private readonly page: HTMLElement;
     private idleTimer?: number;
 
@@ -11,12 +11,12 @@ export class CursorHider {
         this.page = page;
     }
 
-    start(): void {
+    startAutoHide(): void {
         window.addEventListener('mousemove', this.showWhileMoving);
         this.hide();
     }
 
-    stop(): void {
+    stopAutoHide(): void {
         window.removeEventListener('mousemove', this.showWhileMoving);
         window.clearTimeout(this.idleTimer);
         this.page.classList.remove(CURSOR_HIDDEN_CLASS);

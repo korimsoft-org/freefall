@@ -12,7 +12,7 @@ import { Starfield } from './starfield/starfield';
 import { HUD_ROLL_MS } from './hud/hud';
 import { ART_PIXEL } from './pixel-art/pixel-art';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
-import { CursorHider } from './cursor/cursor';
+import { MouseCursor } from './mouse-cursor/mouse-cursor';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
@@ -49,7 +49,7 @@ class Application {
     platformGenerator: PlatformGenerator;
     sprites: Sprites;
     renderer: Renderer;
-    cursor = new CursorHider(document.body);
+    mouseCursor = new MouseCursor(document.body);
     game?: Game;
     gameLoop?: number;
     platformGeneratorLoop?: number;
@@ -85,7 +85,7 @@ class Application {
 
     startClick(): void {
         this.view.menu.hide();
-        this.cursor.start();
+        this.mouseCursor.startAutoHide();
 
         this.view.canvas.focus();
 
@@ -113,7 +113,7 @@ class Application {
         this.renderer.clear();
         this.view.hud.rollOut();
         this.view.spikes.retract();
-        this.cursor.stop();
+        this.mouseCursor.stopAutoHide();
         this.view.menu.showGameOver(gameStats.score);
     }
 

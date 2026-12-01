@@ -1,4 +1,4 @@
-import { CURSOR_HIDDEN_CLASS, CURSOR_IDLE_MS, CursorHider } from './cursor';
+import { CURSOR_HIDDEN_CLASS, CURSOR_IDLE_MS, MouseCursor } from './mouse-cursor';
 
 const A_MOVE = { movementX: 4, movementY: -2 };
 const NO_MOVE = { movementX: 0, movementY: 0 };
@@ -11,35 +11,35 @@ function cursorHidden(): boolean {
     return document.body.classList.contains(CURSOR_HIDDEN_CLASS);
 }
 
-let hider: CursorHider;
+let mouseCursor: MouseCursor;
 
 beforeEach(() => {
     jest.useFakeTimers();
     document.body.className = '';
-    hider = new CursorHider(document.body);
+    mouseCursor = new MouseCursor(document.body);
 });
 
 afterEach(() => {
-    hider.stop();
+    mouseCursor.stopAutoHide();
     jest.clearAllTimers();
     jest.useRealTimers();
 });
 
-describe('CursorHider', () => {
-    it('leaves the cursor shown until it is started', () => {
+describe('MouseCursor', () => {
+    it('leaves the cursor shown until auto-hide is started', () => {
         moveTheMouse(A_MOVE);
 
         expect(cursorHidden()).toBe(false);
     });
 
-    it('hides the cursor when it is started', () => {
-        hider.start();
+    it('hides the cursor when auto-hide is started', () => {
+        mouseCursor.startAutoHide();
 
         expect(cursorHidden()).toBe(true);
     });
 
     it('shows the cursor when the mouse moves', () => {
-        hider.start();
+        mouseCursor.startAutoHide();
 
         moveTheMouse(A_MOVE);
 
@@ -47,7 +47,7 @@ describe('CursorHider', () => {
     });
 
     it('keeps the cursor hidden for a mousemove in which the mouse did not move', () => {
-        hider.start();
+        mouseCursor.startAutoHide();
 
         moveTheMouse(NO_MOVE);
 
@@ -55,7 +55,7 @@ describe('CursorHider', () => {
     });
 
     it('hides the cursor again 2000 ms after the last move', () => {
-        hider.start();
+        mouseCursor.startAutoHide();
         moveTheMouse(A_MOVE);
         jest.advanceTimersByTime(1500);
         moveTheMouse(A_MOVE);
@@ -67,11 +67,11 @@ describe('CursorHider', () => {
         expect(cursorHidden()).toBe(true);
     });
 
-    it('shows the cursor when it is stopped and keeps it shown after the mouse rests', () => {
-        hider.start();
+    it('shows the cursor when auto-hide is stopped and keeps it shown after the mouse rests', () => {
+        mouseCursor.startAutoHide();
         moveTheMouse(A_MOVE);
 
-        hider.stop();
+        mouseCursor.stopAutoHide();
         jest.advanceTimersByTime(CURSOR_IDLE_MS);
         moveTheMouse(A_MOVE);
         jest.advanceTimersByTime(CURSOR_IDLE_MS);

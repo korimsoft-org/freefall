@@ -11,7 +11,7 @@ import type { Theme } from './theme/theme';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ABOUT_ZOOM_MS } from './about/about';
-import { CURSOR_HIDDEN_CLASS } from './cursor/cursor';
+import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
 
 const BOARD_ART_HEIGHT = 250;
 const SCREEN_1024_BY_768 = { width: 1024, height: 768, pixelRatio: 1 };
