@@ -25,8 +25,8 @@ export type CollisionEdges = {
 
 export type CollisionObstacle = CollisionRect | CollisionEdges;
 
-export type CollisionBox = CollisionCircle | CollisionObstacle;
+export type CollisionZone = CollisionCircle | CollisionObstacle;
 
-export type HasCollisionBox<Box extends CollisionBox> = {
-    getCollisionBox(): Box,
+export type HasCollisionZone<Zone extends CollisionZone> = {
+    getCollisionZone(): Zone,
 };

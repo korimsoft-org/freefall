@@ -1,4 +1,4 @@
-import type { CollisionCircle, CollisionRect } from '../../collision/collision-boxes';
+import type { CollisionCircle, CollisionRect } from '../../collision/collision-zones';
 import type { Point } from '../../geometry/geometry';
 
 export function givenACircle(circle: { at: Point, from?: Point, radius: number, velocityX?: number }): CollisionCircle {

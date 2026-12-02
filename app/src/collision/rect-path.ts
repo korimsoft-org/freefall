@@ -1,5 +1,5 @@
 import type { Path, Point } from '../geometry/geometry';
-import type { CollisionCircle, CollisionRect } from './collision-boxes';
+import type { CollisionCircle, CollisionRect } from './collision-zones';
 import type { Contact } from './contact';
 import { cornerContact } from './corner-contact';
 

@@ -1,4 +1,4 @@
-import type { CollisionCircle, CollisionEdges } from './collision-boxes';
+import type { CollisionCircle, CollisionEdges } from './collision-zones';
 import type { Contact } from './contact';
 
 export function edgesContact(circle: CollisionCircle, edges: CollisionEdges): Contact | undefined {

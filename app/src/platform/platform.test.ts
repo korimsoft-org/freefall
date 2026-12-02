@@ -39,12 +39,12 @@ describe('Platform', () => {
         expect(platform.overTop).not.toHaveBeenCalled();
     });
 
-    it('has a collision box where it is and where it was before its last move', () => {
+    it('has a collision zone where it is and where it was before its last move', () => {
         const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
         platform.move();
 
-        expect(platform.getCollisionBox()).toEqual({
+        expect(platform.getCollisionZone()).toEqual({
             kind: 'rect',
             previousPosition: { x: 100, y: 200 },
             position: { x: 100, y: 197 },

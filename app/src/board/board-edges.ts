@@ -1,5 +1,5 @@
 import type { Size } from '../geometry/geometry';
-import type { CollisionEdges } from '../collision/collision-boxes';
+import type { CollisionEdges } from '../collision/collision-zones';
 import type { Collider, CollisionVisitor } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 
@@ -10,7 +10,7 @@ export class BoardEdges implements Collider {
         this.edges = { kind: 'edges', left: 0, top: -Infinity, right: board.width, bottom: Infinity };
     }
 
-    getCollisionBox(): CollisionEdges {
+    getCollisionZone(): CollisionEdges {
         return this.edges;
     }
 

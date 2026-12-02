@@ -1,6 +1,6 @@
 import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
-import type { CollisionCircle } from '../collision/collision-boxes';
+import type { CollisionCircle } from '../collision/collision-zones';
 import type { Collider, Solid } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
@@ -65,7 +65,7 @@ export class Ball implements BoardElement, CollidingCircle {
         collide(this, colliders);
     }
 
-    getCollisionBox(): CollisionCircle {
+    getCollisionZone(): CollisionCircle {
         return {
             kind: 'circle',
             path: { from: this.previousPosition, to: this.position },
