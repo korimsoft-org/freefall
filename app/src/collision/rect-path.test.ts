@@ -1,11 +1,11 @@
 import { rectPath } from './rect-path';
-import { givenA100By10Rect, givenACircle } from '../test/fixtures/collision';
+import { givenA100By10Rect, givenACollisionCircle } from '../test/fixtures/collision';
 import type { Point } from '../geometry/geometry';
 
 const RECT = givenA100By10Rect({ at: { x: 100, y: 100 } });
 
 function circleFrom(from: Point, to: Point) {
-    return givenACircle({ from, at: to, radius: 10 });
+    return givenACollisionCircle({ from, at: to, radius: 10 });
 }
 
 describe('rectPath, for a 100 × 10 px rectangle at (100, 100) and a circle of radius 10', () => {
