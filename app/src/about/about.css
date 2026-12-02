@@ -33,6 +33,10 @@ game-about {
     margin: 0;
 }
 
+.about-lines .about-build {
+    margin-bottom: 1lh;
+}
+
 game-about.zooming-in {
     animation-name: about-zoom-in;
     animation-timing-function: ease-out;

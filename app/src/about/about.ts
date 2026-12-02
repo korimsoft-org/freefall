@@ -28,8 +28,8 @@ class GameAboutElement extends HTMLElement {
         render(html`
             <header><img class="about-logo" src=${logoUrl} alt="Freefall"></header>
             <div class="about-lines">
-                <p class="about-credit">${ABOUT_CREDIT}</p>
                 <p class="about-build">${buildLabel(__FREEFALL_GIT__)}</p>
+                <p class="about-credit">${ABOUT_CREDIT}</p>
             </div>
             <button class="game-control back" ${ref(this.backButton)} @click=${this.onBack}>Back</button>`, this);
     }
