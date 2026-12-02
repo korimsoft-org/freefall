@@ -11,7 +11,7 @@ import {
 } from '../test/fixtures/fixtures';
 import { contextOf } from '../canvas/canvas';
 import type { Ball } from '../ball/ball';
-import type { Platform } from '../platform/platform';
+import type { BasicPlatform } from '../platform/basic-platform/basic-platform';
 import type { Rect } from '../geometry/geometry';
 
 const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM } = PLAIN_SPRITE_COLORS;
@@ -26,7 +26,7 @@ type Drawing = {
 type Spot = { x: number, y: number };
 
 // The ball, radius 10, at (150, 30): its sprite covers art pixels 70 to 79 across and 10 to 19 down.
-function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: Platform[] }): Drawing {
+function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: BasicPlatform[] }): Drawing {
     const sprites = givenPlainSprites(drawing.stars);
     const board = givenABoardCanvas();
     const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });

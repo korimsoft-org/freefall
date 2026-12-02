@@ -1,9 +1,9 @@
-import type { BoardVisitor } from '../renderer/board-visitor';
-import type { CollisionVisitor } from '../collision/collision-visitor';
-import { givenAPlatform } from '../test/fixtures/fixtures';
-import { CollisionZoneKind } from '../collision/collision-zones';
+import type { BoardVisitor } from '../../renderer/board-visitor';
+import type { CollisionVisitor } from '../../collision/collision-visitor';
+import { givenAPlatform } from '../../test/fixtures/fixtures';
+import { CollisionZoneKind } from '../../collision/collision-zones';
 
-describe('Platform', () => {
+describe('BasicPlatform', () => {
     it('moves by its speed', () => {
         const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 

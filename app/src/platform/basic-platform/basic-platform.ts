@@ -1,20 +1,19 @@
-import type { Point } from '../geometry/geometry';
-import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
-import { CollisionZoneKind, type CollisionRect } from '../collision/collision-zones';
-import type { Collider, CollisionVisitor } from '../collision/collision-visitor';
-import type { Contact } from '../collision/contact';
+import type { Point } from '../../geometry/geometry';
+import type { BoardElement, BoardVisitor } from '../../renderer/board-visitor';
+import { CollisionZoneKind, type CollisionRect } from '../../collision/collision-zones';
+import type { Collider, CollisionVisitor } from '../../collision/collision-visitor';
+import type { Contact } from '../../collision/contact';
 
-export const PLATFORM_WIDTH = 100;
-export const PLATFORM_HEIGHT = 10;
-export const PLATFORM_SPEED = -3;
+export const BASIC_PLATFORM_WIDTH = 100;
+export const BASIC_PLATFORM_HEIGHT = 10;
 
-export class Platform implements BoardElement, Collider {
+export class BasicPlatform implements BoardElement, Collider {
     position: Point;
     previousPosition: Point;
-    width = PLATFORM_WIDTH;
-    height = PLATFORM_HEIGHT;
+    width = BASIC_PLATFORM_WIDTH;
+    height = BASIC_PLATFORM_HEIGHT;
     speed: number;
-    overTop: (platform: Platform) => void = () => {};
+    overTop: (platform: BasicPlatform) => void = () => {};
 
     constructor(position: Point, speed: number) {
         this.position = { ...position };

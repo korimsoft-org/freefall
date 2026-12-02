@@ -1,12 +1,12 @@
-import { createPlatformSprite } from './platform-sprite';
-import { contextOf } from '../canvas/canvas';
-import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
+import { createBasicPlatformSprite } from './basic-platform-sprite';
+import { contextOf } from '../../canvas/canvas';
+import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf, pixelsUnder } from '../../test/fixtures/fixtures';
 
-describe('createPlatformSprite', () => {
+describe('createBasicPlatformSprite', () => {
     it('paints the platform as a block lit at its top left edge and dark at its bottom right edge, with a glint', () => {
         const { platform: colors } = givenTheme();
 
-        const sprite = createPlatformSprite(givenTheme());
+        const sprite = createBasicPlatformSprite(givenTheme());
 
         const pixels = pixelsOf(sprite.canvas);
         expect(pixels[0].slice(0, 49)).toEqual(Array(49).fill(colors.top));
@@ -19,9 +19,9 @@ describe('createPlatformSprite', () => {
     });
 });
 
-describe('PlatformSprite', () => {
+describe('BasicPlatformSprite', () => {
     it('draws the platform with its top left corner at its position, in whole art pixels of 2 board units', () => {
-        const sprite = createPlatformSprite(givenTheme());
+        const sprite = createBasicPlatformSprite(givenTheme());
         const board = givenABoardCanvas();
 
         sprite.draw(contextOf(board), { position: { x: 100, y: 200 } });
