@@ -1,6 +1,7 @@
 export default {
     testEnvironment: '<rootDir>/jest-environment.js',
     roots: ['<rootDir>/app/src'],
+    globals: { __FREEFALL_GIT__: { tag: null, branch: 'test-branch', baseTag: 'v1' } },
     moduleNameMapper: {
         '\\.css$': '<rootDir>/app/src/test/style-stub.cjs',
         '\\.svg$': '<rootDir>/app/src/test/image-stub.cjs',

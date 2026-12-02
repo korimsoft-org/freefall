@@ -43,6 +43,7 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
 ## Releases
 
 - Every merge into `main` is released by `.github/workflows/release.yml`: it builds, pushes the tag `v<n>`, one more than the highest `v<n>` tag, and makes a GitHub release `v<n>` with `dist/` zipped as `freefall-v<n>.zip`. It commits nothing.
+- The About screen shows the build: `Build <n>` when HEAD has the tag `v<n>` (the release tags the commit on the runner before it builds, and pushes the tag after the build passed), otherwise the branch and the last `v<n>`, e.g. `Build update-about-screen (based on v34)`. `git-state.js` reads them from git and `vite.config.js` hands them to the code as `__FREEFALL_GIT__`; Jest sets a fixed one in `jest.config.js`.
 - The git tags hold the release version. `version` in package.json is not the release version: never change it to match a release.
 - Never push `v*` tags yourself.
 - Never push to `main` directly: work on a branch and open a pull request into `main`.

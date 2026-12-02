@@ -1,6 +1,8 @@
 # Gives every push to main (one per merged pull request) the next whole-number
 # version by pushing the tag v<n>, where n is one more than the highest v<n> tag,
 # and makes a GitHub release v<n> with the built game (dist/) as freefall-v<n>.zip.
+# The tag is made before the build, so the About screen shows "Build <n>", and is
+# pushed only after the build passed, so a commit whose build fails gets no version.
 # Nothing is committed: direct pushes to main are forbidden, so the version lives
 # only in the tags. A rule set that protects main does not stop the tag push.
 name: Release
@@ -35,11 +37,9 @@ jobs:
           node-version: 26.x
           cache: pnpm
 
-      # Build before tagging, so a commit whose build fails gets no version.
       - run: pnpm install --frozen-lockfile
-      - run: pnpm run build
 
-      - name: Tag the next version
+      - name: Tag the next version (on the runner only)
         id: tag
         run: |
           set -euo pipefail
@@ -55,9 +55,16 @@ jobs:
           current=${latest#v}
           next=$(( ${current:-0} + 1 ))
           git tag "v$next"
-          git push origin "v$next"
           echo "version=v$next" >> "$GITHUB_OUTPUT"
           echo "Tagged v$next"
+
+      # vite.config.js reads the tag on HEAD for the About screen's build number.
+      - run: pnpm run build
+
+      - name: Push the tag
+        env:
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: git push origin "$VERSION"
 
       - name: Make the GitHub release with the build
         env:

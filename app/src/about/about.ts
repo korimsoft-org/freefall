@@ -3,6 +3,7 @@ import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import logoUrl from '../../resources/images/logo.svg';
 import { defineOnce } from '../custom-element/custom-element';
+import { buildLabel } from './build-label';
 
 export const ABOUT_ZOOM_MS = 300;
 export const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
@@ -28,6 +29,7 @@ class GameAboutElement extends HTMLElement {
             <header><img class="about-logo" src=${logoUrl} alt="Freefall"></header>
             <div class="about-lines">
                 <p class="about-credit">${ABOUT_CREDIT}</p>
+                <p class="about-build">${buildLabel(__FREEFALL_GIT__)}</p>
             </div>
             <button class="game-control back" ${ref(this.backButton)} @click=${this.onBack}>Back</button>`, this);
     }

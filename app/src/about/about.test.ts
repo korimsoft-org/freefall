@@ -67,7 +67,7 @@ describe('GameAbout', () => {
         expect(about.hidden).toBe(true);
     });
 
-    it('shows the logo in its header, the credit line and Back when opened', () => {
+    it('shows the logo in its header, the credit line, the build of the test globals and Back when opened', () => {
         const { about, aboutButton, backButton } = givenAnAbout(ABOUT_BUTTON_ON_THE_BOARD);
 
         about.open(aboutButton);
@@ -75,6 +75,7 @@ describe('GameAbout', () => {
         expect(about.hidden).toBe(false);
         expect(within(about.querySelector('header') as HTMLElement).queryByRole('img', { name: 'Freefall' })).not.toBeNull();
         expect(within(about).queryByText('Created by Korimsoft in 2019–2026')).not.toBeNull();
+        expect(within(about).queryByText('Build test-branch (based on v1)')).not.toBeNull();
         expect(document.activeElement).toBe(backButton());
     });
 
