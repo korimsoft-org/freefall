@@ -1,5 +1,5 @@
 import { PlatformGenerator } from './platform-generator';
-import { givenRandomNumbers, Platform, Size } from '../test/fixtures/fixtures';
+import { givenRandomNumbers, BasicPlatform, Size } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
@@ -10,8 +10,8 @@ function givenAGenerator(board: Size): { generator: PlatformGenerator, generated
     return { generator, generated };
 }
 
-function generatedPlatform(generated: jest.Mock): Platform {
-    return generated.mock.calls[0][0] as Platform;
+function generatedPlatform(generated: jest.Mock): BasicPlatform {
+    return generated.mock.calls[0][0] as BasicPlatform;
 }
 
 afterEach(() => {

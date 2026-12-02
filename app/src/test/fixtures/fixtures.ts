@@ -1,22 +1,22 @@
 import { Ball } from '../../ball/ball';
-import { Platform } from '../../platform/platform';
+import { BasicPlatform } from '../../platform/basic-platform/basic-platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
 import type { Sprites } from '../../renderer/sprites';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import { BallSprite } from '../../ball/ball-sprite';
-import { PlatformSprite } from '../../platform/platform-sprite';
+import { BasicPlatformSprite } from '../../platform/basic-platform/basic-platform-sprite';
 import { StarLayers } from '../../starfield/star-layers';
 import type { Point, Size } from '../../geometry/geometry';
 
-export type { Platform, Size };
+export type { BasicPlatform, Size };
 
 export function givenABall(ball: { position: Point, radius: number }): Ball {
     return new Ball({ position: ball.position, radius: ball.radius });
 }
 
-export function givenAPlatform(platform: { position: Point, speed: number }): Platform {
-    return new Platform(platform.position, platform.speed);
+export function givenAPlatform(platform: { position: Point, speed: number }): BasicPlatform {
+    return new BasicPlatform(platform.position, platform.speed);
 }
 
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.
@@ -72,7 +72,7 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     return {
         backdrop: givenACanvasPainted(150, 250, [{ position: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
         ball: new BallSprite(givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }])),
-        platform: new PlatformSprite(givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }])),
+        platform: new BasicPlatformSprite(givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }])),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
 }

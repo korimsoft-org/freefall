@@ -1,5 +1,5 @@
 import { Starfield } from './starfield';
-import { PLATFORM_SPEED } from '../platform/platform';
+import { PLATFORM_SPEED } from '../platform/platform-speed';
 
 describe('Starfield', () => {
     it('starts with both layers unscrolled', () => {

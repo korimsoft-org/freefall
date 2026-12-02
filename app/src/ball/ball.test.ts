@@ -3,15 +3,15 @@ import type { BoardVisitor } from '../renderer/board-visitor';
 import type { Collider } from '../collision/collision-visitor';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
-import { givenABall, givenAPlatform, Platform } from '../test/fixtures/fixtures';
+import { givenABall, givenAPlatform, BasicPlatform } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
-function onTheBoard(...platforms: Platform[]): Collider[] {
+function onTheBoard(...platforms: BasicPlatform[]): Collider[] {
     return [new BoardEdges(BOARD_300_BY_500), ...platforms, new SpikeTrap(BOARD_300_BY_500)];
 }
 
-function moveTimes(ball: Ball, times: number, ...platforms: Platform[]): void {
+function moveTimes(ball: Ball, times: number, ...platforms: BasicPlatform[]): void {
     for (let move = 0; move < times; move++) {
         ball.move(onTheBoard(...platforms));
     }

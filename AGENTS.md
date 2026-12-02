@@ -11,6 +11,7 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
 - The code is grouped by domain: each game object has its own folder in `app/src`, holding its behaviour, its sprite, its own helpers and constants, and their tests.
   For example `app/src/ball/` holds `ball.ts` (the `Ball` class), `ball-sprite.ts` (its image, drawn once, and how it is put on the board) and `ball-pixels.ts` (its shading), each with its test.
   A new object, such as a life to pick up, gets a new folder (`app/src/life/life.ts`, `life-sprite.ts`), not a place in a shared folder.
+  Each kind of platform has its own subfolder of `app/src/platform/` (e.g. `basic-platform/`); the platform generator and `PLATFORM_SPEED`, which every kind shares, stay in `app/src/platform/` itself.
 - Code shared by several domains has its own folder: `geometry/` (points, sizes, rectangles), `pixel-art/` (art pixels and sprite canvases), `canvas/`, `theme/`, `layout/`.
 - The renderer is a visitor (`app/src/renderer/board-visitor.ts`): everything drawn on the board is a `BoardElement` whose `accept(visitor)` calls its own `visit…` method, and `Renderer` implements `BoardVisitor` by handing each element to its domain's sprite.
   A new kind of element adds one `visit…` method to `BoardVisitor`.

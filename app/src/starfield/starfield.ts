@@ -1,4 +1,4 @@
-import { PLATFORM_SPEED } from '../platform/platform';
+import { PLATFORM_SPEED } from '../platform/platform-speed';
 
 // Both layers rise slower than the platforms, the far one slowest, so the stars seem to lie behind them.
 export const FAR_STAR_SPEED = PLATFORM_SPEED * 0.2;

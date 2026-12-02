@@ -2,7 +2,7 @@ import { Ball } from './ball/ball';
 import type { Size } from './geometry/geometry';
 import { GameState, Renderer } from './renderer/renderer';
 import type { BoardElement } from './renderer/board-visitor';
-import type { Platform } from './platform/platform';
+import type { BasicPlatform } from './platform/basic-platform/basic-platform';
 import { PlatformGenerator } from './platform/platform-generator';
 import { BoardEdges } from './board/board-edges';
 import { SpikeTrap } from './spikes/spike-trap';
@@ -234,7 +234,7 @@ class Game implements GameState {
     edges: BoardEdges;
     spikes: SpikeTrap;
     platformGenerator: PlatformGenerator;
-    platforms: Platform[] = [];
+    platforms: BasicPlatform[] = [];
     gameStats = new GameStats(0, 0);
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
@@ -271,12 +271,12 @@ class Game implements GameState {
         }
     }
 
-    onPlatformGenerated(platform: Platform): void {
+    onPlatformGenerated(platform: BasicPlatform): void {
         platform.overTop = (p) => this.onPlatformOverTop(p);
         this.platforms.push(platform);
     }
 
-    onPlatformOverTop(platform: Platform): void {
+    onPlatformOverTop(platform: BasicPlatform): void {
         platform.overTop = () => {};
         this.platforms = this.platforms.filter(p => p !== platform);
     }
