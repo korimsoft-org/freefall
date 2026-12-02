@@ -18,8 +18,8 @@ export function givenABall(ball: { position: Point, radius: number, board: Size 
     return new Ball({ position: ball.position, radius: ball.radius, boardDimensions: ball.board });
 }
 
-export function givenAPlatform(platform: { topLeft: Point, speed: number }): Platform {
-    return new Platform(platform.topLeft, platform.speed);
+export function givenAPlatform(platform: { position: Point, speed: number }): Platform {
+    return new Platform(platform.position, platform.speed);
 }
 
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.

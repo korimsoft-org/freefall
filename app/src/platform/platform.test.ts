@@ -50,7 +50,7 @@ describe('PlatformGenerator', () => {
         expect(generated).toHaveBeenCalledTimes(1);
         expect(generatedPlatform(generated)).toMatchObject({
             // 0.25 of the room left beside a 100 px platform on a 300 px board
-            topLeft: { x: 0.25 * (300 - 100), y: 500 },
+            position: { x: 0.25 * (300 - 100), y: 500 },
             width: 100,
             height: 10,
             speed: -3,
@@ -78,25 +78,25 @@ describe('PlatformGenerator', () => {
 
 describe('Platform', () => {
     it('moves by its speed', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: -3 });
+        const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
         platform.move();
 
-        expect(platform.topLeft.y).toBe(197);
+        expect(platform.position.y).toBe(197);
     });
 
     it('remembers where it was before its last move', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: -3 });
-        expect(platform.previousTopLeft.y).toBe(200);
+        const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        expect(platform.previousPosition.y).toBe(200);
 
         platform.move();
 
-        expect(platform.previousTopLeft.y).toBe(200);
-        expect(platform.topLeft.y).toBe(197);
+        expect(platform.previousPosition.y).toBe(200);
+        expect(platform.position.y).toBe(197);
     });
 
     it('reports itself once it is over the top of the board', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 2 }, speed: -3 });
+        const platform = givenAPlatform({ position: { x: 100, y: 2 }, speed: -3 });
         platform.overTop = jest.fn();
 
         platform.move();
@@ -105,7 +105,7 @@ describe('Platform', () => {
     });
 
     it('is not over the top while it is still at 0', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 3 }, speed: -3 });
+        const platform = givenAPlatform({ position: { x: 100, y: 3 }, speed: -3 });
         platform.overTop = jest.fn();
 
         platform.move();
@@ -123,7 +123,7 @@ describe('Platform', () => {
             ['ball centre on the left edge', 100, 95, false],
             ['ball centre on the right edge', 200, 95, false],
         ])('%s (x %d, y %d) → %s', (_case, x, y, hits) => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x, y }, radius: 10, board: BOARD_300_BY_500 });
 
             expect(platform.ballHitsTop(ball)).toBe(hits);
@@ -141,7 +141,7 @@ describe('Platform', () => {
             ['centre below the platform top', 98, 101, undefined],
             ['outline still above the corner', 98, 90, undefined],
         ])('%s (x %d, y %d) → %o', (_case, x, y, corner) => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x, y }, radius: 10, board: BOARD_300_BY_500 });
 
             expect(platform.ballOnCorner(ball)).toEqual(corner);
@@ -150,7 +150,7 @@ describe('Platform', () => {
 
     describe('left side, for a 100 × 10 px platform at (100, 100) and a ball of radius 10', () => {
         it('is hit by a ball going right whose width covers the left edge', () => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x: 95, y: 105 }, radius: 10, board: BOARD_300_BY_500 });
             ball.goRight();
 
@@ -158,14 +158,14 @@ describe('Platform', () => {
         });
 
         it('is not hit by a ball that is not going right', () => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x: 95, y: 105 }, radius: 10, board: BOARD_300_BY_500 });
 
             expect(platform.ballHitsLeft(ball)).toBe(false);
         });
 
         it('is not hit by a ball still left of the edge', () => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x: 89, y: 105 }, radius: 10, board: BOARD_300_BY_500 });
             ball.goRight();
 
@@ -178,7 +178,7 @@ describe('Platform', () => {
             ['above the platform', 80, false],
             ['below the platform', 125, false],
         ])('with the ball %s (y %d) → %s', (_case, y, hits) => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x: 95, y }, radius: 10, board: BOARD_300_BY_500 });
             ball.goRight();
 
@@ -188,7 +188,7 @@ describe('Platform', () => {
 
     describe('right side, for a 100 × 10 px platform at (100, 100) and a ball of radius 10', () => {
         it('is hit by a ball going left whose width covers the right edge', () => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x: 205, y: 105 }, radius: 10, board: BOARD_300_BY_500 });
             ball.goLeft();
 
@@ -196,7 +196,7 @@ describe('Platform', () => {
         });
 
         it('is not hit by a ball going right', () => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x: 205, y: 105 }, radius: 10, board: BOARD_300_BY_500 });
             ball.goRight();
 
@@ -204,7 +204,7 @@ describe('Platform', () => {
         });
 
         it('is not hit by a ball above the platform', () => {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+            const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
             const ball = givenABall({ position: { x: 205, y: 80 }, radius: 10, board: BOARD_300_BY_500 });
             ball.goLeft();
 
@@ -215,7 +215,7 @@ describe('Platform', () => {
     it('draws itself with the renderer', () => {
         const sprites = givenSprites();
         const board = givenABoardCanvas();
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 });
         const starfield = new Starfield(500);
         const renderer = new Renderer(board, starfield, sprites);
 

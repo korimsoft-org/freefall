@@ -122,7 +122,7 @@ describe('Ball', () => {
     });
 
     it('lands on a platform and bounces up with the platform speed and a quarter of its own', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: -3 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: -3 });
         const ball = givenABall({ position: { x: 150, y: 80 }, radius: 10, board: BOARD_300_BY_500 });
 
         // From rest it falls 0.1·n(n+1)/2 px in n moves: 9.1 px after 13 moves
@@ -139,7 +139,7 @@ describe('Ball', () => {
     });
 
     it('bounces off the left corner of a platform when its centre is past the edge, and falls past it', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 98, y: 91 }, radius: 10, board: BOARD_300_BY_500 });
 
         ball.move([platform]);
@@ -156,7 +156,7 @@ describe('Ball', () => {
     });
 
     it('bounces off the right corner of a platform to the right', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 202, y: 91 }, radius: 10, board: BOARD_300_BY_500 });
 
         ball.move([platform]);
@@ -170,7 +170,7 @@ describe('Ball', () => {
     });
 
     it('keeps the kick from a corner after the player lets go of the keys, and it fades', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 98, y: 91 }, radius: 10, board: BOARD_300_BY_500 });
         ball.move([platform]);
         ball.stopHorizontal();
@@ -187,7 +187,7 @@ describe('Ball', () => {
     });
 
     it('climbs back onto the platform from a corner when steered toward it', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 98, y: 91 }, radius: 10, board: BOARD_300_BY_500 });
         ball.goRight();
 
@@ -197,7 +197,7 @@ describe('Ball', () => {
     });
 
     it('is stopped by the left side of a platform while going right', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 90, y: 105 }, radius: 10, board: BOARD_300_BY_500 });
         ball.goRight();
 
@@ -207,7 +207,7 @@ describe('Ball', () => {
     });
 
     it('is stopped by the right side of a platform while going left', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 210, y: 105 }, radius: 10, board: BOARD_300_BY_500 });
         ball.goLeft();
 
@@ -218,7 +218,7 @@ describe('Ball', () => {
     });
 
     it('lands on a platform it would pass in one move, falling 13 px a move against the rising platform', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 103 }, speed: -3 });
+        const platform = givenAPlatform({ position: { x: 100, y: 103 }, speed: -3 });
         const ball = givenABall({ position: { x: 150, y: 91 }, radius: 10, board: BOARD_300_BY_500 });
         ball.speedY = 9.9;
 
@@ -231,7 +231,7 @@ describe('Ball', () => {
     });
 
     it('bounces off a corner it would pass in one move', () => {
-        const platform = givenAPlatform({ topLeft: { x: 100, y: 100 }, speed: 0 });
+        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 95, y: 88 }, radius: 10, board: BOARD_300_BY_500 });
         ball.speedY = 12.9;
 
@@ -245,15 +245,15 @@ describe('Ball', () => {
     it('lands on a platform rising from the bottom, whenever that platform sets off while it falls', () => {
         const fellThrough: number[] = [];
         for (let setOff = 0; setOff <= 60; setOff++) {
-            const platform = givenAPlatform({ topLeft: { x: 100, y: 500 }, speed: -3 });
+            const platform = givenAPlatform({ position: { x: 100, y: 500 }, speed: -3 });
             const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
-            for (let move = 0; move < 200 && ball.speedY >= 0 && ball.position.y <= platform.topLeft.y; move++) {
+            for (let move = 0; move < 200 && ball.speedY >= 0 && ball.position.y <= platform.position.y; move++) {
                 if (move >= setOff) {
                     platform.move();
                 }
                 ball.move([platform]);
             }
-            if (ball.position.y > platform.topLeft.y) {
+            if (ball.position.y > platform.position.y) {
                 fellThrough.push(setOff);
             }
         }

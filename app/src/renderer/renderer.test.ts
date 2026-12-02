@@ -56,7 +56,7 @@ describe('Renderer', () => {
         const { board, renderer } = givenARenderer({
             // the far star under the ball, the near star in the open
             stars: { far: { x: 72, y: 12 }, near: { x: 5, y: 100 } },
-            platforms: [givenAPlatform({ topLeft: { x: 150, y: 30 }, speed: 0 })],
+            platforms: [givenAPlatform({ position: { x: 150, y: 30 }, speed: 0 })],
         });
 
         renderer.draw();
@@ -80,8 +80,8 @@ describe('Renderer', () => {
         const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
 
         renderer.drawBall(ball);
-        renderer.drawPlatform(givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: 0 }));
-        renderer.drawPlatform(givenAPlatform({ topLeft: { x: 51, y: 497 }, speed: 0 }));
+        renderer.drawPlatform(givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 }));
+        renderer.drawPlatform(givenAPlatform({ position: { x: 51, y: 497 }, speed: 0 }));
 
         // the ball's sprite starts one radius up and left of its centre (150, 30)
         expect(colorsIn(board, { position: { x: 70, y: 10 }, w: 10, h: 10 })).toEqual(new Set([BALL]));
@@ -118,7 +118,7 @@ describe('Renderer', () => {
     it('draws only the backdrop and the stars once the game is cleared, and goes on drawing them', () => {
         const { board, renderer, starfield } = givenARenderer({
             stars: { far: { x: 72, y: 12 }, near: { x: 5, y: 100 } },
-            platforms: [givenAPlatform({ topLeft: { x: 200, y: 200 }, speed: 0 })],
+            platforms: [givenAPlatform({ position: { x: 200, y: 200 }, speed: 0 })],
         });
         renderer.draw();
 
@@ -139,7 +139,7 @@ describe('Renderer', () => {
         expect(colorsIn(board, { position: { x: 0, y: 0 }, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
 
         const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
-        renderer.show({ ball, platforms: [givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: 0 })] });
+        renderer.show({ ball, platforms: [givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 })] });
         jest.advanceTimersToNextFrame();
 
         expect([pixelAt(board, { x: 72, y: 12 }), pixelAt(board, { x: 50, y: 100 })]).toEqual([BALL, PLATFORM]);

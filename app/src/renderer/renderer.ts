@@ -57,7 +57,7 @@ export class Renderer {
     }
 
     drawPlatform(platform: Platform): void {
-        this.ctx.drawImage(this.sprites.platform, artPixels(platform.topLeft.x), artPixels(platform.topLeft.y));
+        this.ctx.drawImage(this.sprites.platform, artPixels(platform.position.x), artPixels(platform.position.y));
     }
 
     // Twice, one copy right below the other, so the layer scrolls up without a gap.

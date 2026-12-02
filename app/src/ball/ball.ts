@@ -98,9 +98,9 @@ export class Ball {
         } else if (corner) {
             this.bounceOffCorner(corner, platform);
         } else if (platform.ballHitsLeft(this)) {
-            this.position.x = platform.topLeft.x - this.radius;
+            this.position.x = platform.position.x - this.radius;
         } else if (platform.ballHitsRight(this)) {
-            this.position.x = platform.topLeft.x + platform.width + this.radius;
+            this.position.x = platform.position.x + platform.width + this.radius;
         } else {
             this.hitAlongPath(platform);
         }
@@ -122,12 +122,12 @@ export class Ball {
     }
 
     private landOn(platform: Platform): void {
-        this.position.y = platform.topLeft.y - this.radius;
+        this.position.y = platform.position.y - this.radius;
         this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
     }
 
     private bounceOffCorner(corner: Corner, platform: Platform): void {
-        const top = platform.topLeft.y;
+        const top = platform.position.y;
         const dx = this.position.x - corner.x;
         const dy = this.position.y - top;
         const distance = Math.hypot(dx, dy);

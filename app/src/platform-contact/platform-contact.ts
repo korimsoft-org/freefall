@@ -14,10 +14,10 @@ type Touch = {
 // The path is measured against the platform, which moved too: y is the ball centre's offset from the platform top.
 export function firstContact(ballPath: Path, radius: number, platform: Platform): Contact | undefined {
     const path: Path = {
-        from: { x: ballPath.from.x, y: ballPath.from.y - platform.previousTopLeft.y },
-        to: { x: ballPath.to.x, y: ballPath.to.y - platform.topLeft.y },
+        from: { x: ballPath.from.x, y: ballPath.from.y - platform.previousPosition.y },
+        to: { x: ballPath.to.x, y: ballPath.to.y - platform.position.y },
     };
-    const leftEdge = platform.topLeft.x;
+    const leftEdge = platform.position.x;
     const rightEdge = leftEdge + platform.width;
     const touches = [
         topTouch(path, radius, leftEdge, rightEdge),
@@ -29,7 +29,7 @@ export function firstContact(ballPath: Path, radius: number, platform: Platform)
     }
     const first = touches.reduce((earliest, touch) => touch.at < earliest.at ? touch : earliest);
     const point = pointAt(path, first.at);
-    const contact: Contact = { position: { x: point.x, y: platform.topLeft.y + point.y } };
+    const contact: Contact = { position: { x: point.x, y: platform.position.y + point.y } };
     return first.corner ? { ...contact, corner: first.corner } : contact;
 }
 

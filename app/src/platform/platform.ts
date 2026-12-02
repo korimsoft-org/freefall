@@ -18,33 +18,33 @@ export type Corner = {
 };
 
 export class Platform {
-    topLeft: Point;
-    previousTopLeft: Point;
+    position: Point;
+    previousPosition: Point;
     width = PLATFORM_WIDTH;
     height = PLATFORM_HEIGHT;
     speed: number;
     overTop: (platform: Platform) => void = () => {};
 
-    constructor(topLeft: Point, speed: number) {
-        this.topLeft = { ...topLeft };
-        this.previousTopLeft = { ...topLeft };
+    constructor(position: Point, speed: number) {
+        this.position = { ...position };
+        this.previousPosition = { ...position };
         this.speed = speed;
     }
 
     move(): void {
-        this.previousTopLeft = this.topLeft;
-        this.topLeft = { x: this.topLeft.x, y: this.topLeft.y + this.speed };
+        this.previousPosition = this.position;
+        this.position = { x: this.position.x, y: this.position.y + this.speed };
         this.hitTop();
     }
 
     hitTop(): void {
-        if (this.topLeft.y < 0) {
+        if (this.position.y < 0) {
             this.overTop(this);
         }
     }
 
     ballHitsTop(ball: Ball): boolean {
-        const { x, y } = this.topLeft;
+        const { x, y } = this.position;
         const centre = ball.position;
         const xCriterium = (x < centre.x) && (centre.x < (x + this.width));
         const yCriterium = (y <= (centre.y + ball.radius)) && (centre.y <= y);
@@ -54,7 +54,7 @@ export class Platform {
 
     // A ball whose centre is past an edge still hits the top corner while its outline reaches it.
     ballOnCorner(ball: Ball): Corner | undefined {
-        const { x, y } = this.topLeft;
+        const { x, y } = this.position;
         const centre = ball.position;
         const rightEdge = x + this.width;
         let corner: Corner;
@@ -74,14 +74,14 @@ export class Platform {
 
     ballHitsLeft(ball: Ball): boolean {
         const directionCriterium = ball.speedX + ball.kickX > 0;
-        const leftEdge = this.topLeft.x;
+        const leftEdge = this.position.x;
         const xCriterium = (ball.position.x - ball.radius) < leftEdge && leftEdge < (ball.position.x + ball.radius);
 
         return directionCriterium && xCriterium && isYoverlap(this, ball);
     }
 
     ballHitsRight(ball: Ball): boolean {
-        const rightEdge = this.topLeft.x + this.width;
+        const rightEdge = this.position.x + this.width;
         const directionCriterium = ball.speedX + ball.kickX < 0;
         const xCriterium = (ball.position.x - ball.radius) < rightEdge && rightEdge < (ball.position.x + ball.radius);
 
@@ -105,7 +105,7 @@ export class PlatformGenerator {
     }
 
     randomPlatform(): void {
-        if (Math.random() < PLATFORM_PROBABILITY && this.yOrigin - this.lastPlatform.topLeft.y > MINIMUM_PLATFORM_DISTANCE) {
+        if (Math.random() < PLATFORM_PROBABILITY && this.yOrigin - this.lastPlatform.position.y > MINIMUM_PLATFORM_DISTANCE) {
             const xOrigin = Math.floor(Math.random() * (this.boardDimensions.width - PLATFORM_WIDTH));
             const platform = new Platform({ x: xOrigin, y: this.yOrigin }, PLATFORM_SPEED);
             this.lastPlatform = platform;
@@ -115,7 +115,7 @@ export class PlatformGenerator {
 }
 
 function isYoverlap(platform: Platform, ball: Ball): boolean {
-    const top = platform.topLeft.y;
+    const top = platform.position.y;
     const bottom = top + platform.height;
     const ballTop = ball.position.y - ball.radius;
     const ballBottom = ball.position.y + ball.radius;
