@@ -14,7 +14,6 @@ import type { Ball } from '../ball/ball';
 import type { Platform } from '../platform/platform';
 import type { Rect } from '../geometry/geometry';
 
-const BOARD_300_BY_500 = { width: 300, height: 500 };
 const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM } = PLAIN_SPRITE_COLORS;
 
 type Drawing = {
@@ -30,7 +29,7 @@ type Spot = { x: number, y: number };
 function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: Platform[] }): Drawing {
     const sprites = givenPlainSprites(drawing.stars);
     const board = givenABoardCanvas();
-    const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
+    const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
     const starfield = new Starfield(500);
     const renderer = new Renderer(board, starfield, sprites);
     renderer.show({ elements: () => [ball, ...drawing.platforms] });
@@ -138,7 +137,7 @@ describe('Renderer', () => {
         renderer.draw();
         expect(colorsIn(board, { position: { x: 0, y: 0 }, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
 
-        const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
+        const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
         const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 });
         renderer.show({ elements: () => [ball, platform] });
         jest.advanceTimersToNextFrame();

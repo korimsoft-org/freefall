@@ -1,16 +1,13 @@
-import type { Point, Size } from '../geometry/geometry';
+import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import type { CollisionCircle } from '../collision/collision-boxes';
 import type { Collider, CollisionVisitor, Solid } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import { collide } from '../collision/collide';
-import { BoardEdges } from '../board/board-edges';
-import { SpikeTrap } from '../spikes/spike-trap';
 
 export type BallConfig = {
     position: Point,
     radius: number,
-    boardDimensions: Size,
 };
 
 const BALL_HORIZONTAL_SPEED = 5;
@@ -29,16 +26,12 @@ export class Ball implements BoardElement, CollisionVisitor {
     kickX = 0;
     speedY = 0;
     hitsTrap: () => void = () => {};
-    private readonly edges: BoardEdges;
-    private readonly spikes: SpikeTrap;
 
-    constructor({ position, radius, boardDimensions }: BallConfig) {
+    constructor({ position, radius }: BallConfig) {
         this.position = { ...position };
         this.initialPosition = { ...position };
         this.previousPosition = { ...position };
         this.radius = radius;
-        this.edges = new BoardEdges(boardDimensions);
-        this.spikes = new SpikeTrap(boardDimensions);
     }
 
     toInitialPosition(): void {
@@ -69,7 +62,7 @@ export class Ball implements BoardElement, CollisionVisitor {
             y: this.position.y + this.speedY,
         };
         this.kickX *= KICK_FADE;
-        collide(this, [this.edges, ...colliders, this.spikes]);
+        collide(this, colliders);
     }
 
     collisionCircle(): CollisionCircle {
