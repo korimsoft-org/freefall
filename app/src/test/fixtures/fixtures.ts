@@ -75,11 +75,11 @@ export const PLAIN_SPRITE_COLORS = {
 
 export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     const colors = PLAIN_SPRITE_COLORS;
-    const star = (spot: Point, color: string) => givenACanvasPainted(150, 250, [{ topLeftCorner: spot, w: 1, h: 1, color }]);
+    const star = (spot: Point, color: string) => givenACanvasPainted(150, 250, [{ position: spot, w: 1, h: 1, color }]);
     return {
-        backdrop: givenACanvasPainted(150, 250, [{ topLeftCorner: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
-        ball: givenACanvasPainted(10, 10, [{ topLeftCorner: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }]),
-        platform: givenACanvasPainted(50, 5, [{ topLeftCorner: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }]),
+        backdrop: givenACanvasPainted(150, 250, [{ position: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
+        ball: givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }]),
+        platform: givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }]),
         starLayers: [star(stars.far, colors.farStar), star(stars.near, colors.nearStar)],
     };
 }
@@ -122,7 +122,7 @@ export function pixelsUnder(canvas: HTMLCanvasElement, sprite: HTMLCanvasElement
 
 // The colour a pixel gets when one colour is painted over another.
 export function paintedOver(under: string, over: string): string {
-    return pixelAt(givenACanvasPainted(1, 1, [{ topLeftCorner: { x: 0, y: 0 }, w: 1, h: 1, color: under }, { topLeftCorner: { x: 0, y: 0 }, w: 1, h: 1, color: over }]), { x: 0, y: 0 });
+    return pixelAt(givenACanvasPainted(1, 1, [{ position: { x: 0, y: 0 }, w: 1, h: 1, color: under }, { position: { x: 0, y: 0 }, w: 1, h: 1, color: over }]), { x: 0, y: 0 });
 }
 
 function colorOf(data: Uint8ClampedArray, i: number): string {

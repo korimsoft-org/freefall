@@ -9,7 +9,7 @@ export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
 }
 
 export function paintRects(ctx: CanvasRenderingContext2D, rects: ColoredRect[]): void {
-    for (const { topLeftCorner: { x, y }, w, h, color } of rects) {
+    for (const { position: { x, y }, w, h, color } of rects) {
         ctx.fillStyle = color;
         ctx.fillRect(x, y, w, h);
     }

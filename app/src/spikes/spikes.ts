@@ -32,7 +32,7 @@ class GameSpikesElement extends HTMLElement {
         const pointingDown = spikeStrip(width, setup.theme);
         const pointingUp = pointingDown.map(rect => ({
             ...rect,
-            topLeftCorner: { x: rect.topLeftCorner.x, y: SPIKE_ART_HEIGHT - rect.topLeftCorner.y - rect.h },
+            position: { x: rect.position.x, y: SPIKE_ART_HEIGHT - rect.position.y - rect.h },
         }));
         this.top = rectsSvg(width, SPIKE_ART_HEIGHT, pointingDown);
         this.bottom = rectsSvg(width, SPIKE_ART_HEIGHT, pointingUp);

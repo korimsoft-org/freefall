@@ -48,7 +48,7 @@ export function ditheredBands(width: number, height: number, theme: Theme): Colo
     for (let i = 0; i < count; i++) {
         const y = Math.floor(i * bandHeight);
         const nextY = i === count - 1 ? height : Math.floor((i + 1) * bandHeight);
-        rects.push({ topLeftCorner: { x: 0, y }, w: width, h: nextY - y, color: fromTop(i) });
+        rects.push({ position: { x: 0, y }, w: width, h: nextY - y, color: fromTop(i) });
     }
     for (let i = 1; i < count; i++) {
         const edge = Math.floor(i * bandHeight);
@@ -65,7 +65,7 @@ export function ditheredBands(width: number, height: number, theme: Theme): Colo
 function checkerRow(width: number, y: number, firstX: number, color: string): ColoredRect[] {
     const rects: ColoredRect[] = [];
     for (let x = firstX; x < width; x += 2) {
-        rects.push({ topLeftCorner: { x, y }, w: 1, h: 1, color });
+        rects.push({ position: { x, y }, w: 1, h: 1, color });
     }
     return rects;
 }
@@ -89,7 +89,7 @@ const SPIKE_PATTERN = [
 export const SPIKE_ART_HEIGHT = SPIKE_PATTERN.length;
 
 export function rectsSvg(width: number, height: number, rects: ColoredRect[]): string {
-    const squares = rects.map(r => `<rect x="${r.topLeftCorner.x}" y="${r.topLeftCorner.y}" width="${r.w}" height="${r.h}" fill="${r.color}"/>`);
+    const squares = rects.map(r => `<rect x="${r.position.x}" y="${r.position.y}" width="${r.w}" height="${r.h}" fill="${r.color}"/>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges" aria-hidden="true">${squares.join('')}</svg>`;
 }
 
@@ -97,5 +97,5 @@ export function spikeStrip(width: number, theme: Theme): ColoredRect[] {
     const { base, light, shade, tip } = theme.spike;
     const colors: Record<string, string> = { b: base, l: light, s: shade, t: tip };
     return SPIKE_PATTERN.flatMap((row, y) => Array.from({ length: width }, (_, x) => row[x % row.length])
-        .flatMap((pixel, x) => pixel in colors ? [{ topLeftCorner: { x, y }, w: 1, h: 1, color: colors[pixel] }] : []));
+        .flatMap((pixel, x) => pixel in colors ? [{ position: { x, y }, w: 1, h: 1, color: colors[pixel] }] : []));
 }

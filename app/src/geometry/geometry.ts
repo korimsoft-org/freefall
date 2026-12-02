@@ -9,7 +9,7 @@ export type Path = {
 };
 
 export type Rect = {
-    topLeftCorner: Point,
+    position: Point,
     w: number,
     h: number,
 };

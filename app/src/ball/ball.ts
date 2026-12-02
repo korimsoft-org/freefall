@@ -70,7 +70,6 @@ export class Ball {
         };
         this.kickX *= KICK_FADE;
         this.hitSide();
-        // Before the traps: a trap puts the ball back at its start, and the path of this move is then lost.
         for (const platform of platforms) {
             this.hitPlatform(platform);
         }

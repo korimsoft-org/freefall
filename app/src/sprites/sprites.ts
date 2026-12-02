@@ -67,12 +67,12 @@ function platformBlock(theme: Theme): HTMLCanvasElement {
     const h = PLATFORM_HEIGHT / ART_PIXEL;
     const { face, top, shadow, glint } = theme.platform;
     return sprite(w, h, ctx => paintRects(ctx, [
-        { topLeftCorner: { x: 0, y: 0 }, w, h, color: face },
-        { topLeftCorner: { x: 0, y: 0 }, w, h: 1, color: top },
-        { topLeftCorner: { x: 0, y: 0 }, w: 1, h, color: top },
-        { topLeftCorner: { x: 0, y: h - 1 }, w, h: 1, color: shadow },
-        { topLeftCorner: { x: w - 1, y: 0 }, w: 1, h, color: shadow },
-        { topLeftCorner: { x: 1, y: 1 }, w: Math.max(1, Math.floor(w / 6)), h: 1, color: glint },
+        { position: { x: 0, y: 0 }, w, h, color: face },
+        { position: { x: 0, y: 0 }, w, h: 1, color: top },
+        { position: { x: 0, y: 0 }, w: 1, h, color: top },
+        { position: { x: 0, y: h - 1 }, w, h: 1, color: shadow },
+        { position: { x: w - 1, y: 0 }, w: 1, h, color: shadow },
+        { position: { x: 1, y: 1 }, w: Math.max(1, Math.floor(w / 6)), h: 1, color: glint },
     ]));
 }
 
@@ -82,7 +82,7 @@ function farStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
     const rects: ColoredRect[] = [];
     for (let i = 0; i < width * height / FAR_STAR_AREA; i++) {
         const { x, y } = randomSpot(random, boardArt);
-        rects.push({ topLeftCorner: { x, y }, w: 1, h: 1, color: random() < 0.85 ? theme.star.far : theme.star.near });
+        rects.push({ position: { x, y }, w: 1, h: 1, color: random() < 0.85 ? theme.star.far : theme.star.near });
     }
     return sprite(width, height, ctx => paintRects(ctx, rects));
 }
@@ -98,13 +98,13 @@ function nearStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
         if (brightness > 0.9 && x > 0 && y > 0 && x < width - 1 && y < height - 1) {
             const glow = theme.star.glow;
             rects.push(
-                { topLeftCorner: { x: x - 1, y }, w: 1, h: 1, color: glow },
-                { topLeftCorner: { x: x + 1, y }, w: 1, h: 1, color: glow },
-                { topLeftCorner: { x, y: y - 1 }, w: 1, h: 1, color: glow },
-                { topLeftCorner: { x, y: y + 1 }, w: 1, h: 1, color: glow },
+                { position: { x: x - 1, y }, w: 1, h: 1, color: glow },
+                { position: { x: x + 1, y }, w: 1, h: 1, color: glow },
+                { position: { x, y: y - 1 }, w: 1, h: 1, color: glow },
+                { position: { x, y: y + 1 }, w: 1, h: 1, color: glow },
             );
         }
-        rects.push({ topLeftCorner: { x, y }, w: 1, h: 1, color: brightness > 0.75 ? theme.star.bright : theme.star.near });
+        rects.push({ position: { x, y }, w: 1, h: 1, color: brightness > 0.75 ? theme.star.bright : theme.star.near });
     }
     return sprite(width, height, ctx => paintRects(ctx, rects));
 }
