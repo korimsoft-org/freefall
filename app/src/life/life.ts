@@ -5,8 +5,8 @@ import type { CollisionVisitor } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import type { Carrier, Item, ItemTarget } from '../item/item';
 
-export const LIFE_WIDTH = 14;
-export const LIFE_HEIGHT = 12;
+export const LIFE_WIDTH = 18;
+export const LIFE_HEIGHT = 16;
 
 export class Life implements Item {
     readonly carrier: Carrier;

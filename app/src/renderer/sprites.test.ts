@@ -18,7 +18,7 @@ describe('createSprites', () => {
         expect(size(sprites.backdrop)).toEqual([150, 250]);
         expect(size(sprites.ball.canvas)).toEqual([10, 10]);
         expect(size(sprites.platform.canvas)).toEqual([50, 5]);
-        expect(size(sprites.life.canvas)).toEqual([7, 6]);
+        expect(size(sprites.life.canvas)).toEqual([9, 8]);
         expect([size(sprites.starLayers.far), size(sprites.starLayers.near)]).toEqual([[150, 250], [150, 250]]);
     });
 

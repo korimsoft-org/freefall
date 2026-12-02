@@ -762,10 +762,12 @@ describe('hearts in a running game', () => {
     const A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0 = [0, 0, 0, 0, 0.99];
     const A_HEART_UNDER_THE_BALL = [0, 0.5, 0, 0.5, 0.99];
 
-    // The heart's shine is its pixel one right of and one below its top left corner, and nothing else on the board has its colour.
+    // The heart's shine starts one pixel right of and one below its top left corner, and nothing else on the board has its colour.
     function drawnHearts(canvas: HTMLCanvasElement, theme: Theme): { x: number, y: number }[] {
-        return pixelsOf(canvas).flatMap((row, y) => row.flatMap((color, x) =>
-            color === theme.life.shine ? [{ x: (x - 1) * 2, y: (y - 1) * 2 }] : []));
+        const board: string[][] = pixelsOf(canvas);
+        const shine = (x: number, y: number): boolean => board[y]?.[x] === theme.life.shine;
+        return board.flatMap((row, y) => row.flatMap((_, x) =>
+            shine(x, y) && !shine(x - 1, y) && !shine(x, y - 1) ? [{ x: (x - 1) * 2, y: (y - 1) * 2 }] : []));
     }
 
     function waitUntil(done: () => boolean): void {
@@ -774,7 +776,7 @@ describe('hearts in a running game', () => {
         }
     }
 
-    it('sits on a new platform for an item roll under 0.01, 12 px above it, at the place its own roll gives', async () => {
+    it('sits on a new platform for an item roll under 0.01, 16 px above it, at the place its own roll gives', async () => {
         const { startButton, canvas, theme, drawnPlatforms } = await givenTheGamePage({
             screen: SCREEN_1024_BY_768,
             randomNumbers: A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0,
@@ -784,7 +786,7 @@ describe('hearts in a running game', () => {
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS * 5);
 
         const platform: { x: number, y: number } = drawnPlatforms()[0];
-        expect(drawnHearts(canvas, theme)).toEqual([{ x: 0, y: platform.y - 12 }]);
+        expect(drawnHearts(canvas, theme)).toEqual([{ x: 0, y: platform.y - 16 }]);
     });
 
     it('is gone with its platform once that has risen over the top', async () => {

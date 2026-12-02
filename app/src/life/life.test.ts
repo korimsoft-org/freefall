@@ -10,19 +10,19 @@ function givenALifeOn(platform: BasicPlatform, offsetX: number): Life {
 }
 
 describe('Life', () => {
-    it('is a 14 × 12 px heart', () => {
-        expect([LIFE_WIDTH, LIFE_HEIGHT]).toEqual([14, 12]);
+    it('is an 18 × 16 px heart', () => {
+        expect([LIFE_WIDTH, LIFE_HEIGHT]).toEqual([18, 16]);
     });
 
-    it('sits on top of its platform, its offset from the platform\'s left end: 12 px above y 200 and 30 px right of x 100', () => {
+    it('sits on top of its platform, its offset from the platform\'s left end: 16 px above y 200 and 30 px right of x 100', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
         const life: Life = givenALifeOn(platform, 30);
 
-        expect(life.position).toEqual({ x: 130, y: 188 });
+        expect(life.position).toEqual({ x: 130, y: 184 });
     });
 
-    it('rises with its platform: after one move of 3 px it is at y 185, coming from 188', () => {
+    it('rises with its platform: after one move of 3 px it is at y 181, coming from 184', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
         const life: Life = givenALifeOn(platform, 30);
 
@@ -30,17 +30,17 @@ describe('Life', () => {
 
         expect(life.getCollisionZone()).toEqual({
             kind: 'rect',
-            previousPosition: { x: 130, y: 188 },
-            position: { x: 130, y: 185 },
-            width: 14,
-            height: 12,
+            previousPosition: { x: 130, y: 184 },
+            position: { x: 130, y: 181 },
+            width: 18,
+            height: 16,
         });
     });
 
     it('collides as a pickup', () => {
         const life: Life = givenALifeOn(givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 }), 0);
         const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
-        const contact: Contact = { side: 'top', position: { x: 105, y: 178 } };
+        const contact: Contact = { side: 'top', position: { x: 105, y: 174 } };
 
         life.collide(visitor, contact);
 

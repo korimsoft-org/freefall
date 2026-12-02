@@ -95,8 +95,8 @@ describe('Renderer', () => {
 
         renderer.visitLife({ position: { x: 41, y: 200 } });
 
-        expect(colorsIn(board, { position: { x: 21, y: 100 }, w: 7, h: 6 })).toEqual(new Set([LIFE]));
-        expect([pixelAt(board, { x: 20, y: 100 }), pixelAt(board, { x: 28, y: 100 })]).toEqual(['transparent', 'transparent']);
+        expect(colorsIn(board, { position: { x: 21, y: 100 }, w: 9, h: 8 })).toEqual(new Set([LIFE]));
+        expect([pixelAt(board, { x: 20, y: 100 }), pixelAt(board, { x: 30, y: 100 })]).toEqual(['transparent', 'transparent']);
     });
 
     it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {

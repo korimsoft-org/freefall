@@ -1,12 +1,14 @@
 import type { Theme } from '../theme/theme';
 
 const HEART = [
-    '.OO.OO.',
-    'OSFOFFO',
-    'OFFFFDO',
-    '.OFFDO.',
-    '..ODO..',
-    '...O...',
+    '.OOO.OOO.',
+    'OSSFOFFDO',
+    'OSFFFFFDO',
+    'OFFFFFFDO',
+    '.OFFFFDO.',
+    '..OFFDO..',
+    '...ODO...',
+    '....O....',
 ];
 
 export function heartPixels(theme: Theme): (string | null)[][] {

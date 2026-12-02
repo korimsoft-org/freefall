@@ -8,7 +8,7 @@ afterEach(() => {
 });
 
 describe('ITEM_FACTORIES', () => {
-    it('makes a life on the platform, 0.5 of the way across the 86 px a 14 px heart leaves on a 100 px platform for a place roll of 0.5', () => {
+    it('makes a life on the platform, 0.5 of the way across the 82 px an 18 px heart leaves on a 100 px platform for a place roll of 0.5', () => {
         givenRandomNumbers(0.5);
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
@@ -16,7 +16,7 @@ describe('ITEM_FACTORIES', () => {
 
         expect(item).toBeInstanceOf(Life);
         expect(item.carrier).toBe(platform);
-        expect((item as Life).position).toEqual({ x: 143, y: 188 });
+        expect((item as Life).position).toEqual({ x: 141, y: 184 });
     });
 
     it('keeps the heart on the platform for a place roll just under 1: its right edge at most at the platform\'s', () => {
@@ -25,6 +25,6 @@ describe('ITEM_FACTORIES', () => {
 
         const life: Life = ITEM_FACTORIES.life(platform) as Life;
 
-        expect(life.position.x + 14).toBeLessThanOrEqual(200);
+        expect(life.position.x + 18).toBeLessThanOrEqual(200);
     });
 });

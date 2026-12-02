@@ -80,7 +80,7 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
         backdrop: givenACanvasPainted(150, 250, [{ position: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
         ball: new BallSprite(givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }])),
         platform: new BasicPlatformSprite(givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }])),
-        life: new LifeSprite(givenACanvasPainted(7, 6, [{ position: { x: 0, y: 0 }, w: 7, h: 6, color: colors.life }])),
+        life: new LifeSprite(givenACanvasPainted(9, 8, [{ position: { x: 0, y: 0 }, w: 9, h: 8, color: colors.life }])),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
 }
