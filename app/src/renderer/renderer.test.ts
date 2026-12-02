@@ -12,6 +12,7 @@ import {
 import { contextOf } from '../canvas/canvas';
 import type { Ball } from '../ball/ball';
 import type { Platform } from '../platform/platform';
+import type { Rect } from '../geometry/geometry';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM } = PLAIN_SPRITE_COLORS;
@@ -36,8 +37,8 @@ function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: 
     return { board, renderer, ball, starfield };
 }
 
-function colorsIn(board: HTMLCanvasElement, area: { x: number, y: number, w: number, h: number }): Set<string> {
-    return new Set(pixelsOf(board).slice(area.y, area.y + area.h).flatMap(row => row.slice(area.x, area.x + area.w)));
+function colorsIn(board: HTMLCanvasElement, { topLeftCorner: { x, y }, w, h }: Rect): Set<string> {
+    return new Set(pixelsOf(board).slice(y, y + h).flatMap(row => row.slice(x, x + w)));
 }
 
 beforeEach(() => {
@@ -83,10 +84,10 @@ describe('Renderer', () => {
         renderer.drawPlatform(givenAPlatform({ topLeft: { x: 51, y: 497 }, speed: 0 }));
 
         // the ball's sprite starts one radius up and left of its centre (150, 30)
-        expect(colorsIn(board, { x: 70, y: 10, w: 10, h: 10 })).toEqual(new Set([BALL]));
-        expect(colorsIn(board, { x: 50, y: 100, w: 50, h: 5 })).toEqual(new Set([PLATFORM]));
+        expect(colorsIn(board, { topLeftCorner: { x: 70, y: 10 }, w: 10, h: 10 })).toEqual(new Set([BALL]));
+        expect(colorsIn(board, { topLeftCorner: { x: 50, y: 100 }, w: 50, h: 5 })).toEqual(new Set([PLATFORM]));
         // 51 / 2 and 497 / 2, rounded: the platform's top row is the board's last
-        expect(colorsIn(board, { x: 26, y: 249, w: 50, h: 1 })).toEqual(new Set([PLATFORM]));
+        expect(colorsIn(board, { topLeftCorner: { x: 26, y: 249 }, w: 50, h: 1 })).toEqual(new Set([PLATFORM]));
         expect([pixelAt(board, { x: 25, y: 249 }), pixelAt(board, { x: 76, y: 249 })]).toEqual(['transparent', 'transparent']);
     });
 
@@ -125,7 +126,7 @@ describe('Renderer', () => {
         starfield.near = -200;
         jest.advanceTimersToNextFrame();
 
-        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
+        expect(colorsIn(board, { topLeftCorner: { x: 0, y: 0 }, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
         // the near star (5, 100) has risen 100 art pixels
         expect(pixelAt(board, { x: 5, y: 0 })).toBe(NEAR_STAR);
     });
@@ -135,7 +136,7 @@ describe('Renderer', () => {
         const board = givenABoardCanvas();
         const renderer = new Renderer(board, new Starfield(500), sprites);
         renderer.draw();
-        expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
+        expect(colorsIn(board, { topLeftCorner: { x: 0, y: 0 }, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
 
         const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
         renderer.show({ ball, platforms: [givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: 0 })] });

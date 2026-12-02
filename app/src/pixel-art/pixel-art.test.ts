@@ -1,4 +1,4 @@
-import { ballPixels, ballSvg, ditheredBands, Rect, rectsSvg, spikeStrip } from './pixel-art';
+import { ballPixels, ballSvg, ColoredRect, ditheredBands, rectsSvg, spikeStrip } from './pixel-art';
 import { givenTheme } from '../test/fixtures/fixtures';
 import type { Point } from '../geometry/geometry';
 
@@ -8,9 +8,9 @@ function filled(pixels: (string | null)[][]): boolean[][] {
     return pixels.map(row => row.map(color => color !== null));
 }
 
-function pixelAt(rects: Rect[], { x, y }: Point): string | undefined {
+function pixelAt(rects: ColoredRect[], { x, y }: Point): string | undefined {
     // later rects are painted over earlier ones
-    return rects.filter(r => r.x <= x && x < r.x + r.w && r.y <= y && y < r.y + r.h).at(-1)?.color;
+    return rects.filter(({ topLeftCorner: corner, w, h }) => corner.x <= x && x < corner.x + w && corner.y <= y && y < corner.y + h).at(-1)?.color;
 }
 
 describe('ballPixels', () => {
@@ -103,7 +103,7 @@ describe('rectsSvg', () => {
     it('is a sharp-edged SVG of the given size with one rectangle per rect, in its colour', () => {
         const host = document.createElement('div');
 
-        host.innerHTML = rectsSvg(12, 4, [{ x: 1, y: 2, w: 3, h: 1, color: '#123456' }, { x: 0, y: 0, w: 12, h: 1, color: '#abcdef' }]);
+        host.innerHTML = rectsSvg(12, 4, [{ topLeftCorner: { x: 1, y: 2 }, w: 3, h: 1, color: '#123456' }, { topLeftCorner: { x: 0, y: 0 }, w: 12, h: 1, color: '#abcdef' }]);
 
         const svg = host.querySelector('svg') as SVGSVGElement;
         expect(svg.getAttribute('viewBox')).toBe('0 0 12 4');
@@ -134,7 +134,7 @@ describe('spikeStrip', () => {
     it('fills the whole width it is given, and nothing below the 4 rows', () => {
         const rects = spikeStrip(150, givenTheme());
 
-        expect(Math.max(...rects.map(r => r.x + r.w))).toBe(150);
-        expect(Math.max(...rects.map(r => r.y + r.h))).toBe(4);
+        expect(Math.max(...rects.map(r => r.topLeftCorner.x + r.w))).toBe(150);
+        expect(Math.max(...rects.map(r => r.topLeftCorner.y + r.h))).toBe(4);
     });
 });

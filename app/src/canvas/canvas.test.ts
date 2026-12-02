@@ -28,8 +28,8 @@ describe('paintRects', () => {
         canvas.height = 3;
 
         paintRects(contextOf(canvas), [
-            { x: 0, y: 0, w: 4, h: 2, color: '#111111' },
-            { x: 1, y: 1, w: 1, h: 1, color: '#222222' },
+            { topLeftCorner: { x: 0, y: 0 }, w: 4, h: 2, color: '#111111' },
+            { topLeftCorner: { x: 1, y: 1 }, w: 1, h: 1, color: '#222222' },
         ]);
 
         const [a, b, _] = ['#111111', '#222222', 'transparent'];

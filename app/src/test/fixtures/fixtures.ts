@@ -3,7 +3,7 @@ import { Platform } from '../../platform/platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
 import { createSprites, Sprites } from '../../sprites/sprites';
 import { contextOf, paintRects } from '../../canvas/canvas';
-import type { Rect } from '../../pixel-art/pixel-art';
+import type { ColoredRect } from '../../pixel-art/pixel-art';
 import { GAME_LAYOUT } from './layout';
 import type { Point } from '../../geometry/geometry';
 
@@ -75,16 +75,16 @@ export const PLAIN_SPRITE_COLORS = {
 
 export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     const colors = PLAIN_SPRITE_COLORS;
-    const star = (spot: Point, color: string) => givenACanvasPainted(150, 250, [{ ...spot, w: 1, h: 1, color }]);
+    const star = (spot: Point, color: string) => givenACanvasPainted(150, 250, [{ topLeftCorner: spot, w: 1, h: 1, color }]);
     return {
-        backdrop: givenACanvasPainted(150, 250, [{ x: 0, y: 0, w: 150, h: 250, color: colors.backdrop }]),
-        ball: givenACanvasPainted(10, 10, [{ x: 0, y: 0, w: 10, h: 10, color: colors.ball }]),
-        platform: givenACanvasPainted(50, 5, [{ x: 0, y: 0, w: 50, h: 5, color: colors.platform }]),
+        backdrop: givenACanvasPainted(150, 250, [{ topLeftCorner: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
+        ball: givenACanvasPainted(10, 10, [{ topLeftCorner: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }]),
+        platform: givenACanvasPainted(50, 5, [{ topLeftCorner: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }]),
         starLayers: [star(stars.far, colors.farStar), star(stars.near, colors.nearStar)],
     };
 }
 
-export function givenACanvasPainted(width: number, height: number, rects: Rect[]): HTMLCanvasElement {
+export function givenACanvasPainted(width: number, height: number, rects: ColoredRect[]): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -122,7 +122,7 @@ export function pixelsUnder(canvas: HTMLCanvasElement, sprite: HTMLCanvasElement
 
 // The colour a pixel gets when one colour is painted over another.
 export function paintedOver(under: string, over: string): string {
-    return pixelAt(givenACanvasPainted(1, 1, [{ x: 0, y: 0, w: 1, h: 1, color: under }, { x: 0, y: 0, w: 1, h: 1, color: over }]), { x: 0, y: 0 });
+    return pixelAt(givenACanvasPainted(1, 1, [{ topLeftCorner: { x: 0, y: 0 }, w: 1, h: 1, color: under }, { topLeftCorner: { x: 0, y: 0 }, w: 1, h: 1, color: over }]), { x: 0, y: 0 });
 }
 
 function colorOf(data: Uint8ClampedArray, i: number): string {
