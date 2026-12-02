@@ -3,13 +3,10 @@ import { contextOf, paintRects } from '../canvas/canvas';
 import type { Size } from '../ball/ball';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform/platform';
 import type { Theme } from '../theme/theme';
-import type { Point, Rect } from '../geometry/geometry';
+import type { Point } from '../geometry/geometry';
+import type { ColoredRect } from './colored-rect';
 
 const BALL_DIAMETER = 10;
-
-export type ColoredRect = Rect & {
-    color: string,
-};
 
 // Every image of the game, drawn once when the page loads; a frame only copies them onto the board.
 export type Sprites = {

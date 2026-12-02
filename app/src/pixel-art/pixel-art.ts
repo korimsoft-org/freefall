@@ -1,4 +1,4 @@
-import type { ColoredRect } from '../sprites/sprites';
+import type { ColoredRect } from '../sprites/colored-rect';
 import type { Theme } from '../theme/theme';
 
 // The board is drawn in art pixels of 2 × 2 board units, so a 300 × 500 board is 150 × 250 art pixels.
