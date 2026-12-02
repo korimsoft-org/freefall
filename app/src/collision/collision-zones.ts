@@ -1,14 +1,20 @@
 import type { Path, Point } from '../geometry/geometry';
 
+export enum CollisionZoneKind {
+    Circle = 'circle',
+    Rect = 'rect',
+    Edges = 'edges',
+}
+
 export type CollisionCircle = {
-    kind: 'circle',
+    kind: CollisionZoneKind.Circle,
     path: Path,
     radius: number,
     velocity: Point,
 };
 
 export type CollisionRect = {
-    kind: 'rect',
+    kind: CollisionZoneKind.Rect,
     previousPosition: Point,
     position: Point,
     width: number,
@@ -16,7 +22,7 @@ export type CollisionRect = {
 };
 
 export type CollisionEdges = {
-    kind: 'edges',
+    kind: CollisionZoneKind.Edges,
     left: number,
     top: number,
     right: number,

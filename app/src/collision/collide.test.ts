@@ -1,11 +1,11 @@
 import { collide } from './collide';
-import type { CollisionCircle, CollisionRect, CollisionZone } from './collision-zones';
+import { CollisionZoneKind, type CollisionCircle, type CollisionRect, type CollisionZone } from './collision-zones';
 import type { Collider } from './collision-visitor';
 import { givenA100By10Rect, givenACollisionCircle } from '../test/fixtures/collision';
 import { givenABall } from '../test/fixtures/fixtures';
 import type { Ball } from '../ball/ball';
 
-const WALLS: CollisionZone = { kind: 'edges', left: 0, top: -Infinity, right: 300, bottom: Infinity };
+const WALLS: CollisionZone = { kind: CollisionZoneKind.Edges, left: 0, top: -Infinity, right: 300, bottom: Infinity };
 
 function givenACollider(zone: CollisionZone, hits: string[]): Collider {
     return {
@@ -28,9 +28,8 @@ describe('collide', () => {
         expect(ball.position).toEqual({ x: 10, y: 100 });
     });
 
-    it('checks each collider against where the responses before it left the ball', () => {
+    it('checks each collider against where the responses before it left the ball: at x −5 on the rectangle\'s left corner, pushed back to x 10 on its top', () => {
         const hits: string[] = [];
-        // At x −5 it would touch the rectangle's left corner; pushed back to x 10, it is on its top.
         const ball: Ball = givenABall({ position: { x: -5, y: 95 }, radius: 10 });
         const rect: CollisionRect = givenA100By10Rect({ at: { x: 0, y: 100 } });
 

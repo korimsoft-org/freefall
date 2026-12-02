@@ -1,10 +1,11 @@
 import { BoardEdges } from './board-edges';
 import type { CollisionVisitor } from '../collision/collision-visitor';
+import { CollisionZoneKind } from '../collision/collision-zones';
 
 describe('BoardEdges', () => {
     it('keeps the ball between the left and right side of the board, and nowhere else', () => {
         expect(new BoardEdges({ width: 300, height: 500 }).getCollisionZone())
-            .toEqual({ kind: 'edges', left: 0, top: -Infinity, right: 300, bottom: Infinity });
+            .toEqual({ kind: CollisionZoneKind.Edges, left: 0, top: -Infinity, right: 300, bottom: Infinity });
     });
 
     it('collides as a wall', () => {

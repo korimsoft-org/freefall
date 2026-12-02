@@ -34,25 +34,22 @@ describe('rectPath, for a 100 × 10 px rectangle at (100, 100) and a circle of r
     it.each([
         ['left', 95, { x: 100, y: 100 }],
         ['right', 205, { x: 200, y: 100 }],
-    ])('is on the %s corner, one radius from it, for a circle falling past that edge', (side, x, corner) => {
+    ])('is on the %s corner, one radius from it, for a circle falling 5 px past that edge: √(10² − 5²) above the corner', (side, x, corner) => {
         const contact = rectPath(circleFrom({ x, y: 80 }, { x, y: 101 }), RECT);
 
         expect(contact?.side).toBe(side);
         expect(contact?.corner).toEqual(corner);
         expect(contact?.position.x).toBeCloseTo(x);
-        // 5 px beside the corner, one radius away: √(10² − 5²) above it.
         expect(contact?.position.y).toBeCloseTo(100 - Math.sqrt(75));
     });
 
-    it('is none for a circle moving away from the corner it touches', () => {
-        // (94, 92) is 6 px left of and 8 px above the left corner: exactly one radius from it.
+    it('is none for a circle moving away from the corner it touches, from (94, 92), 6 px left of and 8 px above the left corner', () => {
         expect(rectPath(circleFrom({ x: 94, y: 92 }, { x: 93.5, y: 92.2 }), RECT)).toBeUndefined();
     });
 
-    it('counts how far the rectangle rose during the move', () => {
+    it('counts how far the rectangle rose during the move, as against one that stayed at 100 the circle would have started below its top', () => {
         const rising = givenA100By10Rect({ from: { x: 100, y: 103 }, at: { x: 100, y: 100 } });
 
-        // Against a rectangle that stayed at 100, the bottom edge would have started below its top.
         const contact = rectPath(circleFrom({ x: 150, y: 90.5 }, { x: 150, y: 91 }), rising);
 
         expect(contact?.position.y).toBe(90);

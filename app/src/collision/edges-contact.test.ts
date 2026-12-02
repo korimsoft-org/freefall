@@ -1,8 +1,8 @@
 import { edgesContact } from './edges-contact';
-import type { CollisionEdges } from './collision-zones';
+import { CollisionZoneKind, type CollisionEdges } from './collision-zones';
 import { givenACollisionCircle } from '../test/fixtures/collision';
 
-const ZONE: CollisionEdges = { kind: 'edges', left: 0, top: 8, right: 300, bottom: 492 };
+const ZONE: CollisionEdges = { kind: CollisionZoneKind.Edges, left: 0, top: 8, right: 300, bottom: 492 };
 
 describe('edgesContact, for edges at 0, 8, 300 and 492 and a circle of radius 10', () => {
     it.each([
@@ -20,7 +20,7 @@ describe('edgesContact, for edges at 0, 8, 300 and 492 and a circle of radius 10
     });
 
     it('is none past an open side', () => {
-        const walls: CollisionEdges = { kind: 'edges', left: 0, top: -Infinity, right: 300, bottom: Infinity };
+        const walls: CollisionEdges = { kind: CollisionZoneKind.Edges, left: 0, top: -Infinity, right: 300, bottom: Infinity };
 
         expect(edgesContact(givenACollisionCircle({ at: { x: 150, y: -1000 }, radius: 10 }), walls)).toBeUndefined();
         expect(edgesContact(givenACollisionCircle({ at: { x: 150, y: 1000 }, radius: 10 }), walls)).toBeUndefined();

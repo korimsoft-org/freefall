@@ -1,6 +1,6 @@
 import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
-import type { CollisionRect } from '../collision/collision-zones';
+import { CollisionZoneKind, type CollisionRect } from '../collision/collision-zones';
 import type { Collider, CollisionVisitor } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 
@@ -36,7 +36,7 @@ export class Platform implements BoardElement, Collider {
 
     getCollisionZone(): CollisionRect {
         return {
-            kind: 'rect',
+            kind: CollisionZoneKind.Rect,
             previousPosition: this.previousPosition,
             position: this.position,
             width: this.width,

@@ -5,8 +5,8 @@ import { cornerContact } from './corner-contact';
 export function rectOverlap(circle: CollisionCircle, rect: CollisionRect): Contact | undefined {
     return onTop(circle, rect)
         ?? onCorner(circle, rect)
-        ?? againstLeft(circle, rect)
-        ?? againstRight(circle, rect);
+        ?? againstSide('left', circle, rect)
+        ?? againstSide('right', circle, rect);
 }
 
 function onTop({ path: { to: centre }, radius }: CollisionCircle, rect: CollisionRect): Contact | undefined {
@@ -36,21 +36,13 @@ function onCorner({ path: { to: centre }, radius }: CollisionCircle, rect: Colli
     return touches ? cornerContact(side, corner, centre, radius) : undefined;
 }
 
-function againstLeft(circle: CollisionCircle, rect: CollisionRect): Contact | undefined {
+function againstSide(side: 'left' | 'right', circle: CollisionCircle, rect: CollisionRect): Contact | undefined {
     const { path: { to: centre }, radius, velocity } = circle;
-    const leftEdge = rect.position.x;
-    const covers = centre.x - radius < leftEdge && leftEdge < centre.x + radius;
-    return velocity.x > 0 && covers && overlapsVertically(circle, rect)
-        ? { side: 'left', position: { x: leftEdge - radius, y: centre.y } }
-        : undefined;
-}
-
-function againstRight(circle: CollisionCircle, rect: CollisionRect): Contact | undefined {
-    const { path: { to: centre }, radius, velocity } = circle;
-    const rightEdge = rect.position.x + rect.width;
-    const covers = centre.x - radius < rightEdge && rightEdge < centre.x + radius;
-    return velocity.x < 0 && covers && overlapsVertically(circle, rect)
-        ? { side: 'right', position: { x: rect.position.x + rect.width + radius, y: centre.y } }
+    const towardsRect: number = side === 'left' ? 1 : -1;
+    const edge: number = side === 'left' ? rect.position.x : rect.position.x + rect.width;
+    const covers: boolean = Math.abs(centre.x - edge) < radius;
+    return velocity.x * towardsRect > 0 && covers && overlapsVertically(circle, rect)
+        ? { side, position: { x: edge - towardsRect * radius, y: centre.y } }
         : undefined;
 }
 

@@ -1,6 +1,7 @@
 import type { BoardVisitor } from '../renderer/board-visitor';
 import type { CollisionVisitor } from '../collision/collision-visitor';
 import { givenAPlatform } from '../test/fixtures/fixtures';
+import { CollisionZoneKind } from '../collision/collision-zones';
 
 describe('Platform', () => {
     it('moves by its speed', () => {
@@ -45,7 +46,7 @@ describe('Platform', () => {
         platform.move();
 
         expect(platform.getCollisionZone()).toEqual({
-            kind: 'rect',
+            kind: CollisionZoneKind.Rect,
             previousPosition: { x: 100, y: 200 },
             position: { x: 100, y: 197 },
             width: 100,

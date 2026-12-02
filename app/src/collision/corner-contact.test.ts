@@ -1,8 +1,7 @@
 import { cornerContact } from './corner-contact';
 
 describe('cornerContact, for a corner at (100, 100) and a radius of 10', () => {
-    it('puts the centre one radius from the corner, in the direction it came from', () => {
-        // 3 px left of and 4 px above the corner: half a radius away.
+    it('puts a centre half a radius away, 3 px left of and 4 px above the corner, one radius from it in the same direction', () => {
         expect(cornerContact('left', { x: 100, y: 100 }, { x: 97, y: 96 }, 10))
             .toEqual({ side: 'left', corner: { x: 100, y: 100 }, position: { x: 94, y: 92 } });
     });

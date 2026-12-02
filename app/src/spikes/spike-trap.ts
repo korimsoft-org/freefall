@@ -1,5 +1,5 @@
 import type { Size } from '../geometry/geometry';
-import type { CollisionEdges } from '../collision/collision-zones';
+import { CollisionZoneKind, type CollisionEdges } from '../collision/collision-zones';
 import type { Collider, CollisionVisitor } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import { SPIKE_HEIGHT } from './spikes';
@@ -9,7 +9,7 @@ export class SpikeTrap implements Collider {
 
     constructor(board: Size) {
         this.edges = {
-            kind: 'edges',
+            kind: CollisionZoneKind.Edges,
             left: -Infinity,
             top: SPIKE_HEIGHT,
             right: Infinity,
