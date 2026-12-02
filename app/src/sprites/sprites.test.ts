@@ -66,8 +66,8 @@ describe('createSprites', () => {
 
         const { backdrop } = createSprites(theme, GAME_LAYOUT.board);
 
-        expect(pixelAt(backdrop, 0, 0)).toBe(paintedOver(theme.backgroundBands[7], theme.boardShade));
-        expect(pixelAt(backdrop, 0, 249)).toBe(paintedOver(theme.backgroundBands[0], theme.boardShade));
+        expect(pixelAt(backdrop, { x: 0, y: 0 })).toBe(paintedOver(theme.backgroundBands[7], theme.boardShade));
+        expect(pixelAt(backdrop, { x: 0, y: 249 })).toBe(paintedOver(theme.backgroundBands[0], theme.boardShade));
     });
 
     it('puts the stars on the same spots every time, the far and the near ones in their own colours', () => {

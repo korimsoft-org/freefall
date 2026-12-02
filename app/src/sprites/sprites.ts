@@ -1,8 +1,10 @@
-import { ART_PIXEL, ballPixels, ditheredBands, Rect } from '../pixel-art/pixel-art';
+import { ART_PIXEL, ballPixels, ditheredBands } from '../pixel-art/pixel-art';
 import { contextOf, paintRects } from '../canvas/canvas';
 import type { Size } from '../ball/ball';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform/platform';
 import type { Theme } from '../theme/theme';
+import type { Point } from '../geometry/geometry';
+import type { ColoredRect } from './colored-rect';
 
 const BALL_DIAMETER = 10;
 
@@ -65,22 +67,22 @@ function platformBlock(theme: Theme): HTMLCanvasElement {
     const h = PLATFORM_HEIGHT / ART_PIXEL;
     const { face, top, shadow, glint } = theme.platform;
     return sprite(w, h, ctx => paintRects(ctx, [
-        { x: 0, y: 0, w, h, color: face },
-        { x: 0, y: 0, w, h: 1, color: top },
-        { x: 0, y: 0, w: 1, h, color: top },
-        { x: 0, y: h - 1, w, h: 1, color: shadow },
-        { x: w - 1, y: 0, w: 1, h, color: shadow },
-        { x: 1, y: 1, w: Math.max(1, Math.floor(w / 6)), h: 1, color: glint },
+        { position: { x: 0, y: 0 }, w, h, color: face },
+        { position: { x: 0, y: 0 }, w, h: 1, color: top },
+        { position: { x: 0, y: 0 }, w: 1, h, color: top },
+        { position: { x: 0, y: h - 1 }, w, h: 1, color: shadow },
+        { position: { x: w - 1, y: 0 }, w: 1, h, color: shadow },
+        { position: { x: 1, y: 1 }, w: Math.max(1, Math.floor(w / 6)), h: 1, color: glint },
     ]));
 }
 
 function farStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
     const { width, height } = boardArt;
     const random = seededRandom(FAR_STAR_SEED);
-    const rects: Rect[] = [];
+    const rects: ColoredRect[] = [];
     for (let i = 0; i < width * height / FAR_STAR_AREA; i++) {
         const { x, y } = randomSpot(random, boardArt);
-        rects.push({ x, y, w: 1, h: 1, color: random() < 0.85 ? theme.star.far : theme.star.near });
+        rects.push({ position: { x, y }, w: 1, h: 1, color: random() < 0.85 ? theme.star.far : theme.star.near });
     }
     return sprite(width, height, ctx => paintRects(ctx, rects));
 }
@@ -88,7 +90,7 @@ function farStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
 function nearStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
     const { width, height } = boardArt;
     const random = seededRandom(NEAR_STAR_SEED);
-    const rects: Rect[] = [];
+    const rects: ColoredRect[] = [];
     for (let i = 0; i < width * height / NEAR_STAR_AREA; i++) {
         const { x, y } = randomSpot(random, boardArt);
         const brightness = random();
@@ -96,18 +98,18 @@ function nearStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
         if (brightness > 0.9 && x > 0 && y > 0 && x < width - 1 && y < height - 1) {
             const glow = theme.star.glow;
             rects.push(
-                { x: x - 1, y, w: 1, h: 1, color: glow },
-                { x: x + 1, y, w: 1, h: 1, color: glow },
-                { x, y: y - 1, w: 1, h: 1, color: glow },
-                { x, y: y + 1, w: 1, h: 1, color: glow },
+                { position: { x: x - 1, y }, w: 1, h: 1, color: glow },
+                { position: { x: x + 1, y }, w: 1, h: 1, color: glow },
+                { position: { x, y: y - 1 }, w: 1, h: 1, color: glow },
+                { position: { x, y: y + 1 }, w: 1, h: 1, color: glow },
             );
         }
-        rects.push({ x, y, w: 1, h: 1, color: brightness > 0.75 ? theme.star.bright : theme.star.near });
+        rects.push({ position: { x, y }, w: 1, h: 1, color: brightness > 0.75 ? theme.star.bright : theme.star.near });
     }
     return sprite(width, height, ctx => paintRects(ctx, rects));
 }
 
-function randomSpot(random: () => number, boardArt: Size): { x: number, y: number } {
+function randomSpot(random: () => number, boardArt: Size): Point {
     return { x: Math.floor(random() * boardArt.width), y: Math.floor(random() * boardArt.height) };
 }
 

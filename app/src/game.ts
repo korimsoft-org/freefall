@@ -101,7 +101,11 @@ class Application {
         this.view.canvas.focus();
 
         const platformGenerator = new PlatformGenerator(this.boardDimensions);
-        const ball = new Ball(Math.floor(this.boardDimensions.width / 2), 3 * BALL_RADIUS, BALL_RADIUS, this.boardDimensions);
+        const ball = new Ball({
+            position: { x: Math.floor(this.boardDimensions.width / 2), y: 3 * BALL_RADIUS },
+            radius: BALL_RADIUS,
+            boardDimensions: this.boardDimensions,
+        });
         const game = new Game(ball, this.boardDimensions, platformGenerator);
 
         window.onkeydown = (e) => {
@@ -242,10 +246,10 @@ class Game {
         for (const platform of this.platforms) {
             platform.move();
         }
-        const ballYOriginal = this.ball.y;
+        const ballYOriginal = this.ball.position.y;
         const livesBefore = this.gameStats.lives;
         this.ball.move(this.platforms);
-        const scoreDiff = this.ball.y - ballYOriginal;
+        const scoreDiff = this.ball.position.y - ballYOriginal;
         // Losing a life at the top puts the ball back lower, which is no fall to score.
         const lifeLost = this.gameStats.lives < livesBefore;
         if (scoreDiff > 0 && !lifeLost) {

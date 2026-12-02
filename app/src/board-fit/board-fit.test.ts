@@ -202,8 +202,8 @@ describe('fitBoard', () => {
 
         // 8 bands of 350 / 8 = 43.75 rows; the middle row of each is out of reach of the dithered seams
         const bandMiddles = theme.backgroundBands.map((_, i) => Math.floor((i + 0.5) * backdrop.height / 8));
-        expect(bandMiddles.map(y => pixelAt(backdrop, 0, y))).toEqual([...theme.backgroundBands].reverse());
-        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.backgroundBands[0]);
+        expect(bandMiddles.map(y => pixelAt(backdrop, { x: 0, y }))).toEqual([...theme.backgroundBands].reverse());
+        expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
     });
 
     it('fits the board and paints the backdrop again when the screen changes size, as when the phone is turned', () => {
@@ -217,6 +217,6 @@ describe('fitBoard', () => {
         expect(parseFloat(top())).toBeCloseTo(boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).top);
         expect(backdrop.width).toBe(Math.ceil(PHONE_HEIGHT / (2 * boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).scale)));
         // a canvas is cleared when its size changes, so this pixel shows it was painted again
-        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.backgroundBands[0]);
+        expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
     });
 });

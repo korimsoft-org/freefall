@@ -1,15 +1,8 @@
+import type { ColoredRect } from '../sprites/colored-rect';
 import type { Theme } from '../theme/theme';
 
 // The board is drawn in art pixels of 2 × 2 board units, so a 300 × 500 board is 150 × 250 art pixels.
 export const ART_PIXEL = 2;
-
-export type Rect = {
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    color: string,
-};
 
 // How far the light sits from the sprite's corner, as a share of the radius, and how far its glow reaches.
 const LIGHT_POSITION = 0.65;
@@ -44,18 +37,18 @@ const BAND_ROWS_PER_SEAM_ROW = 6;
 
 // The bands from the darkest at the bottom to the lightest at the top. Where two bands meet,
 // each reaches into the other in a checkerboard, which blends them without a new colour.
-export function ditheredBands(width: number, height: number, theme: Theme): Rect[] {
+export function ditheredBands(width: number, height: number, theme: Theme): ColoredRect[] {
     const bands = theme.backgroundBands;
     const count = bands.length;
     const bandHeight = height / count;
     const seamRows = Math.max(1, Math.round(bandHeight / BAND_ROWS_PER_SEAM_ROW));
-    const rects: Rect[] = [];
+    const rects: ColoredRect[] = [];
     const fromTop = (i: number): string => bands[count - 1 - i];
 
     for (let i = 0; i < count; i++) {
         const y = Math.floor(i * bandHeight);
         const nextY = i === count - 1 ? height : Math.floor((i + 1) * bandHeight);
-        rects.push({ x: 0, y, w: width, h: nextY - y, color: fromTop(i) });
+        rects.push({ position: { x: 0, y }, w: width, h: nextY - y, color: fromTop(i) });
     }
     for (let i = 1; i < count; i++) {
         const edge = Math.floor(i * bandHeight);
@@ -69,10 +62,10 @@ export function ditheredBands(width: number, height: number, theme: Theme): Rect
     return rects;
 }
 
-function checkerRow(width: number, y: number, firstX: number, color: string): Rect[] {
-    const rects: Rect[] = [];
+function checkerRow(width: number, y: number, firstX: number, color: string): ColoredRect[] {
+    const rects: ColoredRect[] = [];
     for (let x = firstX; x < width; x += 2) {
-        rects.push({ x, y, w: 1, h: 1, color });
+        rects.push({ position: { x, y }, w: 1, h: 1, color });
     }
     return rects;
 }
@@ -95,14 +88,14 @@ const SPIKE_PATTERN = [
 
 export const SPIKE_ART_HEIGHT = SPIKE_PATTERN.length;
 
-export function rectsSvg(width: number, height: number, rects: Rect[]): string {
-    const squares = rects.map(r => `<rect x="${r.x}" y="${r.y}" width="${r.w}" height="${r.h}" fill="${r.color}"/>`);
+export function rectsSvg(width: number, height: number, rects: ColoredRect[]): string {
+    const squares = rects.map(r => `<rect x="${r.position.x}" y="${r.position.y}" width="${r.w}" height="${r.h}" fill="${r.color}"/>`);
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges" aria-hidden="true">${squares.join('')}</svg>`;
 }
 
-export function spikeStrip(width: number, theme: Theme): Rect[] {
+export function spikeStrip(width: number, theme: Theme): ColoredRect[] {
     const { base, light, shade, tip } = theme.spike;
     const colors: Record<string, string> = { b: base, l: light, s: shade, t: tip };
     return SPIKE_PATTERN.flatMap((row, y) => Array.from({ length: width }, (_, x) => row[x % row.length])
-        .flatMap((pixel, x) => pixel in colors ? [{ x, y, w: 1, h: 1, color: colors[pixel] }] : []));
+        .flatMap((pixel, x) => pixel in colors ? [{ position: { x, y }, w: 1, h: 1, color: colors[pixel] }] : []));
 }

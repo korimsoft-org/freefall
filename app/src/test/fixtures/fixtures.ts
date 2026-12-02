@@ -2,9 +2,10 @@ import { Ball } from '../../ball/ball';
 import { Platform } from '../../platform/platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
 import { createSprites, Sprites } from '../../sprites/sprites';
+import type { ColoredRect } from '../../sprites/colored-rect';
 import { contextOf, paintRects } from '../../canvas/canvas';
-import type { Rect } from '../../pixel-art/pixel-art';
 import { GAME_LAYOUT } from './layout';
+import type { Point } from '../../geometry/geometry';
 
 export type Size = {
     width: number,
@@ -13,12 +14,12 @@ export type Size = {
 
 export type { Platform };
 
-export function givenABall(ball: { x: number, y: number, radius: number, board: Size }): Ball {
-    return new Ball(ball.x, ball.y, ball.radius, ball.board);
+export function givenABall(ball: { position: Point, radius: number, board: Size }): Ball {
+    return new Ball({ position: ball.position, radius: ball.radius, boardDimensions: ball.board });
 }
 
-export function givenAPlatform(platform: { x: number, y: number, speed: number }): Platform {
-    return new Platform(platform.x, platform.y, platform.speed);
+export function givenAPlatform(platform: { position: Point, speed: number }): Platform {
+    return new Platform(platform.position, platform.speed);
 }
 
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.
@@ -72,18 +73,18 @@ export const PLAIN_SPRITE_COLORS = {
     platform: '#91a701',
 };
 
-export function givenPlainSprites(stars: { far: { x: number, y: number }, near: { x: number, y: number } }): Sprites {
+export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     const colors = PLAIN_SPRITE_COLORS;
-    const star = (spot: { x: number, y: number }, color: string) => givenACanvasPainted(150, 250, [{ ...spot, w: 1, h: 1, color }]);
+    const star = (spot: Point, color: string) => givenACanvasPainted(150, 250, [{ position: spot, w: 1, h: 1, color }]);
     return {
-        backdrop: givenACanvasPainted(150, 250, [{ x: 0, y: 0, w: 150, h: 250, color: colors.backdrop }]),
-        ball: givenACanvasPainted(10, 10, [{ x: 0, y: 0, w: 10, h: 10, color: colors.ball }]),
-        platform: givenACanvasPainted(50, 5, [{ x: 0, y: 0, w: 50, h: 5, color: colors.platform }]),
+        backdrop: givenACanvasPainted(150, 250, [{ position: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
+        ball: givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }]),
+        platform: givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }]),
         starLayers: [star(stars.far, colors.farStar), star(stars.near, colors.nearStar)],
     };
 }
 
-export function givenACanvasPainted(width: number, height: number, rects: Rect[]): HTMLCanvasElement {
+export function givenACanvasPainted(width: number, height: number, rects: ColoredRect[]): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
     canvas.width = width;
     canvas.height = height;
@@ -100,7 +101,7 @@ export function givenABoardCanvas(): HTMLCanvasElement {
 }
 
 // A pixel's colour as '#rrggbb', 'transparent', or 'rgba(r, g, b, a)' where it is partly see-through.
-export function pixelAt(canvas: HTMLCanvasElement, x: number, y: number): string {
+export function pixelAt(canvas: HTMLCanvasElement, { x, y }: Point): string {
     return colorOf(contextOf(canvas).getImageData(x, y, 1, 1).data, 0);
 }
 
@@ -111,9 +112,9 @@ export function pixelsOf(canvas: HTMLCanvasElement): string[][] {
         Array.from({ length: canvas.width }, (_, x) => colorOf(data, 4 * (y * canvas.width + x))));
 }
 
-// The pixels of the canvas under a sprite drawn with its corner at (x, y), and 'transparent' where the sprite is,
+// The pixels of the canvas under a sprite drawn with its top-left corner at the given point, and 'transparent' where the sprite is,
 // so it equals pixelsOf(sprite) if the sprite was drawn there and nothing over it.
-export function pixelsUnder(canvas: HTMLCanvasElement, sprite: HTMLCanvasElement, x: number, y: number): string[][] {
+export function pixelsUnder(canvas: HTMLCanvasElement, sprite: HTMLCanvasElement, { x, y }: Point): string[][] {
     const board = pixelsOf(canvas);
     return pixelsOf(sprite).map((row, dy) => row.map((color, dx) =>
         color === 'transparent' ? 'transparent' : board[y + dy]?.[x + dx] ?? 'outside'));
@@ -121,7 +122,7 @@ export function pixelsUnder(canvas: HTMLCanvasElement, sprite: HTMLCanvasElement
 
 // The colour a pixel gets when one colour is painted over another.
 export function paintedOver(under: string, over: string): string {
-    return pixelAt(givenACanvasPainted(1, 1, [{ x: 0, y: 0, w: 1, h: 1, color: under }, { x: 0, y: 0, w: 1, h: 1, color: over }]), 0, 0);
+    return pixelAt(givenACanvasPainted(1, 1, [{ position: { x: 0, y: 0 }, w: 1, h: 1, color: under }, { position: { x: 0, y: 0 }, w: 1, h: 1, color: over }]), { x: 0, y: 0 });
 }
 
 function colorOf(data: Uint8ClampedArray, i: number): string {
