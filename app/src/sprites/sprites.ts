@@ -3,6 +3,7 @@ import { contextOf, paintRects } from '../canvas/canvas';
 import type { Size } from '../ball/ball';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform/platform';
 import type { Theme } from '../theme/theme';
+import type { Point } from '../geometry/geometry';
 
 const BALL_DIAMETER = 10;
 
@@ -107,7 +108,7 @@ function nearStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
     return sprite(width, height, ctx => paintRects(ctx, rects));
 }
 
-function randomSpot(random: () => number, boardArt: Size): { x: number, y: number } {
+function randomSpot(random: () => number, boardArt: Size): Point {
     return { x: Math.floor(random() * boardArt.width), y: Math.floor(random() * boardArt.height) };
 }
 

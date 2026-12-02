@@ -1,5 +1,6 @@
 import { ballPixels, ballSvg, ditheredBands, Rect, rectsSvg, spikeStrip } from './pixel-art';
 import { givenTheme } from '../test/fixtures/fixtures';
+import type { Point } from '../geometry/geometry';
 
 const BALL_DIAMETER = 10;
 
@@ -7,7 +8,7 @@ function filled(pixels: (string | null)[][]): boolean[][] {
     return pixels.map(row => row.map(color => color !== null));
 }
 
-function pixelAt(rects: Rect[], x: number, y: number): string | undefined {
+function pixelAt(rects: Rect[], { x, y }: Point): string | undefined {
     // later rects are painted over earlier ones
     return rects.filter(r => r.x <= x && x < r.x + r.w && r.y <= y && y < r.y + r.h).at(-1)?.color;
 }
@@ -47,11 +48,11 @@ describe('ditheredBands', () => {
 
         for (let y = 0; y < 250; y++) {
             for (let x = 0; x < 150; x++) {
-                expect(pixelAt(rects, x, y)).toBeDefined();
+                expect(pixelAt(rects, { x, y })).toBeDefined();
             }
         }
-        expect(pixelAt(rects, 10, 0)).toBe(theme.backgroundBands[7]);
-        expect(pixelAt(rects, 10, 249)).toBe(theme.backgroundBands[0]);
+        expect(pixelAt(rects, { x: 10, y: 0 })).toBe(theme.backgroundBands[7]);
+        expect(pixelAt(rects, { x: 10, y: 249 })).toBe(theme.backgroundBands[0]);
     });
 
     it('blends two bands where they meet in rows that alternate their colours like a checkerboard', () => {
@@ -61,7 +62,7 @@ describe('ditheredBands', () => {
         const upper = theme.backgroundBands[7];
         const lower = theme.backgroundBands[6];
 
-        const row = (y: number) => [0, 1, 2, 3].map(x => pixelAt(rects, x, y));
+        const row = (y: number) => [0, 1, 2, 3].map(x => pixelAt(rects, { x, y }));
         expect(row(25)).toEqual([upper, upper, upper, upper]);
         expect(row(26)).toEqual([upper, lower, upper, lower]);
         expect(row(27)).toEqual([lower, upper, lower, upper]);
@@ -119,7 +120,7 @@ describe('spikeStrip', () => {
         const { base: b, light: l, shade: s, tip: t } = theme.spike;
         const rects = spikeStrip(12, theme);
 
-        const rows = Array.from({ length: 4 }, (_, y) => Array.from({ length: 12 }, (_, x) => pixelAt(rects, x, y)));
+        const rows = Array.from({ length: 4 }, (_, y) => Array.from({ length: 12 }, (_, x) => pixelAt(rects, { x, y })));
 
         const _ = undefined;
         expect(rows).toEqual([

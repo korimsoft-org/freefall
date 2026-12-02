@@ -29,7 +29,7 @@ type Spot = { x: number, y: number };
 function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: Platform[] }): Drawing {
     const sprites = givenPlainSprites(drawing.stars);
     const board = givenABoardCanvas();
-    const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
+    const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
     const starfield = new Starfield(500);
     const renderer = new Renderer(board, starfield, sprites);
     renderer.show({ ball, platforms: drawing.platforms });
@@ -55,16 +55,16 @@ describe('Renderer', () => {
         const { board, renderer } = givenARenderer({
             // the far star under the ball, the near star in the open
             stars: { far: { x: 72, y: 12 }, near: { x: 5, y: 100 } },
-            platforms: [givenAPlatform({ x: 150, y: 30, speed: 0 })],
+            platforms: [givenAPlatform({ topLeft: { x: 150, y: 30 }, speed: 0 })],
         });
 
         renderer.draw();
 
-        expect(pixelAt(board, 0, 0)).toBe(BACKDROP);
-        expect(pixelAt(board, 5, 100)).toBe(NEAR_STAR);
-        expect(pixelAt(board, 72, 12)).toBe(BALL);
-        expect(pixelAt(board, 75, 15)).toBe(PLATFORM);
-        expect(pixelAt(board, 74, 15)).toBe(BALL);
+        expect(pixelAt(board, { x: 0, y: 0 })).toBe(BACKDROP);
+        expect(pixelAt(board, { x: 5, y: 100 })).toBe(NEAR_STAR);
+        expect(pixelAt(board, { x: 72, y: 12 })).toBe(BALL);
+        expect(pixelAt(board, { x: 75, y: 15 })).toBe(PLATFORM);
+        expect(pixelAt(board, { x: 74, y: 15 })).toBe(BALL);
     });
 
     it('draws without smoothing', () => {
@@ -79,15 +79,15 @@ describe('Renderer', () => {
         const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
 
         renderer.drawBall(ball);
-        renderer.drawPlatform(givenAPlatform({ x: 100, y: 200, speed: 0 }));
-        renderer.drawPlatform(givenAPlatform({ x: 51, y: 497, speed: 0 }));
+        renderer.drawPlatform(givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: 0 }));
+        renderer.drawPlatform(givenAPlatform({ topLeft: { x: 51, y: 497 }, speed: 0 }));
 
         // the ball's sprite starts one radius up and left of its centre (150, 30)
         expect(colorsIn(board, { x: 70, y: 10, w: 10, h: 10 })).toEqual(new Set([BALL]));
         expect(colorsIn(board, { x: 50, y: 100, w: 50, h: 5 })).toEqual(new Set([PLATFORM]));
         // 51 / 2 and 497 / 2, rounded: the platform's top row is the board's last
         expect(colorsIn(board, { x: 26, y: 249, w: 50, h: 1 })).toEqual(new Set([PLATFORM]));
-        expect([pixelAt(board, 25, 249), pixelAt(board, 76, 249)]).toEqual(['transparent', 'transparent']);
+        expect([pixelAt(board, { x: 25, y: 249 }), pixelAt(board, { x: 76, y: 249 })]).toEqual(['transparent', 'transparent']);
     });
 
     it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {
@@ -98,26 +98,26 @@ describe('Renderer', () => {
         renderer.draw();
 
         // the far star (72, 12) 50 art pixels up and again 250 below that
-        expect(pixelAt(board, 72, 12 - 50 + 250)).toBe(FAR_STAR);
+        expect(pixelAt(board, { x: 72, y: 12 - 50 + 250 })).toBe(FAR_STAR);
         // -301 / 2 = -150.5, which rounds to -150: the near star (5, 100) goes over the top, its copy shows at 200
-        expect(pixelAt(board, 5, 100 - 150 + 250)).toBe(NEAR_STAR);
-        expect(pixelAt(board, 5, 100)).toBe(BACKDROP);
+        expect(pixelAt(board, { x: 5, y: 100 - 150 + 250 })).toBe(NEAR_STAR);
+        expect(pixelAt(board, { x: 5, y: 100 })).toBe(BACKDROP);
     });
 
     it('draws a frame per animation frame, with the ball where it is at that time', () => {
         const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
         renderer.draw();
 
-        ball.x = 170;
+        ball.position.x = 170;
         jest.advanceTimersToNextFrame();
 
-        expect([pixelAt(board, 70, 10), pixelAt(board, 80, 10)]).toEqual([BACKDROP, BALL]);
+        expect([pixelAt(board, { x: 70, y: 10 }), pixelAt(board, { x: 80, y: 10 })]).toEqual([BACKDROP, BALL]);
     });
 
     it('draws only the backdrop and the stars once the game is cleared, and goes on drawing them', () => {
         const { board, renderer, starfield } = givenARenderer({
             stars: { far: { x: 72, y: 12 }, near: { x: 5, y: 100 } },
-            platforms: [givenAPlatform({ x: 200, y: 200, speed: 0 })],
+            platforms: [givenAPlatform({ topLeft: { x: 200, y: 200 }, speed: 0 })],
         });
         renderer.draw();
 
@@ -127,7 +127,7 @@ describe('Renderer', () => {
 
         expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
         // the near star (5, 100) has risen 100 art pixels
-        expect(pixelAt(board, 5, 0)).toBe(NEAR_STAR);
+        expect(pixelAt(board, { x: 5, y: 0 })).toBe(NEAR_STAR);
     });
 
     it('draws the ball and the platforms of the game it is shown', () => {
@@ -137,10 +137,10 @@ describe('Renderer', () => {
         renderer.draw();
         expect(colorsIn(board, { x: 0, y: 0, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
 
-        const ball = givenABall({ x: 150, y: 30, radius: 10, board: BOARD_300_BY_500 });
-        renderer.show({ ball, platforms: [givenAPlatform({ x: 100, y: 200, speed: 0 })] });
+        const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
+        renderer.show({ ball, platforms: [givenAPlatform({ topLeft: { x: 100, y: 200 }, speed: 0 })] });
         jest.advanceTimersToNextFrame();
 
-        expect([pixelAt(board, 72, 12), pixelAt(board, 50, 100)]).toEqual([BALL, PLATFORM]);
+        expect([pixelAt(board, { x: 72, y: 12 }), pixelAt(board, { x: 50, y: 100 })]).toEqual([BALL, PLATFORM]);
     });
 });

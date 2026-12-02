@@ -53,11 +53,11 @@ export class Renderer {
     };
 
     drawBall(ball: Ball): void {
-        this.ctx.drawImage(this.sprites.ball, artPixels(ball.x - ball.radius), artPixels(ball.y - ball.radius));
+        this.ctx.drawImage(this.sprites.ball, artPixels(ball.position.x - ball.radius), artPixels(ball.position.y - ball.radius));
     }
 
     drawPlatform(platform: Platform): void {
-        this.ctx.drawImage(this.sprites.platform, artPixels(platform.x), artPixels(platform.y));
+        this.ctx.drawImage(this.sprites.platform, artPixels(platform.topLeft.x), artPixels(platform.topLeft.y));
     }
 
     // Twice, one copy right below the other, so the layer scrolls up without a gap.

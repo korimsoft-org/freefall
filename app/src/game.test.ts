@@ -210,7 +210,7 @@ describe('game page before the start', () => {
         const backdrop = elementById('backdrop', HTMLCanvasElement);
 
         expect(parseFloat(backdrop.style.width)).toBeGreaterThanOrEqual(1024);
-        expect(pixelAt(backdrop, backdrop.width - 1, backdrop.height - 1)).toBe(theme.backgroundBands[0]);
+        expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
     });
 
     it('shows the menu over the board, without the Game Over message', async () => {

@@ -1,4 +1,5 @@
 import type { Corner, Platform } from '../platform/platform';
+import type { Point } from '../geometry/geometry';
 import type { Renderer } from '../renderer/renderer';
 import { firstContact } from '../platform-contact/platform-contact';
 import { SPIKE_HEIGHT } from '../spikes/spikes';
@@ -8,6 +9,12 @@ export type Size = {
     height: number,
 };
 
+export type BallConfig = {
+    position: Point,
+    radius: number,
+    boardDimensions: Size,
+};
+
 const BALL_HORIZONTAL_SPEED = 5;
 const GRAVITY = .1;
 const BOUNCE = .25;
@@ -15,12 +22,9 @@ const EDGE_KICK = .5;
 const KICK_FADE = .9;
 
 export class Ball {
-    x: number;
-    initialX: number;
-    y: number;
-    initialY: number;
-    previousX: number;
-    previousY: number;
+    position: Point;
+    initialPosition: Point;
+    previousPosition: Point;
     radius: number;
     speedX = 0;
     // Separate from speedX, which the controls overwrite, so a kick outlasts a key release.
@@ -29,22 +33,17 @@ export class Ball {
     boardDimensions: Size;
     hitsTrap: () => void = () => {};
 
-    constructor(x: number, y: number, radius: number, boardDimensions: Size) {
-        this.x = x;
-        this.initialX = x;
-        this.y = y;
-        this.initialY = y;
-        this.previousX = x;
-        this.previousY = y;
+    constructor({ position, radius, boardDimensions }: BallConfig) {
+        this.position = { ...position };
+        this.initialPosition = { ...position };
+        this.previousPosition = { ...position };
         this.radius = radius;
         this.boardDimensions = boardDimensions;
     }
 
     toInitialPosition(): void {
-        this.x = this.initialX;
-        this.y = this.initialY;
-        this.previousX = this.initialX;
-        this.previousY = this.initialY;
+        this.position = { ...this.initialPosition };
+        this.previousPosition = { ...this.initialPosition };
         this.speedX = 0;
         this.kickX = 0;
         this.speedY = 0;
@@ -63,13 +62,13 @@ export class Ball {
     }
 
     move(platforms: Platform[]): void {
-        this.previousX = this.x;
-        this.previousY = this.y;
-        this.x = this.x + this.speedX + this.kickX;
-        this.kickX *= KICK_FADE;
-
+        this.previousPosition = this.position;
         this.speedY += GRAVITY;
-        this.y = this.y + this.speedY;
+        this.position = {
+            x: this.position.x + this.speedX + this.kickX,
+            y: this.position.y + this.speedY,
+        };
+        this.kickX *= KICK_FADE;
         this.hitSide();
         // Before the traps: a trap puts the ball back at its start, and the path of this move is then lost.
         for (const platform of platforms) {
@@ -80,15 +79,15 @@ export class Ball {
     }
 
     hitTop(): void {
-        if (this.y - this.radius < SPIKE_HEIGHT) {
+        if (this.position.y - this.radius < SPIKE_HEIGHT) {
             this.hitsTrap();
         }
     }
 
     hitBottom(): void {
         const bottom = this.boardDimensions.height - SPIKE_HEIGHT - this.radius;
-        if (this.y > bottom) {
-            this.y = bottom;
+        if (this.position.y > bottom) {
+            this.position.y = bottom;
             this.hitsTrap();
         }
     }
@@ -100,9 +99,9 @@ export class Ball {
         } else if (corner) {
             this.bounceOffCorner(corner, platform);
         } else if (platform.ballHitsLeft(this)) {
-            this.x = platform.x - this.radius;
+            this.position.x = platform.topLeft.x - this.radius;
         } else if (platform.ballHitsRight(this)) {
-            this.x = platform.x + platform.width + this.radius;
+            this.position.x = platform.topLeft.x + platform.width + this.radius;
         } else {
             this.hitAlongPath(platform);
         }
@@ -110,13 +109,12 @@ export class Ball {
 
     // A fast ball can pass the platform top within one move, so the checks above, of where it ended up, miss it.
     private hitAlongPath(platform: Platform): void {
-        const from = { x: this.previousX, y: this.previousY };
-        const contact = firstContact(from, { x: this.x, y: this.y }, this.radius, platform);
+        const path = { from: this.previousPosition, to: this.position };
+        const contact = firstContact(path, this.radius, platform);
         if (!contact) {
             return;
         }
-        this.x = contact.x;
-        this.y = contact.y;
+        this.position = contact.position;
         if (contact.corner) {
             this.bounceOffCorner(contact.corner, platform);
         } else {
@@ -125,33 +123,36 @@ export class Ball {
     }
 
     private landOn(platform: Platform): void {
-        this.y = platform.y - this.radius;
+        this.position.y = platform.topLeft.y - this.radius;
         this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
     }
 
     private bounceOffCorner(corner: Corner, platform: Platform): void {
-        const dx = this.x - corner.x;
-        const dy = this.y - platform.y;
+        const top = platform.topLeft.y;
+        const dx = this.position.x - corner.x;
+        const dy = this.position.y - top;
         const distance = Math.hypot(dx, dy);
         if (distance > 0) {
-            this.x = corner.x + dx / distance * this.radius;
-            this.y = platform.y + dy / distance * this.radius;
+            this.position = {
+                x: corner.x + dx / distance * this.radius,
+                y: top + dy / distance * this.radius,
+            };
         } else {
-            this.y = platform.y - this.radius;
+            this.position.y = top - this.radius;
         }
         this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
-        this.kickX = corner.outward * EDGE_KICK;
+        this.kickX = corner.side * EDGE_KICK;
     }
 
     hitSide(): void {
         const leftSide = this.radius;
         const rightSide = this.boardDimensions.width - this.radius;
 
-        if (this.x < leftSide) {
-            this.x = leftSide;
+        if (this.position.x < leftSide) {
+            this.position.x = leftSide;
             this.kickX = 0;
-        } else if (this.x > rightSide) {
-            this.x = rightSide;
+        } else if (this.position.x > rightSide) {
+            this.position.x = rightSide;
             this.kickX = 0;
         }
     }

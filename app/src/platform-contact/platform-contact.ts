@@ -1,17 +1,9 @@
-import type { Corner, Platform } from '../platform/platform';
+import { LEFT, RIGHT, type Corner, type Platform } from '../platform/platform';
+import type { Path, Point } from '../geometry/geometry';
 
-export type Point = {
-    x: number,
-    y: number,
-};
-
-export type Contact = Point & {
+export type Contact = {
+    position: Point,
     corner?: Corner,
-};
-
-type Path = {
-    from: Point,
-    to: Point,
 };
 
 type Touch = {
@@ -20,23 +12,24 @@ type Touch = {
 };
 
 // The path is measured against the platform, which moved too: y is the ball centre's offset from the platform top.
-export function firstContact(from: Point, to: Point, radius: number, platform: Platform): Contact | undefined {
+export function firstContact(ballPath: Path, radius: number, platform: Platform): Contact | undefined {
     const path: Path = {
-        from: { x: from.x, y: from.y - platform.previousY },
-        to: { x: to.x, y: to.y - platform.y },
+        from: { x: ballPath.from.x, y: ballPath.from.y - platform.previousTopLeft.y },
+        to: { x: ballPath.to.x, y: ballPath.to.y - platform.topLeft.y },
     };
-    const rightEdge = platform.x + platform.width;
+    const leftEdge = platform.topLeft.x;
+    const rightEdge = leftEdge + platform.width;
     const touches = [
-        topTouch(path, radius, platform.x, rightEdge),
-        cornerTouch(path, radius, { x: platform.x, outward: -1 }),
-        cornerTouch(path, radius, { x: rightEdge, outward: 1 }),
+        topTouch(path, radius, leftEdge, rightEdge),
+        cornerTouch(path, radius, { x: leftEdge, side: LEFT }),
+        cornerTouch(path, radius, { x: rightEdge, side: RIGHT }),
     ].filter((touch): touch is Touch => touch !== undefined);
     if (touches.length === 0) {
         return undefined;
     }
     const first = touches.reduce((earliest, touch) => touch.at < earliest.at ? touch : earliest);
     const point = pointAt(path, first.at);
-    const contact: Contact = { x: point.x, y: platform.y + point.y };
+    const contact: Contact = { position: { x: point.x, y: platform.topLeft.y + point.y } };
     return first.corner ? { ...contact, corner: first.corner } : contact;
 }
 
@@ -56,7 +49,7 @@ function cornerTouch(path: Path, radius: number, corner: Corner): Touch | undefi
         return undefined;
     }
     const point = pointAt(path, at);
-    const besideEdge = corner.outward < 0 ? point.x <= corner.x : point.x >= corner.x;
+    const besideEdge = corner.side === LEFT ? point.x <= corner.x : point.x >= corner.x;
     return besideEdge && point.y <= 0 ? { at, corner } : undefined;
 }
 
