@@ -1,4 +1,5 @@
-import { ballPixels, ballSvg, ColoredRect, ditheredBands, rectsSvg, spikeStrip } from './pixel-art';
+import { ballPixels, ballSvg, ditheredBands, rectsSvg, spikeStrip } from './pixel-art';
+import type { ColoredRect } from '../sprites/sprites';
 import { givenTheme } from '../test/fixtures/fixtures';
 import type { Point } from '../geometry/geometry';
 

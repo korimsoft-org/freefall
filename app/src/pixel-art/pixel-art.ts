@@ -1,12 +1,8 @@
-import type { Rect } from '../geometry/geometry';
+import type { ColoredRect } from '../sprites/sprites';
 import type { Theme } from '../theme/theme';
 
 // The board is drawn in art pixels of 2 × 2 board units, so a 300 × 500 board is 150 × 250 art pixels.
 export const ART_PIXEL = 2;
-
-export type ColoredRect = Rect & {
-    color: string,
-};
 
 // How far the light sits from the sprite's corner, as a share of the radius, and how far its glow reaches.
 const LIGHT_POSITION = 0.65;

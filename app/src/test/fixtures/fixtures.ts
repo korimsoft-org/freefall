@@ -1,9 +1,8 @@
 import { Ball } from '../../ball/ball';
 import { Platform } from '../../platform/platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
-import { createSprites, Sprites } from '../../sprites/sprites';
+import { type ColoredRect, createSprites, Sprites } from '../../sprites/sprites';
 import { contextOf, paintRects } from '../../canvas/canvas';
-import type { ColoredRect } from '../../pixel-art/pixel-art';
 import { GAME_LAYOUT } from './layout';
 import type { Point } from '../../geometry/geometry';
 

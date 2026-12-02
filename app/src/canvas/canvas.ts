@@ -1,4 +1,4 @@
-import type { ColoredRect } from '../pixel-art/pixel-art';
+import type { ColoredRect } from '../sprites/sprites';
 
 export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     const ctx = canvas.getContext('2d');
