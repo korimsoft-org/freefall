@@ -1,6 +1,6 @@
 import { Ball } from './ball';
 import type { BoardVisitor } from '../renderer/board-visitor';
-import type { Collider } from '../collision/collision-visitor';
+import type { Collider, Pickup } from '../collision/collision-visitor';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
 import { givenABall, givenAPlatform, BasicPlatform } from '../test/fixtures/fixtures';
@@ -267,12 +267,24 @@ describe('Ball', () => {
         expect(fellThrough).toEqual([]);
     });
 
+    it('picks up a pickup it touches and goes on through it, its position and speed unchanged', () => {
+        const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
+        ball.speedY = 2;
+        const pickup: Pickup = { pickUp: jest.fn() };
+
+        ball.onPickup(pickup);
+
+        expect(pickup.pickUp).toHaveBeenCalledTimes(1);
+        expect(ball).toMatchObject({ position: { x: 150, y: 100 }, speedY: 2 });
+    });
+
     it('accepts a visitor as a ball', () => {
         const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
         const visited: unknown[] = [];
         const visitor: BoardVisitor = {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
             visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
+            visitLife: visitedLife => visited.push(['life', visitedLife]),
         };
 
         ball.accept(visitor);

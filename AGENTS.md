@@ -22,7 +22,9 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
   Each frame the engine follows the ball's path from where it was to where it is now against each collider in turn, so a fast ball cannot skip past one, and reports the first contact: what was hit, the side or corner, and where.
   What a hit does goes through a second visitor: a collider's `collide` calls `onSolid` (a platform), `onTrap` (the spikes) or `onWall` (the board edges), and `Ball` implements those responses.
   Only the ball collides; other objects never hit each other.
-  A new kind of object gets a collision zone and one of these responses, or a new `on…` method when none fits (such as `onPickup` for a life to pick up).
+  A new kind of object gets a collision zone and one of these responses, or a new `on…` method when none fits.
+- Items are the things a platform can carry, good or bad (the heart in `app/src/life/` gives a life; a later skull could take one). An item is an `Item` (`app/src/item/item.ts`): it rides on its platform (its `carrier`), collides through `onPickup`, and `applyTo` does its effect on the game (an `ItemTarget`). A new kind adds its name to `ItemKind`, its folder, its factory in `app/src/object-generator/item-factories.ts`, and its chances in the config.
+- What appears and how often is set in one file, `app/resources/config/game-config.json`: per platform kind the chance per generator tick (200 ms) that one is made, and per item kind the chance that a new platform of that kind carries it (one roll per platform, the kinds' chances stacked, so a platform carries at most one item); also the lives a game starts with and can reach. `app/src/game-config/game-config.ts` types it as `GAME_CONFIG`, which only `game.ts` imports: it hands the spawning part to the `ObjectGenerator` (`app/src/object-generator/`), which uses the `PlatformGenerator` for where the next platform goes, and the lives to the game.
 
 ## Commands
 

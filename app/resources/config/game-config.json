@@ -1,0 +1,9 @@
+{
+    "lives": { "start": 3, "max": 5 },
+    "spawning": {
+        "basic": {
+            "chance": 0.5,
+            "items": { "life": 0.01 }
+        }
+    }
+}

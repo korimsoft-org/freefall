@@ -23,6 +23,12 @@ export type Theme = {
         bright: string,
         glow: string,
     },
+    life: {
+        outline: string,
+        face: string,
+        shade: string,
+        shine: string,
+    },
     spike: {
         base: string,
         light: string,
@@ -58,6 +64,12 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
             near: color('star-near'),
             bright: color('star-bright'),
             glow: color('star-glow'),
+        },
+        life: {
+            outline: color('life-outline'),
+            face: color('life-face'),
+            shade: color('life-shade'),
+            shine: color('life-shine'),
         },
         spike: {
             base: color('spike-base'),

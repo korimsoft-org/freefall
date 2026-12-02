@@ -1,0 +1,58 @@
+import type { Point } from '../geometry/geometry';
+import type { BoardVisitor } from '../renderer/board-visitor';
+import { CollisionZoneKind, type CollisionRect } from '../collision/collision-zones';
+import type { CollisionVisitor } from '../collision/collision-visitor';
+import type { Contact } from '../collision/contact';
+import type { Carrier, Item, ItemTarget } from '../item/item';
+
+export const LIFE_WIDTH = 14;
+export const LIFE_HEIGHT = 12;
+
+export class Life implements Item {
+    readonly carrier: Carrier;
+    readonly offsetX: number;
+    pickedUp: (item: Item) => void = () => {};
+
+    constructor(carrier: Carrier, offsetX: number) {
+        this.carrier = carrier;
+        this.offsetX = offsetX;
+    }
+
+    get position(): Point {
+        return this.onTopOf(this.carrier.position);
+    }
+
+    get previousPosition(): Point {
+        return this.onTopOf(this.carrier.previousPosition);
+    }
+
+    getCollisionZone(): CollisionRect {
+        return {
+            kind: CollisionZoneKind.Rect,
+            previousPosition: this.previousPosition,
+            position: this.position,
+            width: LIFE_WIDTH,
+            height: LIFE_HEIGHT,
+        };
+    }
+
+    collide(visitor: CollisionVisitor, contact: Contact): void {
+        visitor.onPickup(this, contact);
+    }
+
+    pickUp(): void {
+        this.pickedUp(this);
+    }
+
+    applyTo(target: ItemTarget): void {
+        target.gainLife();
+    }
+
+    accept(visitor: BoardVisitor): void {
+        visitor.visitLife(this);
+    }
+
+    private onTopOf(carrierPosition: Point): Point {
+        return { x: carrierPosition.x + this.offsetX, y: carrierPosition.y - LIFE_HEIGHT };
+    }
+}

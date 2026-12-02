@@ -4,6 +4,9 @@ import { GameState, Renderer } from './renderer/renderer';
 import type { BoardElement } from './renderer/board-visitor';
 import type { BasicPlatform } from './platform/basic-platform/basic-platform';
 import { PlatformGenerator } from './platform/platform-generator';
+import { ObjectGenerator } from './object-generator/object-generator';
+import { GAME_CONFIG, type LivesConfig } from './game-config/game-config';
+import type { Item, ItemTarget } from './item/item';
 import { BoardEdges } from './board/board-edges';
 import { SpikeTrap } from './spikes/spike-trap';
 import { MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
@@ -54,7 +57,6 @@ class Application {
     view: View;
     canvas: HTMLCanvasElement;
     boardDimensions: Size;
-    platformGenerator: PlatformGenerator;
     sprites: Sprites;
     renderer: Renderer;
     mouseCursor = new MouseCursor(document.body);
@@ -68,7 +70,6 @@ class Application {
         this.canvas = view.canvas;
         this.boardDimensions = view.layout.board;
 
-        this.platformGenerator = new PlatformGenerator(this.boardDimensions);
         // Drawn once for every game, so a frame only copies images.
         this.sprites = createSprites(view.theme, view.layout.board);
         // The stars scroll behind the menu too, so they outlive every game.
@@ -106,14 +107,14 @@ class Application {
 
         this.view.canvas.focus();
 
-        const platformGenerator = new PlatformGenerator(this.boardDimensions);
+        const objectGenerator = new ObjectGenerator(GAME_CONFIG.spawning, new PlatformGenerator(this.boardDimensions));
         const ball = new Ball({
             position: { x: Math.floor(this.boardDimensions.width / 2), y: 3 * BALL_RADIUS },
             radius: BALL_RADIUS,
         });
         const edges = new BoardEdges(this.boardDimensions);
         const spikes = new SpikeTrap(this.boardDimensions);
-        const game = new Game(ball, edges, spikes, platformGenerator);
+        const game = new Game({ ball, edges, spikes, objectGenerator, lives: GAME_CONFIG.lives });
 
         window.onkeydown = (e) => {
             if (e.key === PAUSE_KEY) {
@@ -229,30 +230,42 @@ class Application {
     }
 }
 
-class Game implements GameState {
+type GameParts = {
+    ball: Ball,
+    edges: BoardEdges,
+    spikes: SpikeTrap,
+    objectGenerator: ObjectGenerator,
+    lives: LivesConfig,
+};
+
+class Game implements GameState, ItemTarget {
     ball: Ball;
     edges: BoardEdges;
     spikes: SpikeTrap;
-    platformGenerator: PlatformGenerator;
+    objectGenerator: ObjectGenerator;
+    livesConfig: LivesConfig;
     platforms: BasicPlatform[] = [];
+    items: Item[] = [];
     gameStats = new GameStats(0, 0);
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
 
-    constructor(ball: Ball, edges: BoardEdges, spikes: SpikeTrap, platformGenerator: PlatformGenerator) {
+    constructor({ ball, edges, spikes, objectGenerator, lives }: GameParts) {
         this.ball = ball;
         this.edges = edges;
         this.spikes = spikes;
-        this.platformGenerator = platformGenerator;
-        this.platformGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
+        this.livesConfig = lives;
+        this.objectGenerator = objectGenerator;
+        this.objectGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
+        this.objectGenerator.itemGenerated = (item) => this.onItemGenerated(item);
     }
 
     elements(): BoardElement[] {
-        return [this.ball, ...this.platforms];
+        return [this.ball, ...this.platforms, ...this.items];
     }
 
     onGeneratorLoopTick(): void {
-        this.platformGenerator.randomPlatform();
+        this.objectGenerator.tick();
     }
 
     onGameLoopTick(): void {
@@ -261,7 +274,8 @@ class Game implements GameState {
         }
         const ballYOriginal = this.ball.position.y;
         const livesBefore = this.gameStats.lives;
-        this.ball.move([this.edges, ...this.platforms, this.spikes]);
+        // Items before platforms, so a ball landing on a platform still touches the heart on it.
+        this.ball.move([this.edges, ...this.items, ...this.platforms, this.spikes]);
         const scoreDiff = this.ball.position.y - ballYOriginal;
         // Losing a life at the top puts the ball back lower, which is no fall to score.
         const lifeLost = this.gameStats.lives < livesBefore;
@@ -279,10 +293,26 @@ class Game implements GameState {
     onPlatformOverTop(platform: BasicPlatform): void {
         platform.overTop = () => {};
         this.platforms = this.platforms.filter(p => p !== platform);
+        this.items = this.items.filter(item => item.carrier !== platform);
+    }
+
+    onItemGenerated(item: Item): void {
+        item.pickedUp = (picked) => this.onItemPickedUp(picked);
+        this.items.push(item);
+    }
+
+    onItemPickedUp(item: Item): void {
+        this.items = this.items.filter(other => other !== item);
+        item.applyTo(this);
+    }
+
+    gainLife(): void {
+        this.gameStats.lives = Math.min(this.livesConfig.max, this.gameStats.lives + 1);
+        this.gameStatsChanged(this.gameStats);
     }
 
     gameStarted(gameOverHandler: () => void): void {
-        this.gameStats.lives = 3;
+        this.gameStats.lives = this.livesConfig.start;
         this.running = true;
         this.ball.hitsTrap = () => {
             this.lifeLost();
