@@ -1,6 +1,7 @@
-import type { CollisionCircle, CollisionObstacle, HasCollisionZone } from './collision-zones';
+import type { CollisionCircle, CollisionZone, HasCollisionZone } from './collision-zones';
 import type { Collider, CollisionVisitor } from './collision-visitor';
 import type { Contact } from './contact';
+import { circleContact } from './circle-contact';
 import { edgesContact } from './edges-contact';
 import { rectContact } from './rect-contact';
 
@@ -15,6 +16,10 @@ export function collide(ball: CollidingCircle, colliders: Collider[]): void {
     }
 }
 
-function contactOf(circle: CollisionCircle, zone: CollisionObstacle): Contact | undefined {
-    return zone.kind === 'rect' ? rectContact(circle, zone) : edgesContact(circle, zone);
+function contactOf(circle: CollisionCircle, zone: CollisionZone): Contact | undefined {
+    switch (zone.kind) {
+        case 'circle': return circleContact(circle, zone);
+        case 'rect': return rectContact(circle, zone);
+        case 'edges': return edgesContact(circle, zone);
+    }
 }

@@ -16,7 +16,8 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
   A new kind of element adds one `visit…` method to `BoardVisitor`.
   The visitor's methods take small shape types defined next to it (`BallShape`, `PlatformShape`), so it imports no domain folder and no import goes in a circle.
 - No circular imports, type-only ones included: when a shared type would close a loop, it goes in a file of its own.
-- Collisions go through the collision engine in `app/src/collision/`, which knows only collision zones (a circle for the ball, rectangles, the board edges), never a domain class.
+- Collisions go through the collision engine in `app/src/collision/`, which knows only collision zones (circles, rectangles, the board edges), never a domain class.
+  The ball is a circle; a collider can have any kind of zone.
   Each frame the engine follows the ball's path from where it was to where it is now against each collider in turn, so a fast ball cannot skip past one, and reports the first contact: what was hit, the side or corner, and where.
   What a hit does goes through a second visitor: a collider's `collide` calls `onSolid` (a platform), `onTrap` (the spikes) or `onWall` (the board edges), and `Ball` implements those responses.
   Only the ball collides; other objects never hit each other.

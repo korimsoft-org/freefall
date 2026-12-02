@@ -1,13 +1,13 @@
 import { collide, type CollidingCircle } from './collide';
-import type { CollisionCircle, CollisionObstacle } from './collision-zones';
+import type { CollisionCircle, CollisionZone } from './collision-zones';
 import type { Collider } from './collision-visitor';
 import type { Contact } from './contact';
-import { givenA100By10Rect } from '../test/fixtures/collision';
+import { givenA100By10Rect, givenACircle } from '../test/fixtures/collision';
 import type { Point } from '../geometry/geometry';
 
-const WALLS: CollisionObstacle = { kind: 'edges', left: 0, top: -Infinity, right: 300, bottom: Infinity };
+const WALLS: CollisionZone = { kind: 'edges', left: 0, top: -Infinity, right: 300, bottom: Infinity };
 
-function givenACollider(zone: CollisionObstacle, hits: string[]): Collider {
+function givenACollider(zone: CollisionZone, hits: string[]): Collider {
     return {
         getCollisionZone: () => zone,
         collide: (visitor, contact) => {
@@ -48,6 +48,16 @@ describe('collide', () => {
         collide(ball, [givenACollider(WALLS, hits), givenACollider(rect, hits)]);
 
         expect(hits).toEqual(['left', 'top']);
+    });
+
+    it('hands a contact with a circular collider to that collider', () => {
+        const hits: string[] = [];
+        const ball = givenABallAt({ x: 150, y: 100 });
+        const powerUp = givenACircle({ at: { x: 150, y: 112 }, radius: 6 });
+
+        collide(ball, [givenACollider(powerUp, hits)]);
+
+        expect(hits).toEqual(['top']);
     });
 
     it('calls no collider the ball does not touch', () => {
