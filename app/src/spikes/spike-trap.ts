@@ -17,7 +17,7 @@ export class SpikeTrap implements Collider {
         };
     }
 
-    collisionBox(): CollisionEdges {
+    getCollisionBox(): CollisionEdges {
         return this.edges;
     }
 

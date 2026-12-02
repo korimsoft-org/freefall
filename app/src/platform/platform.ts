@@ -34,7 +34,7 @@ export class Platform implements BoardElement, Collider {
         }
     }
 
-    collisionBox(): CollisionRect {
+    getCollisionBox(): CollisionRect {
         return {
             kind: 'rect',
             previousPosition: this.previousPosition,

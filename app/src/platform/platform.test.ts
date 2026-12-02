@@ -44,7 +44,7 @@ describe('Platform', () => {
 
         platform.move();
 
-        expect(platform.collisionBox()).toEqual({
+        expect(platform.getCollisionBox()).toEqual({
             kind: 'rect',
             previousPosition: { x: 100, y: 200 },
             position: { x: 100, y: 197 },

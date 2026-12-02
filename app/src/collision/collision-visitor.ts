@@ -1,4 +1,4 @@
-import type { CollisionBox } from './collision-boxes';
+import type { CollisionObstacle, HasCollisionBox } from './collision-boxes';
 import type { Contact } from './contact';
 
 export type Solid = { speed: number };
@@ -9,7 +9,6 @@ export type CollisionVisitor = {
     onTrap(contact: Contact): void,
 };
 
-export type Collider = {
-    collisionBox(): CollisionBox,
+export type Collider = HasCollisionBox<CollisionObstacle> & {
     collide(visitor: CollisionVisitor, contact: Contact): void,
 };

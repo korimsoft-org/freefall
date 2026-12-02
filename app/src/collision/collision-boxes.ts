@@ -1,6 +1,7 @@
 import type { Path, Point } from '../geometry/geometry';
 
 export type CollisionCircle = {
+    kind: 'circle',
     path: Path,
     radius: number,
     velocity: Point,
@@ -22,4 +23,10 @@ export type CollisionEdges = {
     bottom: number,
 };
 
-export type CollisionBox = CollisionRect | CollisionEdges;
+export type CollisionObstacle = CollisionRect | CollisionEdges;
+
+export type CollisionBox = CollisionCircle | CollisionObstacle;
+
+export type HasCollisionBox<Box extends CollisionBox> = {
+    getCollisionBox(): Box,
+};

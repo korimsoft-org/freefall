@@ -1,15 +1,15 @@
 import { collide, type CollidingCircle } from './collide';
-import type { CollisionBox, CollisionCircle } from './collision-boxes';
+import type { CollisionCircle, CollisionObstacle } from './collision-boxes';
 import type { Collider } from './collision-visitor';
 import type { Contact } from './contact';
 import { givenA100By10Rect } from '../test/fixtures/collision';
 import type { Point } from '../geometry/geometry';
 
-const WALLS: CollisionBox = { kind: 'edges', left: 0, top: -Infinity, right: 300, bottom: Infinity };
+const WALLS: CollisionObstacle = { kind: 'edges', left: 0, top: -Infinity, right: 300, bottom: Infinity };
 
-function givenACollider(box: CollisionBox, hits: string[]): Collider {
+function givenACollider(box: CollisionObstacle, hits: string[]): Collider {
     return {
-        collisionBox: () => box,
+        getCollisionBox: () => box,
         collide: (visitor, contact) => {
             hits.push(contact.side);
             visitor.onWall(contact);
@@ -20,7 +20,7 @@ function givenACollider(box: CollisionBox, hits: string[]): Collider {
 function givenABallAt(at: Point): CollidingCircle & { position: Point } {
     const ball = {
         position: at,
-        collisionCircle: (): CollisionCircle => ({ path: { from: ball.position, to: ball.position }, radius: 10, velocity: { x: 0, y: 0 } }),
+        getCollisionBox: (): CollisionCircle => ({ kind: 'circle', path: { from: ball.position, to: ball.position }, radius: 10, velocity: { x: 0, y: 0 } }),
         onWall: (contact: Contact) => { ball.position = contact.position; },
         onSolid: () => {},
         onTrap: () => {},

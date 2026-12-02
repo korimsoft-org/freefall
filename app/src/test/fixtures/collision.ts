@@ -3,6 +3,7 @@ import type { Point } from '../../geometry/geometry';
 
 export function givenACircle(circle: { at: Point, from?: Point, radius: number, velocityX?: number }): CollisionCircle {
     return {
+        kind: 'circle',
         path: { from: circle.from ?? circle.at, to: circle.at },
         radius: circle.radius,
         velocity: { x: circle.velocityX ?? 0, y: 0 },

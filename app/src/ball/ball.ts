@@ -1,9 +1,9 @@
 import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import type { CollisionCircle } from '../collision/collision-boxes';
-import type { Collider, CollisionVisitor, Solid } from '../collision/collision-visitor';
+import type { Collider, Solid } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
-import { collide } from '../collision/collide';
+import { collide, type CollidingCircle } from '../collision/collide';
 
 export type BallConfig = {
     position: Point,
@@ -16,7 +16,7 @@ const BOUNCE = .25;
 const EDGE_KICK = .5;
 const KICK_FADE = .9;
 
-export class Ball implements BoardElement, CollisionVisitor {
+export class Ball implements BoardElement, CollidingCircle {
     position: Point;
     initialPosition: Point;
     previousPosition: Point;
@@ -65,8 +65,9 @@ export class Ball implements BoardElement, CollisionVisitor {
         collide(this, colliders);
     }
 
-    collisionCircle(): CollisionCircle {
+    getCollisionBox(): CollisionCircle {
         return {
+            kind: 'circle',
             path: { from: this.previousPosition, to: this.position },
             radius: this.radius,
             velocity: { x: this.speedX + this.kickX, y: this.speedY },

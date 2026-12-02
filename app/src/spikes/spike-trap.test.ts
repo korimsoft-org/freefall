@@ -3,7 +3,7 @@ import type { CollisionVisitor } from '../collision/collision-visitor';
 
 describe('SpikeTrap', () => {
     it('reaches from the top and bottom of the board to the spikes\' tips, 8 px in', () => {
-        expect(new SpikeTrap({ width: 300, height: 500 }).collisionBox())
+        expect(new SpikeTrap({ width: 300, height: 500 }).getCollisionBox())
             .toEqual({ kind: 'edges', left: -Infinity, top: 8, right: Infinity, bottom: 492 });
     });
 

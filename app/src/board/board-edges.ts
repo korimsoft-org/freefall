@@ -10,7 +10,7 @@ export class BoardEdges implements Collider {
         this.edges = { kind: 'edges', left: 0, top: -Infinity, right: board.width, bottom: Infinity };
     }
 
-    collisionBox(): CollisionEdges {
+    getCollisionBox(): CollisionEdges {
         return this.edges;
     }
 
