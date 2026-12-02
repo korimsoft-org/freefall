@@ -1,0 +1,57 @@
+import { createStarLayers, StarLayers } from './star-layers';
+import { Starfield } from './starfield';
+import { contextOf } from '../canvas/canvas';
+import { givenABoardCanvas, givenACanvasPainted, givenTheme, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
+
+const BOARD_ART = { width: 150, height: 250 };
+const FAR_STAR = '#fa0001';
+const NEAR_STAR = '#ea0001';
+
+function colorsIn(canvas: HTMLCanvasElement): Set<string> {
+    return new Set(pixelsOf(canvas).flat());
+}
+
+function paintedPixels(canvas: HTMLCanvasElement): number {
+    return pixelsOf(canvas).flat().filter(color => color !== 'transparent').length;
+}
+
+describe('createStarLayers', () => {
+    it('makes both layers one pixel per art pixel of the board it is given', () => {
+        const { far, near } = createStarLayers(givenTheme(), { width: 160, height: 240 });
+
+        expect([[far.width, far.height], [near.width, near.height]]).toEqual([[160, 240], [160, 240]]);
+    });
+
+    it('puts the stars on the same spots every time, the far and the near ones in their own colours', () => {
+        const theme = givenTheme();
+
+        const { far, near } = createStarLayers(theme, BOARD_ART);
+        const again = createStarLayers(theme, BOARD_ART);
+
+        expect([pixelsOf(again.far), pixelsOf(again.near)]).toEqual([pixelsOf(far), pixelsOf(near)]);
+        expect(paintedPixels(far)).toBeGreaterThan(paintedPixels(near));
+        expect(colorsIn(far)).toEqual(new Set(['transparent', theme.star.far, theme.star.near]));
+        expect(colorsIn(near)).toEqual(new Set(['transparent', theme.star.near, theme.star.bright, theme.star.glow]));
+    });
+});
+
+describe('StarLayers', () => {
+    it('draws each layer twice, one copy right below the other, at the layer\'s scroll offset, the near one over the far one', () => {
+        const layers = new StarLayers(
+            givenACanvasPainted(150, 250, [{ position: { x: 72, y: 12 }, w: 1, h: 1, color: FAR_STAR }, { position: { x: 5, y: 50 }, w: 1, h: 1, color: FAR_STAR }]),
+            givenACanvasPainted(150, 250, [{ position: { x: 5, y: 100 }, w: 1, h: 1, color: NEAR_STAR }]),
+        );
+        const starfield = new Starfield(500);
+        starfield.far = -100;
+        starfield.near = -200;
+        const board = givenABoardCanvas();
+
+        layers.draw(contextOf(board), starfield);
+
+        // the far star (72, 12) 50 art pixels up and again 250 below that
+        expect(pixelAt(board, { x: 72, y: 12 - 50 + 250 })).toBe(FAR_STAR);
+        expect(pixelAt(board, { x: 72, y: 12 })).toBe('transparent');
+        // the near star (5, 100) 100 up and the far star (5, 50) 50 up both reach the top row
+        expect(pixelAt(board, { x: 5, y: 0 })).toBe(NEAR_STAR);
+    });
+});

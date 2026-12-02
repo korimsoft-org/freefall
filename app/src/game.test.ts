@@ -6,7 +6,7 @@ import {
     pixelsOf,
 } from './test/fixtures/fixtures';
 import { givenLayout } from './test/fixtures/layout';
-import { ballPixels } from './pixel-art/pixel-art';
+import { ballPixels } from './ball/ball-pixels';
 import type { Theme } from './theme/theme';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';

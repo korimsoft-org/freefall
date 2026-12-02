@@ -1,13 +1,8 @@
 import type { Corner, Platform } from '../platform/platform';
-import type { Point } from '../geometry/geometry';
-import type { Renderer } from '../renderer/renderer';
-import { firstContact } from '../platform-contact/platform-contact';
+import type { Point, Size } from '../geometry/geometry';
+import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
+import { firstContact } from '../platform/platform-contact';
 import { SPIKE_HEIGHT } from '../spikes/spikes';
-
-export type Size = {
-    width: number,
-    height: number,
-};
 
 export type BallConfig = {
     position: Point,
@@ -21,7 +16,7 @@ const BOUNCE = .25;
 const EDGE_KICK = .5;
 const KICK_FADE = .9;
 
-export class Ball {
+export class Ball implements BoardElement {
     position: Point;
     initialPosition: Point;
     previousPosition: Point;
@@ -156,7 +151,7 @@ export class Ball {
         }
     }
 
-    render(renderer: Renderer): void {
-        renderer.drawBall(this);
+    accept(visitor: BoardVisitor): void {
+        visitor.visitBall(this);
     }
 }

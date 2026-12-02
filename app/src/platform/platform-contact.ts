@@ -1,4 +1,4 @@
-import { LEFT, RIGHT, type Corner, type Platform } from '../platform/platform';
+import { LEFT, RIGHT, type Corner, type Platform } from './platform';
 import type { Path, Point } from '../geometry/geometry';
 
 export type Contact = {

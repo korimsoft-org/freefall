@@ -1,6 +1,7 @@
-import type { Size } from '../ball/ball';
+import type { Size } from '../geometry/geometry';
 import type { Theme } from '../theme/theme';
-import { ART_PIXEL, ditheredBands } from '../pixel-art/pixel-art';
+import { ART_PIXEL } from '../pixel-art/pixel-art';
+import { ditheredBands } from '../board/dithered-bands';
 import { contextOf, paintRects } from '../canvas/canvas';
 import type { Layout } from '../layout/layout';
 

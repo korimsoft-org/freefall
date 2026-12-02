@@ -33,7 +33,7 @@ function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: 
     const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
     const starfield = new Starfield(500);
     const renderer = new Renderer(board, starfield, sprites);
-    renderer.show({ ball, platforms: drawing.platforms });
+    renderer.show({ elements: () => [ball, ...drawing.platforms] });
     return { board, renderer, ball, starfield };
 }
 
@@ -79,9 +79,9 @@ describe('Renderer', () => {
     it('draws the ball and the platforms at whole art pixels of 2 board units', () => {
         const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
 
-        renderer.drawBall(ball);
-        renderer.drawPlatform(givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 }));
-        renderer.drawPlatform(givenAPlatform({ position: { x: 51, y: 497 }, speed: 0 }));
+        renderer.visitBall(ball);
+        renderer.visitPlatform(givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 }));
+        renderer.visitPlatform(givenAPlatform({ position: { x: 51, y: 497 }, speed: 0 }));
 
         // the ball's sprite starts one radius up and left of its centre (150, 30)
         expect(colorsIn(board, { position: { x: 70, y: 10 }, w: 10, h: 10 })).toEqual(new Set([BALL]));
@@ -139,7 +139,8 @@ describe('Renderer', () => {
         expect(colorsIn(board, { position: { x: 0, y: 0 }, w: 150, h: 250 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
 
         const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
-        renderer.show({ ball, platforms: [givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 })] });
+        const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 });
+        renderer.show({ elements: () => [ball, platform] });
         jest.advanceTimersToNextFrame();
 
         expect([pixelAt(board, { x: 72, y: 12 }), pixelAt(board, { x: 50, y: 100 })]).toEqual([BALL, PLATFORM]);

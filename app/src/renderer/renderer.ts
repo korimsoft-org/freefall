@@ -1,17 +1,14 @@
-import type { Ball } from '../ball/ball';
-import type { Platform } from '../platform/platform';
 import type { Starfield } from '../starfield/starfield';
-import type { Sprites } from '../sprites/sprites';
-import { ART_PIXEL } from '../pixel-art/pixel-art';
+import type { Sprites } from './sprites';
+import type { BallShape, BoardElement, BoardVisitor, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
 
 export type GameState = {
-    ball: Ball,
-    platforms: Platform[],
+    elements(): BoardElement[],
 };
 
 // The canvas has one pixel per art pixel; CSS scales it up without blurring it (image-rendering: pixelated).
-export class Renderer {
+export class Renderer implements BoardVisitor {
     canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
     starfield: Starfield;
@@ -37,37 +34,23 @@ export class Renderer {
     // An arrow function, so that requestAnimationFrame calls it with this bound.
     // The backdrop covers the whole canvas, so nothing needs clearing first.
     draw = (): void => {
-        const [farStars, nearStars] = this.sprites.starLayers;
         this.ctx.drawImage(this.sprites.backdrop, 0, 0);
-        this.drawStarLayer(farStars, this.starfield.far);
-        this.drawStarLayer(nearStars, this.starfield.near);
+        this.sprites.starLayers.draw(this.ctx, this.starfield);
 
         if (this.gameState) {
-            this.gameState.ball.render(this);
-            for (const platform of this.gameState.platforms) {
-                platform.render(this);
+            for (const element of this.gameState.elements()) {
+                element.accept(this);
             }
         }
 
         window.requestAnimationFrame(this.draw);
     };
 
-    drawBall(ball: Ball): void {
-        this.ctx.drawImage(this.sprites.ball, artPixels(ball.position.x - ball.radius), artPixels(ball.position.y - ball.radius));
+    visitBall(ball: BallShape): void {
+        this.sprites.ball.draw(this.ctx, ball);
     }
 
-    drawPlatform(platform: Platform): void {
-        this.ctx.drawImage(this.sprites.platform, artPixels(platform.position.x), artPixels(platform.position.y));
+    visitPlatform(platform: PlatformShape): void {
+        this.sprites.platform.draw(this.ctx, platform);
     }
-
-    // Twice, one copy right below the other, so the layer scrolls up without a gap.
-    private drawStarLayer(layer: HTMLCanvasElement, offset: number): void {
-        const y = artPixels(offset);
-        this.ctx.drawImage(layer, 0, y);
-        this.ctx.drawImage(layer, 0, y + layer.height);
-    }
-}
-
-function artPixels(units: number): number {
-    return Math.round(units / ART_PIXEL);
 }

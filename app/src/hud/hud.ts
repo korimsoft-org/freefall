@@ -2,7 +2,8 @@ import './hud.css';
 import { html, nothing, render } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { ART_PIXEL, ballSvg } from '../pixel-art/pixel-art';
+import { ART_PIXEL } from '../pixel-art/pixel-art';
+import { ballSvg } from '../ball/ball-pixels';
 import { SPIKE_HEIGHT } from '../spikes/spikes';
 import type { Theme } from '../theme/theme';
 

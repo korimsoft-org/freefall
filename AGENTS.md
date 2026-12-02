@@ -4,7 +4,18 @@ A casual arcade game inspired by the 16-bit era: a page and its TypeScript in `a
 The markup is written as lit-html templates: the page in `app/src/page/page.ts`, each custom element's insides in its own `render()`; `app/index.html` has an empty body.
 New graphics should look like 16-bit era pixel art, like the welcome logo.
 Colours live only in `app/resources/styles/theme.css`, as CSS variables of the one default theme; the canvas reads them through `readTheme()` in `app/src/theme/theme.ts`.
-The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame`, `--hud-life-size`) live only in `app/resources/styles/style.css`; the code reads them through `readLayout()` in `app/src/layout/layout.ts`. The board is drawn in art pixels of 2 × 2 units (`ART_PIXEL` in `app/src/pixel-art/pixel-art.ts`), from sprites drawn once when the page loads (`app/src/sprites/sprites.ts`).
+The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame`, `--hud-life-size`) live only in `app/resources/styles/style.css`; the code reads them through `readLayout()` in `app/src/layout/layout.ts`. The board is drawn in art pixels of 2 × 2 units (`ART_PIXEL` in `app/src/pixel-art/pixel-art.ts`), from sprites drawn once when the page loads, each in its domain's folder (e.g. `app/src/ball/ball-sprite.ts`) and gathered by `app/src/renderer/sprites.ts`.
+
+## Code structure
+
+- The code is grouped by domain: each game object has its own folder in `app/src`, holding its behaviour, its sprite, its own helpers and constants, and their tests.
+  For example `app/src/ball/` holds `ball.ts` (the `Ball` class), `ball-sprite.ts` (its image, drawn once, and how it is put on the board) and `ball-pixels.ts` (its shading), each with its test.
+  A new object, such as a life to pick up, gets a new folder (`app/src/life/life.ts`, `life-sprite.ts`), not a place in a shared folder.
+- Code shared by several domains has its own folder: `geometry/` (points, sizes, rectangles), `pixel-art/` (art pixels and sprite canvases), `canvas/`, `theme/`, `layout/`.
+- The renderer is a visitor (`app/src/renderer/board-visitor.ts`): everything drawn on the board is a `BoardElement` whose `accept(visitor)` calls its own `visit…` method, and `Renderer` implements `BoardVisitor` by handing each element to its domain's sprite.
+  A new kind of element adds one `visit…` method to `BoardVisitor`.
+  The visitor's methods take small shape types defined next to it (`BallShape`, `PlatformShape`), so it imports no domain folder and no import goes in a circle.
+- No circular imports, type-only ones included: when a shared type would close a loop, it goes in a file of its own.
 
 ## Commands
 
@@ -19,7 +30,7 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
 - Jest runs on the jsdom installed in the project through `jest-environment.js` (built on `@jest/environment-jsdom-abstract`), not on `jest-environment-jsdom`, which still pins jsdom 26 and with it the deprecated `whatwg-encoding`. Update jsdom with `pnpm add -D jsdom@latest`.
 - lit-html is published only as ES modules; `jest.config.js` lets ts-jest turn it into CommonJS (`transformIgnorePatterns`). lit-html remembers what it rendered into a container, so a test that renders the page again gives it a new `document.body`, and it draws one `Math.random()` number when it loads.
 - The tests draw on real canvases: jsdom uses `@napi-rs/canvas`, its optional peer, which comes as a ready-made binary in a platform package with no install script. Tests check the colours of the drawn pixels (`pixelAt`, `pixelsOf` in `app/src/test/fixtures/fixtures.ts`), not the calls that drew them.
-- Each component has its own folder in `app/src`, holding its code and its test (e.g. `app/src/ball/ball.ts` and `app/src/ball/ball.test.ts`). Test scaffolding shared by the tests (helpers in `fixtures/`, the CSS stub for Jest) is in `app/src/test`. The entry point `app/src/game.ts` and its test stay at the top of `app/src`. The build leaves the tests and fixtures out of `dist/`.
+- Each component (a game object as in `## Code structure`, or a part of the page such as the hud or the menu) has its own folder in `app/src`, holding its code and its tests (e.g. `app/src/ball/ball.ts` and `app/src/ball/ball.test.ts`). Test scaffolding shared by the tests (helpers in `fixtures/`, the CSS stub for Jest) is in `app/src/test`. The entry point `app/src/game.ts` and its test stay at the top of `app/src`. The build leaves the tests and fixtures out of `dist/`.
 - A component's styles are in its own folder (e.g. `app/src/hud/hud.css`), imported by its code (`import './hud.css';`), so Vite bundles them. Page-wide rules and the size variables stay in `app/resources/styles/style.css`, colours only in `theme.css`. Jest maps CSS imports to `app/src/test/style-stub.cjs` and SVG imports to `app/src/test/image-stub.cjs`, and `vite/client` in the `types` of `tsconfig.json` lets `tsc` accept them.
 - TypeScript stays on 6.x: ts-jest does not support TypeScript 7 yet.
 

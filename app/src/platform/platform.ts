@@ -1,13 +1,10 @@
-import type { Ball, Size } from '../ball/ball';
+import type { Ball } from '../ball/ball';
 import type { Point } from '../geometry/geometry';
-import type { Renderer } from '../renderer/renderer';
+import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 
 export const PLATFORM_WIDTH = 100;
 export const PLATFORM_HEIGHT = 10;
 export const PLATFORM_SPEED = -3;
-
-const MINIMUM_PLATFORM_DISTANCE = 30;
-const PLATFORM_PROBABILITY = .5;
 
 export const LEFT = -1;
 export const RIGHT = 1;
@@ -17,7 +14,7 @@ export type Corner = {
     side: typeof LEFT | typeof RIGHT,
 };
 
-export class Platform {
+export class Platform implements BoardElement {
     position: Point;
     previousPosition: Point;
     width = PLATFORM_WIDTH;
@@ -88,29 +85,8 @@ export class Platform {
         return directionCriterium && xCriterium && isYoverlap(this, ball);
     }
 
-    render(renderer: Renderer): void {
-        renderer.drawPlatform(this);
-    }
-}
-
-export class PlatformGenerator {
-    boardDimensions: Size;
-    yOrigin: number;
-    lastPlatform: Platform = new Platform({ x: 0, y: 0 }, 0);
-    platformGenerated: (platform: Platform) => void = () => {};
-
-    constructor(boardDimensions: Size) {
-        this.boardDimensions = boardDimensions;
-        this.yOrigin = boardDimensions.height;
-    }
-
-    randomPlatform(): void {
-        if (Math.random() < PLATFORM_PROBABILITY && this.yOrigin - this.lastPlatform.position.y > MINIMUM_PLATFORM_DISTANCE) {
-            const xOrigin = Math.floor(Math.random() * (this.boardDimensions.width - PLATFORM_WIDTH));
-            const platform = new Platform({ x: xOrigin, y: this.yOrigin }, PLATFORM_SPEED);
-            this.lastPlatform = platform;
-            this.platformGenerated(platform);
-        }
+    accept(visitor: BoardVisitor): void {
+        visitor.visitPlatform(this);
     }
 }
 

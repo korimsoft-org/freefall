@@ -1,7 +1,6 @@
 import { Ball } from './ball';
-import { Renderer } from '../renderer/renderer';
-import { Starfield } from '../starfield/starfield';
-import { givenABall, givenABoardCanvas, givenAPlatform, givenSprites, Platform, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
+import type { BoardVisitor } from '../renderer/board-visitor';
+import { givenABall, givenAPlatform, Platform } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
@@ -261,16 +260,16 @@ describe('Ball', () => {
         expect(fellThrough).toEqual([]);
     });
 
-    it('draws itself with the renderer', () => {
-        const sprites = givenSprites();
-        const board = givenABoardCanvas();
+    it('accepts a visitor as a ball', () => {
         const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, board: BOARD_300_BY_500 });
-        const starfield = new Starfield(500);
-        const renderer = new Renderer(board, starfield, sprites);
+        const visited: unknown[] = [];
+        const visitor: BoardVisitor = {
+            visitBall: visitedBall => visited.push(['ball', visitedBall]),
+            visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
+        };
 
-        ball.render(renderer);
+        ball.accept(visitor);
 
-        // the sprite's top left corner, one radius up and left of the centre (140, 20), is art pixel (70, 10)
-        expect(pixelsUnder(board, sprites.ball, { x: 70, y: 10 })).toEqual(pixelsOf(sprites.ball));
+        expect(visited).toEqual([['ball', ball]]);
     });
 });

@@ -1,7 +1,7 @@
 import { GameHud, HUD_ROLL_MS, LIFE_BLINK_MS } from './hud';
 import { givenTheme } from '../test/fixtures/fixtures';
 import { GAME_LAYOUT } from '../test/fixtures/layout';
-import { ballSvg } from '../pixel-art/pixel-art';
+import { ballSvg } from '../ball/ball-pixels';
 
 type HudPage = {
     hud: GameHud,

@@ -1,4 +1,4 @@
-import type { Size } from '../ball/ball';
+import type { Size } from '../geometry/geometry';
 
 // The sizes themselves are in app/resources/styles/style.css; this only reads the ones the code needs, in CSS pixels.
 export type Layout = {
