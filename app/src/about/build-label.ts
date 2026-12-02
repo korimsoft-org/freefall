@@ -4,15 +4,17 @@ export type GitState = {
     baseTag: string | null,
 };
 
-export function buildLabel(git: GitState): string {
+export type BuildLabel = {
+    build: string,
+    base: string | null,
+};
+
+export function buildLabel(git: GitState): BuildLabel {
     if (git.tag) {
-        return `Build ${git.tag.replace(/^v/, '')}`;
+        return { build: `Build ${git.tag.replace(/^v/, '')}`, base: null };
     }
-    if (git.branch && git.baseTag) {
-        return `Build ${git.branch} (based on ${git.baseTag})`;
-    }
-    if (git.branch) {
-        return `Build ${git.branch}`;
-    }
-    return 'Build dev';
+    return {
+        build: `Build ${git.branch ?? 'dev'}`,
+        base: git.branch && git.baseTag ? `(based on ${git.baseTag})` : null,
+    };
 }

@@ -27,6 +27,8 @@ game-about {
 
 .about-lines {
     flex: 1;
+    align-self: stretch;
+    min-width: 0;
 }
 
 .about-lines p {
@@ -35,6 +37,17 @@ game-about {
 
 .about-lines .about-build {
     margin-bottom: 1lh;
+}
+
+.about-build-name,
+.about-build-base {
+    display: block;
+}
+
+.about-build-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 game-about.zooming-in {
