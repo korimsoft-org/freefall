@@ -1,13 +1,13 @@
-import type { Corner, Platform } from '../platform/platform';
-import type { Point, Size } from '../geometry/geometry';
+import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
-import { firstContact } from '../platform/platform-contact';
-import { SPIKE_HEIGHT } from '../spikes/spikes';
+import { CollisionZoneKind, type CollisionCircle } from '../collision/collision-zones';
+import type { Collider, Solid } from '../collision/collision-visitor';
+import type { Contact } from '../collision/contact';
+import { collide, type CollidingCircle } from '../collision/collide';
 
 export type BallConfig = {
     position: Point,
     radius: number,
-    boardDimensions: Size,
 };
 
 const BALL_HORIZONTAL_SPEED = 5;
@@ -16,7 +16,7 @@ const BOUNCE = .25;
 const EDGE_KICK = .5;
 const KICK_FADE = .9;
 
-export class Ball implements BoardElement {
+export class Ball implements BoardElement, CollidingCircle {
     position: Point;
     initialPosition: Point;
     previousPosition: Point;
@@ -25,15 +25,13 @@ export class Ball implements BoardElement {
     // Separate from speedX, which the controls overwrite, so a kick outlasts a key release.
     kickX = 0;
     speedY = 0;
-    boardDimensions: Size;
     hitsTrap: () => void = () => {};
 
-    constructor({ position, radius, boardDimensions }: BallConfig) {
+    constructor({ position, radius }: BallConfig) {
         this.position = { ...position };
         this.initialPosition = { ...position };
         this.previousPosition = { ...position };
         this.radius = radius;
-        this.boardDimensions = boardDimensions;
     }
 
     toInitialPosition(): void {
@@ -56,7 +54,7 @@ export class Ball implements BoardElement {
         this.speedX = 0;
     }
 
-    move(platforms: Platform[]): void {
+    move(colliders: Collider[]): void {
         this.previousPosition = this.position;
         this.speedY += GRAVITY;
         this.position = {
@@ -64,91 +62,39 @@ export class Ball implements BoardElement {
             y: this.position.y + this.speedY,
         };
         this.kickX *= KICK_FADE;
-        this.hitSide();
-        for (const platform of platforms) {
-            this.hitPlatform(platform);
-        }
-        this.hitTop();
-        this.hitBottom();
+        collide(this, colliders);
     }
 
-    hitTop(): void {
-        if (this.position.y - this.radius < SPIKE_HEIGHT) {
-            this.hitsTrap();
-        }
+    getCollisionZone(): CollisionCircle {
+        return {
+            kind: CollisionZoneKind.Circle,
+            path: { from: this.previousPosition, to: this.position },
+            radius: this.radius,
+            velocity: { x: this.speedX + this.kickX, y: this.speedY },
+        };
     }
 
-    hitBottom(): void {
-        const bottom = this.boardDimensions.height - SPIKE_HEIGHT - this.radius;
-        if (this.position.y > bottom) {
-            this.position.y = bottom;
-            this.hitsTrap();
-        }
-    }
-
-    hitPlatform(platform: Platform): void {
-        const corner = platform.ballOnCorner(this);
-        if (platform.ballHitsTop(this)) {
-            this.landOn(platform);
-        } else if (corner) {
-            this.bounceOffCorner(corner, platform);
-        } else if (platform.ballHitsLeft(this)) {
-            this.position.x = platform.position.x - this.radius;
-        } else if (platform.ballHitsRight(this)) {
-            this.position.x = platform.position.x + platform.width + this.radius;
-        } else {
-            this.hitAlongPath(platform);
-        }
-    }
-
-    // A fast ball can pass the platform top within one move, so the checks above, of where it ended up, miss it.
-    private hitAlongPath(platform: Platform): void {
-        const path = { from: this.previousPosition, to: this.position };
-        const contact = firstContact(path, this.radius, platform);
-        if (!contact) {
-            return;
-        }
+    onWall(contact: Contact): void {
         this.position = contact.position;
+        this.kickX = 0;
+    }
+
+    onSolid(solid: Solid, contact: Contact): void {
+        this.position = contact.position;
+        if (contact.side === 'top' || contact.corner) {
+            this.speedY = solid.speed - Math.abs(this.speedY * BOUNCE);
+        }
         if (contact.corner) {
-            this.bounceOffCorner(contact.corner, platform);
-        } else {
-            this.landOn(platform);
+            this.kickX = (contact.side === 'left' ? -1 : 1) * EDGE_KICK;
         }
     }
 
-    private landOn(platform: Platform): void {
-        this.position.y = platform.position.y - this.radius;
-        this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
-    }
-
-    private bounceOffCorner(corner: Corner, platform: Platform): void {
-        const top = platform.position.y;
-        const dx = this.position.x - corner.x;
-        const dy = this.position.y - top;
-        const distance = Math.hypot(dx, dy);
-        if (distance > 0) {
-            this.position = {
-                x: corner.x + dx / distance * this.radius,
-                y: top + dy / distance * this.radius,
-            };
-        } else {
-            this.position.y = top - this.radius;
+    // Only the bottom spikes stop the ball; it is put back at the start when it loses a life anyway.
+    onTrap(contact: Contact): void {
+        if (contact.side === 'bottom') {
+            this.position = contact.position;
         }
-        this.speedY = platform.speed - Math.abs(this.speedY * BOUNCE);
-        this.kickX = corner.side * EDGE_KICK;
-    }
-
-    hitSide(): void {
-        const leftSide = this.radius;
-        const rightSide = this.boardDimensions.width - this.radius;
-
-        if (this.position.x < leftSide) {
-            this.position.x = leftSide;
-            this.kickX = 0;
-        } else if (this.position.x > rightSide) {
-            this.position.x = rightSide;
-            this.kickX = 0;
-        }
+        this.hitsTrap();
     }
 
     accept(visitor: BoardVisitor): void {

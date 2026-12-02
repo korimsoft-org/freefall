@@ -4,6 +4,8 @@ import { GameState, Renderer } from './renderer/renderer';
 import type { BoardElement } from './renderer/board-visitor';
 import type { Platform } from './platform/platform';
 import { PlatformGenerator } from './platform/platform-generator';
+import { BoardEdges } from './board/board-edges';
+import { SpikeTrap } from './spikes/spike-trap';
 import { MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
 import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT } from './pause/pause';
@@ -108,9 +110,10 @@ class Application {
         const ball = new Ball({
             position: { x: Math.floor(this.boardDimensions.width / 2), y: 3 * BALL_RADIUS },
             radius: BALL_RADIUS,
-            boardDimensions: this.boardDimensions,
         });
-        const game = new Game(ball, this.boardDimensions, platformGenerator);
+        const edges = new BoardEdges(this.boardDimensions);
+        const spikes = new SpikeTrap(this.boardDimensions);
+        const game = new Game(ball, edges, spikes, platformGenerator);
 
         window.onkeydown = (e) => {
             if (e.key === PAUSE_KEY) {
@@ -228,16 +231,18 @@ class Application {
 
 class Game implements GameState {
     ball: Ball;
-    boardDimensions: Size;
+    edges: BoardEdges;
+    spikes: SpikeTrap;
     platformGenerator: PlatformGenerator;
     platforms: Platform[] = [];
     gameStats = new GameStats(0, 0);
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
 
-    constructor(ball: Ball, boardDimensions: Size, platformGenerator: PlatformGenerator) {
+    constructor(ball: Ball, edges: BoardEdges, spikes: SpikeTrap, platformGenerator: PlatformGenerator) {
         this.ball = ball;
-        this.boardDimensions = boardDimensions;
+        this.edges = edges;
+        this.spikes = spikes;
         this.platformGenerator = platformGenerator;
         this.platformGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
     }
@@ -256,7 +261,7 @@ class Game implements GameState {
         }
         const ballYOriginal = this.ball.position.y;
         const livesBefore = this.gameStats.lives;
-        this.ball.move(this.platforms);
+        this.ball.move([this.edges, ...this.platforms, this.spikes]);
         const scoreDiff = this.ball.position.y - ballYOriginal;
         // Losing a life at the top puts the ball back lower, which is no fall to score.
         const lifeLost = this.gameStats.lives < livesBefore;

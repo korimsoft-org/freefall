@@ -11,8 +11,8 @@ import type { Point, Size } from '../../geometry/geometry';
 
 export type { Platform, Size };
 
-export function givenABall(ball: { position: Point, radius: number, board: Size }): Ball {
-    return new Ball({ position: ball.position, radius: ball.radius, boardDimensions: ball.board });
+export function givenABall(ball: { position: Point, radius: number }): Ball {
+    return new Ball({ position: ball.position, radius: ball.radius });
 }
 
 export function givenAPlatform(platform: { position: Point, speed: number }): Platform {
