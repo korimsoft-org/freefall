@@ -7,7 +7,7 @@ import { contextOf, paintRects } from '../../canvas/canvas';
 import { BallSprite } from '../../ball/ball-sprite';
 import { BasicPlatformSprite } from '../../platform/basic-platform/basic-platform-sprite';
 import { StarLayers } from '../../starfield/star-layers';
-import { LifeSprite } from '../../life/life-sprite';
+import { LifeSprite } from '../../item/life/life-sprite';
 import type { Point, Size } from '../../geometry/geometry';
 
 export type { BasicPlatform, Size };

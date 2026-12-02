@@ -1,6 +1,6 @@
 import { ObjectGenerator } from './object-generator';
 import { PlatformGenerator } from '../platform/platform-generator';
-import { Life } from '../life/life';
+import { Life } from '../item/life/life';
 import type { SpawningConfig } from '../game-config/game-config';
 import { givenRandomNumbers, BasicPlatform } from '../test/fixtures/fixtures';
 

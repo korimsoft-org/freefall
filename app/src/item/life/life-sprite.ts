@@ -1,8 +1,8 @@
-import type { Theme } from '../theme/theme';
-import type { LifeShape } from '../renderer/board-visitor';
-import { paintRects } from '../canvas/canvas';
-import { ART_PIXEL, gridRects } from '../pixel-art/pixel-art';
-import { BoardSprite, sprite } from '../pixel-art/sprite-canvas';
+import type { Theme } from '../../theme/theme';
+import type { LifeShape } from '../../renderer/board-visitor';
+import { paintRects } from '../../canvas/canvas';
+import { ART_PIXEL, gridRects } from '../../pixel-art/pixel-art';
+import { BoardSprite, sprite } from '../../pixel-art/sprite-canvas';
 import { heartPixels } from './heart-pixels';
 import { LIFE_HEIGHT, LIFE_WIDTH } from './life';
 

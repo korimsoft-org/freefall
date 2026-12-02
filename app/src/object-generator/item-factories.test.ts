@@ -1,6 +1,6 @@
 import { ITEM_FACTORIES } from './item-factories';
-import { Life } from '../life/life';
-import type { Item } from '../item/item';
+import { Life } from '../item/life/life';
+import { ItemKind, type Item } from '../item/item';
 import { givenAPlatform, givenRandomNumbers, BasicPlatform } from '../test/fixtures/fixtures';
 
 afterEach(() => {
@@ -12,7 +12,7 @@ describe('ITEM_FACTORIES', () => {
         givenRandomNumbers(0.5);
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
-        const item: Item = ITEM_FACTORIES.life(platform);
+        const item: Item = ITEM_FACTORIES[ItemKind.Life](platform);
 
         expect(item).toBeInstanceOf(Life);
         expect(item.carrier).toBe(platform);
@@ -23,7 +23,7 @@ describe('ITEM_FACTORIES', () => {
         givenRandomNumbers(0.9999);
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
-        const life: Life = ITEM_FACTORIES.life(platform) as Life;
+        const life: Life = ITEM_FACTORIES[ItemKind.Life](platform) as Life;
 
         expect(life.position.x + 18).toBeLessThanOrEqual(200);
     });

@@ -1,9 +1,9 @@
 import { Life, LIFE_HEIGHT, LIFE_WIDTH } from './life';
-import type { BoardVisitor } from '../renderer/board-visitor';
-import type { CollisionVisitor } from '../collision/collision-visitor';
-import type { Contact } from '../collision/contact';
-import type { Item, ItemTarget } from '../item/item';
-import { givenAPlatform, BasicPlatform } from '../test/fixtures/fixtures';
+import type { BoardVisitor } from '../../renderer/board-visitor';
+import type { CollisionVisitor } from '../../collision/collision-visitor';
+import type { Contact } from '../../collision/contact';
+import type { Item, ItemTarget } from '../item';
+import { givenAPlatform, BasicPlatform } from '../../test/fixtures/fixtures';
 
 function givenALifeOn(platform: BasicPlatform, offsetX: number): Life {
     return new Life(platform, offsetX);

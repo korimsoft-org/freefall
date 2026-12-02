@@ -1,5 +1,5 @@
-import type { Carrier, Item, ItemKind } from '../item/item';
-import { Life, LIFE_WIDTH } from '../life/life';
+import { ItemKind, type Carrier, type Item } from '../item/item';
+import { Life, LIFE_WIDTH } from '../item/life/life';
 
 export type ItemFactory = (carrier: Carrier) => Item;
 
@@ -8,5 +8,5 @@ function randomOffset(carrier: Carrier, itemWidth: number): number {
 }
 
 export const ITEM_FACTORIES: Record<ItemKind, ItemFactory> = {
-    life: carrier => new Life(carrier, randomOffset(carrier, LIFE_WIDTH)),
+    [ItemKind.Life]: carrier => new Life(carrier, randomOffset(carrier, LIFE_WIDTH)),
 };

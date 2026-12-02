@@ -1,8 +1,8 @@
 import { createLifeSprite, LifeSprite } from './life-sprite';
 import { heartPixels } from './heart-pixels';
-import { contextOf } from '../canvas/canvas';
-import { givenABoardCanvas, givenTheme, pixelsOf, pixelsUnder } from '../test/fixtures/fixtures';
-import type { Theme } from '../theme/theme';
+import { contextOf } from '../../canvas/canvas';
+import { givenABoardCanvas, givenTheme, pixelsOf, pixelsUnder } from '../../test/fixtures/fixtures';
+import type { Theme } from '../../theme/theme';
 
 describe('createLifeSprite', () => {
     it('paints the heart pixel by pixel, transparent around it', () => {

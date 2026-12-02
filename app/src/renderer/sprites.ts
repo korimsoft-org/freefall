@@ -4,7 +4,7 @@ import { artSize } from '../pixel-art/pixel-art';
 import { createBackdrop } from '../board/backdrop-sprite';
 import { BallSprite, createBallSprite } from '../ball/ball-sprite';
 import { BasicPlatformSprite, createBasicPlatformSprite } from '../platform/basic-platform/basic-platform-sprite';
-import { createLifeSprite, LifeSprite } from '../life/life-sprite';
+import { createLifeSprite, LifeSprite } from '../item/life/life-sprite';
 import { createStarLayers, StarLayers } from '../starfield/star-layers';
 
 // Every image of the game, drawn once when the page loads; a frame only copies them onto the board.

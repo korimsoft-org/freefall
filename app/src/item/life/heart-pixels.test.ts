@@ -1,6 +1,6 @@
 import { heartPixels } from './heart-pixels';
-import { givenTheme } from '../test/fixtures/fixtures';
-import type { Theme } from '../theme/theme';
+import { givenTheme } from '../../test/fixtures/fixtures';
+import type { Theme } from '../../theme/theme';
 
 describe('heartPixels', () => {
     it('is a heart 9 art pixels wide and 8 high, outlined, with a shine at the upper left and a shade at the lower right', () => {
