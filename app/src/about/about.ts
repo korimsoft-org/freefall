@@ -1,8 +1,9 @@
 import './about.css';
-import { html, render } from 'lit-html';
+import { html, nothing, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import logoUrl from '../../resources/images/logo.svg';
 import { defineOnce } from '../custom-element/custom-element';
+import { BuildLabel, buildLabel } from './build-label';
 
 export const ABOUT_ZOOM_MS = 300;
 export const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
@@ -24,9 +25,14 @@ class GameAboutElement extends HTMLElement {
     };
 
     connectedCallback(): void {
+        const label: BuildLabel = buildLabel(__FREEFALL_GIT__);
         render(html`
             <header><img class="about-logo" src=${logoUrl} alt="Freefall"></header>
             <div class="about-lines">
+                <p class="about-build">
+                    <span class="about-build-name">${label.build}</span>
+                    ${label.base ? html`<span class="about-build-base">${label.base}</span>` : nothing}
+                </p>
                 <p class="about-credit">${ABOUT_CREDIT}</p>
             </div>
             <button class="game-control back" ${ref(this.backButton)} @click=${this.onBack}>Back</button>`, this);
