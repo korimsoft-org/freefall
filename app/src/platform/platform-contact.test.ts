@@ -1,5 +1,5 @@
 import { firstContact } from './platform-contact';
-import { LEFT, RIGHT } from '../platform/platform';
+import { LEFT, RIGHT } from './platform';
 import { givenAPlatform } from '../test/fixtures/fixtures';
 
 describe('firstContact, for a 100 × 10 px platform at (100, 100) and a ball of radius 10', () => {

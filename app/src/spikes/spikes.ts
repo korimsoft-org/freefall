@@ -2,7 +2,8 @@ import './spikes.css';
 import { html, render } from 'lit-html';
 import { styleMap } from 'lit-html/directives/style-map.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { ART_PIXEL, rectsSvg, SPIKE_ART_HEIGHT, spikeStrip } from '../pixel-art/pixel-art';
+import { ART_PIXEL, rectsSvg } from '../pixel-art/pixel-art';
+import { SPIKE_ART_HEIGHT, spikeStrip } from './spike-strip';
 import type { Theme } from '../theme/theme';
 
 // In board units; the ball loses a life where it touches the spikes' tips.

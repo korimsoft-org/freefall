@@ -13,3 +13,8 @@ export type Rect = {
     w: number,
     h: number,
 };
+
+export type Size = {
+    width: number,
+    height: number,
+};

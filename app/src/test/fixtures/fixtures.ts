@@ -1,18 +1,15 @@
 import { Ball } from '../../ball/ball';
 import { Platform } from '../../platform/platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
-import { createSprites, Sprites } from '../../sprites/sprites';
-import type { ColoredRect } from '../../sprites/colored-rect';
+import type { Sprites } from '../../renderer/sprites';
+import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { contextOf, paintRects } from '../../canvas/canvas';
-import { GAME_LAYOUT } from './layout';
-import type { Point } from '../../geometry/geometry';
+import { BallSprite } from '../../ball/ball-sprite';
+import { PlatformSprite } from '../../platform/platform-sprite';
+import { StarLayers } from '../../starfield/star-layers';
+import type { Point, Size } from '../../geometry/geometry';
 
-export type Size = {
-    width: number,
-    height: number,
-};
-
-export type { Platform };
+export type { Platform, Size };
 
 export function givenABall(ball: { position: Point, radius: number, board: Size }): Ball {
     return new Ball({ position: ball.position, radius: ball.radius, boardDimensions: ball.board });
@@ -60,10 +57,6 @@ export function givenTheme(): Theme {
     return theme;
 }
 
-export function givenSprites(): Sprites {
-    return createSprites(givenTheme(), GAME_LAYOUT.board);
-}
-
 // Sprites in one plain colour each, with one star in each layer, so a test can tell where each was drawn.
 export const PLAIN_SPRITE_COLORS = {
     backdrop: '#bac001',
@@ -78,9 +71,9 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     const star = (spot: Point, color: string) => givenACanvasPainted(150, 250, [{ position: spot, w: 1, h: 1, color }]);
     return {
         backdrop: givenACanvasPainted(150, 250, [{ position: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
-        ball: givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }]),
-        platform: givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }]),
-        starLayers: [star(stars.far, colors.farStar), star(stars.near, colors.nearStar)],
+        ball: new BallSprite(givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }])),
+        platform: new PlatformSprite(givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }])),
+        starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
 }
 
@@ -134,6 +127,11 @@ function colorOf(data: Uint8ClampedArray, i: number): string {
         return `rgba(${r}, ${g}, ${b}, ${Math.round(a / 255 * 100) / 100})`;
     }
     return `#${[r, g, b].map(c => c.toString(16).padStart(2, '0')).join('')}`;
+}
+
+// The colour at a point of rects painted in order, each over the ones before it.
+export function rectsColorAt(rects: ColoredRect[], { x, y }: Point): string | undefined {
+    return rects.filter(({ position, w, h }) => position.x <= x && x < position.x + w && position.y <= y && y < position.y + h).at(-1)?.color;
 }
 
 // Math.random gives these numbers in order and then keeps giving the last one.

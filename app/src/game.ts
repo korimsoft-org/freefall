@@ -1,6 +1,9 @@
-import { Ball, Size } from './ball/ball';
-import { Renderer } from './renderer/renderer';
-import { Platform, PlatformGenerator } from './platform/platform';
+import { Ball } from './ball/ball';
+import type { Size } from './geometry/geometry';
+import { GameState, Renderer } from './renderer/renderer';
+import type { BoardElement } from './renderer/board-visitor';
+import type { Platform } from './platform/platform';
+import { PlatformGenerator } from './platform/platform-generator';
 import { MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
 import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT } from './pause/pause';
@@ -8,10 +11,10 @@ import { keepBoardFitted } from './board-fit/board-fit';
 import { Page, renderPage } from './page/page';
 import { readTheme, Theme } from './theme/theme';
 import { Layout, readLayout } from './layout/layout';
-import { createSprites, Sprites } from './sprites/sprites';
+import { createSprites, Sprites } from './renderer/sprites';
 import { Starfield } from './starfield/starfield';
 import { HUD_ROLL_MS } from './hud/hud';
-import { ART_PIXEL } from './pixel-art/pixel-art';
+import { artSize } from './pixel-art/pixel-art';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
 import { MouseCursor } from './mouse-cursor/mouse-cursor';
 
@@ -35,8 +38,9 @@ const initView = (): View => {
     const layout = readLayout();
     const view = { ...renderPage(document.body), theme, layout };
     // One canvas pixel per art pixel; CSS scales the canvas up to the board.
-    view.canvas.width = layout.board.width / ART_PIXEL;
-    view.canvas.height = layout.board.height / ART_PIXEL;
+    const boardArt = artSize(layout.board);
+    view.canvas.width = boardArt.width;
+    view.canvas.height = boardArt.height;
     view.hud.useTheme(theme, layout.lifeBall);
     // In step with the HUD, which rolls in and out at the same time.
     view.spikes.setUp({ theme, boardWidth: layout.board.width, moveMs: HUD_ROLL_MS });
@@ -222,7 +226,7 @@ class Application {
     }
 }
 
-class Game {
+class Game implements GameState {
     ball: Ball;
     boardDimensions: Size;
     platformGenerator: PlatformGenerator;
@@ -236,6 +240,10 @@ class Game {
         this.boardDimensions = boardDimensions;
         this.platformGenerator = platformGenerator;
         this.platformGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
+    }
+
+    elements(): BoardElement[] {
+        return [this.ball, ...this.platforms];
     }
 
     onGeneratorLoopTick(): void {
