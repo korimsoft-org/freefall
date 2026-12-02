@@ -2,6 +2,7 @@ import type { Point, Size } from '../geometry/geometry';
 import type { ColoredRect } from '../pixel-art/colored-rect';
 import type { Theme } from '../theme/theme';
 import { paintRects } from '../canvas/canvas';
+import { pixel } from '../pixel-art/pixel-art';
 import { artPixels, sprite } from '../pixel-art/sprite-canvas';
 import type { Starfield } from './starfield';
 import { seededRandom } from './seeded-random';
@@ -40,35 +41,28 @@ function drawLayer(ctx: CanvasRenderingContext2D, layer: HTMLCanvasElement, offs
 }
 
 function farStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
-    const { width, height } = boardArt;
-    const random = seededRandom(FAR_STAR_SEED);
-    const rects: ColoredRect[] = [];
-    for (let i = 0; i < width * height / FAR_STAR_AREA; i++) {
-        const { x, y } = randomSpot(random, boardArt);
-        rects.push({ position: { x, y }, w: 1, h: 1, color: random() < 0.85 ? theme.star.far : theme.star.near });
-    }
-    return sprite(width, height, ctx => paintRects(ctx, rects));
+    return starLayer(boardArt, FAR_STAR_SEED, FAR_STAR_AREA, ({ x, y }, random) =>
+        [pixel(x, y, random() < 0.85 ? theme.star.far : theme.star.near)]);
 }
 
 function nearStars(theme: Theme, boardArt: Size): HTMLCanvasElement {
     const { width, height } = boardArt;
-    const random = seededRandom(NEAR_STAR_SEED);
-    const rects: ColoredRect[] = [];
-    for (let i = 0; i < width * height / NEAR_STAR_AREA; i++) {
-        const { x, y } = randomSpot(random, boardArt);
+    return starLayer(boardArt, NEAR_STAR_SEED, NEAR_STAR_AREA, ({ x, y }, random) => {
         const brightness = random();
+        const star = pixel(x, y, brightness > 0.75 ? theme.star.bright : theme.star.near);
         // The brightest stars glow on all four sides; they stay off the edges, so the glow is never cut off.
         if (brightness > 0.9 && x > 0 && y > 0 && x < width - 1 && y < height - 1) {
             const glow = theme.star.glow;
-            rects.push(
-                { position: { x: x - 1, y }, w: 1, h: 1, color: glow },
-                { position: { x: x + 1, y }, w: 1, h: 1, color: glow },
-                { position: { x, y: y - 1 }, w: 1, h: 1, color: glow },
-                { position: { x, y: y + 1 }, w: 1, h: 1, color: glow },
-            );
+            return [pixel(x - 1, y, glow), pixel(x + 1, y, glow), pixel(x, y - 1, glow), pixel(x, y + 1, glow), star];
         }
-        rects.push({ position: { x, y }, w: 1, h: 1, color: brightness > 0.75 ? theme.star.bright : theme.star.near });
-    }
+        return [star];
+    });
+}
+
+function starLayer(boardArt: Size, seed: number, area: number, star: (spot: Point, random: () => number) => ColoredRect[]): HTMLCanvasElement {
+    const { width, height } = boardArt;
+    const random = seededRandom(seed);
+    const rects = Array.from({ length: Math.ceil(width * height / area) }, () => star(randomSpot(random, boardArt), random)).flat();
     return sprite(width, height, ctx => paintRects(ctx, rects));
 }
 

@@ -1,7 +1,20 @@
+import type { Size } from '../geometry/geometry';
 import type { ColoredRect } from './colored-rect';
 
 // The board is drawn in art pixels of 2 × 2 board units, so a 300 × 500 board is 150 × 250 art pixels.
 export const ART_PIXEL = 2;
+
+export function artSize(size: Size): Size {
+    return { width: size.width / ART_PIXEL, height: size.height / ART_PIXEL };
+}
+
+export function pixel(x: number, y: number, color: string): ColoredRect {
+    return { position: { x, y }, w: 1, h: 1, color };
+}
+
+export function gridRects(grid: (string | null)[][]): ColoredRect[] {
+    return grid.flatMap((row, y) => row.flatMap((color, x) => color === null ? [] : [pixel(x, y, color)]));
+}
 
 export function rectsSvg(width: number, height: number, rects: ColoredRect[]): string {
     const squares = rects.map(r => `<rect x="${r.position.x}" y="${r.position.y}" width="${r.w}" height="${r.h}" fill="${r.color}"/>`);

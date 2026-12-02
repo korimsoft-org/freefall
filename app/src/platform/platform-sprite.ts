@@ -2,18 +2,12 @@ import type { Theme } from '../theme/theme';
 import type { PlatformShape } from '../renderer/board-visitor';
 import { paintRects } from '../canvas/canvas';
 import { ART_PIXEL } from '../pixel-art/pixel-art';
-import { artPixels, sprite } from '../pixel-art/sprite-canvas';
+import { BoardSprite, sprite } from '../pixel-art/sprite-canvas';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from './platform';
 
-export class PlatformSprite {
-    readonly canvas: HTMLCanvasElement;
-
-    constructor(canvas: HTMLCanvasElement) {
-        this.canvas = canvas;
-    }
-
+export class PlatformSprite extends BoardSprite {
     draw(ctx: CanvasRenderingContext2D, platform: PlatformShape): void {
-        ctx.drawImage(this.canvas, artPixels(platform.position.x), artPixels(platform.position.y));
+        this.drawAt(ctx, platform.position);
     }
 }
 

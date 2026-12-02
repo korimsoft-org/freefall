@@ -1,4 +1,5 @@
 import type { Theme } from '../theme/theme';
+import { gridRects, rectsSvg } from '../pixel-art/pixel-art';
 
 // How far the light sits from the sprite's corner, as a share of the radius, and how far its glow reaches.
 const LIGHT_POSITION = 0.65;
@@ -30,7 +31,5 @@ export function ballPixels(diameter: number, theme: Theme): (string | null)[][] 
 
 // The ball as markup for the page, each pixel a square that the browser keeps sharp at any size.
 export function ballSvg(diameter: number, theme: Theme): string {
-    const rects = ballPixels(diameter, theme).flatMap((row, y) => row.flatMap((color, x) =>
-        color === null ? [] : [`<rect x="${x}" y="${y}" width="1" height="1" fill="${color}"/>`]));
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${diameter} ${diameter}" shape-rendering="crispEdges" aria-hidden="true">${rects.join('')}</svg>`;
+    return rectsSvg(diameter, diameter, gridRects(ballPixels(diameter, theme)));
 }

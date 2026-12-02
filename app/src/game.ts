@@ -14,7 +14,7 @@ import { Layout, readLayout } from './layout/layout';
 import { createSprites, Sprites } from './renderer/sprites';
 import { Starfield } from './starfield/starfield';
 import { HUD_ROLL_MS } from './hud/hud';
-import { ART_PIXEL } from './pixel-art/pixel-art';
+import { artSize } from './pixel-art/pixel-art';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
 import { MouseCursor } from './mouse-cursor/mouse-cursor';
 
@@ -38,8 +38,9 @@ const initView = (): View => {
     const layout = readLayout();
     const view = { ...renderPage(document.body), theme, layout };
     // One canvas pixel per art pixel; CSS scales the canvas up to the board.
-    view.canvas.width = layout.board.width / ART_PIXEL;
-    view.canvas.height = layout.board.height / ART_PIXEL;
+    const boardArt = artSize(layout.board);
+    view.canvas.width = boardArt.width;
+    view.canvas.height = boardArt.height;
     view.hud.useTheme(theme, layout.lifeBall);
     // In step with the HUD, which rolls in and out at the same time.
     view.spikes.setUp({ theme, boardWidth: layout.board.width, moveMs: HUD_ROLL_MS });
