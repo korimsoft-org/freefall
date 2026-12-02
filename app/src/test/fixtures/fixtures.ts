@@ -7,6 +7,7 @@ import { contextOf, paintRects } from '../../canvas/canvas';
 import { BallSprite } from '../../ball/ball-sprite';
 import { BasicPlatformSprite } from '../../platform/basic-platform/basic-platform-sprite';
 import { StarLayers } from '../../starfield/star-layers';
+import { LifeSprite } from '../../item/life/life-sprite';
 import type { Point, Size } from '../../geometry/geometry';
 
 export type { BasicPlatform, Size };
@@ -27,6 +28,7 @@ export function givenTheme(): Theme {
         ball: { highlight: '#ba1101', light: '#ba1102', mid: '#ba1103', shadow: '#ba1104', rimLit: '#ba1105', rimDark: '#ba1106' },
         platform: { face: '#91a701', top: '#91a702', shadow: '#91a703', glint: '#91a704' },
         star: { far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204' },
+        life: { outline: '#11fe01', face: '#11fe02', shade: '#11fe03', shine: '#11fe04' },
         spike: { base: '#5b1c01', light: '#5b1c02', shade: '#5b1c03', tip: '#5b1c04' },
     };
     const variables: Record<string, string> = {
@@ -45,6 +47,10 @@ export function givenTheme(): Theme {
         'star-near': theme.star.near,
         'star-bright': theme.star.bright,
         'star-glow': theme.star.glow,
+        'life-outline': theme.life.outline,
+        'life-face': theme.life.face,
+        'life-shade': theme.life.shade,
+        'life-shine': theme.life.shine,
         'spike-base': theme.spike.base,
         'spike-light': theme.spike.light,
         'spike-shade': theme.spike.shade,
@@ -64,6 +70,7 @@ export const PLAIN_SPRITE_COLORS = {
     nearStar: '#ea0001',
     ball: '#ba1101',
     platform: '#91a701',
+    life: '#11fe01',
 };
 
 export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
@@ -73,6 +80,7 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
         backdrop: givenACanvasPainted(150, 250, [{ position: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
         ball: new BallSprite(givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }])),
         platform: new BasicPlatformSprite(givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }])),
+        life: new LifeSprite(givenACanvasPainted(9, 8, [{ position: { x: 0, y: 0 }, w: 9, h: 8, color: colors.life }])),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
 }

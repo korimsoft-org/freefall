@@ -1,6 +1,6 @@
 import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from './sprites';
-import type { BallShape, BoardElement, BoardVisitor, PlatformShape } from './board-visitor';
+import type { BallShape, BoardElement, BoardVisitor, LifeShape, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
 
 export type GameState = {
@@ -52,5 +52,9 @@ export class Renderer implements BoardVisitor {
 
     visitPlatform(platform: PlatformShape): void {
         this.sprites.platform.draw(this.ctx, platform);
+    }
+
+    visitLife(life: LifeShape): void {
+        this.sprites.life.draw(this.ctx, life);
     }
 }

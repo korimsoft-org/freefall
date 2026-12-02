@@ -8,6 +8,10 @@
     --palette-pale: #a8dcff;
     --palette-ice: #e8f8ff;
     --palette-white: #ffffff;
+    --palette-wine: #5c0820;
+    --palette-red: #e02040;
+    --palette-crimson: #a01030;
+    --palette-blush: #ffb0c0;
 
     --color-background-band-0: var(--palette-ink);
     --color-background-band-1: #04042c;
@@ -40,6 +44,11 @@
     --color-star-near: var(--palette-sky);
     --color-star-bright: var(--palette-white);
     --color-star-glow: var(--palette-mid);
+
+    --color-life-outline: var(--palette-wine);
+    --color-life-face: var(--palette-red);
+    --color-life-shade: var(--palette-crimson);
+    --color-life-shine: var(--palette-blush);
 
     --color-spike-base: var(--palette-deep);
     --color-spike-light: var(--palette-pale);

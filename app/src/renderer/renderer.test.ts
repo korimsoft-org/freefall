@@ -14,7 +14,7 @@ import type { Ball } from '../ball/ball';
 import type { BasicPlatform } from '../platform/basic-platform/basic-platform';
 import type { Rect } from '../geometry/geometry';
 
-const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM } = PLAIN_SPRITE_COLORS;
+const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE } = PLAIN_SPRITE_COLORS;
 
 type Drawing = {
     board: HTMLCanvasElement,
@@ -88,6 +88,15 @@ describe('Renderer', () => {
         // 51 / 2 and 497 / 2, rounded: the platform's top row is the board's last
         expect(colorsIn(board, { position: { x: 26, y: 249 }, w: 50, h: 1 })).toEqual(new Set([PLATFORM]));
         expect([pixelAt(board, { x: 25, y: 249 }), pixelAt(board, { x: 76, y: 249 })]).toEqual(['transparent', 'transparent']);
+    });
+
+    it('draws a heart with its top left corner at its position, at whole art pixels of 2 board units', () => {
+        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+
+        renderer.visitLife({ position: { x: 41, y: 200 } });
+
+        expect(colorsIn(board, { position: { x: 21, y: 100 }, w: 9, h: 8 })).toEqual(new Set([LIFE]));
+        expect([pixelAt(board, { x: 20, y: 100 }), pixelAt(board, { x: 30, y: 100 })]).toEqual(['transparent', 'transparent']);
     });
 
     it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {

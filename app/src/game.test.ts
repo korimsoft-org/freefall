@@ -8,6 +8,7 @@ import {
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
 import type { Theme } from './theme/theme';
+import type { GameConfig } from './game-config/game-config';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ABOUT_ZOOM_MS } from './about/about';
@@ -92,7 +93,7 @@ function elementById<T extends HTMLElement>(id: string, type: new () => T): T {
     return element;
 }
 
-type PageInputs = { screen: { width: number, height: number, pixelRatio: number }, randomNumbers: number[] };
+type PageInputs = { screen: { width: number, height: number, pixelRatio: number }, randomNumbers: number[], config?: GameConfig };
 
 // Skipped with Escape, as a player would, so the menu's buttons are there.
 async function givenTheGamePage(page: PageInputs): Promise<GamePage> {
@@ -113,6 +114,9 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     givenLayout();
     const createElement = jest.spyOn(document, 'createElement');
     await jest.isolateModulesAsync(async () => {
+        if (page.config) {
+            jest.doMock('./game-config/game-config', () => ({ GAME_CONFIG: page.config }));
+        }
         await import('./game');
     });
     // Given only after the import, because lit-html draws a random number of its own when it loads.
@@ -573,9 +577,9 @@ describe('game over', () => {
     });
 
     it('shows the same final score as the counter when the last life is lost at the top', async () => {
-        // every platform tick makes a platform at x = 100, under the ball, so the
-        // ball is always carried up over the top
-        const platformsUnderTheBall = Array.from({ length: 200 }, () => [0, 0.5]).flat();
+        // every platform tick makes a platform at x = 100, under the ball, with no
+        // item (roll 0.99), so the ball is always carried up over the top
+        const platformsUnderTheBall = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
         const { startButton, menu, score, finalScore } = await givenTheGamePage({
             screen: SCREEN_1024_BY_768,
             randomNumbers: platformsUnderTheBall,
@@ -605,7 +609,7 @@ describe('game over', () => {
     });
 
     it('clears the ball and the platforms, and keeps the stars scrolling', async () => {
-        const platformsEveryTick = Array.from({ length: 200 }, () => [0, 0.5]).flat();
+        const platformsEveryTick = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
         const { startButton, menu, score, drawnBall, drawnPlatforms, drawnStars } = await givenTheGamePage({
             screen: SCREEN_1024_BY_768,
             randomNumbers: platformsEveryTick,
@@ -657,7 +661,8 @@ describe('game over', () => {
 
 describe('platforms in a running game', () => {
     // The first platform tick rolls 0 (below 0.5: make a platform), then a place
-    // roll r puts it at x = r · (300 − 100); every later chance roll is 0.99.
+    // roll r puts it at x = r · (300 − 100), then the item roll 0.99 puts nothing
+    // on it; every later chance roll is 0.99.
     const ONE_PLATFORM_AT_X_50 = [0, 0.25, 0.99];
     const ONE_PLATFORM_AT_X_100_UNDER_THE_BALL = [0, 0.5, 0.99];
 
@@ -747,6 +752,82 @@ describe('platforms in a running game', () => {
 
         expect(lives()).toBe('2');
         expect(score()).toBe(scoreBeforeTheTop);
+    });
+});
+
+describe('hearts in a running game', () => {
+    // Platform tick: chance roll 0 (make a platform), place roll, item roll 0
+    // (under the life chance of 0.01: a heart), the heart's place roll; every
+    // later chance roll is 0.99.
+    const A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0 = [0, 0, 0, 0, 0.99];
+    const A_HEART_UNDER_THE_BALL = [0, 0.5, 0, 0.5, 0.99];
+
+    // The heart's shine starts one pixel right of and one below its top left corner, and nothing else on the board has its colour.
+    function drawnHearts(canvas: HTMLCanvasElement, theme: Theme): { x: number, y: number }[] {
+        const board: string[][] = pixelsOf(canvas);
+        const shine = (x: number, y: number): boolean => board[y]?.[x] === theme.life.shine;
+        return board.flatMap((row, y) => row.flatMap((_, x) =>
+            shine(x, y) && !shine(x - 1, y) && !shine(x, y - 1) ? [{ x: (x - 1) * 2, y: (y - 1) * 2 }] : []));
+    }
+
+    function waitUntil(done: () => boolean): void {
+        for (let tick = 0; !done() && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
+    }
+
+    it('sits on a new platform for an item roll under 0.01, 16 px above it, at the place its own roll gives', async () => {
+        const { startButton, canvas, theme, drawnPlatforms } = await givenTheGamePage({
+            screen: SCREEN_1024_BY_768,
+            randomNumbers: A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0,
+        });
+        startButton.click();
+
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS * 5);
+
+        const platform: { x: number, y: number } = drawnPlatforms()[0];
+        expect(drawnHearts(canvas, theme)).toEqual([{ x: 0, y: platform.y - 16 }]);
+    });
+
+    it('is gone with its platform once that has risen over the top', async () => {
+        const { startButton, canvas, theme } = await givenTheGamePage({
+            screen: SCREEN_1024_BY_768,
+            randomNumbers: A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0,
+        });
+        startButton.click();
+        jest.advanceTimersByTime(PLATFORM_TICK_MS + TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP * GAME_TICK_MS);
+
+        jest.advanceTimersToNextFrame();
+
+        expect(drawnHearts(canvas, theme)).toEqual([]);
+    });
+
+    it('gives the ball a fourth life when it falls onto the heart, and is gone', async () => {
+        const { startButton, canvas, theme, lives } = await givenTheGamePage({
+            screen: SCREEN_1024_BY_768,
+            randomNumbers: A_HEART_UNDER_THE_BALL,
+        });
+        startButton.click();
+
+        waitUntil(() => lives() !== '3');
+        jest.advanceTimersToNextFrame();
+
+        expect(lives()).toBe('4');
+        expect(drawnHearts(canvas, theme)).toEqual([]);
+    });
+
+    it('gives no life above the most lives of the config: at 3 of at most 3, the heart is used up and the lives stay 3', async () => {
+        const { startButton, canvas, theme, lives } = await givenTheGamePage({
+            screen: SCREEN_1024_BY_768,
+            randomNumbers: A_HEART_UNDER_THE_BALL,
+            config: { lives: { start: 3, max: 3 }, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
+        });
+        startButton.click();
+
+        waitUntil(() => drawnHearts(canvas, theme).length > 0);
+        waitUntil(() => drawnHearts(canvas, theme).length === 0);
+
+        expect(lives()).toBe('3');
     });
 });
 

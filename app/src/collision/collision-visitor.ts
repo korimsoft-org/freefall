@@ -3,10 +3,13 @@ import type { Contact } from './contact';
 
 export type Solid = { speed: number };
 
+export type Pickup = { pickUp(): void };
+
 export type CollisionVisitor = {
     onWall(contact: Contact): void,
     onSolid(solid: Solid, contact: Contact): void,
     onTrap(contact: Contact): void,
+    onPickup(pickup: Pickup, contact: Contact): void,
 };
 
 export type Collider = HasCollisionZone<CollisionZone> & {

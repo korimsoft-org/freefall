@@ -9,7 +9,7 @@ describe('BoardEdges', () => {
     });
 
     it('collides as a wall', () => {
-        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onTrap: jest.fn() };
+        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
         const contact = { side: 'left' as const, position: { x: 10, y: 100 } };
 
         new BoardEdges({ width: 300, height: 500 }).collide(visitor, contact);

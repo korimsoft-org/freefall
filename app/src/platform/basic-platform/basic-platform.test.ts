@@ -56,7 +56,7 @@ describe('BasicPlatform', () => {
 
     it('collides as a solid', () => {
         const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
-        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onTrap: jest.fn() };
+        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
         const contact = { side: 'top' as const, position: { x: 150, y: 190 } };
 
         platform.collide(visitor, contact);
@@ -72,6 +72,7 @@ describe('BasicPlatform', () => {
         const visitor: BoardVisitor = {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
             visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
+            visitLife: visitedLife => visited.push(['life', visitedLife]),
         };
 
         platform.accept(visitor);

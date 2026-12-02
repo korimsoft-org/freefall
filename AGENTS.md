@@ -10,8 +10,9 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
 
 - The code is grouped by domain: each game object has its own folder in `app/src`, holding its behaviour, its sprite, its own helpers and constants, and their tests.
   For example `app/src/ball/` holds `ball.ts` (the `Ball` class), `ball-sprite.ts` (its image, drawn once, and how it is put on the board) and `ball-pixels.ts` (its shading), each with its test.
-  A new object, such as a life to pick up, gets a new folder (`app/src/life/life.ts`, `life-sprite.ts`), not a place in a shared folder.
+  A new object, such as a spike trap, gets a new folder (`app/src/spikes/`), not a place in a shared folder.
   Each kind of platform has its own subfolder of `app/src/platform/` (e.g. `basic-platform/`); the platform generator and `PLATFORM_SPEED`, which every kind shares, stay in `app/src/platform/` itself.
+  Likewise each kind of item has its own subfolder of `app/src/item/` (e.g. `life/` for the heart, `life.ts` and `life-sprite.ts`); the `Item` types, which every kind shares, stay in `app/src/item/item.ts`.
 - Code shared by several domains has its own folder: `geometry/` (points, sizes, rectangles), `pixel-art/` (art pixels and sprite canvases), `canvas/`, `theme/`, `layout/`.
 - The renderer is a visitor (`app/src/renderer/board-visitor.ts`): everything drawn on the board is a `BoardElement` whose `accept(visitor)` calls its own `visit…` method, and `Renderer` implements `BoardVisitor` by handing each element to its domain's sprite.
   A new kind of element adds one `visit…` method to `BoardVisitor`.
@@ -22,7 +23,9 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
   Each frame the engine follows the ball's path from where it was to where it is now against each collider in turn, so a fast ball cannot skip past one, and reports the first contact: what was hit, the side or corner, and where.
   What a hit does goes through a second visitor: a collider's `collide` calls `onSolid` (a platform), `onTrap` (the spikes) or `onWall` (the board edges), and `Ball` implements those responses.
   Only the ball collides; other objects never hit each other.
-  A new kind of object gets a collision zone and one of these responses, or a new `on…` method when none fits (such as `onPickup` for a life to pick up).
+  A new kind of object gets a collision zone and one of these responses, or a new `on…` method when none fits.
+- Items are the things a platform can carry, good or bad (the heart in `app/src/item/life/` gives a life; a later skull could take one). An item is an `Item` (`app/src/item/item.ts`): it rides on its platform (its `carrier`), collides through `onPickup`, and `applyTo` does its effect on the game (an `ItemTarget`). A new kind adds an entry to the `ItemKind` object (`as const`), its subfolder of `app/src/item/`, its factory in `app/src/object-generator/item-factories.ts`, and its chances in the config.
+- What appears and how often is set in one file, `app/resources/config/game-config.json`: per platform kind the chance per generator tick (200 ms) that one is made, and per item kind the chance that a new platform of that kind carries it (one roll per platform, the kinds' chances stacked, so a platform carries at most one item); also the lives a game starts with and can reach. `app/src/game-config/game-config.ts` types it as `GAME_CONFIG`, which only `game.ts` imports: it hands the spawning part to the `ObjectGenerator` (`app/src/object-generator/`), which uses the `PlatformGenerator` for where the next platform goes, and the lives to the game.
 
 ## Commands
 

@@ -1,7 +1,7 @@
 import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import { CollisionZoneKind, type CollisionCircle } from '../collision/collision-zones';
-import type { Collider, Solid } from '../collision/collision-visitor';
+import type { Collider, Pickup, Solid } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
 
@@ -95,6 +95,10 @@ export class Ball implements BoardElement, CollidingCircle {
             this.position = contact.position;
         }
         this.hitsTrap();
+    }
+
+    onPickup(pickup: Pickup): void {
+        pickup.pickUp();
     }
 
     accept(visitor: BoardVisitor): void {
