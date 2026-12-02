@@ -3,7 +3,7 @@
     "spawning": {
         "basic": {
             "chance": 0.5,
-            "items": { "life": 0.01 }
+            "items": { "life": 0.02 }
         }
     }
 }
