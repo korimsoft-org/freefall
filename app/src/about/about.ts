@@ -9,7 +9,7 @@ export const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
 export const ABOUT_LICENSE = 'GPL-3.0';
 export const ABOUT_LICENSES_EVENT = 'licenses';
 
-const COPYLEFT_PIXELS = 'M3 0h4v1h-4zM1 1h2v1h-2zM7 1h2v1h-2zM1 2h1v1h-1zM8 2h1v1h-1zM0 3h1v4h-1zM9 3h1v4h-1zM3 3h3v1h-3zM6 4h1v2h-1zM3 6h3v1h-3zM1 7h1v1h-1zM8 7h1v1h-1zM1 8h2v1h-2zM7 8h2v1h-2zM3 9h4v1h-4z';
+const COPYLEFT_PIXELS = 'M3 0h3v1h-3zM1 1h2v1h-2zM6 1h2v1h-2zM1 2h1v1h-1zM7 2h1v1h-1zM0 3h1v3h-1zM8 3h1v3h-1zM3 3h2v1h-2zM5 4h1v1h-1zM3 5h2v1h-2zM1 6h1v1h-1zM7 6h1v1h-1zM1 7h2v1h-2zM6 7h2v1h-2zM3 8h3v1h-3z';
 
 class GameAboutElement extends HTMLElement {
     private readonly zoom = new ZoomScreen(this);
@@ -26,7 +26,7 @@ class GameAboutElement extends HTMLElement {
                 </p>
                 <p class="about-credit">${ABOUT_CREDIT}</p>
                 <p class="about-license">
-                    <svg class="about-copyleft" viewBox="0 0 10 10" shape-rendering="crispEdges" role="img" aria-label="Copyleft">
+                    <svg class="about-copyleft" viewBox="0 0 9 9" shape-rendering="crispEdges" role="img" aria-label="Copyleft">
                         <path fill="currentColor" d=${COPYLEFT_PIXELS}></path>
                     </svg>
                     <span>${ABOUT_LICENSE}</span>
