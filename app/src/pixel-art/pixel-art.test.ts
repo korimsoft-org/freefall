@@ -16,8 +16,8 @@ describe('rectsSvg', () => {
 });
 
 describe('artSize', () => {
-    it('is the size in art pixels of 2 × 2 board units', () => {
-        expect(artSize({ width: 300, height: 500 })).toEqual({ width: 150, height: 250 });
+    it('is the size in art pixels of 1 × 1 board unit', () => {
+        expect(artSize({ width: 300, height: 500 })).toEqual({ width: 300, height: 500 });
     });
 });
 

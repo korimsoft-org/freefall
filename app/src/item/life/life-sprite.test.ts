@@ -16,12 +16,12 @@ describe('createLifeSprite', () => {
 });
 
 describe('LifeSprite', () => {
-    it('draws the heart with its top left corner at (141, 20), which is art pixel (70.5, 10) and rounds to (71, 10)', () => {
+    it('draws the heart with its top left corner at (141.4, 20.6), rounded to the whole art pixel (141, 21)', () => {
         const sprite: LifeSprite = createLifeSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 141, y: 20 } });
+        sprite.draw(contextOf(board), { position: { x: 141.4, y: 20.6 } });
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 71, y: 10 })).toEqual(pixelsOf(sprite.canvas));
+        expect(pixelsUnder(board, sprite.canvas, { x: 141, y: 21 })).toEqual(pixelsOf(sprite.canvas));
     });
 });

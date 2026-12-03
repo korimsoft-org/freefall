@@ -31,29 +31,29 @@ function givenSpikes(): SpikesPage {
 }
 
 describe('GameSpikes', () => {
-    it('are 8 board units tall, 4 art pixels', () => {
+    it('are 8 board units tall, 8 art pixels', () => {
         expect(SPIKE_HEIGHT).toBe(8);
     });
 
-    it('show a strip pointing down from the top edge and the same strip mirrored at the bottom, 150 art pixels across for a 300 px board', () => {
+    it('show a strip pointing down from the top edge and the same strip mirrored at the bottom, 300 art pixels across for a 300 px board', () => {
         const { base, tip } = givenTheme().spike;
         const { strips, pixels } = givenSpikes();
 
         const [top, bottom] = strips().map(pixels);
 
-        expect(top).toHaveLength(4);
-        expect(top[0]).toEqual(Array(150).fill(base));
-        expect(top[3][2]).toBe(tip);
+        expect(top).toHaveLength(8);
+        expect(top[0]).toEqual(Array(300).fill(base));
+        expect(top[7][5]).toBe(tip);
         expect(bottom).toEqual([...top].reverse());
     });
 
-    it('make each strip 8 px tall and move it in 4 steps of one art pixel over 300 ms', () => {
+    it('make each strip 8 px tall and move it in 8 steps of one art pixel over 300 ms', () => {
         const { strips } = givenSpikes();
 
         for (const strip of strips()) {
             expect(strip.style.height).toBe('8px');
             expect(strip.style.transitionDuration).toBe('300ms');
-            expect(strip.style.transitionTimingFunction).toBe('steps(4)');
+            expect(strip.style.transitionTimingFunction).toBe('steps(8)');
         }
     });
 

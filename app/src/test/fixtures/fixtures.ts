@@ -78,12 +78,12 @@ export const PLAIN_SPRITE_COLORS = {
 
 export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     const colors = PLAIN_SPRITE_COLORS;
-    const star = (spot: Point, color: string) => givenACanvasPainted(150, 250, [{ position: spot, w: 1, h: 1, color }]);
+    const star = (spot: Point, color: string) => givenACanvasPainted(300, 500, [{ position: spot, w: 1, h: 1, color }]);
     return {
-        backdrop: givenACanvasPainted(150, 250, [{ position: { x: 0, y: 0 }, w: 150, h: 250, color: colors.backdrop }]),
-        ball: new BallSprite(givenACanvasPainted(10, 10, [{ position: { x: 0, y: 0 }, w: 10, h: 10, color: colors.ball }])),
-        platform: new BasicPlatformSprite(givenACanvasPainted(50, 5, [{ position: { x: 0, y: 0 }, w: 50, h: 5, color: colors.platform }])),
-        life: new LifeSprite(givenACanvasPainted(9, 8, [{ position: { x: 0, y: 0 }, w: 9, h: 8, color: colors.life }])),
+        backdrop: givenACanvasPainted(300, 500, [{ position: { x: 0, y: 0 }, w: 300, h: 500, color: colors.backdrop }]),
+        ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color: colors.ball }])),
+        platform: new BasicPlatformSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.platform }])),
+        life: new LifeSprite(givenACanvasPainted(18, 16, [{ position: { x: 0, y: 0 }, w: 18, h: 16, color: colors.life }])),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
 }
@@ -99,8 +99,8 @@ export function givenACanvasPainted(width: number, height: number, rects: Colore
 // The game's canvas: one pixel per art pixel of a 300 × 500 board.
 export function givenABoardCanvas(): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
-    canvas.width = 150;
-    canvas.height = 250;
+    canvas.width = 300;
+    canvas.height = 500;
     return canvas;
 }
 

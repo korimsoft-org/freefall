@@ -10,13 +10,12 @@ class SpriteAt extends BoardSprite {
 }
 
 describe('BoardSprite', () => {
-    it('draws its image with the top left corner at the board point, at whole art pixels of 2 board units', () => {
+    it('draws its image with the top left corner at the board point (21.4, 8.6), rounded to the whole art pixel (21, 9)', () => {
         const sprite = new SpriteAt(givenACanvasPainted(2, 1, [{ position: { x: 0, y: 0 }, w: 2, h: 1, color: '#abcdef' }]));
         const board = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { x: 21, y: 8 });
+        sprite.draw(contextOf(board), { x: 21.4, y: 8.6 });
 
-        // (21, 8) is art pixel (10.5, 4), which rounds to (11, 4)
-        expect(pixelsUnder(board, sprite.canvas, { x: 11, y: 4 })).toEqual(pixelsOf(sprite.canvas));
+        expect(pixelsUnder(board, sprite.canvas, { x: 21, y: 9 })).toEqual(pixelsOf(sprite.canvas));
     });
 });

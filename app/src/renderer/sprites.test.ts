@@ -15,17 +15,17 @@ describe('createSprites', () => {
         const sprites = createSprites(givenTheme(), GAME_LAYOUT.board);
 
         expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(6);
-        expect(size(sprites.backdrop)).toEqual([150, 250]);
-        expect(size(sprites.ball.canvas)).toEqual([10, 10]);
-        expect(size(sprites.platform.canvas)).toEqual([50, 5]);
-        expect(size(sprites.life.canvas)).toEqual([9, 8]);
-        expect([size(sprites.starLayers.far), size(sprites.starLayers.near)]).toEqual([[150, 250], [150, 250]]);
+        expect(size(sprites.backdrop)).toEqual([300, 500]);
+        expect(size(sprites.ball.canvas)).toEqual([20, 20]);
+        expect(size(sprites.platform.canvas)).toEqual([100, 10]);
+        expect(size(sprites.life.canvas)).toEqual([18, 16]);
+        expect([size(sprites.starLayers.far), size(sprites.starLayers.near)]).toEqual([[300, 500], [300, 500]]);
     });
 
     it('makes the backdrop and the star layers one pixel per art pixel of the board it is given', () => {
         const sprites = createSprites(givenTheme(), { width: 320, height: 480 });
 
-        expect(size(sprites.backdrop)).toEqual([160, 240]);
-        expect([size(sprites.starLayers.far), size(sprites.starLayers.near)]).toEqual([[160, 240], [160, 240]]);
+        expect(size(sprites.backdrop)).toEqual([320, 480]);
+        expect([size(sprites.starLayers.far), size(sprites.starLayers.near)]).toEqual([[320, 480], [320, 480]]);
     });
 });

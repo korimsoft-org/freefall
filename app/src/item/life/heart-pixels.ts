@@ -1,14 +1,22 @@
 import type { Theme } from '../../theme/theme';
 
 const HEART = [
-    '.OOO.OOO.',
-    'OSSFOFFDO',
-    'OSFFFFFDO',
-    'OFFFFFFDO',
-    '.OFFFFDO.',
-    '..OFFDO..',
-    '...ODO...',
-    '....O....',
+    '...OOOO....OOOO...',
+    '..OSSFFO..OFFFFO..',
+    '.OSSSFFFOOFFFFFDO.',
+    'OSSFFFFFFFFFFFFFDO',
+    'OSFFFFFFFFFFFFFFDO',
+    'OSFFFFFFFFFFFFFFDO',
+    'OFFFFFFFFFFFFFFFDO',
+    'OFFFFFFFFFFFFFFDDO',
+    '.OFFFFFFFFFFFFFDO.',
+    '..OFFFFFFFFFFFDO..',
+    '...OFFFFFFFFFDO...',
+    '....OFFFFFFFDO....',
+    '.....OFFFFFDO.....',
+    '......OFFFDO......',
+    '.......OFDO.......',
+    '........OO........',
 ];
 
 export function heartPixels(theme: Theme): (string | null)[][] {

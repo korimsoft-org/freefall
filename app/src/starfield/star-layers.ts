@@ -8,8 +8,8 @@ import type { Starfield } from './starfield';
 import { seededRandom } from './seeded-random';
 
 // One star for so many art pixels of each layer.
-const FAR_STAR_AREA = 150;
-const NEAR_STAR_AREA = 600;
+const FAR_STAR_AREA = 600;
+const NEAR_STAR_AREA = 2400;
 // Different seeds, so the two layers do not put their stars on the same spots.
 const FAR_STAR_SEED = 7;
 const NEAR_STAR_SEED = 4111;
