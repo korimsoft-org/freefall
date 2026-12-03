@@ -10,8 +10,6 @@
     box-sizing: border-box;
     background: var(--color-zoom-screen-background);
     color: var(--color-text);
-    font-family: var(--font-arcade);
-    font-size: 8px;
     line-height: 2;
     text-align: center;
     text-shadow: 2px 2px 0 var(--color-text-shadow);
