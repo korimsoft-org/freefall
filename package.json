@@ -8,7 +8,11 @@
     "build": "vite build",
     "start": "vite build && vite preview",
     "test": "jest",
-    "typecheck": "tsc"
+    "typecheck": "tsc && tsc -p bench",
+    "bench:node": "jest -c jest.bench.config.js --runInBand",
+    "bench": "node bench/run.js",
+    "bench:browser": "node bench/browser/run.js",
+    "bench:compare": "node bench/compare.js"
   },
   "author": "Korimsoft",
   "license": "GPL-2.0",
@@ -18,9 +22,11 @@
     "@napi-rs/canvas": "^1.2.1",
     "@testing-library/dom": "^10.4.2",
     "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
     "eslint": "^10.15.0",
     "jest": "^30.5.2",
     "jsdom": "^31.0.1",
+    "playwright-core": "^1.65.2",
     "ts-jest": "^29.4.15",
     "typescript": "^6.0.3",
     "vite": "^8.3.8"

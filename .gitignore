@@ -4,3 +4,5 @@ node_modules
 .idea/
 coverage
 dist
+bench/.dist
+bench/.results
