@@ -5,7 +5,7 @@ import type { BoardElement } from './renderer/board-visitor';
 import type { BasicPlatform } from './platform/basic-platform/basic-platform';
 import { PlatformGenerator } from './platform/platform-generator';
 import { ObjectGenerator } from './object-generator/object-generator';
-import { GAME_CONFIG, type LivesConfig } from './game-config/game-config';
+import { GAME_CONFIG, type LivesConfig, type RespawnConfig } from './game-config/game-config';
 import type { Item, ItemTarget } from './item/item';
 import { BoardEdges } from './board/board-edges';
 import { SpikeTrap } from './spikes/spike-trap';
@@ -114,7 +114,7 @@ class Application {
         });
         const edges = new BoardEdges(this.boardDimensions);
         const spikes = new SpikeTrap(this.boardDimensions);
-        const game = new Game({ ball, edges, spikes, objectGenerator, lives: GAME_CONFIG.lives });
+        const game = new Game({ ball, edges, spikes, objectGenerator, lives: GAME_CONFIG.lives, respawn: GAME_CONFIG.respawn });
 
         window.onkeydown = (e) => {
             if (e.key === PAUSE_KEY) {
@@ -236,6 +236,7 @@ type GameParts = {
     spikes: SpikeTrap,
     objectGenerator: ObjectGenerator,
     lives: LivesConfig,
+    respawn: RespawnConfig,
 };
 
 class Game implements GameState, ItemTarget {
@@ -244,17 +245,19 @@ class Game implements GameState, ItemTarget {
     spikes: SpikeTrap;
     objectGenerator: ObjectGenerator;
     livesConfig: LivesConfig;
+    passThroughTicks: number;
     platforms: BasicPlatform[] = [];
     items: Item[] = [];
     gameStats = new GameStats(0, 0);
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
 
-    constructor({ ball, edges, spikes, objectGenerator, lives }: GameParts) {
+    constructor({ ball, edges, spikes, objectGenerator, lives, respawn }: GameParts) {
         this.ball = ball;
         this.edges = edges;
         this.spikes = spikes;
         this.livesConfig = lives;
+        this.passThroughTicks = Math.ceil(respawn.passThroughMs / GAME_LOOP_PERIOD);
         this.objectGenerator = objectGenerator;
         this.objectGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
         this.objectGenerator.itemGenerated = (item) => this.onItemGenerated(item);
@@ -274,8 +277,10 @@ class Game implements GameState, ItemTarget {
         }
         const ballYOriginal = this.ball.position.y;
         const livesBefore = this.gameStats.lives;
+        this.ball.passThrough.tick(this.ball.getCollisionZone(), this.platforms);
+        const platforms: BasicPlatform[] = this.ball.passThrough.active ? [] : this.platforms;
         // Items before platforms, so a ball landing on a platform still touches the heart on it.
-        this.ball.move([this.edges, ...this.items, ...this.platforms, this.spikes]);
+        this.ball.move([this.edges, ...this.items, ...platforms, this.spikes]);
         const scoreDiff = this.ball.position.y - ballYOriginal;
         // Losing a life at the top puts the ball back lower, which is no fall to score.
         const lifeLost = this.gameStats.lives < livesBefore;
@@ -327,6 +332,7 @@ class Game implements GameState, ItemTarget {
     lifeLost(): void {
         this.gameStats.lives--;
         this.ball.toInitialPosition();
+        this.ball.passThrough.start(this.passThroughTicks);
         this.gameStatsChanged(this.gameStats);
     }
 }

@@ -1,5 +1,6 @@
 {
     "lives": { "start": 3, "max": 5 },
+    "respawn": { "passThroughMs": 500 },
     "spawning": {
         "basic": {
             "chance": 0.5,

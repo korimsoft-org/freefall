@@ -1,6 +1,7 @@
 import type { Point } from '../geometry/geometry';
 
-export type BallShape = { position: Point, radius: number };
+export type BallPassThroughShape = { active: boolean, age: number };
+export type BallShape = { position: Point, radius: number, passThrough: BallPassThroughShape };
 export type PlatformShape = { position: Point };
 export type LifeShape = { position: Point };
 

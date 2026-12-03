@@ -17,8 +17,13 @@ export type LivesConfig = {
     max: number,
 };
 
+export type RespawnConfig = {
+    passThroughMs: number,
+};
+
 export type GameConfig = {
     lives: LivesConfig,
+    respawn: RespawnConfig,
     spawning: SpawningConfig,
 };
 
