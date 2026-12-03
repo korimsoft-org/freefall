@@ -15,7 +15,7 @@
     "bench:compare": "node bench/compare.ts"
   },
   "author": "Korimsoft",
-  "license": "GPL-2.0",
+  "license": "GPL-3.0-only",
   "devDependencies": {
     "@jest/environment": "^30.5.2",
     "@jest/environment-jsdom-abstract": "^30.5.2",

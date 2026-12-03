@@ -29,3 +29,16 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.about-license {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+}
+
+/* One board unit per icon pixel, the size of a .text-small letter. */
+.about-copyleft {
+    width: 8px;
+    height: 8px;
+    filter: drop-shadow(2px 2px 0 var(--color-text-shadow));
+}
