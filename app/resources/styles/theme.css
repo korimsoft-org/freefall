@@ -58,9 +58,8 @@
     --color-text: var(--palette-white);
     --color-text-shadow: var(--palette-ink);
     --color-screen-overlay: color-mix(in srgb, var(--palette-ink) 60%, transparent);
-    --color-button-border: var(--palette-white);
-    --color-button-fill: rgba(255, 255, 255, 0.15);
-    --color-button-fill-active: rgba(255, 255, 255, 0.35);
+    --color-touch-icon-face: var(--palette-white);
+    --color-touch-icon-shadow: var(--palette-ink);
     --color-menu-button-face: var(--palette-deep);
     --color-menu-button-face-pressed: var(--palette-navy);
     --color-menu-button-light: var(--palette-blue);

@@ -47,6 +47,7 @@ const initView = (): View => {
     view.canvas.width = boardArt.width;
     view.canvas.height = boardArt.height;
     view.hud.useTheme(theme, layout.lifeBall);
+    view.controls.useTheme(theme);
     // In step with the HUD, which rolls in and out at the same time.
     view.spikes.setUp({ theme, boardWidth: layout.board.width, moveMs: HUD_ROLL_MS });
     keepBoardFitted(view, theme, layout);

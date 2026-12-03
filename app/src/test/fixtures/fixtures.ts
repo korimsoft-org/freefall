@@ -30,6 +30,7 @@ export function givenTheme(): Theme {
         star: { far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204' },
         life: { outline: '#11fe01', face: '#11fe02', shade: '#11fe03', shine: '#11fe04' },
         spike: { base: '#5b1c01', light: '#5b1c02', shade: '#5b1c03', tip: '#5b1c04' },
+        touchIcon: { face: '#70c101', shadow: '#70c102' },
     };
     const variables: Record<string, string> = {
         'board-shade': theme.boardShade,
@@ -55,6 +56,8 @@ export function givenTheme(): Theme {
         'spike-light': theme.spike.light,
         'spike-shade': theme.spike.shade,
         'spike-tip': theme.spike.tip,
+        'touch-icon-face': theme.touchIcon.face,
+        'touch-icon-shadow': theme.touchIcon.shadow,
     };
     theme.backgroundBands.forEach((band, i) => { variables[`background-band-${i}`] = band; });
     for (const [name, value] of Object.entries(variables)) {

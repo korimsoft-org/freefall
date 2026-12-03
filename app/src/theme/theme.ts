@@ -35,6 +35,10 @@ export type Theme = {
         shade: string,
         tip: string,
     },
+    touchIcon: {
+        face: string,
+        shadow: string,
+    },
 };
 
 export const BAND_COUNT = 8;
@@ -76,6 +80,10 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
             light: color('spike-light'),
             shade: color('spike-shade'),
             tip: color('spike-tip'),
+        },
+        touchIcon: {
+            face: color('touch-icon-face'),
+            shadow: color('touch-icon-shadow'),
         },
     };
 }

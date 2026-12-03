@@ -1,5 +1,8 @@
 import { within } from '@testing-library/dom';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, GameControls, SteerDirection } from './controls';
+import { ControlIcon, controlIconSvg } from './control-icon-pixels';
+import { givenTheme } from '../test/fixtures/fixtures';
+import type { Theme } from '../theme/theme';
 
 type ControlsPage = {
     controls: GameControls,
@@ -122,5 +125,22 @@ describe('GameControls', () => {
 
         expect(paused).toHaveLength(1);
         expect(steered).toEqual([]);
+    });
+
+    it('shows each button\'s pixel-art icon in the colours of the theme', () => {
+        const { controls, left, right, pause } = givenControls();
+        const theme: Theme = givenTheme();
+        const markupOf = (icon: ControlIcon): string => {
+            const expected: HTMLSpanElement = document.createElement('span');
+            expected.innerHTML = controlIconSvg(icon, theme);
+            return expected.innerHTML;
+        };
+
+        controls.useTheme(theme);
+        controls.showPause();
+
+        expect(left().querySelector('.touch-icon')?.innerHTML).toBe(markupOf(ControlIcon.left));
+        expect(right().querySelector('.touch-icon')?.innerHTML).toBe(markupOf(ControlIcon.right));
+        expect(pause().querySelector('.touch-icon')?.innerHTML).toBe(markupOf(ControlIcon.pause));
     });
 });
