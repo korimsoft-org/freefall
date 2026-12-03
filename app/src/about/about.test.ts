@@ -1,5 +1,5 @@
 import { within } from '@testing-library/dom';
-import { GameAbout } from './about';
+import { ABOUT_LICENSES_EVENT, GameAbout } from './about';
 import { ZOOM_SCREEN_MS } from '../zoom-screen/zoom-screen';
 
 type AboutPage = {
@@ -39,7 +39,7 @@ describe('GameAbout', () => {
         expect(about.hidden).toBe(true);
     });
 
-    it('shows the logo in its header, the credit line, the build of the test globals and Back when opened', () => {
+    it('shows the logo in its header, the credit line, the build of the test globals, Licenses and Back when opened, focusing Licenses', () => {
         const { about, aboutButton, backButton } = givenAnAbout();
 
         about.open(aboutButton);
@@ -50,7 +50,8 @@ describe('GameAbout', () => {
         expect(within(about).queryByText('Created by Korimsoft in 2019–2026')).not.toBeNull();
         expect(within(about).queryByText('Build test-branch')).not.toBeNull();
         expect(within(about).queryByText('(based on v1)')).not.toBeNull();
-        expect(document.activeElement).toBe(backButton());
+        expect(backButton()).not.toBeNull();
+        expect(document.activeElement).toBe(within(about).getByRole('button', { name: 'Licenses' }));
     });
 
     it('zooms back out on Back, giving the focus back to About', () => {
@@ -64,12 +65,26 @@ describe('GameAbout', () => {
         expect(document.activeElement).toBe(aboutButton);
     });
 
-    it('keeps one header and one Back button when it is moved', () => {
+    it('asks for the licenses screen on Licenses, naming the Licenses button as its origin', () => {
+        const { about, aboutButton } = givenAnAbout();
+        const onLicenses: jest.Mock = jest.fn();
+        about.addEventListener(ABOUT_LICENSES_EVENT, onLicenses);
+        about.open(aboutButton);
+        const licensesButton: HTMLElement = within(about).getByRole('button', { name: 'Licenses' });
+
+        licensesButton.click();
+
+        expect(onLicenses).toHaveBeenCalledTimes(1);
+        expect((onLicenses.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(licensesButton);
+        expect(about.hidden).toBe(false);
+    });
+
+    it('keeps one header and its two buttons when it is moved', () => {
         const { about } = givenAnAbout();
 
         document.body.append(about);
 
         expect(about.querySelectorAll('header')).toHaveLength(1);
-        expect(within(about).getAllByRole('button', { hidden: true })).toHaveLength(1);
+        expect(within(about).getAllByRole('button', { hidden: true })).toHaveLength(2);
     });
 });

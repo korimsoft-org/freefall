@@ -1,0 +1,25 @@
+.licenses-list {
+    flex: 1;
+    align-self: stretch;
+    min-height: 0;
+    overflow-y: auto;
+    text-align: left;
+}
+
+.licenses-list p,
+.licenses-name {
+    margin: 0;
+}
+
+.licenses-notice {
+    margin-top: 2lh;
+}
+
+.licenses-name {
+    font-weight: normal;
+}
+
+.licenses-list .licenses-text {
+    margin-top: 1lh;
+    overflow-wrap: anywhere;
+}

@@ -168,4 +168,28 @@ describe('ZoomScreen', () => {
         expect(zooming()).toEqual([]);
         expect(jest.getTimerCount()).toBe(0);
     });
+
+    it('lets only a screen opened over it answer the keys, until that one closes', () => {
+        const { screen, zoom, first } = givenAZoomScreen(BUTTON_ON_THE_BOARD);
+        zoom.open(first);
+        const upper: HTMLElement = document.createElement('div');
+        upper.innerHTML = '<button id="upper-first">Upper first</button><button id="upper-second">Upper second</button>';
+        document.getElementById('board')?.append(upper);
+        jest.spyOn(upper, 'getBoundingClientRect').mockReturnValue(rectOf(BUTTON_ON_THE_BOARD.board));
+        const upperZoom: ZoomScreen = new ZoomScreen(upper);
+        upperZoom.open(first);
+
+        press('Tab');
+        expect(document.activeElement).toBe(document.getElementById('upper-second'));
+
+        press('Escape');
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+        expect(upper.hidden).toBe(true);
+        expect(screen.hidden).toBe(false);
+        expect(document.activeElement).toBe(first);
+
+        press('Escape');
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+        expect(screen.hidden).toBe(true);
+    });
 });

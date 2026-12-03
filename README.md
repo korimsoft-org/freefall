@@ -61,3 +61,7 @@ Both play two scenarios from `bench/scenarios.json`: `normal`, the game's own `g
 Every pull request merged into `main` is a release. The Release workflow builds the game, tags the merge commit `v<n>`, one more than the highest `v<n>` tag so far, and makes a GitHub release `v<n>` with the built game as `freefall-v<n>.zip`. Nothing is committed back to `main`, so the git tags hold the real version and `version` in `package.json` stays `1.0.0`. The About screen of a release says `Build <n>`; any other build names its branch and the release it is based on, such as `Build update-about-screen (based on v34)`. Do not push `v*` tags by hand.
 
 Direct pushes to `main` are forbidden: every change goes through a pull request.
+
+### Third-party notices
+
+The game ships the code or files of the packages in `dependencies` of `package.json` (lit-html and the Press Start 2P font), and their licenses ask for their notices to come with it. The build makes them from `node_modules`: `third-party-notices.ts` collects every package in `dependencies` and their own dependencies (leaving out `@types/*`), with each one's license file. `pnpm build` writes them to `dist/THIRD-PARTY-NOTICES.txt`, so the release zip carries them, and the About screen's Licenses button shows the same texts in the game, which an app store build needs because its players cannot open the file. A package the game ships belongs in `dependencies`, not `devDependencies`, or its notice is missing. A package without a license file stops the build.
