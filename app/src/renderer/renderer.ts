@@ -7,7 +7,7 @@ export type GameState = {
     elements(): BoardElement[],
 };
 
-// The canvas has one pixel per art pixel; CSS scales it up without blurring it (image-rendering: pixelated).
+// The canvas has a whole number of pixels per art pixel, which board-fit.ts sets; CSS scales it to the board.
 export class Renderer implements BoardVisitor {
     canvas: HTMLCanvasElement;
     ctx: CanvasRenderingContext2D;
@@ -18,7 +18,6 @@ export class Renderer implements BoardVisitor {
     constructor(canvas: HTMLCanvasElement, starfield: Starfield, sprites: Sprites) {
         this.canvas = canvas;
         this.ctx = contextOf(canvas);
-        this.ctx.imageSmoothingEnabled = false;
         this.starfield = starfield;
         this.sprites = sprites;
     }
@@ -34,6 +33,10 @@ export class Renderer implements BoardVisitor {
     // An arrow function, so that requestAnimationFrame calls it with this bound.
     // The backdrop covers the whole canvas, so nothing needs clearing first.
     draw = (): void => {
+        // Resizing the canvas resets its context, so the scale and the smoothing are set again for every frame.
+        const canvasScale: number = this.canvas.width / this.sprites.backdrop.width;
+        this.ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
+        this.ctx.imageSmoothingEnabled = false;
         this.ctx.drawImage(this.sprites.backdrop, 0, 0);
         this.sprites.starLayers.draw(this.ctx, this.starfield);
 

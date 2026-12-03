@@ -3,7 +3,7 @@ import { Starfield } from './starfield';
 import { contextOf } from '../canvas/canvas';
 import { givenABoardCanvas, givenACanvasPainted, givenTheme, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
 
-const BOARD_ART = { width: 150, height: 250 };
+const BOARD_ART = { width: 300, height: 500 };
 const FAR_STAR = '#fa0001';
 const NEAR_STAR = '#ea0001';
 
@@ -38,8 +38,8 @@ describe('createStarLayers', () => {
 describe('StarLayers', () => {
     it('draws each layer twice, one copy right below the other, at the layer\'s scroll offset, the near one over the far one', () => {
         const layers = new StarLayers(
-            givenACanvasPainted(150, 250, [{ position: { x: 72, y: 12 }, w: 1, h: 1, color: FAR_STAR }, { position: { x: 5, y: 50 }, w: 1, h: 1, color: FAR_STAR }]),
-            givenACanvasPainted(150, 250, [{ position: { x: 5, y: 100 }, w: 1, h: 1, color: NEAR_STAR }]),
+            givenACanvasPainted(300, 500, [{ position: { x: 72, y: 12 }, w: 1, h: 1, color: FAR_STAR }, { position: { x: 5, y: 100 }, w: 1, h: 1, color: FAR_STAR }]),
+            givenACanvasPainted(300, 500, [{ position: { x: 5, y: 200 }, w: 1, h: 1, color: NEAR_STAR }]),
         );
         const starfield = new Starfield(500);
         starfield.far = -100;
@@ -48,10 +48,10 @@ describe('StarLayers', () => {
 
         layers.draw(contextOf(board), starfield);
 
-        // the far star (72, 12) 50 art pixels up and again 250 below that
-        expect(pixelAt(board, { x: 72, y: 12 - 50 + 250 })).toBe(FAR_STAR);
+        // the far star (72, 12) 100 art pixels up and again 500 below that
+        expect(pixelAt(board, { x: 72, y: 12 - 100 + 500 })).toBe(FAR_STAR);
         expect(pixelAt(board, { x: 72, y: 12 })).toBe('transparent');
-        // the near star (5, 100) 100 up and the far star (5, 50) 50 up both reach the top row
+        // the near star (5, 200) 200 up and the far star (5, 100) 100 up both reach the top row
         expect(pixelAt(board, { x: 5, y: 0 })).toBe(NEAR_STAR);
     });
 });

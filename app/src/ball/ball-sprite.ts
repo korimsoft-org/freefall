@@ -5,7 +5,7 @@ import { gridRects } from '../pixel-art/pixel-art';
 import { BoardSprite, sprite } from '../pixel-art/sprite-canvas';
 import { ballPixels } from './ball-pixels';
 
-export const BALL_DIAMETER = 10;
+export const BALL_DIAMETER = 20;
 export const BALL_BLINK_TICKS = 4;
 
 export class BallSprite extends BoardSprite {

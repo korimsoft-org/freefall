@@ -14,8 +14,8 @@ import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ABOUT_ZOOM_MS } from './about/about';
 import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
 
-const BOARD_ART_HEIGHT = 250;
-const SCREEN_1024_BY_768 = { width: 1024, height: 768, pixelRatio: 1 };
+const BOARD_ART_HEIGHT = 500;
+const SCREEN_1024_BY_600 = { width: 1024, height: 600, pixelRatio: 1 };
 const TICKS_TO_WAIT_AT_MOST = 1000;
 
 const KEY_LEFT = 37;
@@ -62,20 +62,20 @@ function ballOn(board: string[][], theme: Theme): { x: number, y: number } {
         const y = pixels.findIndex(row => row.includes(theme.ball.highlight));
         return { x: pixels[y]?.indexOf(theme.ball.highlight) ?? NaN, y };
     };
-    const inSprite = firstHighlight(ballPixels(10, theme));
+    const inSprite = firstHighlight(ballPixels(20, theme));
     const onBoard = firstHighlight(board);
     // the sprite's corner is one radius up and left of the ball's centre
-    return { x: (onBoard.x - inSprite.x) * 2 + 10, y: (onBoard.y - inSprite.y) * 2 + 10 };
+    return { x: onBoard.x - inSprite.x + 10, y: onBoard.y - inSprite.y + 10 };
 }
 
 // A platform's top left corner is lit, and so are the pixels right of it and below it, but not the ones left of it and above it.
 function platformsOn(board: string[][], theme: Theme): { x: number, y: number }[] {
     const lit = (x: number, y: number) => board[y]?.[x] === theme.platform.top;
     return board.flatMap((row, y) => row.flatMap((_, x) =>
-        lit(x, y) && !lit(x - 1, y) && !lit(x, y - 1) ? [{ x: x * 2, y: y * 2 }] : []));
+        lit(x, y) && !lit(x - 1, y) && !lit(x, y - 1) ? [{ x, y }] : []));
 }
 
-// The row a star layer is drawn at, from 0 up to 249 art pixels above the board's top, with its copy below it:
+// The row a star layer is drawn at, from 0 up to 499 art pixels above the board's top, with its copy below it:
 // the one at which the most of the layer's stars of a colour only it has show on the board.
 function layerRowOn(board: string[][], layer: HTMLCanvasElement, color: string): number {
     const stars = pixelsOf(layer).flatMap((row, y) => row.flatMap((c, x) => c === color ? [{ x, y }] : []));
@@ -191,26 +191,30 @@ afterEach(() => {
 });
 
 describe('game page before the start', () => {
-    it('scales the board to fit a 1024 × 768 screen in whole device pixels: 2 for an art pixel, where 2.944 would fit', async () => {
-        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+    it('keeps whole device pixels on a 1024 × 600 screen, where 568 / 520 = 1.092 would fit: 1 for an art pixel, and one canvas pixel per art pixel, sharp', async () => {
+        const { canvas } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         expect(document.documentElement.style.getPropertyValue('--board-scale')).toBe('1');
+        expect(document.documentElement.style.getPropertyValue('--art-rendering')).toBe('pixelated');
+        expect([canvas.width, canvas.height]).toEqual([300, 500]);
     });
 
-    it('gives the canvas one pixel per art pixel of 2 × 2 board units', async () => {
-        const { canvas } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+    it('fills a 1024 × 768 screen, where 736 / 520 = 1.415 fits and 1 would waste too much, with 2 canvas pixels per art pixel, shrunk smoothly', async () => {
+        const { canvas } = await givenTheGamePage({ screen: { width: 1024, height: 768, pixelRatio: 1 }, randomNumbers: NO_PLATFORMS });
 
-        expect([canvas.width, canvas.height]).toEqual([150, 250]);
+        expect(Number(document.documentElement.style.getPropertyValue('--board-scale'))).toBeCloseTo(736 / 520);
+        expect(document.documentElement.style.getPropertyValue('--art-rendering')).toBe('auto');
+        expect([canvas.width, canvas.height]).toEqual([600, 1000]);
     });
 
     it('leaves the board out of the Tab order, so Tab goes from Start to About', async () => {
-        const { canvas } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { canvas } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         expect(canvas.tabIndex).toBe(-1);
     });
 
     it('paints the page\'s backdrop behind the board', async () => {
-        const { theme } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { theme } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         const backdrop = elementById('backdrop', HTMLCanvasElement);
 
         expect(parseFloat(backdrop.style.width)).toBeGreaterThanOrEqual(1024);
@@ -218,20 +222,20 @@ describe('game page before the start', () => {
     });
 
     it('shows the menu over the board, without the Game Over message', async () => {
-        const { menu, gameOverMessage } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { menu, gameOverMessage } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         expect(menu.hidden).toBe(false);
         expect(gameOverMessage.hidden).toBe(true);
     });
 
     it('shows the mouse cursor', async () => {
-        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         expect(document.body.classList.contains(CURSOR_HIDDEN_CLASS)).toBe(false);
     });
 
     it('lets the logo fall through the board over the dimmed menu and then slides the buttons in', async () => {
-        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         const welcome = elementById('welcome', HTMLElement);
 
         expect(welcome.parentElement).toBe(elementById('board', HTMLElement));
@@ -248,7 +252,7 @@ describe('game page before the start', () => {
     });
 
     it.each(['touch', 'mouse'])('shows the menu buttons at once on a %s pointer down on the board during the welcome', async (pointerType) => {
-        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         elementById('board', HTMLElement).dispatchEvent(new PointerEvent('pointerdown', { pointerType, bubbles: true }));
 
@@ -258,7 +262,7 @@ describe('game page before the start', () => {
     });
 
     it.each([' ', 'Escape'])('shows the menu buttons at once when %j is pressed during the welcome', async (key) => {
-        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { menu } = await givenTheGamePageWelcoming({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         const welcome = elementById('welcome', HTMLElement);
 
         pressOnThePage(key);
@@ -269,15 +273,15 @@ describe('game page before the start', () => {
     });
 
     it('draws the stars behind the menu, scrolling them as in a game, and runs no game', async () => {
-        const { drawnStars, drawnBall, drawnPlatforms, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { drawnStars, drawnBall, drawnPlatforms, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         const before = drawnStars();
 
         jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
 
         // 40 game ticks: 40 · 0.6 = 24 units and 40 · 1.35 = 54 units
-        expect(drawnStars().far - before.far).toBe(-12);
-        expect(drawnStars().near - before.near).toBe(-27);
+        expect(drawnStars().far - before.far).toBe(-24);
+        expect(drawnStars().near - before.near).toBe(-54);
         // no pixel of the ball's highlight anywhere on the board
         expect(drawnBall().x).toBeNaN();
         expect(drawnPlatforms()).toEqual([]);
@@ -288,7 +292,7 @@ describe('game page before the start', () => {
 
 describe('the about screen', () => {
     it('opens over the board from About and closes with Back, leaving the menu', async () => {
-        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         const about = elementById('about', HTMLElement);
 
         within(menu).getByRole('button', { name: 'About' }).click();
@@ -307,7 +311,7 @@ describe('the about screen', () => {
 
 describe('starting a game', () => {
     it('hides the menu, focuses the canvas and rolls in the HUD with 3 lives and a score of 0', async () => {
-        const { startButton, menu, canvas, lives, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, menu, canvas, lives, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         const hud = elementById('hud', HTMLElement);
 
         startButton.click();
@@ -321,7 +325,7 @@ describe('starting a game', () => {
     });
 
     it('hides the mouse cursor over the whole page', async () => {
-        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         startButton.click();
 
@@ -329,7 +333,7 @@ describe('starting a game', () => {
     });
 
     it('draws the ball at the top middle of the board', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         startButton.click();
         jest.advanceTimersToNextFrame();
@@ -342,13 +346,13 @@ describe('spikes', () => {
     const spikesHaveGrown = () => elementById('spikes', HTMLElement).classList.contains('grown');
 
     it('stay retracted behind the menu', async () => {
-        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         expect(spikesHaveGrown()).toBe(false);
     });
 
     it('grow out of the top and the bottom edge in the 300 ms the HUD rolls in', async () => {
-        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         startButton.click();
 
@@ -358,7 +362,7 @@ describe('spikes', () => {
     });
 
     it('retract into the edges at game over while the HUD rolls out', async () => {
-        const { startButton, menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
 
         jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
@@ -370,7 +374,7 @@ describe('spikes', () => {
 
 describe('a running game', () => {
     it('lets the ball fall and scores the whole pixels it has fallen', async () => {
-        const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
 
         jest.advanceTimersByTime(10 * GAME_TICK_MS);
@@ -380,7 +384,7 @@ describe('a running game', () => {
     });
 
     it('moves the ball 5 px right per tick while the right arrow is held', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_RIGHT);
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -392,7 +396,7 @@ describe('a running game', () => {
     });
 
     it('moves the ball 5 px left per tick while the left arrow is held', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_LEFT);
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -404,7 +408,7 @@ describe('a running game', () => {
     });
 
     it('stops the ball sideways when the key is released', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_RIGHT);
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -417,7 +421,7 @@ describe('a running game', () => {
     });
 
     it('ignores other keys, leaving the ball in the middle of the board', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
 
         press(KEY_UP);
@@ -427,7 +431,7 @@ describe('a running game', () => {
     });
 
     it('scrolls the stars up, the far layer slower than the near one', async () => {
-        const { startButton, drawnStars } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnStars } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         const before = drawnStars();
@@ -436,12 +440,12 @@ describe('a running game', () => {
         jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
 
         // 40 · 0.6 = 24 units and 40 · 1.35 = 54 units
-        expect(drawnStars().far - before.far).toBe(-12);
-        expect(drawnStars().near - before.near).toBe(-27);
+        expect(drawnStars().far - before.far).toBe(-24);
+        expect(drawnStars().near - before.near).toBe(-54);
     });
 
     it('costs a life when the ball reaches the bottom and puts the ball back at the top', async () => {
-        const { startButton, lives, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, lives, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
 
         jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS - GAME_TICK_MS);
@@ -454,7 +458,7 @@ describe('a running game', () => {
     });
 
     it('blinks the leftmost life ball when a life is lost and then takes it away', async () => {
-        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         const lifeBalls = () => Array.from(document.querySelectorAll('#hud .life'))
             .map(ball => ball.classList.contains('life-lost') ? 'blinking' : 'ball');
         startButton.click();
@@ -468,7 +472,7 @@ describe('a running game', () => {
     });
 
     it('blinks the ball on the board for the respawn.passThroughMs of the config, sampled every 80 ms, then draws it steadily for the next 5 frames (400 ms)', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS);
         const drawnInFrames: (frames: number) => boolean[] = (frames) => {
@@ -490,7 +494,7 @@ describe('a running game', () => {
     });
 
     it('keeps the score while the ball is put back at the top', async () => {
-        const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
 
         jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS - GAME_TICK_MS);
@@ -506,7 +510,7 @@ describe('a running game', () => {
 
 describe('touch controls in a running game', () => {
     it('move the ball 5 px right per tick while Right is held', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Right');
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -518,7 +522,7 @@ describe('touch controls in a running game', () => {
     });
 
     it('move the ball 5 px left per tick while Left is held', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Left');
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -530,7 +534,7 @@ describe('touch controls in a running game', () => {
     });
 
     it('stop the ball sideways when the button is lifted', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Right');
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -543,7 +547,7 @@ describe('touch controls in a running game', () => {
     });
 
     it('send the ball left again when Right is lifted while Left is still held', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Left', 1);
         hold('Right', 2);
@@ -557,7 +561,7 @@ describe('touch controls in a running game', () => {
     });
 
     it('do nothing before the game is started', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         hold('Right');
 
         startButton.click();
@@ -569,14 +573,14 @@ describe('touch controls in a running game', () => {
 
 describe('game over', () => {
     async function givenAGameAfterThreeFalls(): Promise<GamePage> {
-        const page = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const page = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         page.startButton.click();
         jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
         return page;
     }
 
     it('comes after the third life is lost and shows the menu again with "Game Over" and the final score', async () => {
-        const { startButton, lives, score, menu, gameOverMessage, finalScore } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton, lives, score, menu, gameOverMessage, finalScore } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS - GAME_TICK_MS);
         const scoreBeforeTheLastFall = score();
@@ -603,7 +607,7 @@ describe('game over', () => {
         // item (roll 0.99), so the ball is always carried up over the top
         const platformsUnderTheBall = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
         const { startButton, menu, score, finalScore } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: platformsUnderTheBall,
         });
         startButton.click();
@@ -633,7 +637,7 @@ describe('game over', () => {
     it('clears the ball and the platforms, and keeps the stars scrolling', async () => {
         const platformsEveryTick = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
         const { startButton, menu, score, drawnBall, drawnPlatforms, drawnStars } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: platformsEveryTick,
         });
         startButton.click();
@@ -649,8 +653,8 @@ describe('game over', () => {
         expect(drawnBall().x).toBeNaN();
         expect(drawnPlatforms()).toEqual([]);
         expect(score()).toBe('');
-        expect(drawnStars().far - before.far).toBe(-12);
-        expect(drawnStars().near - before.near).toBe(-27);
+        expect(drawnStars().far - before.far).toBe(-24);
+        expect(drawnStars().near - before.near).toBe(-54);
     });
 
     it('shows the mouse cursor again', async () => {
@@ -689,7 +693,7 @@ describe('platforms in a running game', () => {
     const ONE_PLATFORM_AT_X_100_UNDER_THE_BALL = [0, 0.5, 0.99];
 
     it('appears at the bottom on a platform tick (every 200 ms) and is drawn', async () => {
-        const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
 
         jest.advanceTimersByTime(PLATFORM_TICK_MS - 10);
@@ -705,7 +709,7 @@ describe('platforms in a running game', () => {
     });
 
     it('rises 3 px per game tick', async () => {
-        const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS * 3);
         const before = drawnPlatforms().at(-1)?.y ?? NaN;
@@ -716,7 +720,7 @@ describe('platforms in a running game', () => {
     });
 
     it('is gone once it has risen over the top', async () => {
-        const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
         jest.advanceTimersByTime(PLATFORM_TICK_MS + TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP * GAME_TICK_MS);
 
@@ -727,7 +731,7 @@ describe('platforms in a running game', () => {
 
     it('catches the falling ball, which then stops scoring', async () => {
         const { startButton, lives, score } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: ONE_PLATFORM_AT_X_100_UNDER_THE_BALL,
         });
         startButton.click();
@@ -743,7 +747,7 @@ describe('platforms in a running game', () => {
 
     it('carries the ball up over the top, which costs a life', async () => {
         const { startButton, lives } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: ONE_PLATFORM_AT_X_100_UNDER_THE_BALL,
         });
         startButton.click();
@@ -760,7 +764,7 @@ describe('platforms in a running game', () => {
 
     it('scores nothing for putting the ball back at the top after it was carried over', async () => {
         const { startButton, lives, score } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: ONE_PLATFORM_AT_X_100_UNDER_THE_BALL,
         });
         startButton.click();
@@ -785,7 +789,7 @@ describe('platforms in a running game', () => {
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
             const { startButton, lives, score } = await givenTheGamePage({
-                screen: SCREEN_1024_BY_768,
+                screen: SCREEN_1024_BY_600,
                 randomNumbers: PLATFORMS_UNDER_THE_BALL,
                 config: givenAConfigPassingThroughFor(passThroughMs),
             });
@@ -823,12 +827,13 @@ describe('hearts in a running game', () => {
     const A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0 = [0, 0, 0, 0, 0.99];
     const A_HEART_UNDER_THE_BALL = [0, 0.5, 0, 0.5, 0.99];
 
-    // The heart's shine starts one pixel right of and one below its top left corner, and nothing else on the board has its colour.
+    // A heart is found by its topmost shine pixel, three right of and one below its top left corner: the only one with no shine
+    // left of it, above it or up and right of it. Nothing else on the board has the shine's colour.
     function drawnHearts(canvas: HTMLCanvasElement, theme: Theme): { x: number, y: number }[] {
         const board: string[][] = pixelsOf(canvas);
         const shine = (x: number, y: number): boolean => board[y]?.[x] === theme.life.shine;
         return board.flatMap((row, y) => row.flatMap((_, x) =>
-            shine(x, y) && !shine(x - 1, y) && !shine(x, y - 1) ? [{ x: (x - 1) * 2, y: (y - 1) * 2 }] : []));
+            shine(x, y) && !shine(x - 1, y) && !shine(x, y - 1) && !shine(x + 1, y - 1) ? [{ x: x - 3, y: y - 1 }] : []));
     }
 
     function waitUntil(done: () => boolean): void {
@@ -839,7 +844,7 @@ describe('hearts in a running game', () => {
 
     it('sits on a new platform for an item roll under 0.01, 16 px above it, at the place its own roll gives', async () => {
         const { startButton, canvas, theme, drawnPlatforms } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0,
         });
         startButton.click();
@@ -852,7 +857,7 @@ describe('hearts in a running game', () => {
 
     it('is gone with its platform once that has risen over the top', async () => {
         const { startButton, canvas, theme } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0,
         });
         startButton.click();
@@ -865,7 +870,7 @@ describe('hearts in a running game', () => {
 
     it('gives the ball a fourth life when it falls onto the heart, and is gone', async () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
         });
         startButton.click();
@@ -879,7 +884,7 @@ describe('hearts in a running game', () => {
 
     it('gives no life above the most lives of the config: at 3 of at most 3, the heart is used up and the lives stay 3', async () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
-            screen: SCREEN_1024_BY_768,
+            screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
             config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
         });
@@ -919,7 +924,7 @@ describe('pausing a game', () => {
     }
 
     async function givenARunningGame(randomNumbers = NO_PLATFORMS): Promise<GamePage> {
-        const page = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers });
+        const page = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers });
         page.startButton.click();
         jest.advanceTimersByTime(10 * GAME_TICK_MS);
         return page;
@@ -1017,7 +1022,7 @@ describe('pausing a game', () => {
     });
 
     it('does not open on Escape before the first game', async () => {
-        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         pressEscape();
 
@@ -1098,13 +1103,13 @@ describe('the touch Pause button', () => {
     }
 
     it('is hidden before the first game', async () => {
-        await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         expect(thePauseButton().hidden).toBe(true);
     });
 
     it('shows while a game runs and pauses it when tapped, hiding itself', async () => {
-        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         const shownInTheGame = !thePauseButton().hidden;
 
@@ -1116,7 +1121,7 @@ describe('the touch Pause button', () => {
     });
 
     it('shows again when the game goes on', async () => {
-        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         thePauseButton().click();
 
@@ -1126,7 +1131,7 @@ describe('the touch Pause button', () => {
     });
 
     it('hides at game over', async () => {
-        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
 
         jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);

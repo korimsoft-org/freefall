@@ -27,9 +27,9 @@ Now and then a platform carries a red heart: touch it with the ball for one more
 
 Pause the game with Escape or, on a phone or tablet, with the Pause button between the two arrow buttons. The game also pauses by itself when the page goes to the background, for example on a tab switch or a locked screen. The pause screen dims the board and shows the score with Resume and Quit. Escape or Resume goes on with the game. Quit ends it and shows Game Over with the score.
 
-The board is drawn as big as the screen allows, with a 16 px margin, and centred: on a phone or tablet above the buttons or, with the phone turned sideways, between them. The game itself stays 300 × 500 units, so the ball and the platforms move the same on every screen.
+The board is drawn as big as the screen allows, with a 16 px margin, and centred: on a phone or tablet above the buttons or, with the phone turned sideways, between them. Each art pixel covers a whole number of screen pixels, so the art stays sharp, unless that would leave the board less than 85% of the size that fits. Then the board fills the space anyway: it is drawn at the next whole multiple of its art and shrunk smoothly, so every art pixel looks the same size, its edges a little soft. The game itself stays 300 × 500 units, so the ball and the platforms move the same on every screen.
 
-The board is drawn in 16-bit style pixel art, one art pixel for every 2 × 2 units, over a banded dark blue background with two layers of stars that drift upward slower than the platforms. The colours are all defined in `app/resources/styles/theme.css`.
+The board is drawn in 16-bit style pixel art, one art pixel for every unit, over a banded dark blue background with two layers of stars that drift upward slower than the platforms. The colours are all defined in `app/resources/styles/theme.css`.
 
 ## Testing
 

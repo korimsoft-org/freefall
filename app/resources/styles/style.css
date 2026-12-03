@@ -33,10 +33,11 @@ body {
     z-index: -1;
 }
 
-/* The canvases have one pixel per art pixel and are scaled up without blurring. */
+/* board-fit.ts sets --art-rendering: pixelated while the canvases have one pixel per art pixel and an art pixel covers
+   whole device pixels; auto, to shrink them smoothly, where they are drawn at a whole multiple of the art to fill the screen. */
 canvas {
     display: block;
-    image-rendering: pixelated;
+    image-rendering: var(--art-rendering, pixelated);
 }
 
 /* Without this, a rule that sets display (like .menu's flex) would keep a hidden element visible. */

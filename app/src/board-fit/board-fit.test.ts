@@ -1,5 +1,6 @@
 import { BOARD_MARGIN, boardFit, fitBoard, keepBoardFitted } from './board-fit';
-import { givenTheme, pixelAt } from '../test/fixtures/fixtures';
+import type { BoardFit, FitView } from './board-fit';
+import { givenTheme, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
 import { GAME_LAYOUT } from '../test/fixtures/layout';
 import type { Theme } from '../theme/theme';
 
@@ -42,14 +43,17 @@ function frameEdges(fit: { scale: number, top: number, left: number }): { top: n
 }
 
 function devicePixelsPerArtPixel(scale: number, pixelRatio: number): number {
-    return 2 * scale * pixelRatio;
+    return scale * pixelRatio;
 }
 
 type FitPage = {
+    view: FitView,
+    canvas: HTMLCanvasElement,
     backdrop: HTMLCanvasElement,
     controls: HTMLElement,
     theme: Theme,
     scale: () => string,
+    artRendering: () => string,
     top: () => string,
     left: () => string,
 };
@@ -59,8 +63,10 @@ function givenAPage(page: { screen: { width: number, height: number }, pixelRati
     document.documentElement.style.removeProperty('--board-top');
     document.body.innerHTML = `
         <canvas id="backdrop"></canvas>
+        <canvas id="canvas"></canvas>
         <game-controls><button class="touch-control left"></button></game-controls>`;
-    const backdrop = document.querySelector('canvas') as HTMLCanvasElement;
+    const backdrop = document.querySelector('#backdrop') as HTMLCanvasElement;
+    const canvas = document.querySelector('#canvas') as HTMLCanvasElement;
     const controls = document.querySelector<HTMLElement>('game-controls') as HTMLElement;
     const button = controls.querySelector('.touch-control') as HTMLElement;
 
@@ -73,10 +79,13 @@ function givenAPage(page: { screen: { width: number, height: number }, pixelRati
     }
 
     return {
+        view: { canvas, backdrop, controls },
+        canvas,
         backdrop,
         controls,
         theme: givenTheme(),
         scale: () => document.documentElement.style.getPropertyValue('--board-scale'),
+        artRendering: () => document.documentElement.style.getPropertyValue('--art-rendering'),
         top: () => document.documentElement.style.getPropertyValue('--board-top'),
         left: () => document.documentElement.style.getPropertyValue('--board-left'),
     };
@@ -94,21 +103,28 @@ afterEach(() => {
 });
 
 describe('boardFit', () => {
-    it('makes an art pixel cover a whole number of device pixels', () => {
-        for (const room of [DESKTOP, { ...DESKTOP, pixelRatio: 1.5 }, UPRIGHT_PHONE, SIDEWAYS_PHONE]) {
-            const covered = devicePixelsPerArtPixel(boardFit(room, GAME_LAYOUT).scale, room.pixelRatio);
+    it('keeps an art pixel on whole device pixels, one canvas pixel each, where that leaves the board at least 85% of the size that fits', () => {
+        for (const room of [UPRIGHT_PHONE, SIDEWAYS_PHONE, { screen: { width: 1000, height: 900 }, pixelRatio: 2 }]) {
+            const fit: BoardFit = boardFit(room, GAME_LAYOUT);
+            const covered: number = devicePixelsPerArtPixel(fit.scale, room.pixelRatio);
 
             expect(covered).toBe(Math.round(covered));
+            expect(fit.canvasScale).toBe(1);
         }
     });
 
-    it('draws an art pixel in 2 device pixels on a 1000 × 700 desktop screen, where 2.672 would fit, and pads the rest', () => {
-        // 668 px tall would be 2.672 px an art pixel
-        const { scale, top, left } = boardFit(DESKTOP, GAME_LAYOUT);
+    it('fills a 1000 × 700 desktop screen, where 668 / 520 = 1.285 fits and 1 device pixel an art pixel would waste too much, with 2 canvas pixels per art pixel and one device pixel to spare', () => {
+        const fit: BoardFit = boardFit(DESKTOP, GAME_LAYOUT);
 
-        expect(scale).toBe(1);
-        expect(top).toBe((700 - 500) / 2);
-        expect(left).toBe((1000 - 300) / 2);
+        expect(fit.scale).toBeCloseTo(668 / 520 - 1 / 320);
+        expect(fit.canvasScale).toBe(2);
+    });
+
+    it('draws the canvases at the next whole number above the device pixels an art pixel covers: 2 for 1.5 · 1.285 = 1.927', () => {
+        const fit: BoardFit = boardFit({ ...DESKTOP, pixelRatio: 1.5 }, GAME_LAYOUT);
+
+        expect(fit.scale).toBeCloseTo(668 / 520 - 1 / (1.5 * 320));
+        expect(fit.canvasScale).toBe(2);
     });
 
     it('draws an art pixel in at least one device pixel, even on a screen too small for the whole board', () => {
@@ -128,7 +144,7 @@ describe('boardFit', () => {
     });
 
     it('fills the width of an upright phone, frame included, as far as whole device pixels allow, centred above the buttons', () => {
-        // 358 / 320 would fit; 6 device pixels an art pixel is 1
+        // 358 / 320 would fit; 3 device pixels an art pixel is 1
         const { scale, top } = boardFit(UPRIGHT_PHONE, GAME_LAYOUT);
 
         expect(scale).toBe(1);
@@ -165,57 +181,90 @@ describe('boardFit', () => {
 
 describe('fitBoard', () => {
     it('scales and places the board, on the phone\'s device pixels', () => {
-        const { backdrop, controls, theme, scale, top, left } = givenAPage(UPRIGHT_PHONE);
+        const { view, theme, scale, top, left } = givenAPage(UPRIGHT_PHONE);
 
-        fitBoard({ backdrop, controls }, theme, GAME_LAYOUT);
+        fitBoard(view, theme, GAME_LAYOUT);
 
         expect(scale()).toBe('1');
         expect(top()).toBe(`${boardFit(UPRIGHT_PHONE, GAME_LAYOUT).top}px`);
         expect(left()).toBe(`${boardFit(UPRIGHT_PHONE, GAME_LAYOUT).left}px`);
     });
 
+    it('gives the board\'s canvas one pixel per art pixel, scaled up sharp, where an art pixel covers whole device pixels', () => {
+        const { view, canvas, theme, artRendering } = givenAPage(UPRIGHT_PHONE);
+
+        fitBoard(view, theme, GAME_LAYOUT);
+
+        expect([canvas.width, canvas.height]).toEqual([300, 500]);
+        expect(artRendering()).toBe('pixelated');
+    });
+
+    it('gives the board\'s canvas 2 pixels per art pixel, shrunk smoothly, where it fills a 1000 × 700 screen', () => {
+        const { view, canvas, theme, artRendering } = givenAPage(DESKTOP);
+
+        fitBoard(view, theme, GAME_LAYOUT);
+
+        expect([canvas.width, canvas.height]).toEqual([600, 1000]);
+        expect(artRendering()).toBe('auto');
+    });
+
+    it('paints the page\'s backdrop at 2 canvas pixels per art pixel where it fills a 1000 × 700 screen', () => {
+        const { view, backdrop, theme } = givenAPage(DESKTOP);
+        const artPixelSize: number = boardFit(DESKTOP, GAME_LAYOUT).scale;
+        const artWidth: number = Math.ceil(1000 / artPixelSize);
+
+        fitBoard(view, theme, GAME_LAYOUT);
+
+        expect([backdrop.width, backdrop.height]).toEqual([2 * artWidth, 2 * Math.ceil(700 / artPixelSize)]);
+        expect(parseFloat(backdrop.style.width)).toBeCloseTo(artWidth * artPixelSize);
+        const ditheredRow: string[] = pixelsOf(backdrop).find(row => new Set(row).size > 1) ?? [];
+        expect(ditheredRow.filter((color, x) => x % 2 === 1 && color !== ditheredRow[x - 1])).toEqual([]);
+        expect(new Set(ditheredRow).size).toBe(2);
+    });
+
     it('fills a screen without touch controls too', () => {
-        const { backdrop, controls, theme, scale, top, left } = givenAPage(DESKTOP);
+        const { view, theme, scale, top, left } = givenAPage(DESKTOP);
 
-        fitBoard({ backdrop, controls }, theme, GAME_LAYOUT);
+        const fit: BoardFit = boardFit(DESKTOP, GAME_LAYOUT);
 
-        expect(scale()).toBe('1');
-        expect(top()).toBe('100px');
-        expect(left()).toBe('350px');
+        fitBoard(view, theme, GAME_LAYOUT);
+
+        expect(Number(scale())).toBe(fit.scale);
+        expect([top(), left()]).toEqual([`${fit.top}px`, `${fit.left}px`]);
     });
 
     it('covers the screen with the page\'s backdrop, in art pixels as big as the board\'s', () => {
-        // 1000 × 700 at 2 device pixels a CSS pixel: an art pixel of 5 device pixels is 2.5 CSS pixels
-        const { backdrop, controls, theme } = givenAPage({ ...DESKTOP, pixelRatio: 2 });
+        // 1000 × 900 at 2 device pixels a CSS pixel: an art pixel of 3 device pixels is 1.5 CSS pixels
+        const { view, backdrop, theme } = givenAPage({ screen: { width: 1000, height: 900 }, pixelRatio: 2 });
 
-        fitBoard({ backdrop, controls }, theme, GAME_LAYOUT);
+        fitBoard(view, theme, GAME_LAYOUT);
 
-        expect([backdrop.width, backdrop.height]).toEqual([400, 280]);
-        expect(backdrop.style.width).toBe('1000px');
-        expect(backdrop.style.height).toBe('700px');
+        expect([backdrop.width, backdrop.height]).toEqual([667, 600]);
+        expect(backdrop.style.width).toBe('1000.5px');
+        expect(backdrop.style.height).toBe('900px');
     });
 
     it('paints the backdrop\'s bands from the lightest at the top to the darkest at the bottom', () => {
-        const { backdrop, controls, theme } = givenAPage(DESKTOP);
+        const { view, backdrop, theme } = givenAPage(DESKTOP);
 
-        fitBoard({ backdrop, controls }, theme, GAME_LAYOUT);
+        fitBoard(view, theme, GAME_LAYOUT);
 
-        // 8 bands of 350 / 8 = 43.75 rows; the middle row of each is out of reach of the dithered seams
+        // 8 bands of 1092 / 8 = 136.5 canvas rows; the middle row of each is out of reach of the dithered seams
         const bandMiddles = theme.backgroundBands.map((_, i) => Math.floor((i + 0.5) * backdrop.height / 8));
         expect(bandMiddles.map(y => pixelAt(backdrop, { x: 0, y }))).toEqual([...theme.backgroundBands].reverse());
         expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
     });
 
     it('fits the board and paints the backdrop again when the screen changes size, as when the phone is turned', () => {
-        const { backdrop, controls, theme, scale, top } = givenAPage(UPRIGHT_PHONE);
-        keepBoardFitted({ backdrop, controls }, theme, GAME_LAYOUT);
+        const { view, backdrop, controls, theme, scale, top } = givenAPage(UPRIGHT_PHONE);
+        keepBoardFitted(view, theme, GAME_LAYOUT);
 
         givenTheScreenTurned(controls, SIDEWAYS_PHONE);
         window.dispatchEvent(new Event('resize'));
 
         expect(Number(scale())).toBeCloseTo(boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).scale);
         expect(parseFloat(top())).toBeCloseTo(boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).top);
-        expect(backdrop.width).toBe(Math.ceil(PHONE_HEIGHT / (2 * boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).scale)));
+        expect(backdrop.width).toBe(Math.ceil(PHONE_HEIGHT / boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).scale));
         // a canvas is cleared when its size changes, so this pixel shows it was painted again
         expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
     });
