@@ -1,21 +1,25 @@
+import type { Locator, Page } from 'playwright-core';
+
 const STEER_MS = 800;
-const STEER_KEYS = ['ArrowLeft', 'ArrowRight', null];
+const STEER_KEYS: (string | null)[] = ['ArrowLeft', 'ArrowRight', null];
 const START_TIMEOUT_MS = 15000;
 
+export type Played<T> = T & { restarts: number };
+
 // Starts the game and steers by a fixed pattern for the given time, starting it again whenever it ends.
-export async function playGame(page, seconds, measure) {
-    const start = page.locator('button.start');
+export async function playGame<T>(page: Page, seconds: number, measure: (play: () => Promise<void>) => Promise<T>): Promise<Played<T>> {
+    const start: Locator = page.locator('button.start');
     await start.waitFor({ state: 'visible', timeout: START_TIMEOUT_MS });
     await start.click();
     let restarts = 0;
-    const result = await measure(async () => {
-        const end = Date.now() + seconds * 1000;
+    const result: T = await measure(async () => {
+        const end: number = Date.now() + seconds * 1000;
         for (let step = 0; Date.now() < end; step++) {
             if (await start.isVisible()) {
                 await start.click();
                 restarts++;
             }
-            const key = STEER_KEYS[step % STEER_KEYS.length];
+            const key: string | null = STEER_KEYS[step % STEER_KEYS.length];
             if (key) {
                 await page.keyboard.down(key);
             }

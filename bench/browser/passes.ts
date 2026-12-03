@@ -1,8 +1,27 @@
-export const Better = { Lower: 'lower', Higher: 'higher', Neither: 'neither' };
+import { Better, type Metric } from '../metric.ts';
+
+export type ProbeCounts = {
+    frames: number,
+    longFrames: number,
+};
+
+export type PageMeasurement = {
+    seconds: number,
+    cpuMs: number,
+    scriptMs: number,
+    heapBytes: number,
+    probe: ProbeCounts,
+};
+
+export type Pass = {
+    name: string,
+    chromiumArgs: string[],
+    metrics: (measurement: PageMeasurement) => Metric[],
+};
 
 // Paced runs at the screen's frame rate, as a player sees it: what counts is the CPU time it takes.
 // Unthrottled draws frames as fast as it can: what counts is how many.
-export const PASSES = [
+export const PASSES: Pass[] = [
     {
         name: 'paced',
         chromiumArgs: [],

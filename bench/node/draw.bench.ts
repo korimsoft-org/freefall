@@ -3,7 +3,7 @@ import { Renderer } from '../../app/src/renderer/renderer';
 import { Starfield } from '../../app/src/starfield/starfield';
 import { givenTheme } from '../../app/src/test/fixtures/fixtures';
 import { medianMs } from './measure';
-import { Better, Metric, reportMetrics } from './metric';
+import { Better, Metric, reportMetrics } from '../metric';
 import { SCENARIOS, Scenario } from './scenarios';
 import { BOARD, Play, startPlay, TICKS_TO_FILL_THE_BOARD } from './play';
 

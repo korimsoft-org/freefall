@@ -16,14 +16,14 @@ export type Metric = {
     better: Better,
 };
 
-// bench/run.js names the folder; a bench run on its own (pnpm bench:node) only prints.
-export function reportMetrics(file: string, metrics: Metric[]): void {
+// bench/run.ts names the folder; a part run on its own (pnpm bench:node, pnpm bench:browser) only prints.
+export function reportMetrics(part: string, metrics: Metric[]): void {
     for (const { name, unit, value } of metrics) {
         process.stdout.write(`${name}: ${value.toFixed(2)} ${unit}\n`);
     }
     const folder: string | undefined = process.env.FREEFALL_BENCH_OUT_DIR;
     if (folder) {
         mkdirSync(folder, { recursive: true });
-        writeFileSync(join(folder, `${file}.json`), JSON.stringify(metrics, null, 2));
+        writeFileSync(join(folder, `${part}.json`), JSON.stringify(metrics, null, 2));
     }
 }

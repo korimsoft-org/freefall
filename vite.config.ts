@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { readGitState } from './git-state.js';
+import { readGitState } from './git-state.ts';
 
 export default defineConfig({
     root: 'app',

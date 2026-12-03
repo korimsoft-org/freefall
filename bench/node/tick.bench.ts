@@ -1,5 +1,5 @@
 import { medianMs } from './measure';
-import { Better, Metric, reportMetrics } from './metric';
+import { Better, Metric, reportMetrics } from '../metric';
 import { SCENARIOS, Scenario } from './scenarios';
 import { Play, startPlay, TICKS_TO_FILL_THE_BOARD } from './play';
 

@@ -1,11 +1,12 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSync, type SpawnSyncReturns } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { formatNumber, formatTable } from './table.js';
+import { formatNumber, formatTable } from './table.ts';
+import type { Metric } from './metric.ts';
 
-const PART_FILES = ['tick.json', 'draw.json', 'browser.json'];
+const PARTS: string[] = ['tick', 'draw', 'browser'];
 
 const { values: options } = parseArgs({
     options: {
@@ -14,8 +15,8 @@ const { values: options } = parseArgs({
     },
 });
 
-function run(command, args, partsFolder) {
-    const result = spawnSync(command, args, {
+function run(command: string, args: string[], partsFolder: string): void {
+    const result: SpawnSyncReturns<Buffer> = spawnSync(command, args, {
         stdio: ['ignore', 'ignore', 'inherit'],
         env: { ...process.env, FREEFALL_BENCH_OUT_DIR: partsFolder },
     });
@@ -24,24 +25,25 @@ function run(command, args, partsFolder) {
     }
 }
 
-function readParts(partsFolder) {
-    return PART_FILES.flatMap((file) => {
+// A part that did not run (the browser with --node-only) has no file.
+function readParts(partsFolder: string): Metric[] {
+    return PARTS.flatMap((part) => {
         try {
-            return JSON.parse(readFileSync(join(partsFolder, file), 'utf8'));
+            return JSON.parse(readFileSync(join(partsFolder, `${part}.json`), 'utf8'));
         } catch {
             return [];
         }
     });
 }
 
-const partsFolder = mkdtempSync(join(tmpdir(), 'freefall-bench-parts-'));
+const partsFolder: string = mkdtempSync(join(tmpdir(), 'freefall-bench-parts-'));
 try {
     run('pnpm', ['-s', 'bench:node'], partsFolder);
     if (!options['node-only']) {
-        run('node', ['bench/browser/run.js'], partsFolder);
+        run('pnpm', ['-s', 'bench:browser'], partsFolder);
     }
-    const metrics = readParts(partsFolder);
-    const out = resolve(options.out);
+    const metrics: Metric[] = readParts(partsFolder);
+    const out: string = resolve(options.out);
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, JSON.stringify(metrics, null, 2));
     console.log(formatTable(['metric', 'value', 'unit'], metrics.map(({ name, value, unit }) => [name, formatNumber(value), unit])));
