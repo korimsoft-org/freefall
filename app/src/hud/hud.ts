@@ -35,6 +35,7 @@ class GameHudElement extends HTMLElement {
     private rollOutEnd?: number;
 
     connectedCallback(): void {
+        this.classList.add('text-normal');
         this.style.animationDuration = `${HUD_ROLL_MS}ms`;
         this.style.top = `${SPIKE_HEIGHT}px`;
         this.render();

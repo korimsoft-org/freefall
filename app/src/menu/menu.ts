@@ -5,6 +5,7 @@ import { defineOnce } from '../custom-element/custom-element';
 import { GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const MENU_START_EVENT = 'start';
+export const MENU_SETTINGS_EVENT = 'settings';
 export const MENU_ABOUT_EVENT = 'about';
 export const MENU_SLIDE_MS = 600;
 
@@ -17,7 +18,7 @@ class GameMenuElement extends HTMLElement {
     private readonly startButton = createRef<HTMLButtonElement>();
 
     connectedCallback(): void {
-        this.classList.add(GAME_SCREEN_CLASS);
+        this.classList.add(GAME_SCREEN_CLASS, 'text-normal');
         this.render();
     }
 
@@ -49,11 +50,12 @@ class GameMenuElement extends HTMLElement {
     private render(): void {
         render(html`
             <div class="game-over game-screen-message" ?hidden=${this.finalScore === undefined}>
-                <div class="game-screen-title">Game Over</div>
+                <div class="game-screen-title heading">Game Over</div>
                 <div>Score: <span class="final-score">${this.finalScore ?? 0}</span></div>
             </div>
             <div class="menu-buttons game-screen-buttons" ?hidden=${!this.buttonsShown} ${ref(this.buttons)} @keydown=${this.onKeyDown}>
                 <button class="game-control start" ${ref(this.startButton)} @click=${this.onStart}>Start</button>
+                <button class="game-control settings" @click=${this.onSettings}>Settings</button>
                 <button class="game-control about" @click=${this.onAbout}>About</button>
             </div>`, this);
     }
@@ -63,6 +65,11 @@ class GameMenuElement extends HTMLElement {
     private readonly onStart = (event: Event) => {
         event.preventDefault();
         this.dispatchEvent(new CustomEvent(MENU_START_EVENT));
+    };
+
+    private readonly onSettings = (event: Event) => {
+        event.preventDefault();
+        this.dispatchEvent(new CustomEvent(MENU_SETTINGS_EVENT, { detail: event.currentTarget }));
     };
 
     private readonly onAbout = (event: Event) => {

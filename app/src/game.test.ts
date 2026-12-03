@@ -11,7 +11,7 @@ import type { Theme } from './theme/theme';
 import { GAME_CONFIG, type GameConfig } from './game-config/game-config';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
-import { ABOUT_ZOOM_MS } from './about/about';
+import { ZOOM_SCREEN_MS } from './zoom-screen/zoom-screen';
 import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
 
 const BOARD_ART_HEIGHT = 500;
@@ -207,7 +207,7 @@ describe('game page before the start', () => {
         expect([canvas.width, canvas.height]).toEqual([600, 1000]);
     });
 
-    it('leaves the board out of the Tab order, so Tab goes from Start to About', async () => {
+    it('leaves the board out of the Tab order, so Tab goes from Start to Settings', async () => {
         const { canvas } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         expect(canvas.tabIndex).toBe(-1);
@@ -301,11 +301,50 @@ describe('the about screen', () => {
         expect(within(about).queryByText('Created by Korimsoft in 2019–2026')).not.toBeNull();
 
         within(about).getByRole('button', { name: 'Back' }).click();
-        jest.advanceTimersByTime(ABOUT_ZOOM_MS);
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
 
         expect(about.hidden).toBe(true);
         expect(menu.hidden).toBe(false);
         expect(within(menu).queryByRole('button', { name: 'Start' })).not.toBeNull();
+    });
+});
+
+describe('the settings screen', () => {
+    it('opens over the board from Settings and closes with Back, leaving the menu', async () => {
+        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+        const settings: HTMLElement = elementById('settings', HTMLElement);
+
+        within(menu).getByRole('button', { name: 'Settings' }).click();
+
+        expect(settings.hidden).toBe(false);
+        expect(within(settings).queryByRole('checkbox', { name: 'Music' })).not.toBeNull();
+
+        within(settings).getByRole('button', { name: 'Back' }).click();
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+
+        expect(settings.hidden).toBe(true);
+        expect(menu.hidden).toBe(false);
+        expect(document.activeElement).toBe(within(menu).getByRole('button', { name: 'Settings' }));
+    });
+
+    it('opens over the pause screen and closes on Escape, leaving the game paused', async () => {
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+        jest.advanceTimersByTime(10 * GAME_TICK_MS);
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        const pause: HTMLElement = elementById('pause', HTMLElement);
+        const settings: HTMLElement = elementById('settings', HTMLElement);
+        within(pause).getByRole('button', { name: 'Settings' }).click();
+        jest.advanceTimersToNextFrame();
+        const before: { x: number, y: number } = drawnBall();
+
+        document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS + FOUR_TICKS_BETWEEN_FRAMES_MS);
+
+        expect(settings.hidden).toBe(true);
+        expect(pause.hidden).toBe(false);
+        expect(drawnBall()).toEqual(before);
+        expect(document.activeElement).toBe(within(pause).getByRole('button', { name: 'Settings' }));
     });
 });
 

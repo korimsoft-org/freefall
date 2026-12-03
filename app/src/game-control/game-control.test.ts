@@ -62,6 +62,18 @@ describe('moveFocusOnArrowKeys', () => {
         expect(focused()).toBe('Three');
     });
 
+    it('moves the focus to an input as it does to a button', () => {
+        const { container, buttons, focused } = givenButtons('One');
+        const input: HTMLInputElement = document.createElement('input');
+        container.append(input);
+        buttons[0].focus();
+
+        press('ArrowDown', container);
+
+        expect(document.activeElement).toBe(input);
+        expect(focused()).toBe('');
+    });
+
     it('leaves the focus and the key alone for any other key', () => {
         const { container, buttons, focused } = givenButtons('One', 'Two');
         buttons[0].focus();

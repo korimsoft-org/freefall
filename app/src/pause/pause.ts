@@ -4,6 +4,7 @@ import { defineOnce } from '../custom-element/custom-element';
 import { GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const PAUSE_RESUME_EVENT = 'resume';
+export const PAUSE_SETTINGS_EVENT = 'settings';
 export const PAUSE_QUIT_EVENT = 'quit';
 
 class GamePauseElement extends HTMLElement {
@@ -12,7 +13,7 @@ class GamePauseElement extends HTMLElement {
     private readonly resumeButton = createRef<HTMLButtonElement>();
 
     connectedCallback(): void {
-        this.classList.add(GAME_SCREEN_CLASS);
+        this.classList.add(GAME_SCREEN_CLASS, 'text-normal');
         this.render();
     }
 
@@ -30,11 +31,12 @@ class GamePauseElement extends HTMLElement {
     private render(): void {
         render(html`
             <div class="game-screen-message">
-                <div class="game-screen-title">PAUSED</div>
+                <div class="game-screen-title heading">PAUSED</div>
                 <div>Score: <span class="pause-score">${this.score}</span></div>
             </div>
             <div class="game-screen-buttons" ${ref(this.buttons)} @keydown=${this.onKeyDown}>
                 <button class="game-control resume" ${ref(this.resumeButton)} @click=${this.onResume}>Resume</button>
+                <button class="game-control settings" @click=${this.onSettings}>Settings</button>
                 <button class="game-control quit" @click=${this.onQuit}>Quit</button>
             </div>`, this);
     }
@@ -44,6 +46,11 @@ class GamePauseElement extends HTMLElement {
     private readonly onResume = (event: Event) => {
         event.preventDefault();
         this.dispatchEvent(new CustomEvent(PAUSE_RESUME_EVENT));
+    };
+
+    private readonly onSettings = (event: Event) => {
+        event.preventDefault();
+        this.dispatchEvent(new CustomEvent(PAUSE_SETTINGS_EVENT, { detail: event.currentTarget }));
     };
 
     private readonly onQuit = (event: Event) => {

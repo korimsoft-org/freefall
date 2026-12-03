@@ -1,10 +1,11 @@
 import { within } from '@testing-library/dom';
-import { GameMenu, MENU_ABOUT_EVENT, MENU_SLIDE_MS, MENU_START_EVENT } from './menu';
+import { GameMenu, MENU_ABOUT_EVENT, MENU_SETTINGS_EVENT, MENU_SLIDE_MS, MENU_START_EVENT } from './menu';
 
 type MenuPage = {
     menu: GameMenu,
     buttons: () => string[],
     startButton: () => HTMLElement,
+    settingsButton: () => HTMLElement,
     aboutButton: () => HTMLElement,
     gameOverMessage: () => HTMLElement,
     finalScore: () => string,
@@ -19,6 +20,7 @@ function givenAMenu(): MenuPage {
         menu,
         buttons: () => within(menu).getAllByRole('button').map(button => button.textContent ?? ''),
         startButton: () => within(menu).getByRole('button', { name: 'Start' }),
+        settingsButton: () => within(menu).getByRole('button', { name: 'Settings' }),
         aboutButton: () => within(menu).getByRole('button', { name: 'About' }),
         gameOverMessage: () => menu.querySelector('.game-over') as HTMLElement,
         finalScore: () => menu.querySelector('.final-score')?.textContent ?? '',
@@ -57,12 +59,12 @@ describe('GameMenu', () => {
         expect(gameOverMessage().hidden).toBe(true);
     });
 
-    it('slides Start and About in', () => {
+    it('slides Start, Settings and About in', () => {
         const { menu, buttons, sliding } = givenAMenu();
 
         menu.slideIn();
 
-        expect(buttons()).toEqual(['Start', 'About']);
+        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
         expect(sliding()).toBe(true);
     });
 
@@ -77,12 +79,12 @@ describe('GameMenu', () => {
         expect(sliding()).toBe(false);
     });
 
-    it('shows Start and About at once, without sliding', () => {
+    it('shows Start, Settings and About at once, without sliding', () => {
         const { menu, buttons, sliding } = givenAMenu();
 
         menu.showButtons();
 
-        expect(buttons()).toEqual(['Start', 'About']);
+        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
         expect(sliding()).toBe(false);
     });
 
@@ -94,7 +96,7 @@ describe('GameMenu', () => {
 
         menu.showGameOver(10);
 
-        expect(buttons()).toEqual(['Start', 'About']);
+        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
         expect(sliding()).toBe(false);
     });
 
@@ -106,6 +108,17 @@ describe('GameMenu', () => {
         startButton().click();
 
         expect(started).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends a settings event from the Settings button when Settings is clicked', () => {
+        const { menu, settingsButton } = givenAMenuWithItsButtons();
+        const settings: jest.Mock = jest.fn();
+        menu.addEventListener(MENU_SETTINGS_EVENT, settings);
+
+        settingsButton().click();
+
+        expect(settings).toHaveBeenCalledTimes(1);
+        expect((settings.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(settingsButton());
     });
 
     it('sends an about event from the About button when About is clicked', () => {
@@ -152,10 +165,12 @@ describe('GameMenu', () => {
     });
 
     it.each([
-        ['ArrowDown', 'Start', 'About'],
+        ['ArrowDown', 'Start', 'Settings'],
+        ['ArrowDown', 'Settings', 'About'],
         ['ArrowDown', 'About', 'Start'],
         ['ArrowUp', 'Start', 'About'],
-        ['ArrowUp', 'About', 'Start'],
+        ['ArrowUp', 'About', 'Settings'],
+        ['ArrowUp', 'Settings', 'Start'],
     ])('moves the selection with %s from %s to %s', (key, from, to) => {
         const { menu } = givenAMenuWithItsButtons();
         const button = (name: string) => within(menu).getByRole('button', { name });
@@ -183,6 +198,6 @@ describe('GameMenu', () => {
 
         elsewhere.append(menu);
 
-        expect(buttons()).toEqual(['Start', 'About']);
+        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
     });
 });
