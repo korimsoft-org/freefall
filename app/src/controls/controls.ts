@@ -1,6 +1,8 @@
 import './controls.css';
 import { html, render } from 'lit-html';
 import { defineOnce } from '../custom-element/custom-element';
+import { ControlIcon, controlIconSvg } from './control-icon-pixels';
+import type { Theme } from '../theme/theme';
 
 export const CONTROLS_STEER_EVENT = 'steer';
 export const CONTROLS_PAUSE_EVENT = 'pause';
@@ -21,8 +23,18 @@ type Held = {
 class GameControlsElement extends HTMLElement {
     private directionButtonsHeld: Held[] = [];
     private pauseShown = false;
+    private icons: Record<ControlIcon, string> = { left: '', right: '', pause: '' };
 
     connectedCallback(): void {
+        this.render();
+    }
+
+    useTheme(theme: Theme): void {
+        this.icons = {
+            left: controlIconSvg(ControlIcon.left, theme),
+            right: controlIconSvg(ControlIcon.right, theme),
+            pause: controlIconSvg(ControlIcon.pause, theme),
+        };
         this.render();
     }
 
@@ -41,16 +53,16 @@ class GameControlsElement extends HTMLElement {
             <button class="touch-control left" aria-label="Left"
                 @pointerdown=${(event: PointerEvent) => this.press(event, SteerDirection.left)}
                 @pointerup=${this.lift} @pointercancel=${this.lift} @contextmenu=${this.keepContextMenuClosed}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="16,5 5,12 16,19"/></svg>
+                <span class="touch-icon" .innerHTML=${this.icons.left}></span>
             </button>
             <button class="touch-control pause" aria-label="Pause" ?hidden=${!this.pauseShown}
                 @click=${this.onPause} @contextmenu=${this.keepContextMenuClosed}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3" height="12"/><rect x="14" y="6" width="3" height="12"/></svg>
+                <span class="touch-icon" .innerHTML=${this.icons.pause}></span>
             </button>
             <button class="touch-control right" aria-label="Right"
                 @pointerdown=${(event: PointerEvent) => this.press(event, SteerDirection.right)}
                 @pointerup=${this.lift} @pointercancel=${this.lift} @contextmenu=${this.keepContextMenuClosed}>
-                <svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="8,5 19,12 8,19"/></svg>
+                <span class="touch-icon" .innerHTML=${this.icons.right}></span>
             </button>`, this);
     }
 

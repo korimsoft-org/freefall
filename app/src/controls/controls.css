@@ -20,13 +20,16 @@ game-controls {
     }
 }
 
+/* The bevel and outline of the menu's buttons, twice as thick for a button this big. */
 .touch-control {
     pointer-events: auto;
     width: var(--touch-button-size);
     height: var(--touch-button-size);
-    border-radius: 50%;
-    border: 2px solid var(--color-button-border);
-    background: var(--color-button-fill);
+    border: 4px solid;
+    border-radius: 0;
+    border-color: var(--color-menu-button-light) var(--color-menu-button-dark) var(--color-menu-button-dark) var(--color-menu-button-light);
+    box-shadow: 0 0 0 4px var(--color-menu-button-outline);
+    background: var(--color-menu-button-face);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -38,19 +41,22 @@ game-controls {
     -webkit-touch-callout: none;
 }
 
-.touch-control svg {
-    width: var(--touch-arrow-size);
-    height: var(--touch-arrow-size);
-    fill: none;
-    stroke: var(--color-button-border);
-    stroke-width: 1;
-    stroke-linejoin: miter;
-}
-
-.touch-control.pause svg {
-    fill: var(--color-button-border);
-}
-
 .touch-control:active {
-    background: var(--color-button-fill-active);
+    border-color: var(--color-menu-button-dark) var(--color-menu-button-light) var(--color-menu-button-light) var(--color-menu-button-dark);
+    background: var(--color-menu-button-face-pressed);
+}
+
+.touch-icon {
+    display: block;
+    width: var(--touch-arrow-size);
+}
+
+.touch-icon svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.touch-control:active .touch-icon {
+    transform: translateY(4px);
 }
