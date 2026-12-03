@@ -4,6 +4,7 @@ import { CollisionZoneKind, type CollisionCircle } from '../collision/collision-
 import type { Collider, Pickup, Solid } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
+import { PassThrough } from './pass-through';
 
 export type BallConfig = {
     position: Point,
@@ -25,6 +26,7 @@ export class Ball implements BoardElement, CollidingCircle {
     // Separate from speedX, which the controls overwrite, so a kick outlasts a key release.
     kickX = 0;
     speedY = 0;
+    passThrough = new PassThrough();
     hitsTrap: () => void = () => {};
 
     constructor({ position, radius }: BallConfig) {

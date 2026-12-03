@@ -467,6 +467,27 @@ describe('a running game', () => {
         expect(lifeBalls()).toEqual(['ball', 'ball']);
     });
 
+    it('blinks the ball on the board for the 500 ms it passes through platforms, then draws it steadily', async () => {
+        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+        jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS);
+        const drawnInFrames = (ms: number): boolean[] => {
+            const drawn: boolean[] = [];
+            for (let frame = 0; frame < ms / FOUR_TICKS_BETWEEN_FRAMES_MS; frame++) {
+                jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+                drawn.push(!Number.isNaN(drawnBall().x));
+            }
+            return drawn;
+        };
+
+        const whilePassingThrough: boolean[] = drawnInFrames(480);
+        const afterwards: boolean[] = drawnInFrames(400);
+
+        expect(whilePassingThrough).toContain(true);
+        expect(whilePassingThrough).toContain(false);
+        expect(afterwards).not.toContain(false);
+    });
+
     it('keeps the score while the ball is put back at the top', async () => {
         const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         startButton.click();
@@ -753,6 +774,46 @@ describe('platforms in a running game', () => {
         expect(lives()).toBe('2');
         expect(score()).toBe(scoreBeforeTheTop);
     });
+
+    describe('after a life is lost', () => {
+        // Every platform tick makes a platform at x = 100, under the ball, so one is always rising towards the top.
+        const PLATFORMS_UNDER_THE_BALL = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
+
+        function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
+            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, spawning: { basic: { chance: 0.5, items: { life: 0.02 } } } };
+        }
+
+        async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
+            const { startButton, lives, score } = await givenTheGamePage({
+                screen: SCREEN_1024_BY_768,
+                randomNumbers: PLATFORMS_UNDER_THE_BALL,
+                config: givenAConfigPassingThroughFor(passThroughMs),
+            });
+            startButton.click();
+            for (let tick = 0; lives() === '3' && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
+                jest.advanceTimersByTime(GAME_TICK_MS);
+            }
+            const scoreAtTheRespawn = Number(score());
+            jest.advanceTimersByTime(ticks * GAME_TICK_MS);
+            return Number(score()) - scoreAtTheRespawn;
+        }
+
+        it('lets the ball fall freely through the platforms for the 1000 ms of the config: 0.1 · 50 · 51 / 2 = 127.5 px in 50 ticks', async () => {
+            const fallen: number = await scoreFallenInTheTicksAfterTheFirstLostLife(1000, 50);
+
+            expect(fallen).toBeGreaterThanOrEqual(127);
+            expect(fallen).toBeLessThanOrEqual(128);
+        });
+
+        it.each([
+            ['with 0 ms in the config', 0],
+            ['once the 500 ms of the config are over', 500],
+        ])('%s, lets a platform catch the ball within those 50 ticks', async (_case, passThroughMs) => {
+            const fallen: number = await scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs, 50);
+
+            expect(fallen).toBeLessThan(127);
+        });
+    });
 });
 
 describe('hearts in a running game', () => {
@@ -820,7 +881,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_768,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { lives: { start: 3, max: 3 }, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
+            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
         });
         startButton.click();
 
