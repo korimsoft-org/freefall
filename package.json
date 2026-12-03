@@ -17,7 +17,6 @@
   "author": "Korimsoft",
   "license": "GPL-2.0",
   "devDependencies": {
-    "@fontsource/press-start-2p": "^5.3.0",
     "@jest/environment": "^30.5.2",
     "@jest/environment-jsdom-abstract": "^30.5.2",
     "@napi-rs/canvas": "^1.2.1",
@@ -34,6 +33,7 @@
   },
   "packageManager": "pnpm@12.23.0",
   "dependencies": {
+    "@fontsource/press-start-2p": "^5.3.0",
     "lit-html": "^3.3.3"
   }
 }

@@ -41,6 +41,11 @@ canvas {
 }
 
 /* The text sizes of the whole game, all in the arcade font. */
+.text-tiny {
+    font-family: var(--font-arcade);
+    font-size: 6px;
+}
+
 .text-small {
     font-family: var(--font-arcade);
     font-size: 8px;

@@ -4,6 +4,7 @@ import { GameSpikes } from '../spikes/spikes';
 import { GameMenu } from '../menu/menu';
 import { GamePause } from '../pause/pause';
 import { GameAbout } from '../about/about';
+import { GameLicenses } from '../licenses/licenses';
 import { GameSettings } from '../settings/settings';
 import { GameControls } from '../controls/controls';
 import { GameWelcome } from '../welcome/welcome';
@@ -15,7 +16,7 @@ function givenAnEmptyContainer(): HTMLElement {
 }
 
 describe('renderPage', () => {
-    it('renders the board with the canvas, the spikes over it, a hidden HUD, the menu, a hidden pause screen, a hidden settings screen, a hidden about screen and the welcome, and the controls beside it', () => {
+    it('renders the board with the canvas, the spikes over it, a hidden HUD, the menu, a hidden pause screen, a hidden settings screen, a hidden about screen, a hidden licenses screen and the welcome, and the controls beside it', () => {
         const container = givenAnEmptyContainer();
 
         const page = renderPage(container);
@@ -28,13 +29,15 @@ describe('renderPage', () => {
         expect(page.pause).toBeInstanceOf(GamePause);
         expect(page.settings).toBeInstanceOf(GameSettings);
         expect(page.about).toBeInstanceOf(GameAbout);
+        expect(page.licenses).toBeInstanceOf(GameLicenses);
         expect(page.controls).toBeInstanceOf(GameControls);
         expect(page.welcome).toBeInstanceOf(GameWelcome);
-        expect(Array.from(page.board.children)).toEqual([page.canvas, page.spikes, page.hud, page.menu, page.pause, page.settings, page.about, page.welcome]);
+        expect(Array.from(page.board.children)).toEqual([page.canvas, page.spikes, page.hud, page.menu, page.pause, page.settings, page.about, page.licenses, page.welcome]);
         expect(page.hud.hidden).toBe(true);
         expect(page.pause.hidden).toBe(true);
         expect(page.settings.hidden).toBe(true);
         expect(page.about.hidden).toBe(true);
+        expect(page.licenses.hidden).toBe(true);
         expect(container.contains(page.board)).toBe(true);
     });
 

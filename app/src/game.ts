@@ -1,6 +1,7 @@
 import type { Size } from './geometry/geometry';
 import { Renderer } from './renderer/renderer';
 import { GAME_CONFIG } from './game-config/game-config';
+import { ABOUT_LICENSES_EVENT } from './about/about';
 import { MENU_ABOUT_EVENT, MENU_SETTINGS_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
 import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT, PAUSE_SETTINGS_EVENT } from './pause/pause';
@@ -66,6 +67,9 @@ class Application {
         this.view.menu.addEventListener(MENU_SETTINGS_EVENT, (event) => this.openSettings(event));
         this.view.menu.addEventListener(MENU_ABOUT_EVENT, (event) => {
             this.view.about.open((event as CustomEvent<HTMLElement>).detail);
+        });
+        this.view.about.addEventListener(ABOUT_LICENSES_EVENT, (event) => {
+            this.view.licenses.open((event as CustomEvent<HTMLElement>).detail);
         });
         this.view.controls.addEventListener(CONTROLS_STEER_EVENT, (event) => {
             if (this.game && !this.paused) {

@@ -7,6 +7,7 @@ const config: Config = {
     moduleNameMapper: {
         '\\.css$': '<rootDir>/app/src/test/style-stub.ts',
         '\\.svg$': '<rootDir>/app/src/test/image-stub.ts',
+        '^virtual:third-party-notices$': '<rootDir>/app/src/test/third-party-notices-stub.ts',
     },
     transform: {
         '^.+\\.ts$': 'ts-jest',

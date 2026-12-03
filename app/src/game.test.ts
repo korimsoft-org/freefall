@@ -309,6 +309,27 @@ describe('the about screen', () => {
     });
 });
 
+describe('the licenses screen', () => {
+    it('opens over the about screen from Licenses and closes with Back, leaving the about screen', async () => {
+        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+        const about: HTMLElement = elementById('about', HTMLElement);
+        const licenses: HTMLElement = elementById('licenses', HTMLElement);
+        within(menu).getByRole('button', { name: 'About' }).click();
+
+        within(about).getByRole('button', { name: 'Licenses' }).click();
+
+        expect(licenses.hidden).toBe(false);
+        expect(within(licenses).queryByText('OFL-1.1')).not.toBeNull();
+
+        within(licenses).getByRole('button', { name: 'Back' }).click();
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+
+        expect(licenses.hidden).toBe(true);
+        expect(about.hidden).toBe(false);
+        expect(document.activeElement).toBe(within(about).getByRole('button', { name: 'Licenses' }));
+    });
+});
+
 describe('the settings screen', () => {
     it('opens over the board from Settings and closes with Back, leaving the menu', async () => {
         const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });

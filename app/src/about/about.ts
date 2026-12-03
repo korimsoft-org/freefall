@@ -6,6 +6,7 @@ import { ZOOM_SCREEN_CLASS, ZoomScreen } from '../zoom-screen/zoom-screen';
 import { BuildLabel, buildLabel } from './build-label';
 
 export const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
+export const ABOUT_LICENSES_EVENT = 'licenses';
 
 class GameAboutElement extends HTMLElement {
     private readonly zoom = new ZoomScreen(this);
@@ -22,6 +23,7 @@ class GameAboutElement extends HTMLElement {
                 </p>
                 <p class="about-credit">${ABOUT_CREDIT}</p>
             </div>
+            <button class="game-control licenses" @click=${this.onLicenses}>Licenses</button>
             <button class="game-control back" @click=${this.onBack}>Back</button>`, this);
     }
 
@@ -32,6 +34,11 @@ class GameAboutElement extends HTMLElement {
     close(): void {
         this.zoom.close();
     }
+
+    private readonly onLicenses = (event: Event) => {
+        event.preventDefault();
+        this.dispatchEvent(new CustomEvent(ABOUT_LICENSES_EVENT, { detail: event.currentTarget }));
+    };
 
     private readonly onBack = (event: Event) => {
         event.preventDefault();
