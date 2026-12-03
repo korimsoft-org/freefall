@@ -29,3 +29,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
 }
+
+.about-license {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+}
+
+/* One board unit per icon pixel; the margin puts it on whole units, 1 above and 1 below the 7-unit capitals. */
+.about-copyleft {
+    width: 9px;
+    height: 9px;
+    margin-bottom: 1px;
+    filter: drop-shadow(2px 2px 0 var(--color-text-shadow));
+}
