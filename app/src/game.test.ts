@@ -8,7 +8,7 @@ import {
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
 import type { Theme } from './theme/theme';
-import type { GameConfig } from './game-config/game-config';
+import { GAME_CONFIG, type GameConfig } from './game-config/game-config';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ABOUT_ZOOM_MS } from './about/about';
@@ -467,21 +467,22 @@ describe('a running game', () => {
         expect(lifeBalls()).toEqual(['ball', 'ball']);
     });
 
-    it('blinks the ball on the board for the 500 ms it passes through platforms, then draws it steadily', async () => {
+    it('blinks the ball on the board for the respawn.passThroughMs of the config, sampled every 80 ms, then draws it steadily', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         startButton.click();
         jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS);
-        const drawnInFrames = (ms: number): boolean[] => {
+        const drawnInFrames = (frames: number): boolean[] => {
             const drawn: boolean[] = [];
-            for (let frame = 0; frame < ms / FOUR_TICKS_BETWEEN_FRAMES_MS; frame++) {
+            for (let frame = 0; frame < frames; frame++) {
                 jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
                 drawn.push(!Number.isNaN(drawnBall().x));
             }
             return drawn;
         };
+        const framesPassingThrough: number = Math.floor(GAME_CONFIG.respawn.passThroughMs / FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        const whilePassingThrough: boolean[] = drawnInFrames(480);
-        const afterwards: boolean[] = drawnInFrames(400);
+        const whilePassingThrough: boolean[] = drawnInFrames(framesPassingThrough);
+        const afterwards: boolean[] = drawnInFrames(5);
 
         expect(whilePassingThrough).toContain(true);
         expect(whilePassingThrough).toContain(false);
