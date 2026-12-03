@@ -71,6 +71,15 @@ describe('GameLicenses', () => {
         expect(within(licenses).queryByText('Use it freely.')).not.toBeNull();
     });
 
+    it('sets the license texts in the tiny size and leaves each package name in the screen\'s small size, so it marks where a license starts', () => {
+        const { licenses, licensesButton } = givenLicenses();
+
+        licenses.open(licensesButton);
+
+        expect(within(licenses).getByText('Use it freely.').classList.contains('text-tiny')).toBe(true);
+        expect(within(licenses).getByText('pixel-font 1.0.0').classList.contains('text-small')).toBe(true);
+    });
+
     it('zooms back out on Back, giving the focus back to Licenses', () => {
         const { licenses, licensesButton, backButton } = givenLicenses();
         licenses.open(licensesButton);

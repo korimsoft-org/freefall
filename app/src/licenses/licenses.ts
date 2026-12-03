@@ -29,7 +29,7 @@ class GameLicensesElement extends HTMLElement {
                     <section class="licenses-notice">
                         <h2 class="licenses-name text-small">${notice.name} ${notice.version}</h2>
                         <p class="licenses-license">${notice.license}</p>
-                        ${paragraphsOf(notice.text).map((paragraph: string) => html`<p class="licenses-text">${paragraph}</p>`)}
+                        ${paragraphsOf(notice.text).map((paragraph: string) => html`<p class="licenses-text text-tiny">${paragraph}</p>`)}
                     </section>`)}
             </div>
             <button class="game-control back" @click=${this.onBack} @keydown=${this.onKeyDown}>Back</button>`, this);
