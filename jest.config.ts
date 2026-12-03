@@ -1,10 +1,12 @@
-export default {
-    testEnvironment: '<rootDir>/jest-environment.js',
+import type { Config } from 'jest';
+
+const config: Config = {
+    testEnvironment: '<rootDir>/jest-environment.ts',
     roots: ['<rootDir>/app/src'],
     globals: { __FREEFALL_GIT__: { tag: null, branch: 'test-branch', baseTag: 'v1' } },
     moduleNameMapper: {
-        '\\.css$': '<rootDir>/app/src/test/style-stub.cjs',
-        '\\.svg$': '<rootDir>/app/src/test/image-stub.cjs',
+        '\\.css$': '<rootDir>/app/src/test/style-stub.ts',
+        '\\.svg$': '<rootDir>/app/src/test/image-stub.ts',
     },
     transform: {
         '^.+\\.ts$': 'ts-jest',
@@ -13,3 +15,5 @@ export default {
     },
     transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/lit-html@|lit-html/)'],
 };
+
+export default config;

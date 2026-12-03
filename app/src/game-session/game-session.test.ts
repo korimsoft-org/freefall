@@ -1,0 +1,68 @@
+import { createGame, Game } from './game-session';
+import type { GameConfig } from '../game-config/game-config';
+import type { Size } from '../geometry/geometry';
+import { givenRandomNumbers } from '../test/fixtures/fixtures';
+
+const BOARD: Size = { width: 300, height: 500 };
+const CONFIG: GameConfig = {
+    lives: { start: 3, max: 4 },
+    respawn: { passThroughMs: 100 },
+    spawning: { basic: { chance: 1, items: { life: 0.5 } } },
+};
+
+function givenAStartedGame(): Game {
+    const game: Game = createGame(BOARD, CONFIG);
+    game.gameStarted(() => {});
+    return game;
+}
+
+describe('Game', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('starts with the lives of the config', () => {
+        const game: Game = givenAStartedGame();
+
+        expect(game.gameStats.lives).toBe(3);
+    });
+
+    it('gains lives only up to the maximum of the config', () => {
+        const game: Game = givenAStartedGame();
+
+        game.gainLife();
+        game.gainLife();
+
+        expect(game.gameStats.lives).toBe(4);
+    });
+
+    it('scores 0.1 + 0.2 + 0.3 for the first three ticks of a ball falling from rest', () => {
+        const game: Game = givenAStartedGame();
+
+        game.onGameLoopTick();
+        game.onGameLoopTick();
+        game.onGameLoopTick();
+
+        expect(game.gameStats.score).toBeCloseTo(0.6);
+    });
+
+    it('puts the ball back and lets it pass through platforms when it loses a life', () => {
+        const game: Game = givenAStartedGame();
+        game.onGameLoopTick();
+
+        game.lifeLost();
+
+        expect(game.gameStats.lives).toBe(2);
+        expect(game.ball.position).toEqual(game.ball.initialPosition);
+        expect(game.ball.passThrough.active).toBe(true);
+    });
+
+    it('puts a generated platform and the item it carries on the board', () => {
+        const game: Game = givenAStartedGame();
+        givenRandomNumbers(0);
+
+        game.onGeneratorLoopTick();
+
+        expect(game.platforms).toHaveLength(1);
+        expect(game.items).toHaveLength(1);
+        expect(game.elements()).toEqual([game.ball, game.platforms[0], game.items[0]]);
+    });
+});

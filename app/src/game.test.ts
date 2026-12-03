@@ -102,7 +102,7 @@ async function givenTheGamePage(page: PageInputs): Promise<GamePage> {
     return gamePage;
 }
 
-// game.js sets itself up on the page as soon as it is imported, so every test
+// game.ts sets itself up on the page as soon as it is imported, so every test
 // imports a fresh copy into a fresh page.
 async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     // lit-html remembers what it rendered into a container, so a cleared body would not be rendered again.

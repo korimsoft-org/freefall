@@ -1,0 +1,6 @@
+{
+    "normal": {},
+    "busy": {
+        "spawning": { "basic": { "chance": 1, "items": { "life": 0.3 } } }
+    }
+}

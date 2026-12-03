@@ -58,7 +58,7 @@ jobs:
           echo "version=v$next" >> "$GITHUB_OUTPUT"
           echo "Tagged v$next"
 
-      # vite.config.js reads the tag on HEAD for the About screen's build number.
+      # vite.config.ts reads the tag on HEAD for the About screen's build number.
       - run: pnpm run build
 
       - name: Push the tag

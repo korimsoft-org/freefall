@@ -40,6 +40,22 @@ pnpm typecheck
 
 The game and its tests are written in TypeScript; the tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The build bundles, with Vite, what `app/index.html` loads: `app/src/game.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `test/fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
 
+## Benchmarking
+
+```
+pnpm bench
+pnpm bench:compare main
+```
+
+`pnpm bench` measures the game in two ways and prints a table (also saved in `bench/.results/latest.json`):
+
+- In Node (`pnpm bench:node`, a few seconds): how long a game tick takes, and a tick together with drawing a frame, on a board full of platforms.
+- In headless Chromium (`pnpm bench:browser`, about a minute): the built game is played by a bot that steers left and right in a fixed pattern and starts a new game whenever one ends. At the normal frame rate it records the CPU time and script time per second, the JS heap and the frames that took over 25 ms; with the frame rate unlimited, how many frames per second it draws. Chromium is looked for at `/usr/bin/chromium`; set `FREEFALL_CHROMIUM` to use another one, and `FREEFALL_BENCH_SECONDS` (default 15) for how long each pass plays.
+
+Both play two scenarios from `bench/scenarios.json`: `normal`, the game's own `game-config.json`, and `busy`, with a platform every time there is room and many more hearts. Math.random is seeded, so every run makes the same platforms.
+
+`pnpm bench:compare <ref>` (default `main`) checks the ref out in a temporary worktree, benchmarks it and the working tree in turns (`--rounds 3` by default; `--node-only` skips the browser) and prints both medians, the change and a verdict: `better`, `worse`, or `~ noise` when the difference is no larger than how much a side's own rounds differ. The numbers only mean something next to each other, from the same machine; it only works against commits that already have the benchmark.
+
 ## Releasing
 
 Every pull request merged into `main` is a release. The Release workflow builds the game, tags the merge commit `v<n>`, one more than the highest `v<n>` tag so far, and makes a GitHub release `v<n>` with the built game as `freefall-v<n>.zip`. Nothing is committed back to `main`, so the git tags hold the real version and `version` in `package.json` stays `1.0.0`. The About screen of a release says `Build <n>`; any other build names its branch and the release it is based on, such as `Build update-about-screen (based on v34)`. Do not push `v*` tags by hand.
