@@ -1,9 +1,9 @@
 import type { Size } from './geometry/geometry';
 import { Renderer } from './renderer/renderer';
 import { GAME_CONFIG } from './game-config/game-config';
-import { MENU_ABOUT_EVENT, MENU_START_EVENT } from './menu/menu';
+import { MENU_ABOUT_EVENT, MENU_SETTINGS_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
-import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT } from './pause/pause';
+import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT, PAUSE_SETTINGS_EVENT } from './pause/pause';
 import { keepBoardFitted } from './board-fit/board-fit';
 import { Page, renderPage } from './page/page';
 import { readTheme, Theme } from './theme/theme';
@@ -63,6 +63,7 @@ class Application {
         window.setInterval(() => starfield.move(), GAME_LOOP_PERIOD);
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
+        this.view.menu.addEventListener(MENU_SETTINGS_EVENT, (event) => this.openSettings(event));
         this.view.menu.addEventListener(MENU_ABOUT_EVENT, (event) => {
             this.view.about.open((event as CustomEvent<HTMLElement>).detail);
         });
@@ -73,6 +74,7 @@ class Application {
         });
         this.view.controls.addEventListener(CONTROLS_PAUSE_EVENT, () => this.pause());
         this.view.pause.addEventListener(PAUSE_RESUME_EVENT, () => this.resume());
+        this.view.pause.addEventListener(PAUSE_SETTINGS_EVENT, (event) => this.openSettings(event));
         this.view.pause.addEventListener(PAUSE_QUIT_EVENT, () => this.quit());
         document.addEventListener('visibilitychange', () => {
             if (document.hidden) {
@@ -83,6 +85,10 @@ class Application {
         this.view.welcome.addEventListener(WELCOME_DONE_EVENT, () => this.view.menu.slideIn());
         this.view.welcome.addEventListener(WELCOME_SKIPPED_EVENT, () => this.view.menu.showButtons());
         this.view.welcome.play(this.view.board.getBoundingClientRect().width);
+    }
+
+    openSettings(event: Event): void {
+        this.view.settings.open((event as CustomEvent<HTMLElement>).detail);
     }
 
     startClick(): void {
