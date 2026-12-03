@@ -9,8 +9,6 @@
     gap: 10px;
     background: var(--color-screen-overlay);
     color: var(--color-text);
-    font-family: var(--font-arcade);
-    font-size: 10px;
 }
 
 div.game-screen-message {
@@ -19,7 +17,6 @@ div.game-screen-message {
 }
 
 div.game-screen-title {
-    font-size: 2em;
     margin-bottom: 12px;
 }
 
@@ -27,7 +24,7 @@ div.game-screen-buttons {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
 }
 
 .game-control {

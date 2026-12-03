@@ -1,11 +1,11 @@
 import './zoom-screen.css';
+import { moveFocus, moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const ZOOM_SCREEN_MS = 300;
 export const ZOOM_SCREEN_CLASS = 'zoom-screen';
 
 const ZOOMING_IN_CLASS = 'zooming-in';
 const ZOOMING_OUT_CLASS = 'zooming-out';
-const FOCUSABLE = 'button, input';
 
 export class ZoomScreen {
     private readonly screen: HTMLElement;
@@ -18,7 +18,9 @@ export class ZoomScreen {
         } else if (event.key === 'Tab') {
             // Tab would otherwise leave for the browser or the menu hidden behind the screen.
             event.preventDefault();
-            this.moveFocus(event.shiftKey ? -1 : 1);
+            moveFocus(this.screen, event.shiftKey ? -1 : 1);
+        } else {
+            moveFocusOnArrowKeys(event, this.screen);
         }
     };
 
@@ -39,7 +41,7 @@ export class ZoomScreen {
         this.screen.style.animationDuration = `${ZOOM_SCREEN_MS}ms`;
         this.screen.classList.remove(ZOOMING_OUT_CLASS);
         this.screen.classList.add(ZOOMING_IN_CLASS);
-        this.controls()[0]?.focus();
+        moveFocus(this.screen, 1);
         document.addEventListener('keydown', this.onKeyDown);
     }
 
@@ -51,15 +53,5 @@ export class ZoomScreen {
             this.screen.classList.remove(ZOOMING_OUT_CLASS);
             this.origin?.focus();
         }, ZOOM_SCREEN_MS);
-    }
-
-    private controls(): HTMLElement[] {
-        return [...this.screen.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    }
-
-    private moveFocus(step: number): void {
-        const controls: HTMLElement[] = this.controls();
-        const selected: number = controls.indexOf(document.activeElement as HTMLElement);
-        controls.at((selected + step) % controls.length)?.focus();
     }
 }

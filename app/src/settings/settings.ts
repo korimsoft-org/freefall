@@ -2,6 +2,7 @@ import './settings.css';
 import { html, render } from 'lit-html';
 import { defineOnce } from '../custom-element/custom-element';
 import { ZOOM_SCREEN_CLASS, ZoomScreen } from '../zoom-screen/zoom-screen';
+import { TextStyle } from '../text-style/text-style';
 
 export const SETTINGS_VOLUME_MAX = 100;
 
@@ -9,9 +10,9 @@ class GameSettingsElement extends HTMLElement {
     private readonly zoom = new ZoomScreen(this);
 
     connectedCallback(): void {
-        this.classList.add(ZOOM_SCREEN_CLASS);
+        this.classList.add(ZOOM_SCREEN_CLASS, TextStyle.small);
         render(html`
-            <header class="settings-title">Settings</header>
+            <header class=${TextStyle.heading}>Settings</header>
             <div class="settings-options">
                 <label class="settings-switch">
                     <input type="checkbox" class="settings-effects" checked>

@@ -130,6 +130,22 @@ describe('ZoomScreen', () => {
         expect(document.activeElement).toBe(document.getElementById(to));
     });
 
+    it.each([
+        ['ArrowDown', 'first', 'second'],
+        ['ArrowDown', 'second', 'first'],
+        ['ArrowUp', 'first', 'second'],
+        ['ArrowUp', 'second', 'first'],
+    ])('moves the focus over its own controls on %s, from %s to %s, keeping the key from the control', (key, from, to) => {
+        const { zoom, origin } = givenAZoomScreen(BUTTON_ON_THE_BOARD);
+        zoom.open(origin);
+        document.getElementById(from)?.focus();
+
+        const event: KeyboardEvent = press(key);
+
+        expect(event.defaultPrevented).toBe(true);
+        expect(document.activeElement).toBe(document.getElementById(to));
+    });
+
     it('leaves Tab to the browser once it is closed', () => {
         const { zoom, origin } = givenAZoomScreen(BUTTON_ON_THE_BOARD);
         zoom.open(origin);

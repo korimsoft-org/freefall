@@ -40,6 +40,22 @@ canvas {
     image-rendering: var(--art-rendering, pixelated);
 }
 
+/* The text sizes of the whole game, all in the arcade font. */
+.text-small {
+    font-family: var(--font-arcade);
+    font-size: 8px;
+}
+
+.text-normal {
+    font-family: var(--font-arcade);
+    font-size: 10px;
+}
+
+.heading {
+    font-family: var(--font-arcade);
+    font-size: 20px;
+}
+
 /* Without this, a rule that sets display (like .menu's flex) would keep a hidden element visible. */
 [hidden] {
     display: none !important;
