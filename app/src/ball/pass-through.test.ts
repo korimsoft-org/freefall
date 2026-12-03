@@ -1,12 +1,12 @@
 import { PassThrough } from './pass-through';
 import { givenA100By10Rect, givenACollisionCircle } from '../test/fixtures/collision';
-import type { CollisionRect, HasCollisionZone } from '../collision/collision-zones';
+import type { CollisionCircle, CollisionRect, HasCollisionZone } from '../collision/collision-zones';
 
 const PLATFORM: HasCollisionZone<CollisionRect> = { getCollisionZone: () => givenA100By10Rect({ at: { x: 100, y: 100 } }) };
-const BALL_INSIDE_THE_PLATFORM = givenACollisionCircle({ at: { x: 150, y: 105 }, radius: 10 });
-const BALL_CLEAR_OF_THE_PLATFORM = givenACollisionCircle({ at: { x: 150, y: 150 }, radius: 10 });
+const BALL_INSIDE_THE_PLATFORM: CollisionCircle = givenACollisionCircle({ at: { x: 150, y: 105 }, radius: 10 });
+const BALL_CLEAR_OF_THE_PLATFORM: CollisionCircle = givenACollisionCircle({ at: { x: 150, y: 150 }, radius: 10 });
 
-function ticks(passThrough: PassThrough, count: number, ball = BALL_CLEAR_OF_THE_PLATFORM): void {
+function ticks(passThrough: PassThrough, count: number, ball: CollisionCircle = BALL_CLEAR_OF_THE_PLATFORM): void {
     for (let tick = 0; tick < count; tick++) {
         passThrough.tick(ball, [PLATFORM]);
     }
@@ -14,7 +14,7 @@ function ticks(passThrough: PassThrough, count: number, ball = BALL_CLEAR_OF_THE
 
 describe('PassThrough', () => {
     it('is off until it is started', () => {
-        const passThrough = new PassThrough();
+        const passThrough: PassThrough = new PassThrough();
 
         ticks(passThrough, 1);
 
@@ -22,7 +22,7 @@ describe('PassThrough', () => {
     });
 
     it('started for 3 ticks, stays on for 3 ticks and ends on the 4th with the ball clear of every platform', () => {
-        const passThrough = new PassThrough();
+        const passThrough: PassThrough = new PassThrough();
         passThrough.start(3);
 
         ticks(passThrough, 3);
@@ -33,7 +33,7 @@ describe('PassThrough', () => {
     });
 
     it('counts its age in ticks from the start, from 0', () => {
-        const passThrough = new PassThrough();
+        const passThrough: PassThrough = new PassThrough();
         passThrough.start(3);
         expect(passThrough.age).toBe(0);
 
@@ -43,7 +43,7 @@ describe('PassThrough', () => {
     });
 
     it('stays on past its 3 ticks while the ball is inside a platform, and ends once it is clear', () => {
-        const passThrough = new PassThrough();
+        const passThrough: PassThrough = new PassThrough();
         passThrough.start(3);
 
         ticks(passThrough, 6, BALL_INSIDE_THE_PLATFORM);
@@ -55,7 +55,7 @@ describe('PassThrough', () => {
     });
 
     it('stays off once ended, also when the ball is inside a platform again', () => {
-        const passThrough = new PassThrough();
+        const passThrough: PassThrough = new PassThrough();
         passThrough.start(1);
         ticks(passThrough, 2);
 
@@ -65,7 +65,7 @@ describe('PassThrough', () => {
     });
 
     it('starts again from age 0 for its new ticks', () => {
-        const passThrough = new PassThrough();
+        const passThrough: PassThrough = new PassThrough();
         passThrough.start(1);
         ticks(passThrough, 2);
 

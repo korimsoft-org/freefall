@@ -467,11 +467,11 @@ describe('a running game', () => {
         expect(lifeBalls()).toEqual(['ball', 'ball']);
     });
 
-    it('blinks the ball on the board for the respawn.passThroughMs of the config, sampled every 80 ms, then draws it steadily', async () => {
+    it('blinks the ball on the board for the respawn.passThroughMs of the config, sampled every 80 ms, then draws it steadily for the next 5 frames (400 ms)', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_768, randomNumbers: NO_PLATFORMS });
         startButton.click();
         jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS);
-        const drawnInFrames = (frames: number): boolean[] => {
+        const drawnInFrames: (frames: number) => boolean[] = (frames) => {
             const drawn: boolean[] = [];
             for (let frame = 0; frame < frames; frame++) {
                 jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -776,9 +776,8 @@ describe('platforms in a running game', () => {
         expect(score()).toBe(scoreBeforeTheTop);
     });
 
-    describe('after a life is lost', () => {
-        // Every platform tick makes a platform at x = 100, under the ball, so one is always rising towards the top.
-        const PLATFORMS_UNDER_THE_BALL = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
+    describe('after a life is lost, with a platform made at x = 100, under the ball, on every platform tick (rolls 0, 0.5 and 0.99 for no item)', () => {
+        const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
             return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, spawning: { basic: { chance: 0.5, items: { life: 0.02 } } } };
@@ -794,7 +793,7 @@ describe('platforms in a running game', () => {
             for (let tick = 0; lives() === '3' && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
                 jest.advanceTimersByTime(GAME_TICK_MS);
             }
-            const scoreAtTheRespawn = Number(score());
+            const scoreAtTheRespawn: number = Number(score());
             jest.advanceTimersByTime(ticks * GAME_TICK_MS);
             return Number(score()) - scoreAtTheRespawn;
         }
@@ -809,7 +808,7 @@ describe('platforms in a running game', () => {
         it.each([
             ['with 0 ms in the config', 0],
             ['once the 500 ms of the config are over', 500],
-        ])('%s, lets a platform catch the ball within those 50 ticks', async (_case, passThroughMs) => {
+        ])('%s, lets a platform catch the ball within 50 ticks, before it falls 127 px', async (_case, passThroughMs) => {
             const fallen: number = await scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs, 50);
 
             expect(fallen).toBeLessThan(127);

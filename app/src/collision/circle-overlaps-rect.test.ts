@@ -1,7 +1,8 @@
 import { circleOverlapsRect } from './circle-overlaps-rect';
 import { givenA100By10Rect, givenACollisionCircle } from '../test/fixtures/collision';
+import type { CollisionCircle, CollisionRect } from './collision-zones';
 
-const RECT = givenA100By10Rect({ at: { x: 100, y: 100 } });
+const RECT: CollisionRect = givenA100By10Rect({ at: { x: 100, y: 100 } });
 
 describe('circleOverlapsRect, for a 100 × 10 px rectangle at (100, 100) and a circle of radius 10', () => {
     it.each([
@@ -18,7 +19,7 @@ describe('circleOverlapsRect, for a 100 × 10 px rectangle at (100, 100) and a c
     });
 
     it('looks only at where the circle is now, not where it came from', () => {
-        const circle = givenACollisionCircle({ from: { x: 150, y: 105 }, at: { x: 150, y: 150 }, radius: 10 });
+        const circle: CollisionCircle = givenACollisionCircle({ from: { x: 150, y: 105 }, at: { x: 150, y: 150 }, radius: 10 });
 
         expect(circleOverlapsRect(circle, RECT)).toBe(false);
     });
