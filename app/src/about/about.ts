@@ -4,7 +4,6 @@ import logoUrl from '../../resources/images/logo.svg';
 import { defineOnce } from '../custom-element/custom-element';
 import { ZOOM_SCREEN_CLASS, ZoomScreen } from '../zoom-screen/zoom-screen';
 import { BuildLabel, buildLabel } from './build-label';
-import { TextStyle } from '../text-style/text-style';
 
 export const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
 
@@ -12,7 +11,7 @@ class GameAboutElement extends HTMLElement {
     private readonly zoom = new ZoomScreen(this);
 
     connectedCallback(): void {
-        this.classList.add(ZOOM_SCREEN_CLASS, TextStyle.small);
+        this.classList.add(ZOOM_SCREEN_CLASS, 'text-small');
         const label: BuildLabel = buildLabel(__FREEFALL_GIT__);
         render(html`
             <header><img class="about-logo" src=${logoUrl} alt="Freefall"></header>

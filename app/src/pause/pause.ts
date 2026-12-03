@@ -2,7 +2,6 @@ import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
 import { GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
-import { TextStyle } from '../text-style/text-style';
 
 export const PAUSE_RESUME_EVENT = 'resume';
 export const PAUSE_SETTINGS_EVENT = 'settings';
@@ -14,7 +13,7 @@ class GamePauseElement extends HTMLElement {
     private readonly resumeButton = createRef<HTMLButtonElement>();
 
     connectedCallback(): void {
-        this.classList.add(GAME_SCREEN_CLASS, TextStyle.normal);
+        this.classList.add(GAME_SCREEN_CLASS, 'text-normal');
         this.render();
     }
 
@@ -32,7 +31,7 @@ class GamePauseElement extends HTMLElement {
     private render(): void {
         render(html`
             <div class="game-screen-message">
-                <div class="game-screen-title ${TextStyle.heading}">PAUSED</div>
+                <div class="game-screen-title heading">PAUSED</div>
                 <div>Score: <span class="pause-score">${this.score}</span></div>
             </div>
             <div class="game-screen-buttons" ${ref(this.buttons)} @keydown=${this.onKeyDown}>

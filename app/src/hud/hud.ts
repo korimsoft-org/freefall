@@ -6,7 +6,6 @@ import { ART_PIXEL } from '../pixel-art/pixel-art';
 import { ballSvg } from '../ball/ball-pixels';
 import { SPIKE_HEIGHT } from '../spikes/spikes';
 import type { Theme } from '../theme/theme';
-import { TextStyle } from '../text-style/text-style';
 
 const BLINK_PERIOD_MS = 300;
 const BLINKS = 3;
@@ -36,7 +35,7 @@ class GameHudElement extends HTMLElement {
     private rollOutEnd?: number;
 
     connectedCallback(): void {
-        this.classList.add(TextStyle.normal);
+        this.classList.add('text-normal');
         this.style.animationDuration = `${HUD_ROLL_MS}ms`;
         this.style.top = `${SPIKE_HEIGHT}px`;
         this.render();
