@@ -36,9 +36,9 @@
     gap: 1ch;
 }
 
-/* One board unit per icon pixel, the size of a .text-small letter. */
+/* One board unit per icon pixel. */
 .about-copyleft {
-    width: 8px;
-    height: 8px;
+    width: 10px;
+    height: 10px;
     filter: drop-shadow(2px 2px 0 var(--color-text-shadow));
 }
