@@ -2,7 +2,7 @@ import { ObjectGenerator } from './object-generator';
 import { PlatformGenerator } from '../platform/platform-generator';
 import { Life } from '../item/life/life';
 import type { SpawningConfig } from '../game-config/game-config';
-import { givenRandomNumbers, BasicPlatform } from '../test/fixtures/fixtures';
+import { givenRandomNumbers, BasicPlatform, PLATFORM_SPEED_3_PER_TICK_UP } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = { basic: { chance: 0.5, items: { life: 0.01 } } };
@@ -14,7 +14,7 @@ type Generated = {
 };
 
 function givenAGenerator(spawning: SpawningConfig): Generated {
-    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500));
+    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500, PLATFORM_SPEED_3_PER_TICK_UP));
     const platforms: jest.Mock<void, [BasicPlatform]> = jest.fn();
     const items: jest.Mock = jest.fn();
     generator.platformGenerated = platforms;

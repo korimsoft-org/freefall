@@ -4,6 +4,7 @@ import {
     givenTheme,
     pixelAt,
     pixelsOf,
+    MOTION_OF_150_250_250,
 } from './test/fixtures/fixtures';
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
@@ -932,7 +933,7 @@ describe('platforms in a running game', () => {
         const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
-            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, spawning: { basic: { chance: 0.5, items: { life: 0.02 } } } };
+            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: MOTION_OF_150_250_250, spawning: { basic: { chance: 0.5, items: { life: 0.02 } } } };
         }
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
@@ -1034,7 +1035,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
+            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: MOTION_OF_150_250_250, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
         });
         startButton.click();
 

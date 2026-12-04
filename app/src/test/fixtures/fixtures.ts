@@ -1,4 +1,5 @@
-import { Ball } from '../../ball/ball';
+import { Ball, type BallConfig } from '../../ball/ball';
+import type { MotionConfig } from '../../game-config/game-config';
 import { BasicPlatform } from '../../platform/basic-platform/basic-platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
 import type { Sprites } from '../../renderer/sprites';
@@ -12,8 +13,11 @@ import type { Point, Size } from '../../geometry/geometry';
 
 export type { BasicPlatform, Size };
 
-export function givenABall(ball: { position: Point, radius: number }): Ball {
-    return new Ball({ position: ball.position, radius: ball.radius });
+export const MOTION_OF_150_250_250: MotionConfig = { platformRiseSpeed: 150, gravity: 250, sidewaysSpeed: 250 };
+export const PLATFORM_SPEED_3_PER_TICK_UP = -3;
+
+export function givenABall(ball: { position: Point, radius: number } & Partial<BallConfig>): Ball {
+    return new Ball({ gravity: 0.1, sidewaysSpeed: 5, ...ball });
 }
 
 export function givenAPlatform(platform: { position: Point, speed: number }): BasicPlatform {

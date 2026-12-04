@@ -33,6 +33,16 @@ describe('Ball', () => {
         expect(ball.position.y).toBeCloseTo(30.1);
     });
 
+    it('falls and steers by its own gravity and sideways speed: 0.3 px and 2 px in its first move for 0.3 and 2', () => {
+        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, gravity: 0.3, sidewaysSpeed: 2 });
+
+        ball.goLeft();
+        ball.move(onTheBoard());
+
+        expect(ball.position.x).toBe(148);
+        expect(ball.position.y).toBeCloseTo(30.3);
+    });
+
     it('goes back to where it started, at rest, when asked', () => {
         const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
         ball.goRight();

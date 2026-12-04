@@ -21,9 +21,16 @@ export type RespawnConfig = {
     passThroughMs: number,
 };
 
+export type MotionConfig = {
+    platformRiseSpeed: number,
+    gravity: number,
+    sidewaysSpeed: number,
+};
+
 export type GameConfig = {
     lives: LivesConfig,
     respawn: RespawnConfig,
+    motion: MotionConfig,
     spawning: SpawningConfig,
 };
 

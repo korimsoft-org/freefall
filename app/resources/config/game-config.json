@@ -1,6 +1,7 @@
 {
     "lives": { "start": 3, "max": 5 },
     "respawn": { "passThroughMs": 500 },
+    "motion": { "platformRiseSpeed": 150, "gravity": 250, "sidewaysSpeed": 250 },
     "spawning": {
         "basic": {
             "chance": 0.5,
