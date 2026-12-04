@@ -19,6 +19,7 @@ export type ItemTarget = {
 };
 
 export type Item = BoardElement & Collider & {
+    readonly kind: ItemKind,
     readonly carrier: Carrier,
     pickedUp: (item: Item) => void,
     applyTo(target: ItemTarget): void,

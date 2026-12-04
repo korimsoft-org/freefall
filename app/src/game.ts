@@ -19,10 +19,15 @@ import { SETTINGS_EFFECTS_EVENT, SETTINGS_EFFECTS_PREVIEW_EVENT } from './settin
 import { type EffectsSettings, SoundEffect, SoundEffects } from './sound/sound-effects';
 import bounceUrl from '../resources/sounds/bounce.wav';
 import lifeLostUrl from '../resources/sounds/life-lost.wav';
+import heartUrl from '../resources/sounds/heart.wav';
+import { ItemKind } from './item/item';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
 const PAUSE_KEY = 'Escape';
+const PICKUP_SOUNDS: Record<ItemKind, SoundEffect> = {
+    [ItemKind.Life]: SoundEffect.HeartPicked,
+};
 
 type View = Page & {
     theme: Theme,
@@ -49,7 +54,11 @@ class Application {
     sprites: Sprites;
     renderer: Renderer;
     mouseCursor = new MouseCursor(document.body);
-    sounds = new SoundEffects({ [SoundEffect.Bounce]: bounceUrl, [SoundEffect.LifeLost]: lifeLostUrl });
+    sounds = new SoundEffects({
+        [SoundEffect.Bounce]: bounceUrl,
+        [SoundEffect.LifeLost]: lifeLostUrl,
+        [SoundEffect.HeartPicked]: heartUrl,
+    });
     game?: Game;
     paused = false;
     gameLoop?: number;
@@ -130,6 +139,7 @@ class Application {
         this.sounds.resume();
         game.ball.bouncedHard = () => this.sounds.play(SoundEffect.Bounce);
         game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
+        game.itemPickedUpListener = (kind) => this.sounds.play(PICKUP_SOUNDS[kind]);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
         this.view.spikes.grow();

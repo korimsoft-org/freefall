@@ -1,6 +1,7 @@
 export const SoundEffect = {
     Bounce: 'bounce',
     LifeLost: 'life-lost',
+    HeartPicked: 'heart',
 } as const;
 
 export type SoundEffect = typeof SoundEffect[keyof typeof SoundEffect];

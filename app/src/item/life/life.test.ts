@@ -2,7 +2,7 @@ import { Life, LIFE_HEIGHT, LIFE_WIDTH } from './life';
 import type { BoardVisitor } from '../../renderer/board-visitor';
 import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
-import type { Item, ItemTarget } from '../item';
+import { type Item, ItemKind, type ItemTarget } from '../item';
 import { givenAPlatform, BasicPlatform } from '../../test/fixtures/fixtures';
 
 function givenALifeOn(platform: BasicPlatform, offsetX: number): Life {
@@ -58,6 +58,12 @@ describe('Life', () => {
         life.pickUp();
 
         expect(pickedUp).toHaveBeenCalledWith(life);
+    });
+
+    it('is of the life kind', () => {
+        const life: Life = givenALifeOn(givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 }), 0);
+
+        expect(life.kind).toBe(ItemKind.Life);
     });
 
     it('gives its target one life', () => {

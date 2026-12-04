@@ -1,7 +1,11 @@
 import { SoundEffect, SoundEffects, type AudioBackend, type SoundEffectUrls } from './sound-effects';
 import { FakeAudioContext, fakeSoundData } from '../test/fixtures/audio';
 
-const URLS: SoundEffectUrls = { [SoundEffect.Bounce]: 'bounce.wav', [SoundEffect.LifeLost]: 'life-lost.wav' };
+const URLS: SoundEffectUrls = {
+    [SoundEffect.Bounce]: 'bounce.wav',
+    [SoundEffect.LifeLost]: 'life-lost.wav',
+    [SoundEffect.HeartPicked]: 'heart.wav',
+};
 
 function backendWith(context?: FakeAudioContext): AudioBackend {
     return {
@@ -17,7 +21,7 @@ async function givenLoadedEffects(context: FakeAudioContext, urls: SoundEffectUr
 }
 
 describe('SoundEffects', () => {
-    it('decodes each file once when it loads, and not again for each play', async () => {
+    it('decodes each of the 3 files once when it loads, and not again for each play', async () => {
         const context: FakeAudioContext = new FakeAudioContext();
         const effects: SoundEffects = await givenLoadedEffects(context);
 
@@ -25,7 +29,7 @@ describe('SoundEffects', () => {
         effects.play(SoundEffect.Bounce);
         effects.play(SoundEffect.LifeLost);
 
-        expect(context.decoded.sort()).toEqual(['bounce.wav', 'life-lost.wav']);
+        expect(context.decoded.sort()).toEqual(['bounce.wav', 'heart.wav', 'life-lost.wav']);
         expect(context.started).toEqual([
             { decodedFrom: 'bounce.wav' },
             { decodedFrom: 'bounce.wav' },

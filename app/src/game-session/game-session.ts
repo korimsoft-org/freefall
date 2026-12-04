@@ -6,7 +6,7 @@ import type { BasicPlatform } from '../platform/basic-platform/basic-platform';
 import { PlatformGenerator } from '../platform/platform-generator';
 import { ObjectGenerator } from '../object-generator/object-generator';
 import type { GameConfig, LivesConfig, RespawnConfig } from '../game-config/game-config';
-import type { Item, ItemTarget } from '../item/item';
+import type { Item, ItemKind, ItemTarget } from '../item/item';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
 
@@ -37,6 +37,7 @@ export class Game implements GameState, ItemTarget {
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
     lifeLostListener: () => void = () => {};
+    itemPickedUpListener: (kind: ItemKind) => void = () => {};
 
     constructor({ ball, edges, spikes, objectGenerator, lives, respawn }: GameParts) {
         this.ball = ball;
@@ -95,6 +96,7 @@ export class Game implements GameState, ItemTarget {
     onItemPickedUp(item: Item): void {
         this.items = this.items.filter(other => other !== item);
         item.applyTo(this);
+        this.itemPickedUpListener(item.kind);
     }
 
     gainLife(): void {

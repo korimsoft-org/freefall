@@ -372,6 +372,8 @@ describe('the settings screen', () => {
 
 describe('sound effects', () => {
     const PLATFORM_AT_X_100_UNDER_THE_BALL: number[] = [0, 0.5, 0.99];
+    // Chance roll 0 makes a platform at x = 100, item roll 0 puts a heart on it, at the middle of the platform.
+    const A_HEART_UNDER_THE_BALL_WITH_SOUND: number[] = [0, 0.5, 0, 0.5, 0.99];
     let webAudio: { contexts: FakeAudioContext[], remove: () => void };
 
     beforeEach(() => {
@@ -386,9 +388,9 @@ describe('sound effects', () => {
         return { page, audio: webAudio.contexts[0] };
     }
 
-    it('loads both sounds once when the page loads, and starts the audio only on Start', async () => {
+    it('loads the 3 sounds once when the page loads, and starts the audio only on Start', async () => {
         const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
-        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'life-lost.wav']);
+        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'heart.wav', 'life-lost.wav']);
         expect(audio.state).toBe('suspended');
 
         page.startButton.click();
@@ -414,6 +416,18 @@ describe('sound effects', () => {
 
         expect(page.lives()).toBe('3');
         expect(audio.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
+    });
+
+    it('plays the heart sound when the ball falls onto a heart, which gives a fourth life', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(A_HEART_UNDER_THE_BALL_WITH_SOUND);
+        page.startButton.click();
+
+        for (let tick = 0; page.lives() === '3' && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
+
+        expect(page.lives()).toBe('4');
+        expect(audio.started).toContainEqual({ decodedFrom: 'heart.wav' });
     });
 
     it('plays a sample bounce at 40 % when the effects slider is let go at 40 in the menu\'s settings, before any game', async () => {
