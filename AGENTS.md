@@ -57,6 +57,12 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
 - Everything is TypeScript, also the files Node, Vite and Jest load themselves (`vite.config.ts`, `git-state.ts`, `jest.config.ts`, `jest-environment.ts`, `jest-file-name-transform.ts`, the bench scripts). Node runs `.ts` files directly by stripping the types, so a file Node loads names the files it imports with their ending (`'./table.ts'`), and uses only TypeScript that is just type annotations (no `enum`). `tsconfig.json` type checks `app/src`; `tsconfig.node.json` type checks those files with Node's types, and `pnpm typecheck` runs both. Jest loads its config and environment the same way, so they need no ts-node.
 - TypeScript stays on 6.x: ts-jest does not support TypeScript 7 yet.
 
+## Worktrees
+
+- Do every task in a git worktree of its own, never in the main checkout (`/workspace/freefall`): several agents work in this repository at the same time, and the main checkout stays on `main`, untouched.
+- Make it with `git worktree add .claude/worktrees/<branch> -b <branch> origin/main` (after `git fetch`), run `pnpm install` in it, and work, test, commit and push from there.
+- Never change, commit or delete another agent's worktree. `.claude/worktrees/` is in `.gitignore`, so no worktree ends up in a commit.
+
 ## Releases
 
 - Every merge into `main` is released by `.github/workflows/release.yml`: it builds, pushes the tag `v<n>`, one more than the highest `v<n>` tag, and makes a GitHub release `v<n>` with `dist/` zipped as `freefall-v<n>.zip`. It commits nothing.
