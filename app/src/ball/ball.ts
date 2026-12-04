@@ -16,6 +16,7 @@ const GRAVITY = .1;
 const BOUNCE = .25;
 const EDGE_KICK = .5;
 const KICK_FADE = .9;
+export const HARD_BOUNCE_SPEED = 2;
 
 export class Ball implements BoardElement, CollidingCircle {
     position: Point;
@@ -28,6 +29,7 @@ export class Ball implements BoardElement, CollidingCircle {
     speedY = 0;
     passThrough = new PassThrough();
     hitsTrap: () => void = () => {};
+    bouncedHard: () => void = () => {};
 
     constructor({ position, radius }: BallConfig) {
         this.position = { ...position };
@@ -84,7 +86,11 @@ export class Ball implements BoardElement, CollidingCircle {
     onSolid(solid: Solid, contact: Contact): void {
         this.position = contact.position;
         if (contact.side === 'top' || contact.corner) {
+            const impactSpeed: number = this.speedY - solid.speed;
             this.speedY = solid.speed - Math.abs(this.speedY * BOUNCE);
+            if (impactSpeed >= HARD_BOUNCE_SPEED) {
+                this.bouncedHard();
+            }
         }
         if (contact.corner) {
             this.kickX = (contact.side === 'left' ? -1 : 1) * EDGE_KICK;

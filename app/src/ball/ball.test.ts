@@ -1,4 +1,4 @@
-import { Ball } from './ball';
+import { Ball, HARD_BOUNCE_SPEED } from './ball';
 import type { BoardVisitor } from '../renderer/board-visitor';
 import type { Collider, Pickup } from '../collision/collision-visitor';
 import { BoardEdges } from '../board/board-edges';
@@ -210,6 +210,55 @@ describe('Ball', () => {
         ball.move(onTheBoard(platform));
 
         expect(ball.position.x).toBe(100 - 10);
+    });
+
+    it('bounces hard once when it falls from 100 px above onto a platform rising 3 px a move, not again on the small rebounds while it rests there', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 400 }, speed: -3 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 300 }, radius: 10 });
+        ball.bouncedHard = jest.fn();
+
+        for (let move = 0; move < 60; move++) {
+            platform.move();
+            ball.move(onTheBoard(platform));
+        }
+
+        expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
+    });
+
+    it(`bounces hard when it lands at ${HARD_BOUNCE_SPEED} px a move or faster, measured against the platform`, () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
+        ball.speedY = 1.95;
+        ball.bouncedHard = jest.fn();
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
+    });
+
+    it(`does not bounce hard when it lands at 1.9 px a move, under ${HARD_BOUNCE_SPEED}`, () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
+        ball.speedY = 1.8;
+        ball.bouncedHard = jest.fn();
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.position.y).toBe(90);
+        expect(ball.bouncedHard).not.toHaveBeenCalled();
+    });
+
+    it('does not bounce hard when it hits the side of a platform, however fast it falls', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 90, y: 102 }, radius: 10 });
+        ball.speedY = 3;
+        ball.goRight();
+        ball.bouncedHard = jest.fn();
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.position.x).toBe(100 - 10);
+        expect(ball.bouncedHard).not.toHaveBeenCalled();
     });
 
     it('is stopped by the right side of a platform while going left', () => {

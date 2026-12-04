@@ -13,6 +13,7 @@ import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ZOOM_SCREEN_MS } from './zoom-screen/zoom-screen';
 import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
+import { type FakeAudioContext, givenWebAudio, soundsLoaded } from './test/fixtures/audio';
 
 const BOARD_ART_HEIGHT = 500;
 const SCREEN_1024_BY_600 = { width: 1024, height: 600, pixelRatio: 1 };
@@ -366,6 +367,80 @@ describe('the settings screen', () => {
         expect(pause.hidden).toBe(false);
         expect(drawnBall()).toEqual(before);
         expect(document.activeElement).toBe(within(pause).getByRole('button', { name: 'Settings' }));
+    });
+});
+
+describe('sound effects', () => {
+    const PLATFORM_AT_X_100_UNDER_THE_BALL: number[] = [0, 0.5, 0.99];
+    let webAudio: { contexts: FakeAudioContext[], remove: () => void };
+
+    beforeEach(() => {
+        webAudio = givenWebAudio();
+    });
+
+    afterEach(() => webAudio.remove());
+
+    async function givenTheGamePageWithSound(randomNumbers: number[]): Promise<{ page: GamePage, audio: FakeAudioContext }> {
+        const page: GamePage = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers });
+        await soundsLoaded();
+        return { page, audio: webAudio.contexts[0] };
+    }
+
+    it('loads both sounds once when the page loads, and starts the audio only on Start', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
+        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'life-lost.wav']);
+        expect(audio.state).toBe('suspended');
+
+        page.startButton.click();
+
+        expect(audio.state).toBe('running');
+    });
+
+    it('plays the life-lost sound when the ball falls onto the bottom spikes', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
+        page.startButton.click();
+
+        jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS);
+
+        expect(page.lives()).toBe('2');
+        expect(audio.started).toEqual([{ decodedFrom: 'life-lost.wav' }]);
+    });
+
+    it('plays one bounce when a platform catches the falling ball, and none while the ball rests on it', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(PLATFORM_AT_X_100_UNDER_THE_BALL);
+        page.startButton.click();
+
+        jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS + 500);
+
+        expect(page.lives()).toBe('3');
+        expect(audio.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
+    });
+
+    it('plays a sample bounce at 40 % when the effects slider is let go at 40 in the menu\'s settings, before any game', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
+        within(page.menu).getByRole('button', { name: 'Settings' }).click();
+        const slider: HTMLInputElement = within(elementById('settings', HTMLElement)).getByRole('slider', { name: 'Effects volume' }) as HTMLInputElement;
+
+        slider.value = '40';
+        slider.dispatchEvent(new Event('change', { bubbles: true }));
+
+        expect(audio.state).toBe('running');
+        expect(audio.gain.gain.value).toBe(0.4);
+        expect(audio.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
+    });
+
+    it('plays nothing once sound effects are switched off in the settings', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
+        within(page.menu).getByRole('button', { name: 'Settings' }).click();
+        within(elementById('settings', HTMLElement)).getByRole('checkbox', { name: 'Sound effects' }).click();
+        within(elementById('settings', HTMLElement)).getByRole('button', { name: 'Back' }).click();
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+        page.startButton.click();
+
+        jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS);
+
+        expect(page.lives()).toBe('2');
+        expect(audio.started).toEqual([]);
     });
 });
 

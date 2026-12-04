@@ -55,6 +55,20 @@ describe('Game', () => {
         expect(game.ball.passThrough.active).toBe(true);
     });
 
+    it('tells its listener each time the ball hits a trap, also when that costs the last of the 3 lives', () => {
+        const game: Game = createGame(BOARD, CONFIG);
+        const gameOver: jest.Mock = jest.fn();
+        game.lifeLostListener = jest.fn();
+        game.gameStarted(gameOver);
+
+        game.ball.hitsTrap();
+        game.ball.hitsTrap();
+        game.ball.hitsTrap();
+
+        expect(game.lifeLostListener).toHaveBeenCalledTimes(3);
+        expect(gameOver).toHaveBeenCalledTimes(1);
+    });
+
     it('puts a generated platform and the item it carries on the board', () => {
         const game: Game = givenAStartedGame();
         givenRandomNumbers(0);

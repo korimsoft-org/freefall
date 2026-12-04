@@ -36,6 +36,7 @@ export class Game implements GameState, ItemTarget {
     gameStats = new GameStats(0, 0);
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
+    lifeLostListener: () => void = () => {};
 
     constructor({ ball, edges, spikes, objectGenerator, lives, respawn }: GameParts) {
         this.ball = ball;
@@ -119,6 +120,7 @@ export class Game implements GameState, ItemTarget {
         this.ball.toInitialPosition();
         this.ball.passThrough.start(this.passThroughTicks);
         this.gameStatsChanged(this.gameStats);
+        this.lifeLostListener();
     }
 }
 
