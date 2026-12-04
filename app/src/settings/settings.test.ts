@@ -6,7 +6,7 @@ import { ZOOM_SCREEN_MS } from '../zoom-screen/zoom-screen';
 type SettingsPage = {
     settings: GameSettings,
     settingsButton: HTMLButtonElement,
-    checkbox: (name: string) => HTMLInputElement,
+    button: (name: string) => HTMLButtonElement,
     slider: (name: string) => HTMLInputElement,
     backButton: () => HTMLElement,
 };
@@ -32,7 +32,7 @@ function givenSettings(): SettingsPage {
     return {
         settings,
         settingsButton: document.getElementById('settings-button') as HTMLButtonElement,
-        checkbox: (name) => within(settings).getByRole('checkbox', { name }) as HTMLInputElement,
+        button: (name) => within(settings).getByRole('button', { name }) as HTMLButtonElement,
         slider: (name) => within(settings).getByRole('slider', { name }) as HTMLInputElement,
         backButton: () => within(settings).getByRole('button', { name: 'Back' }),
     };
@@ -55,26 +55,26 @@ describe('GameSettings', () => {
         expect(settings.hidden).toBe(true);
     });
 
-    it('zooms in with its title, sound effects and music switched on at full volume, and Back, selecting the first switch', () => {
-        const { settings, settingsButton, checkbox, slider, backButton } = givenSettings();
+    it('zooms in with its title, the effects and music volume at full, Mute all and Back, selecting the effects volume', () => {
+        const { settings, settingsButton, button, slider, backButton } = givenSettings();
 
         settings.open(settingsButton);
 
         expect(settings.hidden).toBe(false);
         expect(settings.classList.contains('zooming-in')).toBe(true);
         expect(within(settings).queryByText('Settings')).not.toBeNull();
-        expect([checkbox('Sound effects').checked, checkbox('Music').checked]).toEqual([true, true]);
-        expect([slider('Effects volume').value, slider('Music volume').value]).toEqual(['100', '100']);
+        expect([slider('Effects volume').value, slider('Music volume').value]).toEqual(['10', '10']);
+        expect(button('Mute all')).not.toBeNull();
         expect(backButton()).not.toBeNull();
-        expect(document.activeElement).toBe(checkbox('Sound effects'));
+        expect(document.activeElement).toBe(slider('Effects volume'));
     });
 
-    it('lists its controls in Tab order: the effects switch and volume, the music switch and volume, then Back', () => {
+    it('lists its controls in Tab order: the effects volume, the music volume, Mute all, then Back', () => {
         const { settings } = givenSettings();
 
         const controls: string[] = [...settings.querySelectorAll('input, button')].map(control => control.className);
 
-        expect(controls).toEqual(['settings-effects', 'settings-effects-volume', 'settings-music', 'settings-music-volume', 'game-control back']);
+        expect(controls).toEqual(['settings-effects-volume', 'settings-music-volume', 'game-control settings-mute-all', 'game-control back']);
     });
 
     it('zooms back out on Back, giving the focus back to Settings', () => {
@@ -93,29 +93,31 @@ describe('GameSettings', () => {
 
         document.body.append(settings);
 
-        expect(settings.querySelectorAll('input, button')).toHaveLength(5);
+        expect(settings.querySelectorAll('input, button')).toHaveLength(4);
     });
 
-    it('tells that sound effects are switched off, and on again, at the volume the slider shows', () => {
-        const { settings, settingsButton, checkbox } = givenSettings();
+    it('pulls both sliders to zero on Mute all and tells the effects volume of 0, without a sample', () => {
+        const { settings, settingsButton, button, slider } = givenSettings();
         settings.open(settingsButton);
         const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
+        const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
 
-        checkbox('Sound effects').click();
-        checkbox('Sound effects').click();
+        button('Mute all').click();
 
-        expect(changes).toEqual([{ enabled: false, volume: 1 }, { enabled: true, volume: 1 }]);
+        expect([slider('Effects volume').value, slider('Music volume').value]).toEqual(['0', '0']);
+        expect(changes).toEqual([{ volume: 0 }]);
+        expect(previews).toHaveLength(0);
     });
 
-    it('tells the effects volume of 30 out of 100 as 0.3 while the slider moves, without a sample', () => {
+    it('tells the effects volume of 3 out of 10 as 0.3 while the slider moves, without a sample', () => {
         const { settings, settingsButton, slider } = givenSettings();
         settings.open(settingsButton);
         const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
         const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
 
-        slideTo(slider('Effects volume'), '30', 'input');
+        slideTo(slider('Effects volume'), '3', 'input');
 
-        expect(changes).toEqual([{ enabled: true, volume: 0.3 }]);
+        expect(changes).toEqual([{ volume: 0.3 }]);
         expect(previews).toHaveLength(0);
     });
 
@@ -125,9 +127,9 @@ describe('GameSettings', () => {
         const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
         const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
 
-        slideTo(slider('Effects volume'), '45', 'change');
+        slideTo(slider('Effects volume'), '4', 'change');
 
-        expect(changes).toEqual([{ enabled: true, volume: 0.45 }]);
+        expect(changes).toEqual([{ volume: 0.4 }]);
         expect(previews).toHaveLength(1);
     });
 
@@ -136,7 +138,7 @@ describe('GameSettings', () => {
         settings.open(settingsButton);
         const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
 
-        slideTo(slider('Music volume'), '45', 'change');
+        slideTo(slider('Music volume'), '4', 'change');
 
         expect(previews).toHaveLength(0);
     });

@@ -9,7 +9,6 @@ export type SoundEffect = typeof SoundEffect[keyof typeof SoundEffect];
 export type SoundEffectUrls = Record<SoundEffect, string>;
 
 export type EffectsSettings = {
-    enabled: boolean,
     volume: number,
 };
 
@@ -33,7 +32,7 @@ export class SoundEffects {
     private readonly backend: AudioBackend;
     private readonly output?: Output;
     private readonly buffers: Map<SoundEffect, AudioBuffer> = new Map();
-    private enabled = true;
+    private volume = 1;
 
     constructor(urls: SoundEffectUrls, backend: AudioBackend = WEB_AUDIO) {
         this.urls = urls;
@@ -70,7 +69,7 @@ export class SoundEffects {
 
     play(effect: SoundEffect): void {
         const buffer: AudioBuffer | undefined = this.buffers.get(effect);
-        if (!this.output || !buffer || !this.enabled) {
+        if (!this.output || !buffer || this.volume === 0) {
             return;
         }
         const source: AudioBufferSourceNode = this.output.context.createBufferSource();
@@ -79,8 +78,8 @@ export class SoundEffects {
         source.start();
     }
 
-    configure({ enabled, volume }: EffectsSettings): void {
-        this.enabled = enabled;
+    configure({ volume }: EffectsSettings): void {
+        this.volume = volume;
         if (this.output) {
             this.output.gain.gain.value = volume;
         }
