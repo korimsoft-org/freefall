@@ -30,7 +30,10 @@ class GameSettingsElement extends HTMLElement {
                     <span>Music volume</span>
                     <input type="range" class="settings-music-volume" min="0" max=${SETTINGS_VOLUME_MAX} value=${SETTINGS_VOLUME_MAX} ?disabled=${this.muted}>
                 </label>
-                <button class="game-control settings-mute-all" @click=${this.onMuteToggled}>${this.muted ? 'Unmute all' : 'Mute all'}</button>
+                <label class="settings-switch">
+                    <input type="checkbox" class="settings-mute-all" @change=${this.onMuteToggled}>
+                    <span>Mute all</span>
+                </label>
             </div>
             <button class="game-control back" @click=${this.onBack}>Back</button>`, this);
     }
@@ -62,8 +65,7 @@ class GameSettingsElement extends HTMLElement {
     };
 
     private readonly onMuteToggled = (event: Event) => {
-        event.preventDefault();
-        this.muted = !this.muted;
+        this.muted = (event.target as HTMLInputElement).checked;
         this.draw();
         this.onEffectsChanged();
     };

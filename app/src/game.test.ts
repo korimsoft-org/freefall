@@ -442,10 +442,10 @@ describe('sound effects', () => {
         expect(audio.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
     });
 
-    it('plays nothing once Mute all is pressed in the settings', async () => {
+    it('plays nothing once Mute all is checked in the settings', async () => {
         const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
         within(page.menu).getByRole('button', { name: 'Settings' }).click();
-        within(elementById('settings', HTMLElement)).getByRole('button', { name: 'Mute all' }).click();
+        within(elementById('settings', HTMLElement)).getByRole('checkbox', { name: 'Mute all' }).click();
         within(elementById('settings', HTMLElement)).getByRole('button', { name: 'Back' }).click();
         jest.advanceTimersByTime(ZOOM_SCREEN_MS);
         page.startButton.click();

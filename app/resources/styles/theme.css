@@ -66,4 +66,5 @@
     --color-menu-button-dark: var(--palette-navy);
     --color-menu-button-outline: var(--palette-ink);
     --color-zoom-screen-background: var(--palette-navy);
+    --color-setting-check: var(--palette-white);
 }
