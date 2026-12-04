@@ -96,17 +96,48 @@ describe('GameSettings', () => {
         expect(settings.querySelectorAll('input, button')).toHaveLength(4);
     });
 
-    it('pulls both sliders to zero on Mute all and tells the effects volume of 0, without a sample', () => {
+    it('locks both sliders at their levels on Mute all and tells the effects volume of 0, without a sample', () => {
         const { settings, settingsButton, button, slider } = givenSettings();
         settings.open(settingsButton);
+        slideTo(slider('Effects volume'), '3', 'change');
         const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
         const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
 
         button('Mute all').click();
 
-        expect([slider('Effects volume').value, slider('Music volume').value]).toEqual(['0', '0']);
+        expect([slider('Effects volume').disabled, slider('Music volume').disabled]).toEqual([true, true]);
+        expect([slider('Effects volume').value, slider('Music volume').value]).toEqual(['3', '10']);
+        expect(button('Unmute all')).not.toBeNull();
         expect(changes).toEqual([{ volume: 0 }]);
         expect(previews).toHaveLength(0);
+    });
+
+    it('unlocks both sliders on Unmute all and tells the effects volume of 3 out of 10 again, without a sample', () => {
+        const { settings, settingsButton, button, slider } = givenSettings();
+        settings.open(settingsButton);
+        slideTo(slider('Effects volume'), '3', 'change');
+        button('Mute all').click();
+        const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
+        const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
+
+        button('Unmute all').click();
+
+        expect([slider('Effects volume').disabled, slider('Music volume').disabled]).toEqual([false, false]);
+        expect(button('Mute all')).not.toBeNull();
+        expect(changes).toEqual([{ volume: 0.3 }]);
+        expect(previews).toHaveLength(0);
+    });
+
+    it('selects Unmute all when it opens again while muted, as the sliders cannot be selected', () => {
+        const { settings, settingsButton, button, backButton } = givenSettings();
+        settings.open(settingsButton);
+        button('Mute all').click();
+        backButton().click();
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+
+        settings.open(settingsButton);
+
+        expect(document.activeElement).toBe(button('Unmute all'));
     });
 
     it('tells the effects volume of 3 out of 10 as 0.3 while the slider moves, without a sample', () => {

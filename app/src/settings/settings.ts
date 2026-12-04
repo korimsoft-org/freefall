@@ -10,22 +10,27 @@ export const SETTINGS_EFFECTS_PREVIEW_EVENT = 'effects-preview';
 
 class GameSettingsElement extends HTMLElement {
     private readonly zoom = new ZoomScreen(this);
+    private muted = false;
 
     connectedCallback(): void {
         this.classList.add(ZOOM_SCREEN_CLASS, 'text-small');
+        this.draw();
+    }
+
+    private draw(): void {
         render(html`
             <header class="heading">Settings</header>
             <div class="settings-options">
                 <label class="settings-volume">
                     <span>Effects volume</span>
-                    <input type="range" class="settings-effects-volume" min="0" max=${SETTINGS_VOLUME_MAX} value=${SETTINGS_VOLUME_MAX}
+                    <input type="range" class="settings-effects-volume" min="0" max=${SETTINGS_VOLUME_MAX} value=${SETTINGS_VOLUME_MAX} ?disabled=${this.muted}
                         @input=${this.onEffectsChanged} @change=${this.onEffectsVolumeSet}>
                 </label>
                 <label class="settings-volume">
                     <span>Music volume</span>
-                    <input type="range" class="settings-music-volume" min="0" max=${SETTINGS_VOLUME_MAX} value=${SETTINGS_VOLUME_MAX}>
+                    <input type="range" class="settings-music-volume" min="0" max=${SETTINGS_VOLUME_MAX} value=${SETTINGS_VOLUME_MAX} ?disabled=${this.muted}>
                 </label>
-                <button class="game-control settings-mute-all" @click=${this.onMuteAll}>Mute all</button>
+                <button class="game-control settings-mute-all" @click=${this.onMuteToggled}>${this.muted ? 'Unmute all' : 'Mute all'}</button>
             </div>
             <button class="game-control back" @click=${this.onBack}>Back</button>`, this);
     }
@@ -38,12 +43,12 @@ class GameSettingsElement extends HTMLElement {
         this.zoom.close();
     }
 
-    private slider(className: string): HTMLInputElement {
-        return this.querySelector(`.${className}`) as HTMLInputElement;
-    }
-
     private effectsSettings(): EffectsSettings {
-        return { volume: Number(this.slider('settings-effects-volume').value) / SETTINGS_VOLUME_MAX };
+        if (this.muted) {
+            return { volume: 0 };
+        }
+        const slider: HTMLInputElement = this.querySelector('.settings-effects-volume') as HTMLInputElement;
+        return { volume: Number(slider.value) / SETTINGS_VOLUME_MAX };
     }
 
     private readonly onEffectsChanged = () => {
@@ -56,10 +61,10 @@ class GameSettingsElement extends HTMLElement {
         this.dispatchEvent(new CustomEvent(SETTINGS_EFFECTS_PREVIEW_EVENT));
     };
 
-    private readonly onMuteAll = (event: Event) => {
+    private readonly onMuteToggled = (event: Event) => {
         event.preventDefault();
-        this.slider('settings-effects-volume').value = '0';
-        this.slider('settings-music-volume').value = '0';
+        this.muted = !this.muted;
+        this.draw();
         this.onEffectsChanged();
     };
 

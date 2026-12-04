@@ -14,6 +14,10 @@
     gap: 4px;
 }
 
+.settings-volume:has(input:disabled) {
+    opacity: 0.5;
+}
+
 .settings-volume input {
     appearance: none;
     width: 100%;

@@ -74,6 +74,16 @@ describe('moveFocusOnArrowKeys', () => {
         expect(focused()).toBe('');
     });
 
+    it('skips a disabled control', () => {
+        const { container, buttons, focused } = givenButtons('One', 'Two', 'Three');
+        buttons[1].disabled = true;
+        buttons[0].focus();
+
+        press('ArrowDown', container);
+
+        expect(focused()).toBe('Three');
+    });
+
     it('leaves the focus and the key alone for any other key', () => {
         const { container, buttons, focused } = givenButtons('One', 'Two');
         buttons[0].focus();
