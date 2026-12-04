@@ -15,10 +15,19 @@ import { HUD_ROLL_MS } from './hud/hud';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
 import { MouseCursor } from './mouse-cursor/mouse-cursor';
 import { createGame, Game, GAME_LOOP_PERIOD, GameStats, GENERATOR_LOOP_PERIOD } from './game-session/game-session';
+import { SETTINGS_EFFECTS_EVENT, SETTINGS_EFFECTS_PREVIEW_EVENT } from './settings/settings';
+import { type EffectsSettings, SoundEffect, SoundEffects } from './sound/sound-effects';
+import bounceUrl from '../resources/sounds/bounce.wav';
+import lifeLostUrl from '../resources/sounds/life-lost.wav';
+import heartUrl from '../resources/sounds/heart.wav';
+import { ItemKind } from './item/item';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
 const PAUSE_KEY = 'Escape';
+const PICKUP_SOUNDS: Record<ItemKind, SoundEffect> = {
+    [ItemKind.Life]: SoundEffect.HeartPicked,
+};
 
 type View = Page & {
     theme: Theme,
@@ -45,6 +54,11 @@ class Application {
     sprites: Sprites;
     renderer: Renderer;
     mouseCursor = new MouseCursor(document.body);
+    sounds = new SoundEffects({
+        [SoundEffect.Bounce]: bounceUrl,
+        [SoundEffect.LifeLost]: lifeLostUrl,
+        [SoundEffect.HeartPicked]: heartUrl,
+    });
     game?: Game;
     paused = false;
     gameLoop?: number;
@@ -86,6 +100,15 @@ class Application {
             }
         });
 
+        this.view.settings.addEventListener(SETTINGS_EFFECTS_EVENT, (event) => {
+            this.sounds.configure((event as CustomEvent<EffectsSettings>).detail);
+        });
+        this.view.settings.addEventListener(SETTINGS_EFFECTS_PREVIEW_EVENT, () => {
+            this.sounds.resume();
+            this.sounds.play(SoundEffect.Bounce);
+        });
+        this.sounds.load();
+
         this.view.welcome.addEventListener(WELCOME_DONE_EVENT, () => this.view.menu.slideIn());
         this.view.welcome.addEventListener(WELCOME_SKIPPED_EVENT, () => this.view.menu.showButtons());
         this.view.welcome.play(this.view.board.getBoundingClientRect().width);
@@ -113,6 +136,10 @@ class Application {
         window.onkeyup = () => this.keyUp(game);
 
         game.gameStatsChanged = (gs) => this.updateGameStats(gs);
+        this.sounds.resume();
+        game.ball.bouncedHard = () => this.sounds.play(SoundEffect.Bounce);
+        game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
+        game.itemPickedUpListener = (kind) => this.sounds.play(PICKUP_SOUNDS[kind]);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
         this.view.spikes.grow();

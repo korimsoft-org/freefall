@@ -1,5 +1,6 @@
 import { within } from '@testing-library/dom';
-import { GameSettings } from './settings';
+import { GameSettings, SETTINGS_EFFECTS_EVENT, SETTINGS_EFFECTS_PREVIEW_EVENT } from './settings';
+import type { EffectsSettings } from '../sound/sound-effects';
 import { ZOOM_SCREEN_MS } from '../zoom-screen/zoom-screen';
 
 type SettingsPage = {
@@ -9,6 +10,17 @@ type SettingsPage = {
     slider: (name: string) => HTMLInputElement,
     backButton: () => HTMLElement,
 };
+
+function listenFor<T>(settings: GameSettings, eventName: string): T[] {
+    const details: T[] = [];
+    settings.addEventListener(eventName, (event) => details.push((event as CustomEvent<T>).detail));
+    return details;
+}
+
+function slideTo(slider: HTMLInputElement, value: string, eventName: string): void {
+    slider.value = value;
+    slider.dispatchEvent(new Event(eventName, { bubbles: true }));
+}
 
 function givenSettings(): SettingsPage {
     document.body.innerHTML = `
@@ -82,5 +94,50 @@ describe('GameSettings', () => {
         document.body.append(settings);
 
         expect(settings.querySelectorAll('input, button')).toHaveLength(5);
+    });
+
+    it('tells that sound effects are switched off, and on again, at the volume the slider shows', () => {
+        const { settings, settingsButton, checkbox } = givenSettings();
+        settings.open(settingsButton);
+        const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
+
+        checkbox('Sound effects').click();
+        checkbox('Sound effects').click();
+
+        expect(changes).toEqual([{ enabled: false, volume: 1 }, { enabled: true, volume: 1 }]);
+    });
+
+    it('tells the effects volume of 30 out of 100 as 0.3 while the slider moves, without a sample', () => {
+        const { settings, settingsButton, slider } = givenSettings();
+        settings.open(settingsButton);
+        const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
+        const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
+
+        slideTo(slider('Effects volume'), '30', 'input');
+
+        expect(changes).toEqual([{ enabled: true, volume: 0.3 }]);
+        expect(previews).toHaveLength(0);
+    });
+
+    it('asks for a sample at the new volume once the effects slider is let go', () => {
+        const { settings, settingsButton, slider } = givenSettings();
+        settings.open(settingsButton);
+        const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
+        const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
+
+        slideTo(slider('Effects volume'), '45', 'change');
+
+        expect(changes).toEqual([{ enabled: true, volume: 0.45 }]);
+        expect(previews).toHaveLength(1);
+    });
+
+    it('asks for no sample when the music volume is let go', () => {
+        const { settings, settingsButton, slider } = givenSettings();
+        settings.open(settingsButton);
+        const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
+
+        slideTo(slider('Music volume'), '45', 'change');
+
+        expect(previews).toHaveLength(0);
     });
 });

@@ -2,6 +2,7 @@ import { createGame, Game } from './game-session';
 import type { GameConfig } from '../game-config/game-config';
 import type { Size } from '../geometry/geometry';
 import { givenRandomNumbers } from '../test/fixtures/fixtures';
+import { ItemKind } from '../item/item';
 
 const BOARD: Size = { width: 300, height: 500 };
 const CONFIG: GameConfig = {
@@ -53,6 +54,33 @@ describe('Game', () => {
         expect(game.gameStats.lives).toBe(2);
         expect(game.ball.position).toEqual(game.ball.initialPosition);
         expect(game.ball.passThrough.active).toBe(true);
+    });
+
+    it('tells its listener each time the ball hits a trap, also when that costs the last of the 3 lives', () => {
+        const game: Game = createGame(BOARD, CONFIG);
+        const gameOver: jest.Mock = jest.fn();
+        game.lifeLostListener = jest.fn();
+        game.gameStarted(gameOver);
+
+        game.ball.hitsTrap();
+        game.ball.hitsTrap();
+        game.ball.hitsTrap();
+
+        expect(game.lifeLostListener).toHaveBeenCalledTimes(3);
+        expect(gameOver).toHaveBeenCalledTimes(1);
+    });
+
+    it('tells its listener the kind of each item picked up, also a heart that gives no life at the most lives', () => {
+        const game: Game = createGame(BOARD, { ...CONFIG, lives: { start: 4, max: 4 } });
+        game.itemPickedUpListener = jest.fn();
+        game.gameStarted(() => {});
+        givenRandomNumbers(0);
+        game.onGeneratorLoopTick();
+
+        game.onItemPickedUp(game.items[0]);
+
+        expect(game.gameStats.lives).toBe(4);
+        expect(game.itemPickedUpListener).toHaveBeenCalledWith(ItemKind.Life);
     });
 
     it('puts a generated platform and the item it carries on the board', () => {

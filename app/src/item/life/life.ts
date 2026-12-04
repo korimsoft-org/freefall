@@ -3,12 +3,13 @@ import type { BoardVisitor } from '../../renderer/board-visitor';
 import { CollisionZoneKind, type CollisionRect } from '../../collision/collision-zones';
 import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
-import type { Carrier, Item, ItemTarget } from '../item';
+import { type Carrier, type Item, ItemKind, type ItemTarget } from '../item';
 
 export const LIFE_WIDTH = 18;
 export const LIFE_HEIGHT = 16;
 
 export class Life implements Item {
+    readonly kind = ItemKind.Life;
     readonly carrier: Carrier;
     readonly offsetX: number;
     pickedUp: (item: Item) => void = () => {};
