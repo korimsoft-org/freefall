@@ -7,6 +7,7 @@ export type ItemChances = Partial<Record<ItemKind, number>>;
 
 export type PlatformSpawning = {
     chance: number,
+    friction: number,
     items: ItemChances,
 };
 
@@ -24,7 +25,10 @@ export type RespawnConfig = {
 export type MotionConfig = {
     platformRiseSpeed: number,
     gravity: number,
-    sidewaysSpeed: number,
+    sidewaysTopSpeed: number,
+    sidewaysAcceleration: number,
+    airFriction: number,
+    minimalUserControlShare: number,
 };
 
 export type GameConfig = {

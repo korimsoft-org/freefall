@@ -1,7 +1,7 @@
 import type { CollisionZone, HasCollisionZone } from './collision-zones';
 import type { Contact } from './contact';
 
-export type Solid = { speed: number };
+export type Solid = { speed: number, friction: number };
 
 export type Pickup = { pickUp(): void };
 

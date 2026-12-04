@@ -13,12 +13,14 @@ export class BasicPlatform implements BoardElement, Collider {
     width = BASIC_PLATFORM_WIDTH;
     height = BASIC_PLATFORM_HEIGHT;
     speed: number;
+    friction: number;
     overTop: (platform: BasicPlatform) => void = () => {};
 
-    constructor(position: Point, speed: number) {
+    constructor(position: Point, speed: number, friction: number) {
         this.position = { ...position };
         this.previousPosition = { ...position };
         this.speed = speed;
+        this.friction = friction;
     }
 
     move(): void {

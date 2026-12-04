@@ -1,15 +1,15 @@
 import { createGame, Game } from './game-session';
 import type { GameConfig } from '../game-config/game-config';
 import type { Size } from '../geometry/geometry';
-import { givenRandomNumbers, MOTION_OF_150_250_250 } from '../test/fixtures/fixtures';
+import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
 import { ItemKind } from '../item/item';
 
 const BOARD: Size = { width: 300, height: 500 };
 const CONFIG: GameConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
-    motion: MOTION_OF_150_250_250,
-    spawning: { basic: { chance: 1, items: { life: 0.5 } } },
+    motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
+    spawning: { basic: { chance: 1, friction: 0, items: { life: 0.5 } } },
 };
 
 function givenAStartedGame(): Game {
@@ -84,8 +84,8 @@ describe('Game', () => {
         expect(game.itemPickedUpListener).toHaveBeenCalledWith(ItemKind.Life);
     });
 
-    it('moves by the motion of the config, turned into 20 ms ticks: 300 px/s rising is 6 px, 500 px/s² gravity 0.2 px/tick, 100 px/s sideways 2 px', () => {
-        const game: Game = createGame(BOARD, { ...CONFIG, motion: { platformRiseSpeed: 300, gravity: 500, sidewaysSpeed: 100 } });
+    it('moves by the motion of the config, turned into 20 ms ticks: 300 px/s rising is 6 px, 500 px/s² gravity 0.2 px/tick, 2500 px/s² sideways acceleration 1 px/tick in the first move', () => {
+        const game: Game = createGame(BOARD, { ...CONFIG, motion: aMotion({ platformRiseSpeed: 300, gravity: 500, sidewaysTopSpeed: 75, sidewaysAcceleration: 2500, airFriction: 2500 }) });
         game.gameStarted(() => {});
         givenRandomNumbers(0);
         game.onGeneratorLoopTick();
@@ -98,7 +98,29 @@ describe('Game', () => {
 
         expect(game.platforms[0].position.y).toBeCloseTo(platformY - 6);
         expect(game.ball.position.y).toBeCloseTo(ballY + 0.2);
-        expect(game.ball.position.x).toBeCloseTo(ballX + 2);
+        expect(game.ball.position.x).toBeCloseTo(ballX + 1);
+    });
+
+    it('caps the sideways speed at the top speed of the config: 75 px/s is 1.5 px a 20 ms tick, so 1 + 1.5 px in two moves at 1 px/tick² acceleration', () => {
+        const game: Game = createGame(BOARD, { ...CONFIG, motion: aMotion({ platformRiseSpeed: 300, gravity: 500, sidewaysTopSpeed: 75, sidewaysAcceleration: 2500, airFriction: 2500 }) });
+        game.gameStarted(() => {});
+        const ballX: number = game.ball.position.x;
+
+        game.ball.goRight();
+        game.onGameLoopTick();
+        game.onGameLoopTick();
+
+        expect(game.ball.position.x).toBeCloseTo(ballX + 2.5);
+    });
+
+    it('gives each generated platform the friction of the config, turned into 20 ms ticks: 25 px/s² is 0.01 px/tick', () => {
+        const game: Game = createGame(BOARD, { ...CONFIG, spawning: { basic: { chance: 1, friction: 25, items: {} } } });
+        game.gameStarted(() => {});
+        givenRandomNumbers(0);
+
+        game.onGeneratorLoopTick();
+
+        expect(game.platforms[0].friction).toBeCloseTo(0.01);
     });
 
     it('puts a generated platform and the item it carries on the board', () => {

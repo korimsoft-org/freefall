@@ -5,7 +5,7 @@ import type { SpawningConfig } from '../game-config/game-config';
 import { givenRandomNumbers, BasicPlatform, PLATFORM_SPEED_3_PER_TICK_UP } from '../test/fixtures/fixtures';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
-const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = { basic: { chance: 0.5, items: { life: 0.01 } } };
+const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = { basic: { chance: 0.5, friction: 0, items: { life: 0.01 } } };
 
 type Generated = {
     generator: ObjectGenerator,
@@ -14,7 +14,7 @@ type Generated = {
 };
 
 function givenAGenerator(spawning: SpawningConfig): Generated {
-    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500, PLATFORM_SPEED_3_PER_TICK_UP));
+    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500, PLATFORM_SPEED_3_PER_TICK_UP, 0));
     const platforms: jest.Mock<void, [BasicPlatform]> = jest.fn();
     const items: jest.Mock = jest.fn();
     generator.platformGenerated = platforms;
@@ -62,7 +62,7 @@ describe('ObjectGenerator', () => {
 
     it('takes its chances from the config it is given: a platform chance of 1 and a life chance of 1 put a life on every platform', () => {
         givenRandomNumbers(0.99);
-        const { generator, platforms, items } = givenAGenerator({ basic: { chance: 1, items: { life: 1 } } });
+        const { generator, platforms, items } = givenAGenerator({ basic: { chance: 1, friction: 0, items: { life: 1 } } });
 
         generator.tick();
 
@@ -72,7 +72,7 @@ describe('ObjectGenerator', () => {
 
     it('makes nothing while the last platform is still too close to the bottom, whatever the rolls', () => {
         givenRandomNumbers(0);
-        const { generator, platforms, items } = givenAGenerator({ basic: { chance: 1, items: { life: 1 } } });
+        const { generator, platforms, items } = givenAGenerator({ basic: { chance: 1, friction: 0, items: { life: 1 } } });
         generator.tick();
 
         generator.tick();

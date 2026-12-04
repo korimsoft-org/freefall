@@ -1,6 +1,7 @@
 import type { BoardVisitor } from '../../renderer/board-visitor';
 import type { CollisionVisitor } from '../../collision/collision-visitor';
 import { givenAPlatform } from '../../test/fixtures/fixtures';
+import { BasicPlatform } from './basic-platform';
 import { CollisionZoneKind } from '../../collision/collision-zones';
 
 describe('BasicPlatform', () => {
@@ -66,7 +67,13 @@ describe('BasicPlatform', () => {
         expect(visitor.onTrap).not.toHaveBeenCalled();
     });
 
-    it('accepts a visitor as a platform', () => {
+    it('has the friction it was made with: 0.5 for a sticky one', () => {
+        const platform: BasicPlatform = new BasicPlatform({ x: 100, y: 200 }, -3, 0.5);
+
+        expect(platform.friction).toBe(0.5);
+    });
+
+        it('accepts a visitor as a platform', () => {
         const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 });
         const visited: unknown[] = [];
         const visitor: BoardVisitor = {

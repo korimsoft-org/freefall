@@ -5,17 +5,20 @@ import type { Collider, Pickup, Solid } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
 import { PassThrough } from './pass-through';
+import { nextSidewaysSpeed, Steering, type SidewaysMotion } from './sideways';
 
 export type BallConfig = {
     position: Point,
     radius: number,
     gravity: number,
-    sidewaysSpeed: number,
+    sideways: SidewaysMotion,
 };
 
 const BOUNCE = .25;
 const EDGE_KICK = .5;
 const KICK_FADE = .9;
+// Resting on a rising platform, the ball rebounds slightly and touches it again only every move or two.
+const GROUND_MOVES = 3;
 export const HARD_BOUNCE_SPEED = 2;
 
 export class Ball implements BoardElement, CollidingCircle {
@@ -24,47 +27,55 @@ export class Ball implements BoardElement, CollidingCircle {
     previousPosition: Point;
     radius: number;
     gravity: number;
-    sidewaysSpeed: number;
+    sideways: SidewaysMotion;
+    steering: Steering = Steering.None;
     speedX = 0;
-    // Separate from speedX, which the controls overwrite, so a kick outlasts a key release.
+    // Separate from speedX, so a kick fades at its own pace, whatever the controls do.
     kickX = 0;
+    platformFriction = 0;
+    groundedMoves = 0;
     speedY = 0;
     passThrough = new PassThrough();
     hitsTrap: () => void = () => {};
     bouncedHard: () => void = () => {};
 
-    constructor({ position, radius, gravity, sidewaysSpeed }: BallConfig) {
+    constructor({ position, radius, gravity, sideways }: BallConfig) {
         this.position = { ...position };
         this.initialPosition = { ...position };
         this.previousPosition = { ...position };
         this.radius = radius;
         this.gravity = gravity;
-        this.sidewaysSpeed = sidewaysSpeed;
+        this.sideways = sideways;
     }
 
     toInitialPosition(): void {
         this.position = { ...this.initialPosition };
         this.previousPosition = { ...this.initialPosition };
+        this.steering = Steering.None;
         this.speedX = 0;
         this.kickX = 0;
         this.speedY = 0;
+        this.groundedMoves = 0;
     }
 
     goLeft(): void {
-        this.speedX = -this.sidewaysSpeed;
+        this.steering = Steering.Left;
     }
 
     goRight(): void {
-        this.speedX = this.sidewaysSpeed;
+        this.steering = Steering.Right;
     }
 
     stopHorizontal(): void {
-        this.speedX = 0;
+        this.steering = Steering.None;
     }
 
     move(colliders: Collider[]): void {
         this.previousPosition = this.position;
         this.speedY += this.gravity;
+        const platformFriction: number = this.groundedMoves > 0 ? this.platformFriction : 0;
+        this.speedX = nextSidewaysSpeed(this.speedX, this.steering, platformFriction, this.sideways);
+        this.groundedMoves = Math.max(this.groundedMoves - 1, 0);
         this.position = {
             x: this.position.x + this.speedX + this.kickX,
             y: this.position.y + this.speedY,
@@ -84,6 +95,7 @@ export class Ball implements BoardElement, CollidingCircle {
 
     onWall(contact: Contact): void {
         this.position = contact.position;
+        this.speedX = 0;
         this.kickX = 0;
     }
 
@@ -95,6 +107,10 @@ export class Ball implements BoardElement, CollidingCircle {
             if (impactSpeed >= HARD_BOUNCE_SPEED) {
                 this.bouncedHard();
             }
+            this.platformFriction = solid.friction;
+            this.groundedMoves = GROUND_MOVES;
+        } else if (contact.side === 'left' || contact.side === 'right') {
+            this.speedX = 0;
         }
         if (contact.corner) {
             this.kickX = (contact.side === 'left' ? -1 : 1) * EDGE_KICK;

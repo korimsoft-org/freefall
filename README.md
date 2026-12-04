@@ -21,9 +21,9 @@ When the game loads, its logo rolls down a black screen to one third of its heig
 
 The menu works with the keyboard too: Start is selected whenever the menu appears, the up and down arrow keys or Tab move between Start and About, and Enter or Space presses the selected button.
 
-Steer the falling ball with the left and right arrow keys. On a phone or tablet (a device whose main pointer is a finger), two buttons in the bottom corners of the screen do the same while held. When both are held, lifting one sends the ball the way of the one still held.
+Steer the falling ball with the left and right arrow keys. It speeds up while a key is held and slides briefly to a stop after it is let go. On a phone or tablet (a device whose main pointer is a finger), two buttons in the bottom corners of the screen do the same while held. When both are held, lifting one sends the ball the way of the one still held.
 
-Now and then a platform carries a red heart: touch it with the ball for one more life, up to 5. How often platforms and hearts appear, the lives a game starts with and can reach, and how fast platforms rise, how strongly the ball falls and how fast it steers (`motion`, in px/s and px/s²) are set in `app/resources/config/game-config.json`.
+Now and then a platform carries a red heart: touch it with the ball for one more life, up to 5. How often platforms and hearts appear, the lives a game starts with and can reach, and how fast platforms rise, how strongly the ball falls and how it steers: its top sideways speed, how quickly it gets there how quickly the air slows it and how much of its steering no platform can take away (`motion`, in px/s and px/s²), and how sticky or slippery each kind of platform is (`friction` in `spawning`) are set in `app/resources/config/game-config.json`.
 
 Pause the game with Escape or, on a phone or tablet, with the Pause button between the two arrow buttons. The game also pauses by itself when the page goes to the background, for example on a tab switch or a locked screen. The pause screen dims the board and shows the score with Resume and Quit. Escape or Resume goes on with the game. Quit ends it and shows Game Over with the score.
 
