@@ -6,3 +6,5 @@ coverage
 dist
 bench/.dist
 bench/.results
+.worktrees/
+.claude/worktrees/
