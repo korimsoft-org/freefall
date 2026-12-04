@@ -225,7 +225,7 @@ describe('Ball', () => {
         expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
     });
 
-    it(`bounces hard when it lands at ${HARD_BOUNCE_SPEED} px a move or faster, measured against the platform`, () => {
+    it(`bounces hard when it lands at 2.05 px a move (1.95 plus a move of gravity), ${HARD_BOUNCE_SPEED} or faster, measured against the platform`, () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
         ball.speedY = 1.95;
@@ -236,7 +236,7 @@ describe('Ball', () => {
         expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
     });
 
-    it(`does not bounce hard when it lands at 1.9 px a move, under ${HARD_BOUNCE_SPEED}`, () => {
+    it(`does not bounce hard when it lands at 1.9 px a move (1.8 plus a move of gravity), under ${HARD_BOUNCE_SPEED}`, () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
         ball.speedY = 1.8;

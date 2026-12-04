@@ -62,7 +62,6 @@ export class SoundEffects {
         }));
     }
 
-    // Browsers keep audio suspended until the player has clicked or pressed a key.
     resume(): void {
         if (this.output?.context.state === 'suspended') {
             this.output.context.resume().catch(() => {});

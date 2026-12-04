@@ -372,8 +372,7 @@ describe('the settings screen', () => {
 
 describe('sound effects', () => {
     const PLATFORM_AT_X_100_UNDER_THE_BALL: number[] = [0, 0.5, 0.99];
-    // Chance roll 0 makes a platform at x = 100, item roll 0 puts a heart on it, at the middle of the platform.
-    const A_HEART_UNDER_THE_BALL_WITH_SOUND: number[] = [0, 0.5, 0, 0.5, 0.99];
+    const A_PLATFORM_AT_X_100_WITH_A_HEART_IN_ITS_MIDDLE: number[] = [0, 0.5, 0, 0.5, 0.99];
     let webAudio: { contexts: FakeAudioContext[], remove: () => void };
 
     beforeEach(() => {
@@ -418,8 +417,8 @@ describe('sound effects', () => {
         expect(audio.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
     });
 
-    it('plays the heart sound when the ball falls onto a heart, which gives a fourth life', async () => {
-        const { page, audio } = await givenTheGamePageWithSound(A_HEART_UNDER_THE_BALL_WITH_SOUND);
+    it('plays the heart sound when the ball falls onto a heart, which gives a fourth life (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(A_PLATFORM_AT_X_100_WITH_A_HEART_IN_ITS_MIDDLE);
         page.startButton.click();
 
         for (let tick = 0; page.lives() === '3' && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
