@@ -44,15 +44,15 @@ describe('SoundEffects', () => {
         expect(context.gain.connect).toHaveBeenCalledWith(context.destination);
     });
 
-    it('plays nothing while switched off, and plays again once switched back on', async () => {
+    it('plays nothing at volume 0, and plays again once the volume is back at 0.1', async () => {
         const context: FakeAudioContext = new FakeAudioContext();
         const effects: SoundEffects = await givenLoadedEffects(context);
 
-        effects.configure({ enabled: false, volume: 1 });
+        effects.configure({ volume: 0 });
         effects.play(SoundEffect.Bounce);
         expect(context.started).toEqual([]);
 
-        effects.configure({ enabled: true, volume: 1 });
+        effects.configure({ volume: 0.1 });
         effects.play(SoundEffect.Bounce);
         expect(context.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
     });
@@ -61,7 +61,7 @@ describe('SoundEffects', () => {
         const context: FakeAudioContext = new FakeAudioContext();
         const effects: SoundEffects = await givenLoadedEffects(context);
 
-        effects.configure({ enabled: true, volume: 0.3 });
+        effects.configure({ volume: 0.3 });
 
         expect(context.gain.gain.value).toBe(0.3);
     });
@@ -90,7 +90,7 @@ describe('SoundEffects', () => {
 
         await effects.load();
         effects.resume();
-        effects.configure({ enabled: true, volume: 0.5 });
+        effects.configure({ volume: 0.5 });
 
         expect(() => effects.play(SoundEffect.Bounce)).not.toThrow();
     });

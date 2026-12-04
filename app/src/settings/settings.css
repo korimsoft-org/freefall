@@ -7,36 +7,15 @@
     text-align: left;
 }
 
-.settings-switch {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 12px;
-}
-
 .settings-volume {
+    margin-top: 12px;
     display: flex;
     flex-direction: column;
     gap: 4px;
 }
 
-/* Bevelled like the menu buttons. */
-.settings-switch input {
-    appearance: none;
-    flex: none;
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    padding: 2px;
-    box-sizing: border-box;
-    border: 2px solid;
-    border-color: var(--color-menu-button-dark) var(--color-menu-button-light) var(--color-menu-button-light) var(--color-menu-button-dark);
-    box-shadow: 0 0 0 2px var(--color-menu-button-outline);
-    background: var(--color-menu-button-face-pressed);
-}
-
-.settings-switch input:checked {
-    background: linear-gradient(var(--color-setting-check), var(--color-setting-check)) content-box no-repeat, var(--color-menu-button-face-pressed);
+.settings-volume:has(input:disabled) {
+    opacity: 0.5;
 }
 
 .settings-volume input {
@@ -89,4 +68,30 @@
 .settings-options input:focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 4px;
+}
+
+.settings-switch {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+/* Bevelled like the menu buttons. */
+.settings-switch input {
+    appearance: none;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    padding: 2px;
+    box-sizing: border-box;
+    border: 2px solid;
+    border-color: var(--color-menu-button-dark) var(--color-menu-button-light) var(--color-menu-button-light) var(--color-menu-button-dark);
+    box-shadow: 0 0 0 2px var(--color-menu-button-outline);
+    background: var(--color-menu-button-face-pressed);
+}
+
+.settings-switch input:checked {
+    background: linear-gradient(var(--color-setting-check), var(--color-setting-check)) content-box no-repeat, var(--color-menu-button-face-pressed);
 }

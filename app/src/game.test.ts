@@ -340,7 +340,7 @@ describe('the settings screen', () => {
         within(menu).getByRole('button', { name: 'Settings' }).click();
 
         expect(settings.hidden).toBe(false);
-        expect(within(settings).queryByRole('checkbox', { name: 'Music' })).not.toBeNull();
+        expect(within(settings).queryByRole('slider', { name: 'Music volume' })).not.toBeNull();
 
         within(settings).getByRole('button', { name: 'Back' }).click();
         jest.advanceTimersByTime(ZOOM_SCREEN_MS);
@@ -430,12 +430,12 @@ describe('sound effects', () => {
         expect(audio.started).toContainEqual({ decodedFrom: 'heart.wav' });
     });
 
-    it('plays a sample bounce at 40 % when the effects slider is let go at 40 in the menu\'s settings, before any game', async () => {
+    it('plays a sample bounce at 40 % when the effects slider is let go at 4 in the menu\'s settings, before any game', async () => {
         const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
         within(page.menu).getByRole('button', { name: 'Settings' }).click();
         const slider: HTMLInputElement = within(elementById('settings', HTMLElement)).getByRole('slider', { name: 'Effects volume' }) as HTMLInputElement;
 
-        slider.value = '40';
+        slider.value = '4';
         slider.dispatchEvent(new Event('change', { bubbles: true }));
 
         expect(audio.state).toBe('running');
@@ -443,10 +443,10 @@ describe('sound effects', () => {
         expect(audio.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
     });
 
-    it('plays nothing once sound effects are switched off in the settings', async () => {
+    it('plays nothing once Mute all is checked in the settings', async () => {
         const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
         within(page.menu).getByRole('button', { name: 'Settings' }).click();
-        within(elementById('settings', HTMLElement)).getByRole('checkbox', { name: 'Sound effects' }).click();
+        within(elementById('settings', HTMLElement)).getByRole('checkbox', { name: 'Mute all' }).click();
         within(elementById('settings', HTMLElement)).getByRole('button', { name: 'Back' }).click();
         jest.advanceTimersByTime(ZOOM_SCREEN_MS);
         page.startButton.click();
