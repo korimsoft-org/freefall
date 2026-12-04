@@ -1,10 +1,11 @@
 {
     "lives": { "start": 3, "max": 5 },
     "respawn": { "passThroughMs": 500 },
-    "motion": { "platformRiseSpeed": 150, "gravity": 250, "sidewaysTopSpeed": 325, "sidewaysAcceleration": 3250, "airFriction": 3250 },
+    "motion": { "platformRiseSpeed": 150, "gravity": 250, "sidewaysTopSpeed": 325, "sidewaysAcceleration": 3250, "airFriction": 3250, "minimalUserControlShare": 0.15 },
     "spawning": {
         "basic": {
             "chance": 0.5,
+            "friction": 0,
             "items": { "life": 0.02 }
         }
     }

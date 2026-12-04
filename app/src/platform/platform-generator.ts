@@ -7,11 +7,13 @@ export class PlatformGenerator {
     boardDimensions: Size;
     yOrigin: number;
     platformSpeed: number;
-    lastPlatform: BasicPlatform = new BasicPlatform({ x: 0, y: 0 }, 0);
+    platformFriction: number;
+    lastPlatform: BasicPlatform = new BasicPlatform({ x: 0, y: 0 }, 0, 0);
 
-    constructor(boardDimensions: Size, platformSpeed: number) {
+    constructor(boardDimensions: Size, platformSpeed: number, platformFriction: number) {
         this.boardDimensions = boardDimensions;
         this.platformSpeed = platformSpeed;
+        this.platformFriction = platformFriction;
         this.yOrigin = boardDimensions.height;
     }
 
@@ -20,7 +22,7 @@ export class PlatformGenerator {
             return undefined;
         }
         const xOrigin = Math.floor(Math.random() * (this.boardDimensions.width - BASIC_PLATFORM_WIDTH));
-        this.lastPlatform = new BasicPlatform({ x: xOrigin, y: this.yOrigin }, this.platformSpeed);
+        this.lastPlatform = new BasicPlatform({ x: xOrigin, y: this.yOrigin }, this.platformSpeed, this.platformFriction);
         return this.lastPlatform;
     }
 }

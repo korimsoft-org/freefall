@@ -34,7 +34,7 @@ describe('Ball', () => {
     });
 
     it('falls and steers by its own gravity and sideways acceleration: 0.3 px and 2 px in its first move for 0.3 and 2', () => {
-        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, gravity: 0.3, sideways: { topSpeed: 5, acceleration: 2, airFriction: 1 } });
+        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, gravity: 0.3, sideways: { topSpeed: 5, acceleration: 2, airFriction: 1, minimalUserControlShare: 0.15 } });
 
         ball.goLeft();
         ball.move(onTheBoard());

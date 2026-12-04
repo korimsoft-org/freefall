@@ -67,10 +67,10 @@ describe('BasicPlatform', () => {
         expect(visitor.onTrap).not.toHaveBeenCalled();
     });
 
-    it('has a friction of 0, so a ball on it slides as it would in the air', () => {
-        const platform: BasicPlatform = new BasicPlatform({ x: 100, y: 200 }, -3);
+    it('has the friction it was made with: 0.5 for a sticky one', () => {
+        const platform: BasicPlatform = new BasicPlatform({ x: 100, y: 200 }, -3, 0.5);
 
-        expect(platform.friction).toBe(0);
+        expect(platform.friction).toBe(0.5);
     });
 
         it('accepts a visitor as a platform', () => {

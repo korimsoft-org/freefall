@@ -13,11 +13,17 @@ export function toTickMotion(motion: MotionConfig, tickMs: number): TickMotion {
     const tickSeconds: number = tickMs / MS_PER_SECOND;
     return {
         platformSpeed: -motion.platformRiseSpeed * tickSeconds,
-        gravity: motion.gravity * tickSeconds * tickSeconds,
+        gravity: toTickAcceleration(motion.gravity, tickMs),
         sideways: {
             topSpeed: motion.sidewaysTopSpeed * tickSeconds,
-            acceleration: motion.sidewaysAcceleration * tickSeconds * tickSeconds,
-            airFriction: motion.airFriction * tickSeconds * tickSeconds,
+            acceleration: toTickAcceleration(motion.sidewaysAcceleration, tickMs),
+            airFriction: toTickAcceleration(motion.airFriction, tickMs),
+            minimalUserControlShare: motion.minimalUserControlShare,
         },
     };
+}
+
+export function toTickAcceleration(perSecondSquared: number, tickMs: number): number {
+    const tickSeconds: number = tickMs / MS_PER_SECOND;
+    return perSecondSquared * tickSeconds * tickSeconds;
 }

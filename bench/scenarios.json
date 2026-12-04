@@ -1,6 +1,6 @@
 {
     "normal": {},
     "busy": {
-        "spawning": { "basic": { "chance": 1, "items": { "life": 0.3 } } }
+        "spawning": { "basic": { "chance": 1, "friction": 0, "items": { "life": 0.3 } } }
     }
 }

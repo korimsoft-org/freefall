@@ -9,7 +9,7 @@ import type { GameConfig, LivesConfig, RespawnConfig } from '../game-config/game
 import type { Item, ItemKind, ItemTarget } from '../item/item';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
-import { toTickMotion, type TickMotion } from './tick-motion';
+import { toTickAcceleration, toTickMotion, type TickMotion } from './tick-motion';
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
@@ -139,7 +139,8 @@ export class GameStats {
 
 export function createGame(board: Size, config: GameConfig): Game {
     const motion: TickMotion = toTickMotion(config.motion, GAME_LOOP_PERIOD);
-    const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board, motion.platformSpeed));
+    const platformFriction: number = toTickAcceleration(config.spawning.basic.friction, GAME_LOOP_PERIOD);
+    const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board, motion.platformSpeed, platformFriction));
     const ball: Ball = new Ball({
         position: { x: Math.floor(board.width / 2), y: 3 * BALL_RADIUS },
         radius: BALL_RADIUS,
