@@ -24,7 +24,9 @@ export type RespawnConfig = {
 export type MotionConfig = {
     platformRiseSpeed: number,
     gravity: number,
-    sidewaysSpeed: number,
+    sidewaysTopSpeed: number,
+    sidewaysAcceleration: number,
+    airFriction: number,
 };
 
 export type GameConfig = {

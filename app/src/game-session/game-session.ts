@@ -144,7 +144,7 @@ export function createGame(board: Size, config: GameConfig): Game {
         position: { x: Math.floor(board.width / 2), y: 3 * BALL_RADIUS },
         radius: BALL_RADIUS,
         gravity: motion.gravity,
-        sidewaysSpeed: motion.sidewaysSpeed,
+        sideways: motion.sideways,
     });
     const edges: BoardEdges = new BoardEdges(board);
     const spikes: SpikeTrap = new SpikeTrap(board);

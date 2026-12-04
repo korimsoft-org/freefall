@@ -13,15 +13,17 @@ import type { Point, Size } from '../../geometry/geometry';
 
 export type { BasicPlatform, Size };
 
-export const MOTION_OF_150_250_250: MotionConfig = { platformRiseSpeed: 150, gravity: 250, sidewaysSpeed: 250 };
+export const MOTION_OF_150_250_325: MotionConfig = { platformRiseSpeed: 150, gravity: 250, sidewaysTopSpeed: 325, sidewaysAcceleration: 3250, airFriction: 3250 };
 export const PLATFORM_SPEED_3_PER_TICK_UP = -3;
 
 export function givenABall(ball: { position: Point, radius: number } & Partial<BallConfig>): Ball {
-    return new Ball({ gravity: 0.1, sidewaysSpeed: 5, ...ball });
+    return new Ball({ gravity: 0.1, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3 }, ...ball });
 }
 
-export function givenAPlatform(platform: { position: Point, speed: number }): BasicPlatform {
-    return new BasicPlatform(platform.position, platform.speed);
+export function givenAPlatform(platform: { position: Point, speed: number, friction?: number }): BasicPlatform {
+    const basicPlatform: BasicPlatform = new BasicPlatform(platform.position, platform.speed);
+    basicPlatform.friction = platform.friction ?? basicPlatform.friction;
+    return basicPlatform;
 }
 
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.

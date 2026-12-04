@@ -6,6 +6,7 @@ import type { Contact } from '../../collision/contact';
 
 export const BASIC_PLATFORM_WIDTH = 100;
 export const BASIC_PLATFORM_HEIGHT = 10;
+export const BASIC_PLATFORM_FRICTION = 0;
 
 export class BasicPlatform implements BoardElement, Collider {
     position: Point;
@@ -13,6 +14,7 @@ export class BasicPlatform implements BoardElement, Collider {
     width = BASIC_PLATFORM_WIDTH;
     height = BASIC_PLATFORM_HEIGHT;
     speed: number;
+    friction = BASIC_PLATFORM_FRICTION;
     overTop: (platform: BasicPlatform) => void = () => {};
 
     constructor(position: Point, speed: number) {

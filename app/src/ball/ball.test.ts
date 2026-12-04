@@ -33,8 +33,8 @@ describe('Ball', () => {
         expect(ball.position.y).toBeCloseTo(30.1);
     });
 
-    it('falls and steers by its own gravity and sideways speed: 0.3 px and 2 px in its first move for 0.3 and 2', () => {
-        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, gravity: 0.3, sidewaysSpeed: 2 });
+    it('falls and steers by its own gravity and sideways acceleration: 0.3 px and 2 px in its first move for 0.3 and 2', () => {
+        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, gravity: 0.3, sideways: { topSpeed: 5, acceleration: 2, airFriction: 1 } });
 
         ball.goLeft();
         ball.move(onTheBoard());
@@ -56,20 +56,63 @@ describe('Ball', () => {
         expect(ball.position.y).toBeCloseTo(30.1);
     });
 
-    it('moves 5 px sideways per move while going left or right, and stops when told', () => {
-        const ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
+    it('speeds up by 1.3 px a move while steered, to 6.5 px a move, then slides to a stop by 1.3 px a move when let go', () => {
+        const ball: Ball = givenABall({ position: { x: 100, y: 100 }, radius: 10 });
 
         ball.goRight();
-        ball.move(onTheBoard());
-        expect(ball.position.x).toBe(155);
-
-        ball.goLeft();
-        moveTimes(ball, 2);
-        expect(ball.position.x).toBe(145);
+        moveTimes(ball, 6);
+        expect(ball.position.x).toBeCloseTo(100 + 1.3 + 2.6 + 3.9 + 5.2 + 6.5 + 6.5);
 
         ball.stopHorizontal();
-        ball.move(onTheBoard());
-        expect(ball.position.x).toBe(145);
+        moveTimes(ball, 5);
+        expect(ball.position.x).toBeCloseTo(126 + 5.2 + 3.9 + 2.6 + 1.3);
+    });
+
+    it('turns when steered the other way, braking by 1.3 + 1.3 px a move', () => {
+        const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
+        ball.speedX = 6.5;
+
+        ball.goLeft();
+        moveTimes(ball, 3);
+
+        expect(ball.speedX).toBeCloseTo(-1.3);
+        expect(ball.position.x).toBeCloseTo(150 + 3.9 + 1.3 - 1.3);
+    });
+
+    it('brakes by the friction of the platform it rests on as well as the air friction: 1.3 + 0.5 px a move on a sticky platform of friction 0.5', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: 0.5 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10 });
+        ball.speedY = 1;
+        ball.move(onTheBoard(platform));
+        ball.speedX = 5;
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.speedX).toBeCloseTo(3.2);
+    });
+
+    it('brakes only by the air friction, 1.3 px a move, on a basic platform, whose friction is 0', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10 });
+        ball.speedY = 1;
+        ball.move(onTheBoard(platform));
+        ball.speedX = 5;
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.speedX).toBeCloseTo(3.7);
+    });
+
+    it('keeps the friction of the platform it bounced off for 3 moves, then brakes by the air friction alone: 0.7 px a move on a slippery platform of friction −0.6, then 1.3', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: -0.6 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10 });
+        ball.speedY = 1;
+        ball.move(onTheBoard(platform));
+        ball.speedX = 6.5;
+
+        moveTimes(ball, 4);
+
+        expect(ball.speedX).toBeCloseTo(6.5 - 3 * .7 - 1.3);
     });
 
     it('falls 0.1 px further on each move than on the move before', () => {
@@ -126,15 +169,41 @@ describe('Ball', () => {
 
     it('cannot leave the board through its sides', () => {
         const leftBall = givenABall({ position: { x: 12, y: 100 }, radius: 10 });
+        leftBall.speedX = -5;
         leftBall.goLeft();
         leftBall.move(onTheBoard());
 
         const rightBall = givenABall({ position: { x: 288, y: 100 }, radius: 10 });
+        rightBall.speedX = 5;
         rightBall.goRight();
         rightBall.move(onTheBoard());
 
         expect(leftBall.position.x).toBe(10);
         expect(rightBall.position.x).toBe(300 - 10);
+    });
+
+    it('loses its sideways speed against a board edge, so it leaves it as soon as it is steered away', () => {
+        const ball: Ball = givenABall({ position: { x: 12, y: 100 }, radius: 10 });
+        ball.speedX = -6.5;
+        ball.goLeft();
+        ball.move(onTheBoard());
+
+        ball.goRight();
+        ball.move(onTheBoard());
+
+        expect(ball.position.x).toBeCloseTo(10 + 1.3);
+    });
+
+    it('loses its sideways speed against the side of a platform', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 85, y: 105 }, radius: 10 });
+        ball.speedX = 6.5;
+        ball.goRight();
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.position.x).toBe(100 - 10);
+        expect(ball.speedX).toBe(0);
     });
 
     it('lands on a platform and bounces up with the platform speed and a quarter of its own', () => {
@@ -202,14 +271,16 @@ describe('Ball', () => {
         expect(secondStep).toBeCloseTo(.45);
     });
 
-    it('climbs back onto the platform from a corner when steered toward it', () => {
+    it('climbs back onto the platform from a corner when steered toward it, already going 3.7 px a move, so 5 px in this move', () => {
         const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball = givenABall({ position: { x: 98, y: 91 }, radius: 10 });
+        ball.speedX = 3.7;
         ball.goRight();
 
         ball.move(onTheBoard(platform));
 
-        expect(ball).toMatchObject({ position: { x: 103, y: 90 } });
+        expect(ball.position.x).toBeCloseTo(103);
+        expect(ball.position.y).toBe(90);
     });
 
     it('is stopped by the left side of a platform while going right', () => {

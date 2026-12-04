@@ -4,7 +4,7 @@ import {
     givenTheme,
     pixelAt,
     pixelsOf,
-    MOTION_OF_150_250_250,
+    MOTION_OF_150_250_325,
 } from './test/fixtures/fixtures';
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
@@ -532,7 +532,7 @@ describe('a running game', () => {
         expect(score()).toBe('5');
     });
 
-    it('moves the ball 5 px right per tick while the right arrow is held', async () => {
+    it('moves the ball right at 6.5 px per tick, its top speed, once the right arrow has been held for 5 ticks (1.3 px faster each tick)', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_RIGHT);
@@ -541,10 +541,10 @@ describe('a running game', () => {
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(drawnBall().x - before).toBe(20);
+        expect(drawnBall().x - before).toBe(26);
     });
 
-    it('moves the ball 5 px left per tick while the left arrow is held', async () => {
+    it('moves the ball left at 6.5 px per tick, its top speed, once the left arrow has been held for 5 ticks (1.3 px faster each tick)', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_LEFT);
@@ -553,15 +553,16 @@ describe('a running game', () => {
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(drawnBall().x - before).toBe(-20);
+        expect(drawnBall().x - before).toBe(-26);
     });
 
-    it('stops the ball sideways when the key is released', async () => {
+    it('slows the ball to a stop within 4 ticks after the key is released, from 5.2 px a tick by 1.3 px a tick', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_RIGHT);
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         release(KEY_RIGHT);
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         const before = drawnBall().x;
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -658,7 +659,7 @@ describe('a running game', () => {
 });
 
 describe('touch controls in a running game', () => {
-    it('move the ball 5 px right per tick while Right is held', async () => {
+    it('move the ball right at 6.5 px per tick, its top speed, once Right has been held for 5 ticks (1.3 px faster each tick)', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Right');
@@ -667,10 +668,10 @@ describe('touch controls in a running game', () => {
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(drawnBall().x - before).toBe(20);
+        expect(drawnBall().x - before).toBe(26);
     });
 
-    it('move the ball 5 px left per tick while Left is held', async () => {
+    it('move the ball left at 6.5 px per tick, its top speed, once Left has been held for 5 ticks (1.3 px faster each tick)', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Left');
@@ -679,15 +680,16 @@ describe('touch controls in a running game', () => {
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(drawnBall().x - before).toBe(-20);
+        expect(drawnBall().x - before).toBe(-26);
     });
 
-    it('stop the ball sideways when the button is lifted', async () => {
+    it('slow the ball to a stop within 4 ticks after the button is lifted, from 5.2 px a tick by 1.3 px a tick', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Right');
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         lift('Right');
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         const before = drawnBall().x;
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
@@ -695,18 +697,19 @@ describe('touch controls in a running game', () => {
         expect(drawnBall().x).toBe(before);
     });
 
-    it('send the ball left again when Right is lifted while Left is still held', async () => {
+    it('turn the ball left again when Right is lifted while Left is still held: at top speed left 8 ticks later, after braking from 5.2 px a tick right', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Left', 1);
         hold('Right', 2);
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         lift('Right', 2);
+        jest.advanceTimersByTime(2 * FOUR_TICKS_BETWEEN_FRAMES_MS);
         const before = drawnBall().x;
 
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
-        expect(drawnBall().x - before).toBe(-20);
+        expect(drawnBall().x - before).toBe(-26);
     });
 
     it('do nothing before the game is started', async () => {
@@ -933,7 +936,7 @@ describe('platforms in a running game', () => {
         const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
-            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: MOTION_OF_150_250_250, spawning: { basic: { chance: 0.5, items: { life: 0.02 } } } };
+            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: MOTION_OF_150_250_325, spawning: { basic: { chance: 0.5, items: { life: 0.02 } } } };
         }
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
@@ -1035,7 +1038,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: MOTION_OF_150_250_250, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
+            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: MOTION_OF_150_250_325, spawning: { basic: { chance: 0.5, items: { life: 0.01 } } } },
         });
         startButton.click();
 
@@ -1189,15 +1192,16 @@ describe('pausing a game', () => {
         expect(drawnBall().x).toBe(150);
     });
 
-    it('stops the ball sideways, so it does not drift on when the game goes on', async () => {
+    it('lets go of the steering, so the ball slides to a stop within 4 ticks when the game goes on instead of drifting on', async () => {
         const { drawnBall } = await givenARunningGame();
         press(KEY_RIGHT);
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         pressEscape();
         jest.advanceTimersToNextFrame();
+        pressEscape();
+        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
         const before = drawnBall().x;
 
-        pressEscape();
         jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
 
         expect(drawnBall().x).toBe(before);
