@@ -60,8 +60,8 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
 ## Worktrees
 
 - Do every task in a git worktree of its own, never in the main checkout (`/workspace/freefall`): several agents work in this repository at the same time, and the main checkout stays on `main`, untouched.
-- Make it with `git worktree add .claude/worktrees/<branch> -b <branch> origin/main` (after `git fetch`), run `pnpm install` in it, and work, test, commit and push from there.
-- Never change, commit or delete another agent's worktree. `.claude/worktrees/` is in `.gitignore`, so no worktree ends up in a commit.
+- Make it with `git worktree add .worktrees/<branch> -b <branch> origin/main` (after `git fetch`), run `pnpm install` in it, and work, test, commit and push from there.
+- Never change, commit or delete another agent's worktree. `.worktrees/` is in `.gitignore`, so no worktree ends up in a commit.
 
 ## Releases
 
