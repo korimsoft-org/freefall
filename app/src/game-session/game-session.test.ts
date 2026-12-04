@@ -1,13 +1,14 @@
 import { createGame, Game } from './game-session';
 import type { GameConfig } from '../game-config/game-config';
 import type { Size } from '../geometry/geometry';
-import { givenRandomNumbers } from '../test/fixtures/fixtures';
+import { givenRandomNumbers, MOTION_OF_150_250_250 } from '../test/fixtures/fixtures';
 import { ItemKind } from '../item/item';
 
 const BOARD: Size = { width: 300, height: 500 };
 const CONFIG: GameConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
+    motion: MOTION_OF_150_250_250,
     spawning: { basic: { chance: 1, items: { life: 0.5 } } },
 };
 
@@ -81,6 +82,23 @@ describe('Game', () => {
 
         expect(game.gameStats.lives).toBe(4);
         expect(game.itemPickedUpListener).toHaveBeenCalledWith(ItemKind.Life);
+    });
+
+    it('moves by the motion of the config, turned into 20 ms ticks: 300 px/s rising is 6 px, 500 px/s² gravity 0.2 px/tick, 100 px/s sideways 2 px', () => {
+        const game: Game = createGame(BOARD, { ...CONFIG, motion: { platformRiseSpeed: 300, gravity: 500, sidewaysSpeed: 100 } });
+        game.gameStarted(() => {});
+        givenRandomNumbers(0);
+        game.onGeneratorLoopTick();
+        const platformY: number = game.platforms[0].position.y;
+        const ballY: number = game.ball.position.y;
+        const ballX: number = game.ball.position.x;
+
+        game.ball.goRight();
+        game.onGameLoopTick();
+
+        expect(game.platforms[0].position.y).toBeCloseTo(platformY - 6);
+        expect(game.ball.position.y).toBeCloseTo(ballY + 0.2);
+        expect(game.ball.position.x).toBeCloseTo(ballX + 2);
     });
 
     it('puts a generated platform and the item it carries on the board', () => {

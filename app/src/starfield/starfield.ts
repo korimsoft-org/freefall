@@ -1,8 +1,6 @@
-import { PLATFORM_SPEED } from '../platform/platform-speed';
-
 // Both layers rise slower than the platforms, the far one slowest, so the stars seem to lie behind them.
-export const FAR_STAR_SPEED = PLATFORM_SPEED * 0.2;
-export const NEAR_STAR_SPEED = PLATFORM_SPEED * 0.45;
+const FAR_STAR_SHARE = 0.2;
+const NEAR_STAR_SHARE = 0.45;
 
 // The stars themselves are drawn once into the star layer images; a game only keeps how far each layer has scrolled.
 export class Starfield {
@@ -10,14 +8,18 @@ export class Starfield {
     far = 0;
     near = 0;
     private readonly height: number;
+    private readonly farSpeed: number;
+    private readonly nearSpeed: number;
 
-    constructor(boardHeight: number) {
+    constructor(boardHeight: number, platformSpeed: number) {
         this.height = boardHeight;
+        this.farSpeed = platformSpeed * FAR_STAR_SHARE;
+        this.nearSpeed = platformSpeed * NEAR_STAR_SHARE;
     }
 
     move(): void {
-        this.far = this.wrapped(this.far + FAR_STAR_SPEED);
-        this.near = this.wrapped(this.near + NEAR_STAR_SPEED);
+        this.far = this.wrapped(this.far + this.farSpeed);
+        this.near = this.wrapped(this.near + this.nearSpeed);
     }
 
     private wrapped(offset: number): number {

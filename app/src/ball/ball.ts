@@ -9,10 +9,10 @@ import { PassThrough } from './pass-through';
 export type BallConfig = {
     position: Point,
     radius: number,
+    gravity: number,
+    sidewaysSpeed: number,
 };
 
-const BALL_HORIZONTAL_SPEED = 5;
-const GRAVITY = .1;
 const BOUNCE = .25;
 const EDGE_KICK = .5;
 const KICK_FADE = .9;
@@ -23,6 +23,8 @@ export class Ball implements BoardElement, CollidingCircle {
     initialPosition: Point;
     previousPosition: Point;
     radius: number;
+    gravity: number;
+    sidewaysSpeed: number;
     speedX = 0;
     // Separate from speedX, which the controls overwrite, so a kick outlasts a key release.
     kickX = 0;
@@ -31,11 +33,13 @@ export class Ball implements BoardElement, CollidingCircle {
     hitsTrap: () => void = () => {};
     bouncedHard: () => void = () => {};
 
-    constructor({ position, radius }: BallConfig) {
+    constructor({ position, radius, gravity, sidewaysSpeed }: BallConfig) {
         this.position = { ...position };
         this.initialPosition = { ...position };
         this.previousPosition = { ...position };
         this.radius = radius;
+        this.gravity = gravity;
+        this.sidewaysSpeed = sidewaysSpeed;
     }
 
     toInitialPosition(): void {
@@ -47,11 +51,11 @@ export class Ball implements BoardElement, CollidingCircle {
     }
 
     goLeft(): void {
-        this.speedX = -BALL_HORIZONTAL_SPEED;
+        this.speedX = -this.sidewaysSpeed;
     }
 
     goRight(): void {
-        this.speedX = BALL_HORIZONTAL_SPEED;
+        this.speedX = this.sidewaysSpeed;
     }
 
     stopHorizontal(): void {
@@ -60,7 +64,7 @@ export class Ball implements BoardElement, CollidingCircle {
 
     move(colliders: Collider[]): void {
         this.previousPosition = this.position;
-        this.speedY += GRAVITY;
+        this.speedY += this.gravity;
         this.position = {
             x: this.position.x + this.speedX + this.kickX,
             y: this.position.y + this.speedY,

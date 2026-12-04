@@ -15,6 +15,7 @@ import { HUD_ROLL_MS } from './hud/hud';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
 import { MouseCursor } from './mouse-cursor/mouse-cursor';
 import { createGame, Game, GAME_LOOP_PERIOD, GameStats, GENERATOR_LOOP_PERIOD } from './game-session/game-session';
+import { toTickMotion } from './game-session/tick-motion';
 import { SETTINGS_EFFECTS_EVENT, SETTINGS_EFFECTS_PREVIEW_EVENT } from './settings/settings';
 import { type EffectsSettings, SoundEffect, SoundEffects } from './sound/sound-effects';
 import bounceUrl from '../resources/sounds/bounce.wav';
@@ -72,7 +73,7 @@ class Application {
         // Drawn once for every game, so a frame only copies images.
         this.sprites = createSprites(view.theme, view.layout.board);
         // The stars scroll behind the menu too, so they outlive every game.
-        const starfield = new Starfield(this.boardDimensions.height);
+        const starfield = new Starfield(this.boardDimensions.height, toTickMotion(GAME_CONFIG.motion, GAME_LOOP_PERIOD).platformSpeed);
         this.renderer = new Renderer(this.canvas, starfield, this.sprites);
         this.renderer.draw();
         window.setInterval(() => starfield.move(), GAME_LOOP_PERIOD);

@@ -8,6 +8,7 @@ import {
     pixelAt,
     pixelsOf,
     PLAIN_SPRITE_COLORS,
+    PLATFORM_SPEED_3_PER_TICK_UP,
 } from '../test/fixtures/fixtures';
 import { contextOf } from '../canvas/canvas';
 import type { Ball } from '../ball/ball';
@@ -30,7 +31,7 @@ function givenARenderer(drawing: { stars: { far: Spot, near: Spot }, platforms: 
     const sprites = givenPlainSprites(drawing.stars);
     const board = givenABoardCanvas();
     const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
-    const starfield = new Starfield(500);
+    const starfield = new Starfield(500, PLATFORM_SPEED_3_PER_TICK_UP);
     const renderer = new Renderer(board, starfield, sprites);
     renderer.show({ elements: () => [ball, ...drawing.platforms] });
     return { board, renderer, ball, starfield };
@@ -153,7 +154,7 @@ describe('Renderer', () => {
     it('draws the ball and the platforms of the game it is shown', () => {
         const sprites = givenPlainSprites({ far: { x: 0, y: 0 }, near: { x: 1, y: 0 } });
         const board = givenABoardCanvas();
-        const renderer = new Renderer(board, new Starfield(500), sprites);
+        const renderer = new Renderer(board, new Starfield(500, PLATFORM_SPEED_3_PER_TICK_UP), sprites);
         renderer.draw();
         expect(colorsIn(board, { position: { x: 0, y: 0 }, w: 300, h: 500 })).toEqual(new Set([BACKDROP, FAR_STAR, NEAR_STAR]));
 

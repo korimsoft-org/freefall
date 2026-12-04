@@ -1,7 +1,7 @@
 import { createStarLayers, StarLayers } from './star-layers';
 import { Starfield } from './starfield';
 import { contextOf } from '../canvas/canvas';
-import { givenABoardCanvas, givenACanvasPainted, givenTheme, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
+import { givenABoardCanvas, givenACanvasPainted, givenTheme, pixelAt, pixelsOf, PLATFORM_SPEED_3_PER_TICK_UP } from '../test/fixtures/fixtures';
 
 const BOARD_ART = { width: 300, height: 500 };
 const FAR_STAR = '#fa0001';
@@ -41,7 +41,7 @@ describe('StarLayers', () => {
             givenACanvasPainted(300, 500, [{ position: { x: 72, y: 12 }, w: 1, h: 1, color: FAR_STAR }, { position: { x: 5, y: 100 }, w: 1, h: 1, color: FAR_STAR }]),
             givenACanvasPainted(300, 500, [{ position: { x: 5, y: 200 }, w: 1, h: 1, color: NEAR_STAR }]),
         );
-        const starfield = new Starfield(500);
+        const starfield = new Starfield(500, PLATFORM_SPEED_3_PER_TICK_UP);
         starfield.far = -100;
         starfield.near = -200;
         const board = givenABoardCanvas();
