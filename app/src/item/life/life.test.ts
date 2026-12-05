@@ -39,7 +39,7 @@ describe('Life', () => {
 
     it('collides as a pickup', () => {
         const life: Life = givenALifeOn(givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 }), 0);
-        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
+        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onBreakable: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
         const contact: Contact = { side: 'top', position: { x: 105, y: 174 } };
 
         life.collide(visitor, contact);
@@ -81,6 +81,8 @@ describe('Life', () => {
         const visitor: BoardVisitor = {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
             visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
+            visitGlassPlatform: visitedPlatform => visited.push(['glass platform', visitedPlatform]),
+            visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
         };
 

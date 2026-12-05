@@ -1,5 +1,6 @@
-import { toTickAcceleration, toTickMotion, type TickMotion } from './tick-motion';
-import type { MotionConfig } from '../game-config/game-config';
+import { toTickAcceleration, toTickMotion, toTickPlatforms, toTickSpeed, type TickMotion } from './tick-motion';
+import type { MotionConfig, SpawningConfig } from '../game-config/game-config';
+import type { PlatformTicks } from '../object-generator/platform-factories';
 
 const MOTION: MotionConfig = { platformRiseSpeed: 150, gravity: 250, sidewaysTopSpeed: 325, sidewaysAcceleration: 3250, airFriction: 2500, minimalUserControlShare: 0.15 };
 
@@ -34,5 +35,32 @@ describe('toTickMotion', () => {
 describe('toTickAcceleration', () => {
     it('turns 2500 px/s² into 1 px per 20 ms tick squared', () => {
         expect(toTickAcceleration(2500, 20)).toBeCloseTo(1);
+    });
+});
+
+describe('toTickSpeed', () => {
+    it('turns 250 px/s into 5 px per 20 ms tick', () => {
+        expect(toTickSpeed(250, 20)).toBeCloseTo(5);
+    });
+});
+
+describe('toTickPlatforms', () => {
+    const SPAWNING: SpawningConfig = {
+        basic: { chance: 0.45, friction: 2500, items: {} },
+        glass: { chance: 0.05, friction: -1250, breakSpeed: 250, breakSlowdown: 0.2, crackMs: 750, items: {} },
+    };
+
+    it('turns the platform kinds into 20 ms ticks: frictions of 2500 and −1250 px/s² into 1 and −0.5, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up', () => {
+        const ticks: PlatformTicks = toTickPlatforms(SPAWNING, -3, 20);
+
+        expect(ticks.speed).toBe(-3);
+        expect(ticks.basicFriction).toBeCloseTo(1);
+        expect(ticks.glass.friction).toBeCloseTo(-0.5);
+        expect(ticks.glass.breakSpeed).toBeCloseTo(5);
+        expect(ticks.glass.crackTicks).toBe(38);
+    });
+
+    it('keeps the break slowdown of 0.2, a share and not a rate, whatever the tick', () => {
+        expect(toTickPlatforms(SPAWNING, -3, 40).glass.breakSlowdown).toBe(0.2);
     });
 });

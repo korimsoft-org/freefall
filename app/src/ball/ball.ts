@@ -1,7 +1,7 @@
 import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import { CollisionZoneKind, type CollisionCircle } from '../collision/collision-zones';
-import type { Collider, Pickup, Solid } from '../collision/collision-visitor';
+import type { Breakable, Collider, Pickup, Solid } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
 import { PassThrough } from './pass-through';
@@ -114,6 +114,20 @@ export class Ball implements BoardElement, CollidingCircle {
         }
         if (contact.corner) {
             this.kickX = (contact.side === 'left' ? -1 : 1) * EDGE_KICK;
+        }
+    }
+
+    // A hard landing goes through the glass, slowed down, so the ball keeps the position it moved to.
+    onBreakable(breakable: Breakable, contact: Contact): void {
+        const landing: boolean = contact.side === 'top' || contact.corner !== undefined;
+        if (landing && this.speedY - breakable.speed >= breakable.breakSpeed) {
+            breakable.shatter();
+            this.speedY *= 1 - breakable.breakSlowdown;
+            return;
+        }
+        this.onSolid(breakable, contact);
+        if (landing) {
+            breakable.crack();
         }
     }
 

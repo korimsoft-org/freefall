@@ -1,0 +1,93 @@
+import type { Point } from '../../geometry/geometry';
+import type { BoardVisitor } from '../../renderer/board-visitor';
+import { CollisionZoneKind, type CollisionRect } from '../../collision/collision-zones';
+import type { Breakable, CollisionVisitor } from '../../collision/collision-visitor';
+import type { Contact } from '../../collision/contact';
+import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from '../platform';
+
+export const GLASS_CRACK_STAGES = 3;
+
+export type GlassMaterial = {
+    friction: number,
+    breakSpeed: number,
+    breakSlowdown: number,
+    crackTicks: number,
+};
+
+export class GlassPlatform implements Platform, Breakable {
+    position: Point;
+    previousPosition: Point;
+    width = PLATFORM_WIDTH;
+    height = PLATFORM_HEIGHT;
+    speed: number;
+    friction: number;
+    readonly breakSpeed: number;
+    readonly breakSlowdown: number;
+    private readonly crackTicks: number;
+    private crackedTicks?: number;
+    private shattered = false;
+    overTop: (platform: Platform) => void = () => {};
+    broken: (platform: Platform) => void = () => {};
+
+    constructor(position: Point, speed: number, material: GlassMaterial) {
+        this.position = { ...position };
+        this.previousPosition = { ...position };
+        this.speed = speed;
+        this.friction = material.friction;
+        this.breakSpeed = material.breakSpeed;
+        this.breakSlowdown = material.breakSlowdown;
+        this.crackTicks = material.crackTicks;
+    }
+
+    get crackStage(): number {
+        if (this.crackedTicks === undefined) {
+            return 0;
+        }
+        return 1 + Math.min(GLASS_CRACK_STAGES - 1, Math.floor(this.crackedTicks * GLASS_CRACK_STAGES / this.crackTicks));
+    }
+
+    crack(): void {
+        this.crackedTicks ??= 0;
+    }
+
+    shatter(): void {
+        if (this.shattered) {
+            return;
+        }
+        this.shattered = true;
+        this.broken(this);
+    }
+
+    move(): void {
+        this.previousPosition = this.position;
+        this.position = { x: this.position.x, y: this.position.y + this.speed };
+        if (this.crackedTicks !== undefined) {
+            this.crackedTicks++;
+            if (this.crackedTicks >= this.crackTicks) {
+                this.shatter();
+                return;
+            }
+        }
+        if (this.position.y < 0) {
+            this.overTop(this);
+        }
+    }
+
+    getCollisionZone(): CollisionRect {
+        return {
+            kind: CollisionZoneKind.Rect,
+            previousPosition: this.previousPosition,
+            position: this.position,
+            width: this.width,
+            height: this.height,
+        };
+    }
+
+    collide(visitor: CollisionVisitor, contact: Contact): void {
+        visitor.onBreakable(this, contact);
+    }
+
+    accept(visitor: BoardVisitor): void {
+        visitor.visitGlassPlatform(this);
+    }
+}

@@ -3,13 +3,16 @@ import type { GameConfig } from '../game-config/game-config';
 import type { Size } from '../geometry/geometry';
 import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
 import { ItemKind } from '../item/item';
+import { GlassPlatform } from '../platform/glass-platform/glass-platform';
+import { GlassShards, SHARD_LIFE_TICKS } from '../platform/glass-platform/glass-shards';
+import { NO_GLASS, onlyBasic } from '../test/fixtures/platforms';
 
 const BOARD: Size = { width: 300, height: 500 };
 const CONFIG: GameConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
     motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
-    spawning: { basic: { chance: 1, friction: 0, items: { life: 0.5 } } },
+    spawning: onlyBasic({ chance: 1, friction: 0, items: { life: 0.5 } }),
 };
 
 function givenAStartedGame(): Game {
@@ -114,7 +117,7 @@ describe('Game', () => {
     });
 
     it('gives each generated platform the friction of the config, turned into 20 ms ticks: 25 px/s² is 0.01 px/tick', () => {
-        const game: Game = createGame(BOARD, { ...CONFIG, spawning: { basic: { chance: 1, friction: 25, items: {} } } });
+        const game: Game = createGame(BOARD, { ...CONFIG, spawning: onlyBasic({ chance: 1, friction: 25, items: {} }) });
         game.gameStarted(() => {});
         givenRandomNumbers(0);
 
@@ -132,5 +135,64 @@ describe('Game', () => {
         expect(game.platforms).toHaveLength(1);
         expect(game.items).toHaveLength(1);
         expect(game.elements()).toEqual([game.ball, game.platforms[0], game.items[0]]);
+    });
+
+    describe('with only glass platforms, each carrying a heart', () => {
+        const ONLY_GLASS: GameConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, items: {} }, glass: { ...NO_GLASS, chance: 1, crackMs: 100, items: { life: 1 } } } };
+
+        function givenAGameWithGlass(): { game: Game, glass: GlassPlatform } {
+            const game: Game = createGame(BOARD, ONLY_GLASS);
+            game.platformBrokeListener = jest.fn();
+            game.gameStarted(() => {});
+            givenRandomNumbers(0);
+            game.onGeneratorLoopTick();
+            return { game, glass: game.platforms[0] as GlassPlatform };
+        }
+
+        it('makes glass platforms from the config', () => {
+            const { glass } = givenAGameWithGlass();
+
+            expect(glass).toBeInstanceOf(GlassPlatform);
+        });
+
+        it('takes a broken glass platform and the heart it carries off the board, puts its shards there instead, and tells its listener', () => {
+            const { game, glass } = givenAGameWithGlass();
+
+            glass.shatter();
+
+            expect(game.platforms).toEqual([]);
+            expect(game.items).toEqual([]);
+            expect(game.shards).toHaveLength(1);
+            expect(game.shards[0]).toBeInstanceOf(GlassShards);
+            expect(game.elements()).toEqual([game.ball, game.shards[0]]);
+            expect(game.platformBrokeListener).toHaveBeenCalledTimes(1);
+        });
+
+        it('breaks glass 100 ms, 5 ticks of 20 ms, after it starts cracking', () => {
+            const { game, glass } = givenAGameWithGlass();
+
+            glass.crack();
+            for (let tick = 0; tick < 4; tick++) {
+                game.onGameLoopTick();
+            }
+            expect(game.platforms).toEqual([glass]);
+
+            game.onGameLoopTick();
+            expect(game.platforms).toEqual([]);
+            expect(game.platformBrokeListener).toHaveBeenCalledTimes(1);
+        });
+
+        it('moves the shards each tick and takes them off the board once they have faded, after 20 ticks', () => {
+            const { game, glass } = givenAGameWithGlass();
+            glass.shatter();
+
+            for (let tick = 0; tick < SHARD_LIFE_TICKS - 1; tick++) {
+                game.onGameLoopTick();
+            }
+            expect(game.shards[0].age).toBe(SHARD_LIFE_TICKS - 1);
+
+            game.onGameLoopTick();
+            expect(game.shards).toEqual([]);
+        });
     });
 });
