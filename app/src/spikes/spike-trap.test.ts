@@ -9,7 +9,7 @@ describe('SpikeTrap', () => {
     });
 
     it('collides as a trap', () => {
-        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
+        const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onBreakable: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
         const contact = { side: 'bottom' as const, position: { x: 150, y: 482 } };
 
         new SpikeTrap({ width: 300, height: 500 }).collide(visitor, contact);

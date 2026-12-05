@@ -17,6 +17,12 @@ export type Theme = {
         shadow: string,
         glint: string,
     },
+    glass: {
+        face: string,
+        edge: string,
+        shine: string,
+        crack: string,
+    },
     star: {
         far: string,
         near: string,
@@ -62,6 +68,12 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
             top: color('platform-top'),
             shadow: color('platform-shadow'),
             glint: color('platform-glint'),
+        },
+        glass: {
+            face: color('glass-face'),
+            edge: color('glass-edge'),
+            shine: color('glass-shine'),
+            crack: color('glass-crack'),
         },
         star: {
             far: color('star-far'),

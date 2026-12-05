@@ -1,7 +1,6 @@
 import type { ItemKind } from '../item/item';
+import { PlatformKind } from '../platform/platform-kind';
 import gameConfigJson from '../../resources/config/game-config.json';
-
-export type PlatformKind = 'basic';
 
 export type ItemChances = Partial<Record<ItemKind, number>>;
 
@@ -11,7 +10,16 @@ export type PlatformSpawning = {
     items: ItemChances,
 };
 
-export type SpawningConfig = Record<PlatformKind, PlatformSpawning>;
+export type GlassSpawning = PlatformSpawning & {
+    breakSpeed: number,
+    breakSlowdown: number,
+    crackMs: number,
+};
+
+export type SpawningConfig = {
+    [PlatformKind.Basic]: PlatformSpawning,
+    [PlatformKind.Glass]: GlassSpawning,
+};
 
 export type LivesConfig = {
     start: number,

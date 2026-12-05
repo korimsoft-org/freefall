@@ -40,6 +40,12 @@
     --color-platform-shadow: var(--palette-blue);
     --color-platform-glint: var(--palette-white);
 
+    /* See-through, so the stars show behind the glass. */
+    --color-glass-face: rgba(168, 220, 255, 0.3);
+    --color-glass-edge: var(--palette-pale);
+    --color-glass-shine: var(--palette-ice);
+    --color-glass-crack: var(--palette-white);
+
     --color-star-far: var(--palette-blue);
     --color-star-near: var(--palette-sky);
     --color-star-bright: var(--palette-white);

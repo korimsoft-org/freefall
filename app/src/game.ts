@@ -21,6 +21,7 @@ import { type EffectsSettings, SoundEffect, SoundEffects } from './sound/sound-e
 import bounceUrl from '../resources/sounds/bounce.wav';
 import lifeLostUrl from '../resources/sounds/life-lost.wav';
 import heartUrl from '../resources/sounds/heart.wav';
+import glassBreakUrl from '../resources/sounds/glass-break.wav';
 import { ItemKind } from './item/item';
 
 const KEY_LEFT = 37;
@@ -59,6 +60,7 @@ class Application {
         [SoundEffect.Bounce]: bounceUrl,
         [SoundEffect.LifeLost]: lifeLostUrl,
         [SoundEffect.HeartPicked]: heartUrl,
+        [SoundEffect.GlassBroke]: glassBreakUrl,
     });
     game?: Game;
     paused = false;
@@ -141,6 +143,7 @@ class Application {
         game.ball.bouncedHard = () => this.sounds.play(SoundEffect.Bounce);
         game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
         game.itemPickedUpListener = (kind) => this.sounds.play(PICKUP_SOUNDS[kind]);
+        game.platformBrokeListener = () => this.sounds.play(SoundEffect.GlassBroke);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
         this.view.spikes.grow();

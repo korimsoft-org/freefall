@@ -9,6 +9,8 @@ import { BallSprite } from '../../ball/ball-sprite';
 import { BasicPlatformSprite } from '../../platform/basic-platform/basic-platform-sprite';
 import { StarLayers } from '../../starfield/star-layers';
 import { LifeSprite } from '../../item/life/life-sprite';
+import { GlassPlatformSprite } from '../../platform/glass-platform/glass-platform-sprite';
+import { GlassShardsSprite } from '../../platform/glass-platform/glass-shards-sprite';
 import type { Point, Size } from '../../geometry/geometry';
 
 export type { BasicPlatform, Size };
@@ -35,6 +37,7 @@ export function givenTheme(): Theme {
         boardShade: 'rgba(0, 0, 0, 0.1)',
         ball: { highlight: '#ba1101', light: '#ba1102', mid: '#ba1103', shadow: '#ba1104', rimLit: '#ba1105', rimDark: '#ba1106' },
         platform: { face: '#91a701', top: '#91a702', shadow: '#91a703', glint: '#91a704' },
+        glass: { face: 'rgba(160, 160, 255, 0.4)', edge: '#91a511', shine: '#91a512', crack: '#91a513' },
         star: { far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204' },
         life: { outline: '#11fe01', face: '#11fe02', shade: '#11fe03', shine: '#11fe04' },
         spike: { base: '#5b1c01', light: '#5b1c02', shade: '#5b1c03', tip: '#5b1c04' },
@@ -52,6 +55,10 @@ export function givenTheme(): Theme {
         'platform-top': theme.platform.top,
         'platform-shadow': theme.platform.shadow,
         'platform-glint': theme.platform.glint,
+        'glass-face': theme.glass.face,
+        'glass-edge': theme.glass.edge,
+        'glass-shine': theme.glass.shine,
+        'glass-crack': theme.glass.crack,
         'star-far': theme.star.far,
         'star-near': theme.star.near,
         'star-bright': theme.star.bright,
@@ -81,6 +88,10 @@ export const PLAIN_SPRITE_COLORS = {
     nearStar: '#ea0001',
     ball: '#ba1101',
     platform: '#91a701',
+    // One colour per crack stage, the intact pane first.
+    glassPlatform: ['#91a601', '#91a602', '#91a603', '#91a604'],
+    // One colour per shard variant.
+    glassShards: ['#5a4d01', '#5a4d02', '#5a4d03'],
     life: '#11fe01',
 };
 
@@ -91,6 +102,8 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
         backdrop: givenACanvasPainted(300, 500, [{ position: { x: 0, y: 0 }, w: 300, h: 500, color: colors.backdrop }]),
         ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color: colors.ball }])),
         platform: new BasicPlatformSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.platform }])),
+        glassPlatform: new GlassPlatformSprite(colors.glassPlatform.map(color => givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color }]))),
+        glassShards: new GlassShardsSprite(colors.glassShards.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),
         life: new LifeSprite(givenACanvasPainted(18, 16, [{ position: { x: 0, y: 0 }, w: 18, h: 16, color: colors.life }])),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
