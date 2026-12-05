@@ -23,7 +23,7 @@ The menu works with the keyboard too: Start is selected whenever the menu appear
 
 Steer the falling ball with the left and right arrow keys. It speeds up while a key is held and slides briefly to a stop after it is let go. On a phone or tablet (a device whose main pointer is a finger), two buttons in the bottom corners of the screen do the same while held. When both are held, lifting one sends the ball the way of the one still held.
 
-About one platform in ten is glass. Land on it hard, falling from high enough, and it shatters: the ball falls through, a little slower. Land on it softly and it starts to crack, and breaks under the ball after 0.75 s. Its shards fly apart and fade, with a shattering sound.
+About one platform in ten is glass. Land on it hard, falling from high enough, and it shatters: the ball falls through, a little slower. Land on it softly and it starts to crack, and breaks under the ball after 0.5 s. Its shards fly apart and fade, with a shattering sound.
 
 Now and then a platform carries a red heart: touch it with the ball for one more life, up to 5. How often platforms and hearts appear, the lives a game starts with and can reach, and how fast platforms rise, how strongly the ball falls and how it steers: its top sideways speed, how quickly it gets there how quickly the air slows it and how much of its steering no platform can take away (`motion`, in px/s and px/s²), how sticky or slippery each kind of platform is (`friction` in `spawning`), and how fast a landing breaks glass, how much it slows the ball and how long cracked glass lasts (`breakSpeed` in px/s, `breakSlowdown` and `crackMs` in `spawning.glass`) are set in `app/resources/config/game-config.json`.
 
