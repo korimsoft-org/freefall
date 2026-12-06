@@ -105,7 +105,7 @@ async function givenTheGamePage(page: PageInputs): Promise<GamePage> {
     return gamePage;
 }
 
-// game.ts sets itself up on the page as soon as it is imported, so every test
+// main.ts sets itself up on the page as soon as it is imported, so every test
 // imports a fresh copy into a fresh page.
 async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     // lit-html remembers what it rendered into a container, so a cleared body would not be rendered again.
@@ -119,7 +119,7 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     await jest.isolateModulesAsync(async () => {
         // Always, because a mock from an earlier test would otherwise stay in place.
         jest.doMock('./game/game-config', () => ({ GAME_CONFIG: page.config ?? GAME_CONFIG }));
-        await import('./game');
+        await import('./main');
     });
     // Given only after the import, because lit-html draws a random number of its own when it loads.
     givenRandomNumbers(...page.randomNumbers);
