@@ -1,0 +1,49 @@
+.high-scores-message {
+    margin: 0;
+}
+
+.high-scores-table {
+    border-collapse: collapse;
+}
+
+.high-scores-table td {
+    padding: 0 0.5ch;
+    white-space: nowrap;
+}
+
+.high-scores-rank,
+.high-scores-score {
+    text-align: right;
+}
+
+.high-scores-name {
+    min-width: 11ch;
+    text-align: left;
+}
+
+.high-scores-new {
+    color: var(--color-high-score-new);
+}
+
+/* The sunken look of the settings controls. */
+.high-scores-name-input {
+    box-sizing: content-box;
+    width: 10ch;
+    margin: 0;
+    padding: 0 2px;
+    border: 2px solid;
+    border-color: var(--color-menu-button-dark) var(--color-menu-button-light) var(--color-menu-button-light) var(--color-menu-button-dark);
+    border-radius: 0;
+    box-shadow: 0 0 0 2px var(--color-menu-button-outline);
+    background: var(--color-menu-button-face-pressed);
+    color: var(--color-high-score-new);
+    font: inherit;
+    /* 1.6 lines and the 2 px borders fill the 2 lines of the other rows, so the row keeps their height. */
+    line-height: 1.6;
+    text-shadow: inherit;
+}
+
+.high-scores-name-input:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}

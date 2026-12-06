@@ -8,7 +8,7 @@ import { PlatformFactory } from '../platform/platform-factory';
 import { isBreakable } from '../platform/breakable-platform';
 import { GlassShards } from '../platform/glass-platform/glass-shards';
 import { ObjectGenerator } from '../object-generator/object-generator';
-import type { GameConfig, LivesConfig, RespawnConfig } from './game-config';
+import type { LivesConfig, PlayConfig, RespawnConfig } from './game-config';
 import type { Item, ItemKind, ItemTarget } from '../item/item';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
@@ -158,7 +158,7 @@ export class GameStats {
     }
 }
 
-export function createGame(board: Size, config: GameConfig): Game {
+export function createGame(board: Size, config: PlayConfig): Game {
     const motion: MotionPerTick = toMotionPerTick(config.motion, GAME_LOOP_PERIOD);
     const platformFactory: PlatformFactory = new PlatformFactory(toPlatformFactoryConfiguration(config.spawning, motion.platformSpeed, GAME_LOOP_PERIOD));
     const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board, platformFactory, Math.random));

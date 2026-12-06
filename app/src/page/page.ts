@@ -6,6 +6,7 @@ import { GameMenu } from '../menu/menu';
 import { GamePause } from '../pause/pause';
 import { GameAbout } from '../about/about';
 import { GameLicenses } from '../licenses/licenses';
+import { GameHighScores } from '../high-scores/high-scores';
 import { GameSettings } from '../settings/settings';
 import { GameControls } from '../controls/controls';
 import { GameWelcome } from '../welcome/welcome';
@@ -18,6 +19,7 @@ export type Page = {
     hud: GameHud,
     menu: GameMenu,
     pause: GamePause,
+    highScores: GameHighScores,
     settings: GameSettings,
     about: GameAbout,
     licenses: GameLicenses,
@@ -36,6 +38,7 @@ export function renderPage(container: HTMLElement): Page {
         hud: createRef(),
         menu: createRef(),
         pause: createRef(),
+        highScores: createRef(),
         settings: createRef(),
         about: createRef(),
         licenses: createRef(),
@@ -52,6 +55,7 @@ export function renderPage(container: HTMLElement): Page {
                     <game-hud id="hud" hidden ${ref(refs.hud)}></game-hud>
                     <game-menu id="menu" ${ref(refs.menu)}></game-menu>
                     <game-pause id="pause" hidden ${ref(refs.pause)}></game-pause>
+                    <game-high-scores id="high-scores" hidden ${ref(refs.highScores)}></game-high-scores>
                     <game-settings id="settings" hidden ${ref(refs.settings)}></game-settings>
                     <game-about id="about" hidden ${ref(refs.about)}></game-about>
                     <game-licenses id="licenses" hidden ${ref(refs.licenses)}></game-licenses>
@@ -68,6 +72,7 @@ export function renderPage(container: HTMLElement): Page {
         hud: rendered(refs.hud, GameHud),
         menu: rendered(refs.menu, GameMenu),
         pause: rendered(refs.pause, GamePause),
+        highScores: rendered(refs.highScores, GameHighScores),
         settings: rendered(refs.settings, GameSettings),
         about: rendered(refs.about, GameAbout),
         licenses: rendered(refs.licenses, GameLicenses),
