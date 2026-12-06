@@ -6,8 +6,7 @@ import type { Contact } from '../../collision/contact';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from '../platform';
 import { PlatformKind } from '../platform-kind';
 import type { BreakablePlatform } from '../breakable-platform';
-
-export const GLASS_CRACK_STAGES = 3;
+import { GLASS_CRACKS } from './glass-cracks';
 
 export type GlassMaterial = {
     friction: number,
@@ -46,7 +45,8 @@ export class GlassPlatform implements BreakablePlatform {
         if (this.crackedTicks === undefined) {
             return 0;
         }
-        return 1 + Math.min(GLASS_CRACK_STAGES - 1, Math.floor(this.crackedTicks * GLASS_CRACK_STAGES / this.crackingDurationTicks));
+        const stages: number = GLASS_CRACKS.length;
+        return 1 + Math.min(stages - 1, Math.floor(this.crackedTicks * stages / this.crackingDurationTicks));
     }
 
     crack(): void {

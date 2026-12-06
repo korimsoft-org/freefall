@@ -19,6 +19,9 @@ The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame
   A new kind of element adds one `visit…` method to `BoardVisitor`.
   The visitor's methods take small shape types defined next to it (`BallShape`, `PlatformShape`), so it imports no domain folder and no import goes in a circle.
 - No circular imports, type-only ones included: when a shared type would close a loop, it goes in a file of its own.
+- Every fact has one source of truth: a value that follows from another definition is derived from it in code, never written again as a number.
+  For example the glass platform's crack stages are `GLASS_CRACKS.length`, not a constant `3` that breaks as soon as a stage is added to `GLASS_CRACKS`.
+  When the source is a sprite's drawing, the drawing goes in a data file of its own (e.g. `glass-shard-shapes.ts`), so the behaviour can count it without importing the sprite.
 - Collisions go through the collision engine in `app/src/collision/`, which knows only collision zones (circles, rectangles, the board edges), never a domain class.
   The ball is a circle; a collider can have any kind of zone.
   Each frame the engine follows the ball's path from where it was to where it is now against each collider in turn, so a fast ball cannot skip past one, and reports the first contact: what was hit, the side or corner, and where.

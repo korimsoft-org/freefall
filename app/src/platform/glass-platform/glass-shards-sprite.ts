@@ -3,6 +3,7 @@ import type { GlassShardsShape } from '../../renderer/board-visitor';
 import { paintRects } from '../../canvas/canvas';
 import { gridRects } from '../../pixel-art/pixel-art';
 import { artPixels, sprite } from '../../pixel-art/sprite-canvas';
+import { SHARD_SHAPES } from './glass-shard-shapes';
 
 export class GlassShardsSprite {
     readonly variants: HTMLCanvasElement[];
@@ -21,11 +22,6 @@ export class GlassShardsSprite {
 }
 
 export function createGlassShardsSprite(theme: Theme): GlassShardsSprite {
-    const { edge: e, shine: s } = theme.glass;
-    const grids: (string | null)[][][] = [
-        [[s, e], [e, e]],
-        [[s, e, e]],
-        [[s, null], [e, e], [null, e]],
-    ];
+    const grids: (string | null)[][][] = SHARD_SHAPES.map(shape => shape.map(row => row.map(pixel => pixel === null ? null : theme.glass[pixel])));
     return new GlassShardsSprite(grids.map(grid => sprite(grid[0].length, grid.length, ctx => paintRects(ctx, gridRects(grid)))));
 }

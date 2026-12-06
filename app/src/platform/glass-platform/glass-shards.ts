@@ -1,8 +1,8 @@
 import type { Point } from '../../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../../renderer/board-visitor';
+import { SHARD_SHAPES } from './glass-shard-shapes';
 
 export const SHARD_COUNT = 10;
-export const SHARD_VARIANTS = 3;
 export const SHARD_LIFE_TICKS = 20;
 const FADE_STEPS = 4;
 const SHARD_SPREAD = 3;
@@ -34,7 +34,7 @@ export class GlassShards implements BoardElement {
             return {
                 position: { x, y: pane.position.y + pane.height / 2 },
                 velocity: { x: outward * SHARD_SPREAD * (0.5 + Math.random()), y: pane.speed - SHARD_LIFT * Math.random() },
-                variant: i % SHARD_VARIANTS,
+                variant: i % SHARD_SHAPES.length,
             };
         });
     }
