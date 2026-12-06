@@ -1,5 +1,5 @@
 import { createGame, Game } from './game';
-import type { GameConfig } from './game-config';
+import type { PlayConfig } from './game-config';
 import type { Size } from '../geometry/geometry';
 import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
 import { ItemKind } from '../item/item';
@@ -8,7 +8,7 @@ import { GlassShards, SHARD_LIFE_TICKS } from '../platform/glass-platform/glass-
 import { NO_GLASS, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
 
 const BOARD: Size = { width: 300, height: 500 };
-const CONFIG: GameConfig = {
+const CONFIG: PlayConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
     motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
@@ -138,7 +138,7 @@ describe('Game', () => {
     });
 
     describe('with only glass platforms, each carrying a heart', () => {
-        const ONLY_GLASS: GameConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, items: {} }, glass: { ...NO_GLASS, chance: 1, crackMs: 100, items: { life: 1 } } } };
+        const ONLY_GLASS: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, items: {} }, glass: { ...NO_GLASS, chance: 1, crackMs: 100, items: { life: 1 } } } };
 
         function givenAGameWithGlass(): { game: Game, glass: GlassPlatform } {
             const game: Game = createGame(BOARD, ONLY_GLASS);

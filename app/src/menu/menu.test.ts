@@ -1,5 +1,5 @@
 import { within } from '@testing-library/dom';
-import { GameMenu, MENU_ABOUT_EVENT, MENU_SETTINGS_EVENT, MENU_SLIDE_MS, MENU_START_EVENT } from './menu';
+import { GameMenu, MENU_ABOUT_EVENT, MENU_HIGH_SCORES_EVENT, MENU_SETTINGS_EVENT, MENU_SLIDE_MS, MENU_START_EVENT } from './menu';
 
 type MenuPage = {
     menu: GameMenu,
@@ -59,12 +59,12 @@ describe('GameMenu', () => {
         expect(gameOverMessage().hidden).toBe(true);
     });
 
-    it('slides Start, Settings and About in', () => {
+    it('slides Start, High Scores, Settings and About in', () => {
         const { menu, buttons, sliding } = givenAMenu();
 
         menu.slideIn();
 
-        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
+        expect(buttons()).toEqual(['Start', 'High Scores', 'Settings', 'About']);
         expect(sliding()).toBe(true);
     });
 
@@ -79,12 +79,12 @@ describe('GameMenu', () => {
         expect(sliding()).toBe(false);
     });
 
-    it('shows Start, Settings and About at once, without sliding', () => {
+    it('shows Start, High Scores, Settings and About at once, without sliding', () => {
         const { menu, buttons, sliding } = givenAMenu();
 
         menu.showButtons();
 
-        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
+        expect(buttons()).toEqual(['Start', 'High Scores', 'Settings', 'About']);
         expect(sliding()).toBe(false);
     });
 
@@ -96,7 +96,7 @@ describe('GameMenu', () => {
 
         menu.showGameOver(10);
 
-        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
+        expect(buttons()).toEqual(['Start', 'High Scores', 'Settings', 'About']);
         expect(sliding()).toBe(false);
     });
 
@@ -108,6 +108,24 @@ describe('GameMenu', () => {
         startButton().click();
 
         expect(started).toHaveBeenCalledTimes(1);
+    });
+
+    it('sends a high scores event from the High Scores button when High Scores is clicked', () => {
+        const { menu } = givenAMenuWithItsButtons();
+        const highScores: jest.Mock = jest.fn();
+        menu.addEventListener(MENU_HIGH_SCORES_EVENT, highScores);
+        const highScoresButton: HTMLElement = within(menu).getByRole('button', { name: 'High Scores' });
+
+        highScoresButton.click();
+
+        expect(highScores).toHaveBeenCalledTimes(1);
+        expect((highScores.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(highScoresButton);
+    });
+
+    it('names Start as the button a screen opened from the game over gives the focus back to', () => {
+        const { menu, startButton } = givenAMenuWithItsButtons();
+
+        expect(menu.start).toBe(startButton());
     });
 
     it('sends a settings event from the Settings button when Settings is clicked', () => {
@@ -165,12 +183,14 @@ describe('GameMenu', () => {
     });
 
     it.each([
-        ['ArrowDown', 'Start', 'Settings'],
+        ['ArrowDown', 'Start', 'High Scores'],
+        ['ArrowDown', 'High Scores', 'Settings'],
         ['ArrowDown', 'Settings', 'About'],
         ['ArrowDown', 'About', 'Start'],
         ['ArrowUp', 'Start', 'About'],
         ['ArrowUp', 'About', 'Settings'],
-        ['ArrowUp', 'Settings', 'Start'],
+        ['ArrowUp', 'Settings', 'High Scores'],
+        ['ArrowUp', 'High Scores', 'Start'],
     ])('moves the selection with %s from %s to %s', (key, from, to) => {
         const { menu } = givenAMenuWithItsButtons();
         const button = (name: string) => within(menu).getByRole('button', { name });
@@ -198,6 +218,6 @@ describe('GameMenu', () => {
 
         elsewhere.append(menu);
 
-        expect(buttons()).toEqual(['Start', 'Settings', 'About']);
+        expect(buttons()).toEqual(['Start', 'High Scores', 'Settings', 'About']);
     });
 });

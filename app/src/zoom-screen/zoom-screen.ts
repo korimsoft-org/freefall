@@ -21,12 +21,18 @@ function forget(screen: ZoomScreen): void {
     }
 }
 
+export type ZoomScreenOptions = {
+    closing?: () => void,
+};
+
 export class ZoomScreen {
     private readonly screen: HTMLElement;
+    private readonly closing?: () => void;
     private origin?: HTMLElement;
 
-    constructor(screen: HTMLElement) {
+    constructor(screen: HTMLElement, options: ZoomScreenOptions = {}) {
         this.screen = screen;
+        this.closing = options.closing;
     }
 
     open(origin: HTMLElement): void {
@@ -50,6 +56,7 @@ export class ZoomScreen {
 
     close(): void {
         forget(this);
+        this.closing?.();
         this.screen.classList.replace(ZOOMING_IN_CLASS, ZOOMING_OUT_CLASS);
         window.setTimeout(() => {
             this.screen.hidden = true;

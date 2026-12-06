@@ -2,7 +2,7 @@ import type { Size } from './geometry/geometry';
 import { Renderer } from './renderer/renderer';
 import { GAME_CONFIG } from './game/game-config';
 import { ABOUT_LICENSES_EVENT } from './about/about';
-import { MENU_ABOUT_EVENT, MENU_SETTINGS_EVENT, MENU_START_EVENT } from './menu/menu';
+import { MENU_ABOUT_EVENT, MENU_HIGH_SCORES_EVENT, MENU_SETTINGS_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
 import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT, PAUSE_SETTINGS_EVENT } from './pause/pause';
 import { keepBoardFitted } from './board-fit/board-fit';
@@ -23,6 +23,9 @@ import lifeLostUrl from '../resources/sounds/life-lost.wav';
 import heartUrl from '../resources/sounds/heart.wav';
 import glassBreakUrl from '../resources/sounds/glass-break.wav';
 import { ItemKind } from './item/item';
+import { loadHighScores, saveHighScores } from './high-scores/high-score-store';
+import type { HighScoreTable } from './high-scores/high-score-table';
+import { HIGH_SCORES_SAVED_EVENT } from './high-scores/high-scores';
 
 const KEY_LEFT = 37;
 const KEY_RIGHT = 39;
@@ -62,6 +65,7 @@ class Application {
         [SoundEffect.HeartPicked]: heartUrl,
         [SoundEffect.GlassBroke]: glassBreakUrl,
     });
+    highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
     game?: Game;
     paused = false;
     gameLoop?: number;
@@ -81,6 +85,13 @@ class Application {
         window.setInterval(() => starfield.move(), GAME_LOOP_PERIOD);
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
+        this.view.menu.addEventListener(MENU_HIGH_SCORES_EVENT, (event) => {
+            this.view.highScores.open((event as CustomEvent<HTMLElement>).detail, this.highScores);
+        });
+        this.view.highScores.addEventListener(HIGH_SCORES_SAVED_EVENT, (event) => {
+            this.highScores = (event as CustomEvent<HighScoreTable>).detail;
+            saveHighScores(this.highScores);
+        });
         this.view.menu.addEventListener(MENU_SETTINGS_EVENT, (event) => this.openSettings(event));
         this.view.menu.addEventListener(MENU_ABOUT_EVENT, (event) => {
             this.view.about.open((event as CustomEvent<HTMLElement>).detail);
@@ -213,7 +224,17 @@ class Application {
         this.view.hud.rollOut();
         this.view.spikes.retract();
         this.mouseCursor.stopAutoHide();
+        window.onkeydown = null;
+        window.onkeyup = null;
         this.view.menu.showGameOver(gameStats.score);
+        this.offerHighScore(Math.floor(gameStats.score));
+    }
+
+    offerHighScore(score: number): void {
+        const rank: number | undefined = this.highScores.findRankOfScore(score);
+        if (rank !== undefined) {
+            this.view.highScores.openNewHighScore(this.view.menu.start, { table: this.highScores, rank, score });
+        }
     }
 
     updateGameStats(gameStats: GameStats): void {

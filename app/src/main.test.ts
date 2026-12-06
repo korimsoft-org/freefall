@@ -10,6 +10,8 @@ import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
 import type { Theme } from './theme/theme';
 import { GAME_CONFIG, type GameConfig } from './game/game-config';
+import type { HighScore } from './high-scores/high-score';
+import { HIGH_SCORES_STORAGE_KEY } from './high-scores/high-score-store';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ZOOM_SCREEN_MS } from './zoom-screen/zoom-screen';
@@ -165,6 +167,10 @@ function pressOnThePage(key: string): void {
     document.dispatchEvent(new KeyboardEvent('keydown', { key, cancelable: true }));
 }
 
+function pressOn(element: HTMLElement, key: string): void {
+    element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+}
+
 function release(keyCode: number): void {
     window.dispatchEvent(new KeyboardEvent('keyup', { keyCode }));
 }
@@ -182,6 +188,7 @@ function lift(name: 'Left' | 'Right', pointerId = 1): void {
 }
 
 beforeEach(() => {
+    localStorage.clear();
     jest.useFakeTimers();
     jest.spyOn(console, 'debug').mockImplementation(() => {});
 });
@@ -761,9 +768,15 @@ describe('game over', () => {
         expect(finalScore()).toBe(scoreBeforeTheLastFall);
     });
 
-    it('selects Start again, so Enter can start the next game', async () => {
+    it('selects Start again once the new high score is saved and its board closed, so Enter can start the next game', async () => {
         const { startButton } = await givenAGameAfterThreeFalls();
+        const highScores: HTMLElement = elementById('high-scores', HTMLElement);
+        pressOn(document.activeElement as HTMLElement, 'Enter');
 
+        within(highScores).getByRole('button', { name: 'Back' }).click();
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+
+        expect(highScores.hidden).toBe(true);
         expect(document.activeElement).toBe(startButton);
     });
 
@@ -847,6 +860,124 @@ describe('game over', () => {
 
         expect(canvasesMade()).toBe(canvasesBefore);
         expect(drawnBall()).toEqual({ x: 150, y: 30 });
+    });
+});
+
+describe('high scores', () => {
+    const ALL_ABOVE_THREE_FALLS: GameConfig = { ...GAME_CONFIG, highScores: GAME_CONFIG.highScores.map((entry: HighScore) => ({ ...entry, score: 9000 })) };
+
+    function highScoresScreen(): HTMLElement {
+        return elementById('high-scores', HTMLElement);
+    }
+
+    function rows(): string[] {
+        return Array.from(highScoresScreen().querySelectorAll('tr'), (row: HTMLTableRowElement) =>
+            Array.from(row.cells, (cell: HTMLTableCellElement) => cell.textContent?.trim()).join(' '));
+    }
+
+    function highlightedRows(): number[] {
+        return Array.from(highScoresScreen().querySelectorAll('tr'))
+            .flatMap((row: HTMLTableRowElement, index: number) => row.classList.contains('high-scores-new') ? [index] : []);
+    }
+
+    function nameInput(): HTMLInputElement {
+        return within(highScoresScreen()).getByRole('textbox', { name: 'Your name' }) as HTMLInputElement;
+    }
+
+    async function givenANewHighScoreAfterThreeFalls(): Promise<GamePage> {
+        const page: GamePage = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+        page.startButton.click();
+        jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+        return page;
+    }
+
+    function type(text: string): void {
+        nameInput().value = text;
+        nameInput().dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    async function openTheBoardFromTheMenu(): Promise<void> {
+        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+        within(menu).getByRole('button', { name: 'High Scores' }).click();
+    }
+
+    it('opens the made-up scores of the config from the High Scores button of the menu, with Back selected', async () => {
+        await openTheBoardFromTheMenu();
+
+        expect(highScoresScreen().hidden).toBe(false);
+        expect(rows()).toEqual(GAME_CONFIG.highScores.map((entry: HighScore, rank: number) => `${rank + 1}. ${entry.name} ${entry.score}`));
+        expect(rows()[0]).toBe('1. NOVA 5000');
+        expect(highlightedRows()).toEqual([]);
+        expect(document.activeElement).toBe(within(highScoresScreen()).getByRole('button', { name: 'Back' }));
+    });
+
+    it('asks for a name after three falls (over 1300 points), in the empty name cell of the 9th row between 1500 and 1000, pushing the 500 of the 10th row out', async () => {
+        const { finalScore } = await givenANewHighScoreAfterThreeFalls();
+
+        expect(highScoresScreen().hidden).toBe(false);
+        expect(within(highScoresScreen()).queryByText('New high score!', { exact: false })).not.toBeNull();
+        expect(document.activeElement).toBe(nameInput());
+        expect(rows()).toHaveLength(GAME_CONFIG.highScores.length);
+        expect(rows()[8]).toBe(`9.  ${finalScore()}`);
+        expect(rows()[9]).toBe('10. SKY 1000');
+        expect(highlightedRows()).toEqual([8]);
+    });
+
+    it('saves the typed name on Enter, keeps its row highlighted, and still has it after a reload', async () => {
+        const { finalScore } = await givenANewHighScoreAfterThreeFalls();
+        const score: string = finalScore();
+        type('ZED');
+
+        pressOn(nameInput(), 'Enter');
+
+        expect(rows()[8]).toBe(`9. ZED ${score}`);
+        expect(highlightedRows()).toEqual([8]);
+        expect(document.activeElement).toBe(within(highScoresScreen()).getByRole('button', { name: 'Back' }));
+
+        await openTheBoardFromTheMenu();
+
+        expect(rows()[8]).toBe(`9. ZED ${score}`);
+        expect(rows()[9]).toBe('10. SKY 1000');
+    });
+
+    it('saves the name on OK too, in capitals', async () => {
+        const { finalScore } = await givenANewHighScoreAfterThreeFalls();
+        type('Ann B');
+
+        within(highScoresScreen()).getByRole('button', { name: 'OK' }).click();
+
+        expect(rows()[8]).toBe(`9. ANN B ${finalScore()}`);
+    });
+
+    it('keeps the score as ??? when Escape closes the screen before a name is typed, and selects Start again', async () => {
+        const { finalScore, startButton } = await givenANewHighScoreAfterThreeFalls();
+        const score: string = finalScore();
+
+        pressOn(nameInput(), 'Escape');
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS);
+
+        expect(highScoresScreen().hidden).toBe(true);
+        expect(document.activeElement).toBe(startButton);
+        await openTheBoardFromTheMenu();
+        expect(rows()[8]).toBe(`9. ??? ${score}`);
+    });
+
+    it('shows only the menu, with Start selected, when three falls make less than every score of the board (all 9000)', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS, config: ALL_ABOVE_THREE_FALLS });
+        startButton.click();
+
+        jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+
+        expect(highScoresScreen().hidden).toBe(true);
+        expect(document.activeElement).toBe(startButton);
+    });
+
+    it('falls back to the config when the saved board is not one', async () => {
+        localStorage.setItem(HIGH_SCORES_STORAGE_KEY, '{"not": "a board"}');
+
+        await openTheBoardFromTheMenu();
+
+        expect(rows()[0]).toBe('1. NOVA 5000');
     });
 });
 
@@ -949,7 +1080,7 @@ describe('platforms in a running game', () => {
         const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
-            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.02 } }) };
+            return { highScores: GAME_CONFIG.highScores, lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.02 } }) };
         }
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
@@ -1051,7 +1182,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.01 } }) },
+            config: { highScores: GAME_CONFIG.highScores, lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.01 } }) },
         });
         startButton.click();
 

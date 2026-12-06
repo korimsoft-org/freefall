@@ -1,4 +1,5 @@
 import type { ItemKind } from '../item/item';
+import type { HighScore } from '../high-scores/high-score';
 import { PlatformKind } from '../platform/platform-kind';
 import gameConfigJson from '../../resources/config/game-config.json';
 
@@ -39,11 +40,15 @@ export type MotionConfig = {
     minimalUserControlShare: number,
 };
 
-export type GameConfig = {
+export type PlayConfig = {
     lives: LivesConfig,
     respawn: RespawnConfig,
     motion: MotionConfig,
     spawning: SpawningConfig,
+};
+
+export type GameConfig = PlayConfig & {
+    highScores: HighScore[],
 };
 
 export const GAME_CONFIG: GameConfig = gameConfigJson;

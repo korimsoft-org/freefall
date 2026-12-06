@@ -1,0 +1,72 @@
+.high-scores-message {
+    margin: 0;
+}
+
+/* Rows are flex lines rather than table rows, so the dots after the name stretch to the score, whatever its width. */
+.high-scores-table,
+.high-scores-table tbody {
+    display: block;
+}
+
+/* high-scores.ts sets the --…-length variables from the rows, in characters. The shortest leader also leaves room for the name field's padding and borders. */
+.high-scores-table {
+    --cell-gap: 1ch;
+    --shortest-leader: 5ch;
+    width: calc((var(--rank-length) + var(--nickname-length) + var(--score-length)) * 1ch + 2 * var(--cell-gap) + var(--shortest-leader));
+}
+
+.high-scores-table tr {
+    display: flex;
+}
+
+/* :where keeps this below the cell classes, whose gaps it would otherwise remove. */
+:where(.high-scores-table td) {
+    padding: 0;
+    white-space: nowrap;
+}
+
+.high-scores-rank {
+    width: calc(var(--rank-length) * 1ch);
+    text-align: right;
+}
+
+.high-scores-name {
+    flex: 1;
+    min-width: 0;
+    padding-left: var(--cell-gap);
+    text-align: left;
+    /* Clipped across only, so the name field's focus outline still shows above and below. */
+    overflow-x: clip;
+}
+
+.high-scores-name::after {
+    content: " ................................";
+}
+
+.high-scores-score {
+    width: calc(var(--score-length) * 1ch);
+    padding-left: var(--cell-gap);
+    text-align: right;
+}
+
+.high-scores-new {
+    color: var(--color-high-score-new);
+}
+
+.high-scores-name-input {
+    box-sizing: content-box;
+    width: calc(var(--nickname-length) * 1ch);
+    margin: 0;
+    padding: 0 2px;
+    color: var(--color-high-score-new);
+    font: inherit;
+    /* 1.6 lines and the 2 px borders fill the 2 lines of the other rows, so the row keeps their height. */
+    line-height: 1.6;
+    text-shadow: inherit;
+    text-transform: uppercase;
+}
+
+.high-scores-name-input:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+}

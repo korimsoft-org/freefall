@@ -19,7 +19,7 @@ While working on the game, run `pnpm dev` instead: it serves the game at http://
 
 When the game loads, its logo rolls down a black screen to one third of its height, and then the whole screen fades into the menu, about three seconds in all.
 
-The menu works with the keyboard too: Start is selected whenever the menu appears, the up and down arrow keys or Tab move between Start and About, and Enter or Space presses the selected button.
+The menu works with the keyboard too: Start is selected whenever the menu appears, the up and down arrow keys or Tab move between Start, High Scores, Settings and About, and Enter or Space presses the selected button.
 
 Steer the falling ball with the left and right arrow keys. It speeds up while a key is held and slides briefly to a stop after it is let go. On a phone or tablet (a device whose main pointer is a finger), two buttons in the bottom corners of the screen do the same while held. When both are held, lifting one sends the ball the way of the one still held.
 
@@ -28,6 +28,8 @@ About one platform in ten is glass. Land on it hard, falling from high enough, a
 Now and then a platform carries a red heart: touch it with the ball for one more life, up to 5. How often platforms and hearts appear, the lives a game starts with and can reach, and how fast platforms rise, how strongly the ball falls and how it steers: its top sideways speed, how quickly it gets there how quickly the air slows it and how much of its steering no platform can take away (`motion`, in px/s and px/s²), how sticky or slippery each kind of platform is (`friction` in `spawning`), and how fast a landing breaks glass, how much it slows the ball and how long cracked glass lasts (`breakSpeed` in px/s, `breakSlowdown` and `crackMs` in `spawning.glass`) are set in `app/resources/config/game-config.json`.
 
 Pause the game with Escape or, on a phone or tablet, with the Pause button between the two arrow buttons. The game also pauses by itself when the page goes to the background, for example on a tab switch or a locked screen. The pause screen dims the board and shows the score with Resume and Quit. Escape or Resume goes on with the game. Quit ends it and shows Game Over with the score.
+
+High Scores in the menu shows the ten best scores. Before anyone has played, the board holds made-up scores from 5000 down to 500 (`highScores` in `app/resources/config/game-config.json`). A game that ends above the lowest of them, also one ended with Quit, opens the board with an empty row at the new place: type a name of up to 10 letters, digits and spaces, and press Enter or OK. Names are shown in capitals, with dots from the name to the score. Escape keeps the score too, as `???` if no name was typed. The board is saved in the browser's local storage, so it stays after a reload; without storage it lasts until the page reloads.
 
 The board is drawn as big as the screen allows, with a 16 px margin, and centred: on a phone or tablet above the buttons or, with the phone turned sideways, between them. Each art pixel covers a whole number of screen pixels, so the art stays sharp, unless that would leave the board less than 85% of the size that fits. Then the board fills the space anyway: it is drawn at the next whole multiple of its art and shrunk smoothly, so every art pixel looks the same size, its edges a little soft. The game itself stays 300 × 500 units, so the ball and the platforms move the same on every screen.
 
