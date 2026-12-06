@@ -18,8 +18,16 @@ export type NewHighScore = {
 
 const NEW_HIGH_SCORE_CLASS = 'high-scores-new';
 
+function rankLabel(rank: number): string {
+    return `${rank + 1}.`;
+}
+
+function longest(texts: string[]): number {
+    return Math.max(0, ...texts.map((text: string) => text.length));
+}
+
 class GameHighScoresElement extends HTMLElement {
-    private readonly zoom = new ZoomScreen(this);
+    private readonly zoom: ZoomScreen = new ZoomScreen(this, { closing: () => this.save() });
     private readonly nameInput: Ref<HTMLInputElement> = createRef();
     private readonly button: Ref<HTMLButtonElement> = createRef();
     private table: HighScore[] = [];
@@ -56,14 +64,16 @@ class GameHighScoresElement extends HTMLElement {
         const rows: HighScore[] = this.entry
             ? withEntry(this.entry.table, this.entry.rank, { name: '', score: this.entry.score })
             : this.table;
+        const rankLength: number = longest(rows.map((_: HighScore, rank: number) => rankLabel(rank)));
+        const scoreLength: number = longest(rows.map((row: HighScore) => String(row.score)));
         render(html`
             <header class="heading">High Scores</header>
             ${this.entry ? html`<p class="high-scores-message">New high score!<br>Enter your name.</p>` : nothing}
-            <table class="high-scores-table text-normal" style="--nickname-length: ${NICKNAME_MAX_LENGTH}">
+            <table class="high-scores-table text-normal" style="--rank-length: ${rankLength}; --nickname-length: ${NICKNAME_MAX_LENGTH}; --score-length: ${scoreLength}">
                 <tbody>
                     ${rows.map((row: HighScore, rank: number) => html`
                         <tr class=${rank === this.highlighted ? NEW_HIGH_SCORE_CLASS : ''}>
-                            <td class="high-scores-rank">${rank + 1}.</td>
+                            <td class="high-scores-rank">${rankLabel(rank)}</td>
                             <td class="high-scores-name">${this.entry && rank === this.entry.rank ? this.nameField() : row.name}</td>
                             <td class="high-scores-score">${row.score}</td>
                         </tr>`)}
@@ -73,7 +83,7 @@ class GameHighScoresElement extends HTMLElement {
     }
 
     private nameField(): TemplateResult {
-        return html`<input class="high-scores-name-input" type="text" aria-label="Your name" autocomplete="off" spellcheck="false"
+        return html`<input class="high-scores-name-input game-control-sunken" type="text" aria-label="Your name" autocomplete="off" spellcheck="false"
             maxlength=${NICKNAME_MAX_LENGTH} .value=${live('')} ${ref(this.nameInput)} @input=${this.onInput}>`;
     }
 
@@ -91,15 +101,18 @@ class GameHighScoresElement extends HTMLElement {
 
     private readonly onInput = (event: Event) => {
         const input: HTMLInputElement = event.currentTarget as HTMLInputElement;
-        input.value = nicknameCharacters(input.value);
+        const allowed: string = nicknameCharacters(input.value);
+        if (allowed === input.value) {
+            return;
+        }
+        const caret: number = nicknameCharacters(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
+        input.value = allowed;
+        input.setSelectionRange(caret, caret);
     };
 
     private readonly onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Enter' && event.target === this.nameInput.value) {
             event.preventDefault();
-            this.save();
-        } else if (event.key === 'Escape') {
-            // The zoom screen closes on Escape too; the score is kept all the same, with whatever name is typed.
             this.save();
         }
     };

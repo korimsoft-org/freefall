@@ -115,6 +115,24 @@ describe('ZoomScreen', () => {
     });
 
     it.each([
+        ['close is called', (zoom: ZoomScreen) => zoom.close()],
+        ['Escape is pressed with the focus outside the screen', () => {
+            (document.activeElement as HTMLElement | null)?.blur();
+            press('Escape');
+        }],
+    ])('tells its closing callback when %s, before it zooms out', (_, closeIt) => {
+        const { screen, origin } = givenAZoomScreen(BUTTON_ON_THE_BOARD);
+        const closing: jest.Mock = jest.fn();
+        const zoom: ZoomScreen = new ZoomScreen(screen, { closing });
+        zoom.open(origin);
+
+        closeIt(zoom);
+
+        expect(closing).toHaveBeenCalledTimes(1);
+        expect(screen.hidden).toBe(false);
+    });
+
+    it.each([
         [{ shiftKey: false }, 'first', 'second'],
         [{ shiftKey: false }, 'second', 'first'],
         [{ shiftKey: true }, 'first', 'second'],

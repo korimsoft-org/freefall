@@ -74,7 +74,7 @@ describe('GameSettings', () => {
 
         const controls: string[] = [...settings.querySelectorAll('input, button')].map(control => control.className);
 
-        expect(controls).toEqual(['settings-effects-volume', 'settings-music-volume', 'settings-mute-all', 'game-control back']);
+        expect(controls).toEqual(['settings-effects-volume', 'settings-music-volume', 'settings-mute-all game-control-sunken', 'game-control back']);
     });
 
     it('zooms back out on Back, giving the focus back to Settings', () => {

@@ -31,7 +31,7 @@ class GameSettingsElement extends HTMLElement {
                     <input type="range" class="settings-music-volume" min="0" max=${SETTINGS_VOLUME_MAX} value=${SETTINGS_VOLUME_MAX} ?disabled=${this.muted}>
                 </label>
                 <label class="settings-switch">
-                    <input type="checkbox" class="settings-mute-all" @change=${this.onMuteToggled}>
+                    <input type="checkbox" class="settings-mute-all game-control-sunken" @change=${this.onMuteToggled}>
                     <span>Mute all</span>
                 </label>
             </div>

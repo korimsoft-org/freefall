@@ -26,10 +26,38 @@ describe('loadHighScores', () => {
         expect(loadHighScores(DEFAULTS)).toEqual(saved);
     });
 
+    it('sorts a saved board that is out of order, highest score first', () => {
+        saveHighScores([{ name: 'LOW', score: 150 }, { name: 'HIGH', score: 250 }]);
+
+        expect(loadHighScores(DEFAULTS)).toEqual([{ name: 'HIGH', score: 250 }, { name: 'LOW', score: 150 }]);
+    });
+
+    it('keeps the best of a saved board longer than the defaults, cut to their length', () => {
+        saveHighScores([{ name: 'X', score: 50 }, { name: 'Y', score: 400 }, { name: 'Z', score: 300 }]);
+
+        expect(loadHighScores(DEFAULTS)).toEqual([{ name: 'Y', score: 400 }, { name: 'Z', score: 300 }]);
+    });
+
+    it('fills a saved board shorter than the defaults with the defaults of the places it lacks, sorted in', () => {
+        const defaults: HighScore[] = [...DEFAULTS, { name: 'C', score: 50 }];
+        saveHighScores([{ name: 'Y', score: 400 }, { name: 'Z', score: 30 }]);
+
+        expect(loadHighScores(defaults)).toEqual([
+            { name: 'Y', score: 400 },
+            { name: 'C', score: 50 },
+            { name: 'Z', score: 30 },
+        ]);
+    });
+
+    it('keeps the saved order of equal scores, so the older entry stays above', () => {
+        saveHighScores([{ name: 'OLD', score: 200 }, { name: 'NEW', score: 200 }]);
+
+        expect(loadHighScores(DEFAULTS).map((entry: HighScore) => entry.name)).toEqual(['OLD', 'NEW']);
+    });
+
     it.each([
         ['text that is not JSON', '{'],
         ['something that is not a list', '{"name": "A", "score": 1}'],
-        ['a list of another length than the defaults', '[{"name": "A", "score": 1}]'],
         ['an entry without a name', '[{"score": 2}, {"name": "B", "score": 1}]'],
         ['a score that is not a number', '[{"name": "A", "score": "2"}, {"name": "B", "score": 1}]'],
         ['an entry that is null', '[null, {"name": "B", "score": 1}]'],

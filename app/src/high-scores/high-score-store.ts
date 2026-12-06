@@ -10,15 +10,24 @@ function isHighScore(value: unknown): value is HighScore {
     return typeof entry.name === 'string' && typeof entry.score === 'number' && Number.isFinite(entry.score);
 }
 
-function isTableLike(value: unknown, defaults: HighScore[]): value is HighScore[] {
-    return Array.isArray(value) && value.length === defaults.length && value.every(isHighScore);
+function isHighScoreList(value: unknown): value is HighScore[] {
+    return Array.isArray(value) && value.every(isHighScore);
+}
+
+function byScoreDescending(a: HighScore, b: HighScore): number {
+    return b.score - a.score;
+}
+
+// A board saved before the config changed its length still keeps every real score that fits.
+function fitted(stored: HighScore[], defaults: HighScore[]): HighScore[] {
+    return [...stored, ...defaults.slice(stored.length)].sort(byScoreDescending).slice(0, defaults.length);
 }
 
 export function loadHighScores(defaults: HighScore[]): HighScore[] {
     try {
         const stored: string | null = localStorage.getItem(HIGH_SCORES_STORAGE_KEY);
         const table: unknown = stored === null ? undefined : JSON.parse(stored);
-        return isTableLike(table, defaults) ? table : defaults;
+        return isHighScoreList(table) ? fitted(table, defaults) : defaults;
     } catch {
         // Storage can be switched off (private browsing) or hold text that is not JSON; the defaults still give a board.
         return defaults;

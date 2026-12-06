@@ -20,7 +20,6 @@ div.game-screen-title {
     margin-bottom: 12px;
 }
 
-/* The column is as wide as its longest label, and every button takes that width. */
 div.game-screen-buttons {
     display: flex;
     flex-direction: column;
@@ -51,4 +50,12 @@ div.game-screen-buttons {
 .game-control:focus-visible {
     outline: 2px solid var(--color-text);
     outline-offset: 4px;
+}
+
+.game-control-sunken {
+    border: 2px solid;
+    border-color: var(--color-menu-button-dark) var(--color-menu-button-light) var(--color-menu-button-light) var(--color-menu-button-dark);
+    border-radius: 0;
+    box-shadow: 0 0 0 2px var(--color-menu-button-outline);
+    background: var(--color-menu-button-face-pressed);
 }

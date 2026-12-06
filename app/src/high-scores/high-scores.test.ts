@@ -156,6 +156,29 @@ describe('GameHighScores', () => {
             expect(document.activeElement).toBe(origin);
         });
 
+        it('saves ??? when Escape closes it with the focus outside the screen, for example after a click beside the table', () => {
+            const { highScores, nameInput } = givenANewHighScore();
+            const saved: jest.Mock = jest.fn();
+            highScores.addEventListener(HIGH_SCORES_SAVED_EVENT, saved);
+            nameInput().blur();
+
+            pressOn(document.body, 'Escape');
+
+            expect((saved.mock.calls[0][0] as CustomEvent<HighScore[]>).detail[1]).toEqual({ name: '???', score: 250 });
+        });
+
+        it('keeps the caret after the last allowed character before it when a dropped one is typed in the middle', () => {
+            const { nameInput } = givenANewHighScore();
+            const input: HTMLInputElement = nameInput();
+            input.value = 'Z!ED';
+            input.setSelectionRange(2, 2);
+
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+
+            expect(input.value).toBe('ZED');
+            expect(input.selectionStart).toBe(1);
+        });
+
         it('saves only once, so Escape after Enter sends nothing more', () => {
             const { highScores, nameInput, button } = givenANewHighScore();
             const saved: jest.Mock = jest.fn();
@@ -176,6 +199,19 @@ describe('GameHighScores', () => {
 
             expect(nameInput().value).toBe('');
         });
+    });
+
+    it.each([
+        ['ranks up to 3. and scores of up to 3 digits', TABLE, '2', '3'],
+        ['ranks up to 10. and a score of 6 digits', [{ name: 'A', score: 123456 }, ...Array.from({ length: 9 }, () => ({ name: 'B', score: 1 }))], '3', '6'],
+    ])('sizes its columns to the longest rank and score, for %s', (_, table, rankLength, scoreLength) => {
+        const { highScores, origin } = givenHighScores();
+
+        highScores.open(origin, table);
+
+        const style: CSSStyleDeclaration = (highScores.querySelector('table') as HTMLTableElement).style;
+        expect(style.getPropertyValue('--rank-length')).toBe(rankLength);
+        expect(style.getPropertyValue('--score-length')).toBe(scoreLength);
     });
 
     it('keeps one board when it is moved', () => {
