@@ -1,4 +1,5 @@
 import type { HighScore } from './high-score';
+import { HighScoreTable } from './high-score-table';
 
 export const HIGH_SCORES_STORAGE_KEY = 'freefall.high-scores';
 
@@ -18,25 +19,24 @@ function byScoreDescending(a: HighScore, b: HighScore): number {
     return b.score - a.score;
 }
 
-// A board saved before the config changed its length still keeps every real score that fits.
-function fitted(stored: HighScore[], defaults: HighScore[]): HighScore[] {
+function fitToDefaultScoreList(stored: HighScore[], defaults: HighScore[]): HighScore[] {
     return [...stored, ...defaults.slice(stored.length)].sort(byScoreDescending).slice(0, defaults.length);
 }
 
-export function loadHighScores(defaults: HighScore[]): HighScore[] {
+export function loadHighScores(defaults: HighScore[]): HighScoreTable {
     try {
         const stored: string | null = localStorage.getItem(HIGH_SCORES_STORAGE_KEY);
         const table: unknown = stored === null ? undefined : JSON.parse(stored);
-        return isHighScoreList(table) ? fitted(table, defaults) : defaults;
+        return new HighScoreTable(isHighScoreList(table) ? fitToDefaultScoreList(table, defaults) : defaults);
     } catch {
         // Storage can be switched off (private browsing) or hold text that is not JSON; the defaults still give a board.
-        return defaults;
+        return new HighScoreTable(defaults);
     }
 }
 
-export function saveHighScores(table: HighScore[]): void {
+export function saveHighScores(table: HighScoreTable): void {
     try {
-        localStorage.setItem(HIGH_SCORES_STORAGE_KEY, JSON.stringify(table));
+        localStorage.setItem(HIGH_SCORES_STORAGE_KEY, JSON.stringify(table.entries));
     } catch {
         // Without storage the board lasts until the page reloads.
     }

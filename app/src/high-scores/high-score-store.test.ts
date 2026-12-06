@@ -1,5 +1,6 @@
 import type { HighScore } from './high-score';
 import { HIGH_SCORES_STORAGE_KEY, loadHighScores, saveHighScores } from './high-score-store';
+import { HighScoreTable } from './high-score-table';
 
 const DEFAULTS: HighScore[] = [
     { name: 'A', score: 200 },
@@ -16,33 +17,33 @@ afterEach(() => {
 
 describe('loadHighScores', () => {
     it('gives the defaults when nothing is saved', () => {
-        expect(loadHighScores(DEFAULTS)).toBe(DEFAULTS);
+        expect(loadHighScores(DEFAULTS).entries).toEqual(DEFAULTS);
     });
 
     it('gives the board that was saved', () => {
         const saved: HighScore[] = [{ name: 'NEW', score: 300 }, { name: 'A', score: 200 }];
-        saveHighScores(saved);
+        saveHighScores(new HighScoreTable(saved));
 
-        expect(loadHighScores(DEFAULTS)).toEqual(saved);
+        expect(loadHighScores(DEFAULTS).entries).toEqual(saved);
     });
 
     it('sorts a saved board that is out of order, highest score first', () => {
-        saveHighScores([{ name: 'LOW', score: 150 }, { name: 'HIGH', score: 250 }]);
+        saveHighScores(new HighScoreTable([{ name: 'LOW', score: 150 }, { name: 'HIGH', score: 250 }]));
 
-        expect(loadHighScores(DEFAULTS)).toEqual([{ name: 'HIGH', score: 250 }, { name: 'LOW', score: 150 }]);
+        expect(loadHighScores(DEFAULTS).entries).toEqual([{ name: 'HIGH', score: 250 }, { name: 'LOW', score: 150 }]);
     });
 
     it('keeps the best of a saved board longer than the defaults, cut to their length', () => {
-        saveHighScores([{ name: 'X', score: 50 }, { name: 'Y', score: 400 }, { name: 'Z', score: 300 }]);
+        saveHighScores(new HighScoreTable([{ name: 'X', score: 50 }, { name: 'Y', score: 400 }, { name: 'Z', score: 300 }]));
 
-        expect(loadHighScores(DEFAULTS)).toEqual([{ name: 'Y', score: 400 }, { name: 'Z', score: 300 }]);
+        expect(loadHighScores(DEFAULTS).entries).toEqual([{ name: 'Y', score: 400 }, { name: 'Z', score: 300 }]);
     });
 
     it('fills a saved board shorter than the defaults with the defaults of the places it lacks, sorted in', () => {
         const defaults: HighScore[] = [...DEFAULTS, { name: 'C', score: 50 }];
-        saveHighScores([{ name: 'Y', score: 400 }, { name: 'Z', score: 30 }]);
+        saveHighScores(new HighScoreTable([{ name: 'Y', score: 400 }, { name: 'Z', score: 30 }]));
 
-        expect(loadHighScores(defaults)).toEqual([
+        expect(loadHighScores(defaults).entries).toEqual([
             { name: 'Y', score: 400 },
             { name: 'C', score: 50 },
             { name: 'Z', score: 30 },
@@ -50,9 +51,9 @@ describe('loadHighScores', () => {
     });
 
     it('keeps the saved order of equal scores, so the older entry stays above', () => {
-        saveHighScores([{ name: 'OLD', score: 200 }, { name: 'NEW', score: 200 }]);
+        saveHighScores(new HighScoreTable([{ name: 'OLD', score: 200 }, { name: 'NEW', score: 200 }]));
 
-        expect(loadHighScores(DEFAULTS).map((entry: HighScore) => entry.name)).toEqual(['OLD', 'NEW']);
+        expect(loadHighScores(DEFAULTS).entries.map((entry: HighScore) => entry.name)).toEqual(['OLD', 'NEW']);
     });
 
     it.each([
@@ -64,7 +65,7 @@ describe('loadHighScores', () => {
     ])('gives the defaults for %s', (_, stored) => {
         localStorage.setItem(HIGH_SCORES_STORAGE_KEY, stored);
 
-        expect(loadHighScores(DEFAULTS)).toBe(DEFAULTS);
+        expect(loadHighScores(DEFAULTS).entries).toEqual(DEFAULTS);
     });
 
     it('gives the defaults when the storage refuses to be read', () => {
@@ -72,7 +73,7 @@ describe('loadHighScores', () => {
             throw new DOMException('Storage is off', 'SecurityError');
         });
 
-        expect(loadHighScores(DEFAULTS)).toBe(DEFAULTS);
+        expect(loadHighScores(DEFAULTS).entries).toEqual(DEFAULTS);
     });
 });
 
@@ -82,6 +83,6 @@ describe('saveHighScores', () => {
             throw new DOMException('Storage is full', 'QuotaExceededError');
         });
 
-        expect(() => saveHighScores(DEFAULTS)).not.toThrow();
+        expect(() => saveHighScores(new HighScoreTable(DEFAULTS))).not.toThrow();
     });
 });

@@ -1,13 +1,14 @@
 import { within } from '@testing-library/dom';
 import { ZOOM_SCREEN_MS } from '../zoom-screen/zoom-screen';
 import type { HighScore } from './high-score';
+import { HighScoreTable } from './high-score-table';
 import { GameHighScores, HIGH_SCORES_SAVED_EVENT } from './high-scores';
 
-const TABLE: HighScore[] = [
+const TABLE: HighScoreTable = new HighScoreTable([
     { name: 'A', score: 300 },
     { name: 'B', score: 200 },
     { name: 'C', score: 100 },
-];
+]);
 
 type HighScoresPage = {
     highScores: GameHighScores,
@@ -110,9 +111,35 @@ describe('GameHighScores', () => {
         it('drops the characters of the name the arcade font does not draw as they are typed', () => {
             const { nameInput } = givenANewHighScore();
 
-            type(nameInput(), 'Zoë!');
+            type(nameInput(), 'Zoë_<3!');
 
-            expect(nameInput().value).toBe('Zo');
+            expect(nameInput().value).toBe('Zo3');
+        });
+
+        it('cuts a name pasted longer than 10 characters, keeping letters, digits and spaces', () => {
+            const { nameInput } = givenANewHighScore();
+
+            type(nameInput(), 'Ann B 42XYZ');
+
+            expect(nameInput().value).toBe('Ann B 42XY');
+        });
+
+        it('saves the name without the spaces around it', () => {
+            const { rows, nameInput, button } = givenANewHighScore();
+            type(nameInput(), '  ZED  ');
+
+            button('OK').click();
+
+            expect(rows()[1]).toBe('2. ZED 250');
+        });
+
+        it('saves ??? for a name of only spaces', () => {
+            const { rows, nameInput, button } = givenANewHighScore();
+            type(nameInput(), '   ');
+
+            button('OK').click();
+
+            expect(rows()[1]).toBe('2. ??? 250');
         });
 
         it('saves the name on Enter, showing the board with the row still highlighted, Back selected, and sending the new board', () => {
@@ -127,7 +154,7 @@ describe('GameHighScores', () => {
             expect(rows()).toEqual(['1. A 300', '2. ZED 250', '3. B 200']);
             expect(highlightedRows()).toEqual([1]);
             expect(document.activeElement).toBe(button('Back'));
-            expect((saved.mock.calls[0][0] as CustomEvent<HighScore[]>).detail).toEqual([
+            expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries).toEqual([
                 { name: 'A', score: 300 },
                 { name: 'ZED', score: 250 },
                 { name: 'B', score: 200 },
@@ -151,7 +178,7 @@ describe('GameHighScores', () => {
             pressOn(nameInput(), 'Escape');
             jest.advanceTimersByTime(ZOOM_SCREEN_MS);
 
-            expect((saved.mock.calls[0][0] as CustomEvent<HighScore[]>).detail[1]).toEqual({ name: '???', score: 250 });
+            expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries[1]).toEqual({ name: '???', score: 250 });
             expect(highScores.hidden).toBe(true);
             expect(document.activeElement).toBe(origin);
         });
@@ -164,7 +191,7 @@ describe('GameHighScores', () => {
 
             pressOn(document.body, 'Escape');
 
-            expect((saved.mock.calls[0][0] as CustomEvent<HighScore[]>).detail[1]).toEqual({ name: '???', score: 250 });
+            expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries[1]).toEqual({ name: '???', score: 250 });
         });
 
         it('keeps the caret after the last allowed character before it when a dropped one is typed in the middle', () => {
@@ -203,7 +230,7 @@ describe('GameHighScores', () => {
 
     it.each([
         ['ranks up to 3. and scores of up to 3 digits', TABLE, '2', '3'],
-        ['ranks up to 10. and a score of 6 digits', [{ name: 'A', score: 123456 }, ...Array.from({ length: 9 }, () => ({ name: 'B', score: 1 }))], '3', '6'],
+        ['ranks up to 10. and a score of 6 digits', new HighScoreTable([{ name: 'A', score: 123456 }, ...Array.from({ length: 9 }, (): HighScore => ({ name: 'B', score: 1 }))]), '3', '6'],
     ])('sizes its columns to the longest rank and score, for %s', (_, table, rankLength, scoreLength) => {
         const { highScores, origin } = givenHighScores();
 
@@ -222,6 +249,6 @@ describe('GameHighScores', () => {
 
         elsewhere.append(highScores);
 
-        expect(rows()).toHaveLength(TABLE.length);
+        expect(rows()).toHaveLength(TABLE.entries.length);
     });
 });

@@ -23,9 +23,8 @@ import lifeLostUrl from '../resources/sounds/life-lost.wav';
 import heartUrl from '../resources/sounds/heart.wav';
 import glassBreakUrl from '../resources/sounds/glass-break.wav';
 import { ItemKind } from './item/item';
-import type { HighScore } from './high-scores/high-score';
 import { loadHighScores, saveHighScores } from './high-scores/high-score-store';
-import { rankOf } from './high-scores/high-score-table';
+import type { HighScoreTable } from './high-scores/high-score-table';
 import { HIGH_SCORES_SAVED_EVENT } from './high-scores/high-scores';
 
 const KEY_LEFT = 37;
@@ -66,7 +65,7 @@ class Application {
         [SoundEffect.HeartPicked]: heartUrl,
         [SoundEffect.GlassBroke]: glassBreakUrl,
     });
-    highScores: HighScore[] = loadHighScores(GAME_CONFIG.highScores);
+    highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
     game?: Game;
     paused = false;
     gameLoop?: number;
@@ -90,7 +89,7 @@ class Application {
             this.view.highScores.open((event as CustomEvent<HTMLElement>).detail, this.highScores);
         });
         this.view.highScores.addEventListener(HIGH_SCORES_SAVED_EVENT, (event) => {
-            this.highScores = (event as CustomEvent<HighScore[]>).detail;
+            this.highScores = (event as CustomEvent<HighScoreTable>).detail;
             saveHighScores(this.highScores);
         });
         this.view.menu.addEventListener(MENU_SETTINGS_EVENT, (event) => this.openSettings(event));
@@ -232,7 +231,7 @@ class Application {
     }
 
     offerHighScore(score: number): void {
-        const rank: number | undefined = rankOf(this.highScores, score);
+        const rank: number | undefined = this.highScores.findRankOfScore(score);
         if (rank !== undefined) {
             this.view.highScores.openNewHighScore(this.view.menu.start, { table: this.highScores, rank, score });
         }

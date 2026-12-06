@@ -5,24 +5,36 @@ import { live } from 'lit-html/directives/live.js';
 import { defineOnce } from '../custom-element/custom-element';
 import { ZOOM_SCREEN_CLASS, ZoomScreen } from '../zoom-screen/zoom-screen';
 import type { HighScore } from './high-score';
-import { withEntry } from './high-score-table';
-import { NICKNAME_MAX_LENGTH, nicknameCharacters, toNickname } from './nickname';
+import { HighScoreTable } from './high-score-table';
 
 export const HIGH_SCORES_SAVED_EVENT = 'high-scores-saved';
 
 export type NewHighScore = {
-    table: HighScore[],
+    table: HighScoreTable,
     rank: number,
     score: number,
 };
 
 const NEW_HIGH_SCORE_CLASS = 'high-scores-new';
+const NICKNAME_MAX_LENGTH = 10;
+const NO_NICKNAME = '???';
+
+// The arcade font draws only plain ASCII, so other characters would show in a fallback font.
+const NOT_NICKNAME_CHARACTERS = /[^A-Za-z0-9 ]/g;
+
+function sanitizeNickname(text: string): string {
+    return text.replace(NOT_NICKNAME_CHARACTERS, '').slice(0, NICKNAME_MAX_LENGTH);
+}
+
+function toNickname(text: string): string {
+    return sanitizeNickname(text).trim().toUpperCase() || NO_NICKNAME;
+}
 
 function rankLabel(rank: number): string {
     return `${rank + 1}.`;
 }
 
-function longest(texts: string[]): number {
+function getLongestTextLength(texts: string[]): number {
     return Math.max(0, ...texts.map((text: string) => text.length));
 }
 
@@ -30,7 +42,7 @@ class GameHighScoresElement extends HTMLElement {
     private readonly zoom: ZoomScreen = new ZoomScreen(this, { closing: () => this.save() });
     private readonly nameInput: Ref<HTMLInputElement> = createRef();
     private readonly button: Ref<HTMLButtonElement> = createRef();
-    private table: HighScore[] = [];
+    private table: HighScoreTable = new HighScoreTable([]);
     private highlighted?: number;
     private entry?: NewHighScore;
 
@@ -40,7 +52,7 @@ class GameHighScoresElement extends HTMLElement {
         this.render();
     }
 
-    open(origin: HTMLElement, table: HighScore[]): void {
+    open(origin: HTMLElement, table: HighScoreTable): void {
         this.table = table;
         this.highlighted = undefined;
         this.entry = undefined;
@@ -61,11 +73,11 @@ class GameHighScoresElement extends HTMLElement {
     }
 
     private render(): void {
-        const rows: HighScore[] = this.entry
-            ? withEntry(this.entry.table, this.entry.rank, { name: '', score: this.entry.score })
-            : this.table;
-        const rankLength: number = longest(rows.map((_: HighScore, rank: number) => rankLabel(rank)));
-        const scoreLength: number = longest(rows.map((row: HighScore) => String(row.score)));
+        const rows: readonly HighScore[] = (this.entry
+            ? this.entry.table.addEntryToHighScores(this.entry.rank, { name: '', score: this.entry.score })
+            : this.table).entries;
+        const rankLength: number = getLongestTextLength(rows.map((_: HighScore, rank: number) => rankLabel(rank)));
+        const scoreLength: number = getLongestTextLength(rows.map((row: HighScore) => String(row.score)));
         render(html`
             <header class="heading">High Scores</header>
             ${this.entry ? html`<p class="high-scores-message">New high score!<br>Enter your name.</p>` : nothing}
@@ -92,7 +104,7 @@ class GameHighScoresElement extends HTMLElement {
             return;
         }
         const name: string = toNickname(this.nameInput.value?.value ?? '');
-        this.table = withEntry(this.entry.table, this.entry.rank, { name, score: this.entry.score });
+        this.table = this.entry.table.addEntryToHighScores(this.entry.rank, { name, score: this.entry.score });
         this.entry = undefined;
         this.render();
         this.button.value?.focus();
@@ -101,12 +113,12 @@ class GameHighScoresElement extends HTMLElement {
 
     private readonly onInput = (event: Event) => {
         const input: HTMLInputElement = event.currentTarget as HTMLInputElement;
-        const allowed: string = nicknameCharacters(input.value);
-        if (allowed === input.value) {
+        const sanitizedInput: string = sanitizeNickname(input.value);
+        if (sanitizedInput === input.value) {
             return;
         }
-        const caret: number = nicknameCharacters(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
-        input.value = allowed;
+        const caret: number = sanitizeNickname(input.value.slice(0, input.selectionStart ?? input.value.length)).length;
+        input.value = sanitizedInput;
         input.setSelectionRange(caret, caret);
     };
 
