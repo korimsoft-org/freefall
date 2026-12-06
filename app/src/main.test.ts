@@ -9,12 +9,13 @@ import {
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
 import type { Theme } from './theme/theme';
-import { GAME_CONFIG, type GameConfig } from './game-config/game-config';
+import { GAME_CONFIG, type GameConfig } from './game/game-config';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ZOOM_SCREEN_MS } from './zoom-screen/zoom-screen';
 import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
 import { type FakeAudioContext, givenWebAudio, soundsLoaded } from './test/fixtures/audio';
+import { NO_GLASS, givenOnlyBasicPlatforms } from './test/fixtures/platforms';
 
 const BOARD_ART_HEIGHT = 500;
 const SCREEN_1024_BY_600 = { width: 1024, height: 600, pixelRatio: 1 };
@@ -104,7 +105,7 @@ async function givenTheGamePage(page: PageInputs): Promise<GamePage> {
     return gamePage;
 }
 
-// game.ts sets itself up on the page as soon as it is imported, so every test
+// main.ts sets itself up on the page as soon as it is imported, so every test
 // imports a fresh copy into a fresh page.
 async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     // lit-html remembers what it rendered into a container, so a cleared body would not be rendered again.
@@ -116,10 +117,9 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     givenLayout();
     const createElement = jest.spyOn(document, 'createElement');
     await jest.isolateModulesAsync(async () => {
-        if (page.config) {
-            jest.doMock('./game-config/game-config', () => ({ GAME_CONFIG: page.config }));
-        }
-        await import('./game');
+        // Always, because a mock from an earlier test would otherwise stay in place.
+        jest.doMock('./game/game-config', () => ({ GAME_CONFIG: page.config ?? GAME_CONFIG }));
+        await import('./main');
     });
     // Given only after the import, because lit-html draws a random number of its own when it loads.
     givenRandomNumbers(...page.randomNumbers);
@@ -382,15 +382,15 @@ describe('sound effects', () => {
 
     afterEach(() => webAudio.remove());
 
-    async function givenTheGamePageWithSound(randomNumbers: number[]): Promise<{ page: GamePage, audio: FakeAudioContext }> {
-        const page: GamePage = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers });
+    async function givenTheGamePageWithSound(randomNumbers: number[], config?: GameConfig): Promise<{ page: GamePage, audio: FakeAudioContext }> {
+        const page: GamePage = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers, config });
         await soundsLoaded();
         return { page, audio: webAudio.contexts[0] };
     }
 
-    it('loads the 3 sounds once when the page loads, and starts the audio only on Start', async () => {
+    it('loads the 4 sounds once when the page loads, and starts the audio only on Start', async () => {
         const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
-        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'heart.wav', 'life-lost.wav']);
+        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'glass-break.wav', 'heart.wav', 'life-lost.wav']);
         expect(audio.state).toBe('suspended');
 
         page.startButton.click();
@@ -416,6 +416,19 @@ describe('sound effects', () => {
 
         expect(page.lives()).toBe('3');
         expect(audio.started).toEqual([{ decodedFrom: 'bounce.wav' }]);
+    });
+
+    it('plays the glass sound when the ball falls from the top onto a glass platform, fast enough to break it, and goes on falling to the spikes', async () => {
+        const onlyGlass: GameConfig = { ...GAME_CONFIG, spawning: { basic: { chance: 0, friction: 0, items: {} }, glass: { ...NO_GLASS, chance: 1 } } };
+        const { page, audio } = await givenTheGamePageWithSound(PLATFORM_AT_X_100_UNDER_THE_BALL, onlyGlass);
+        page.startButton.click();
+
+        for (let tick = 0; page.lives() === '3' && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
+
+        expect(page.lives()).toBe('2');
+        expect(audio.started.slice(0, 2)).toEqual([{ decodedFrom: 'glass-break.wav' }, { decodedFrom: 'life-lost.wav' }]);
     });
 
     it('plays the heart sound when the ball falls onto a heart, which gives a fourth life (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {
@@ -936,7 +949,7 @@ describe('platforms in a running game', () => {
         const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
-            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: { basic: { chance: 0.5, friction: 0, items: { life: 0.02 } } } };
+            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.02 } }) };
         }
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
@@ -1038,7 +1051,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: { basic: { chance: 0.5, friction: 0, items: { life: 0.01 } } } },
+            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.01 } }) },
         });
         startButton.click();
 

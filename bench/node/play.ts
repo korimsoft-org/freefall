@@ -1,4 +1,4 @@
-import { createGame, Game, GAME_LOOP_PERIOD, GENERATOR_LOOP_PERIOD } from '../../app/src/game-session/game-session';
+import { createGame, Game, GAME_LOOP_PERIOD, GENERATOR_LOOP_PERIOD } from '../../app/src/game/game';
 import { seededRandom } from '../../app/src/starfield/seeded-random';
 import type { Size } from '../../app/src/geometry/geometry';
 import type { Scenario } from './scenarios';

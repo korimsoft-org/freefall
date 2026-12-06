@@ -2,7 +2,6 @@ import './hud.css';
 import { html, nothing, render } from 'lit-html';
 import { repeat } from 'lit-html/directives/repeat.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { ART_PIXEL } from '../pixel-art/pixel-art';
 import { ballSvg } from '../ball/ball-pixels';
 import { SPIKE_HEIGHT } from '../spikes/spikes';
 import type { Theme } from '../theme/theme';
@@ -43,7 +42,7 @@ class GameHudElement extends HTMLElement {
 
     // The ball's markup is built once and shared by every life of every game.
     useTheme(theme: Theme, lifeBallSize: number): void {
-        this.lifeBall = ballSvg(lifeBallSize / ART_PIXEL, theme);
+        this.lifeBall = ballSvg(lifeBallSize, theme);
     }
 
     show(stats: HudStats): void {

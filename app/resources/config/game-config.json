@@ -4,8 +4,16 @@
     "motion": { "platformRiseSpeed": 150, "gravity": 250, "sidewaysTopSpeed": 325, "sidewaysAcceleration": 3250, "airFriction": 3250, "minimalUserControlShare": 0.15 },
     "spawning": {
         "basic": {
-            "chance": 0.5,
+            "chance": 0.45,
             "friction": 0,
+            "items": { "life": 0.02 }
+        },
+        "glass": {
+            "chance": 0.05,
+            "friction": 0,
+            "breakSpeed": 300,
+            "breakSlowdown": 0.3,
+            "crackMs": 500,
             "items": { "life": 0.02 }
         }
     }

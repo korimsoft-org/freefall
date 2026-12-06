@@ -1,4 +1,4 @@
-import { artSize, gridRects, pixel, rectsSvg } from './pixel-art';
+import { gridRects, ddaLine, pixel, rectsSvg } from './pixel-art';
 
 describe('rectsSvg', () => {
     it('is a sharp-edged SVG of the given size with one rectangle per rect, in its colour', () => {
@@ -12,12 +12,6 @@ describe('rectsSvg', () => {
         const rects = Array.from(svg.querySelectorAll('rect'))
             .map(r => ['x', 'y', 'width', 'height', 'fill'].map(name => r.getAttribute(name)));
         expect(rects).toEqual([['1', '2', '3', '1', '#123456'], ['0', '0', '12', '1', '#abcdef']]);
-    });
-});
-
-describe('artSize', () => {
-    it('is the size in art pixels of 1 × 1 board unit', () => {
-        expect(artSize({ width: 300, height: 500 })).toEqual({ width: 300, height: 500 });
     });
 });
 
@@ -35,5 +29,18 @@ describe('gridRects', () => {
         ]);
 
         expect(rects).toEqual([pixel(0, 0, '#aa0001'), pixel(1, 1, '#bb0001')]);
+    });
+});
+
+describe('ddaLine', () => {
+    it('steps one pixel at a time along the longer side, rounding the shorter: (0, 0) to (4, 2) is (0, 0), (1, 1), (2, 1), (3, 2), (4, 2)', () => {
+        const line = ddaLine({ from: { x: 0, y: 0 }, to: { x: 4, y: 2 } }, '#123456');
+
+        expect(line.map(({ position }) => position)).toEqual([{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 1 }, { x: 3, y: 2 }, { x: 4, y: 2 }]);
+        expect(line.every(rect => rect.w === 1 && rect.h === 1 && rect.color === '#123456')).toBe(true);
+    });
+
+    it('goes up and to the left as well: (2, 2) to (0, 0) is (2, 2), (1, 1), (0, 0)', () => {
+        expect(ddaLine({ from: { x: 2, y: 2 }, to: { x: 0, y: 0 } }, '#123456').map(({ position }) => position)).toEqual([{ x: 2, y: 2 }, { x: 1, y: 1 }, { x: 0, y: 0 }]);
     });
 });

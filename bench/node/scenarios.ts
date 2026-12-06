@@ -1,6 +1,6 @@
 import gameConfigJson from '../../app/resources/config/game-config.json';
 import scenarioChanges from '../scenarios.json';
-import type { GameConfig } from '../../app/src/game-config/game-config';
+import type { GameConfig } from '../../app/src/game/game-config';
 
 export type Scenario = {
     name: string,

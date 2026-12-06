@@ -3,11 +3,19 @@ import type { Contact } from './contact';
 
 export type Solid = { speed: number, friction: number };
 
+export type Breakable = Solid & {
+    breakSpeed: number,
+    breakSlowdown: number,
+    crack(): void,
+    shatter(): void,
+};
+
 export type Pickup = { pickUp(): void };
 
 export type CollisionVisitor = {
     onWall(contact: Contact): void,
     onSolid(solid: Solid, contact: Contact): void,
+    onBreakable(breakable: Breakable, contact: Contact): void,
     onTrap(contact: Contact): void,
     onPickup(pickup: Pickup, contact: Contact): void,
 };

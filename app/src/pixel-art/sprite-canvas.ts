@@ -1,6 +1,5 @@
 import type { Point } from '../geometry/geometry';
 import { contextOf } from '../canvas/canvas';
-import { ART_PIXEL } from './pixel-art';
 
 export function sprite(width: number, height: number, paint: (ctx: CanvasRenderingContext2D) => void): HTMLCanvasElement {
     const canvas = document.createElement('canvas');
@@ -11,7 +10,7 @@ export function sprite(width: number, height: number, paint: (ctx: CanvasRenderi
 }
 
 export function artPixels(units: number): number {
-    return Math.round(units / ART_PIXEL);
+    return Math.round(units);
 }
 
 export class BoardSprite {

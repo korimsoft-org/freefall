@@ -4,14 +4,17 @@ import type { Collider, Pickup } from '../collision/collision-visitor';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
 import { givenABall, givenAPlatform, BasicPlatform } from '../test/fixtures/fixtures';
+import { givenAGlassPlatform } from '../test/fixtures/platforms';
+import type { GlassPlatform } from '../platform/glass-platform/glass-platform';
+import type { Platform } from '../platform/platform';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
-function onTheBoard(...platforms: BasicPlatform[]): Collider[] {
+function onTheBoard(...platforms: Platform[]): Collider[] {
     return [new BoardEdges(BOARD_300_BY_500), ...platforms, new SpikeTrap(BOARD_300_BY_500)];
 }
 
-function moveTimes(ball: Ball, times: number, ...platforms: BasicPlatform[]): void {
+function moveTimes(ball: Ball, times: number, ...platforms: Platform[]): void {
     for (let move = 0; move < times; move++) {
         ball.move(onTheBoard(...platforms));
     }
@@ -397,6 +400,79 @@ describe('Ball', () => {
         expect(fellThrough).toEqual([]);
     });
 
+    describe('on glass that breaks at 5 px a move, slowing the ball by 0.2', () => {
+        function givenGlassAt100(): GlassPlatform {
+            const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 100 }, speed: 0, breakSpeed: 5, breakSlowdown: 0.2 });
+            glass.broken = jest.fn();
+            return glass;
+        }
+
+        it('shatters the glass when it lands at 5 px a move (4.9 plus a move of gravity), and goes on through it, 20 % slower: 4 px a move', () => {
+            const glass: GlassPlatform = givenGlassAt100();
+            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
+            ball.speedY = 4.9;
+            ball.bouncedHard = jest.fn();
+
+            ball.move(onTheBoard(glass));
+
+            expect(glass.broken).toHaveBeenCalledWith(glass);
+            expect(ball.position.y).toBeCloseTo(93);
+            expect(ball.speedY).toBeCloseTo(4);
+            expect(ball.bouncedHard).not.toHaveBeenCalled();
+        });
+
+        it('measures the landing against the glass: 3.9 px a move onto glass rising 1.1 px a move is 5 px a move, enough to shatter it', () => {
+            const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 101.1 }, speed: -1.1, breakSpeed: 5 });
+            glass.broken = jest.fn();
+            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
+            ball.speedY = 3.9;
+
+            glass.move();
+            ball.move(onTheBoard(glass));
+
+            expect(glass.broken).toHaveBeenCalled();
+        });
+
+        it('lands and bounces on the glass when it lands slower, at 4.9 px a move, and starts it cracking', () => {
+            const glass: GlassPlatform = givenGlassAt100();
+            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
+            ball.speedY = 4.8;
+            ball.bouncedHard = jest.fn();
+
+            ball.move(onTheBoard(glass));
+
+            expect(glass.broken).not.toHaveBeenCalled();
+            expect(glass.crackStage).toBe(1);
+            expect(ball.position.y).toBe(90);
+            expect(ball.speedY).toBeCloseTo(-4.9 / 4);
+            expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
+        });
+
+        it('takes the friction of the glass it lands on, like a solid: 1.3 + 0.5 px a move of braking for a friction of 0.5', () => {
+            const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: 0.5 });
+            const ball: Ball = givenABall({ position: { x: 150, y: 89.9 }, radius: 10 });
+            ball.speedX = 6.5;
+
+            moveTimes(ball, 1, glass);
+            moveTimes(ball, 1, glass);
+
+            expect(ball.speedX).toBeCloseTo(6.5 - 1.3 - (1.3 + 0.5));
+        });
+
+        it('is stopped by the side of the glass, however fast it falls, and neither breaks nor cracks it', () => {
+            const glass: GlassPlatform = givenGlassAt100();
+            const ball: Ball = givenABall({ position: { x: 90, y: 102 }, radius: 10 });
+            ball.speedY = 8;
+            ball.goRight();
+
+            ball.move(onTheBoard(glass));
+
+            expect(ball.position.x).toBe(100 - 10);
+            expect(glass.broken).not.toHaveBeenCalled();
+            expect(glass.crackStage).toBe(0);
+        });
+    });
+
     it('picks up a pickup it touches and goes on through it, its position and speed unchanged', () => {
         const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
         ball.speedY = 2;
@@ -414,6 +490,8 @@ describe('Ball', () => {
         const visitor: BoardVisitor = {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
             visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
+            visitGlassPlatform: visitedPlatform => visited.push(['glass platform', visitedPlatform]),
+            visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
         };
 

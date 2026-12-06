@@ -1,20 +1,20 @@
 import type { Point } from '../../geometry/geometry';
-import type { BoardElement, BoardVisitor } from '../../renderer/board-visitor';
+import type { BoardVisitor } from '../../renderer/board-visitor';
 import { CollisionZoneKind, type CollisionRect } from '../../collision/collision-zones';
-import type { Collider, CollisionVisitor } from '../../collision/collision-visitor';
+import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
+import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from '../platform';
+import { PlatformKind } from '../platform-kind';
 
-export const BASIC_PLATFORM_WIDTH = 100;
-export const BASIC_PLATFORM_HEIGHT = 10;
-
-export class BasicPlatform implements BoardElement, Collider {
+export class BasicPlatform implements Platform {
+    readonly kind = PlatformKind.Basic;
     position: Point;
     previousPosition: Point;
-    width = BASIC_PLATFORM_WIDTH;
-    height = BASIC_PLATFORM_HEIGHT;
+    width = PLATFORM_WIDTH;
+    height = PLATFORM_HEIGHT;
     speed: number;
     friction: number;
-    overTop: (platform: BasicPlatform) => void = () => {};
+    overTop: (platform: Platform) => void = () => {};
 
     constructor(position: Point, speed: number, friction: number) {
         this.position = { ...position };

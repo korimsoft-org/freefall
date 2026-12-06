@@ -15,7 +15,7 @@ import type { Ball } from '../ball/ball';
 import type { BasicPlatform } from '../platform/basic-platform/basic-platform';
 import type { Rect } from '../geometry/geometry';
 
-const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE } = PLAIN_SPRITE_COLORS;
+const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS } = PLAIN_SPRITE_COLORS;
 
 type Drawing = {
     board: HTMLCanvasElement,
@@ -109,6 +109,23 @@ describe('Renderer', () => {
 
         expect(colorsIn(board, { position: { x: 41, y: 200 }, w: 18, h: 16 })).toEqual(new Set([LIFE]));
         expect([pixelAt(board, { x: 40, y: 200 }), pixelAt(board, { x: 59, y: 200 })]).toEqual(['transparent', 'transparent']);
+    });
+
+    it('draws a glass platform in the frame of its crack stage, with its top left corner at its position (51.4, 200.4), rounded to (51, 200)', () => {
+        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+
+        renderer.visitGlassPlatform({ position: { x: 51.4, y: 200.4 }, crackStage: 2 });
+
+        expect(colorsIn(board, { position: { x: 51, y: 200 }, w: 100, h: 10 })).toEqual(new Set([GLASS_FRAMES[2]]));
+        expect([pixelAt(board, { x: 50, y: 200 }), pixelAt(board, { x: 151, y: 200 })]).toEqual(['transparent', 'transparent']);
+    });
+
+    it('draws each glass shard in its variant at its position', () => {
+        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+
+        renderer.visitGlassShards({ pieces: [{ position: { x: 10, y: 20 }, variant: 0 }, { position: { x: 30, y: 40 }, variant: 2 }], alpha: 1 });
+
+        expect([pixelAt(board, { x: 10, y: 20 }), pixelAt(board, { x: 30, y: 40 })]).toEqual([SHARD_VARIANTS[0], SHARD_VARIANTS[2]]);
     });
 
     it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {

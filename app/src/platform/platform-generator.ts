@@ -1,28 +1,34 @@
 import type { Size } from '../geometry/geometry';
-import { BasicPlatform, BASIC_PLATFORM_WIDTH } from './basic-platform/basic-platform';
+import { PLATFORM_WIDTH, type Platform } from './platform';
+import type { PlatformFactory } from './platform-factory';
+import type { Random } from '../chance/random';
 
 const MINIMUM_PLATFORM_DISTANCE = 30;
 
 export class PlatformGenerator {
     boardDimensions: Size;
     yOrigin: number;
-    platformSpeed: number;
-    platformFriction: number;
-    lastPlatform: BasicPlatform = new BasicPlatform({ x: 0, y: 0 }, 0, 0);
+    lastPlatform?: Platform;
+    private readonly platformFactory: PlatformFactory;
+    private readonly random: Random;
 
-    constructor(boardDimensions: Size, platformSpeed: number, platformFriction: number) {
+    constructor(boardDimensions: Size, platformFactory: PlatformFactory, random: Random) {
         this.boardDimensions = boardDimensions;
-        this.platformSpeed = platformSpeed;
-        this.platformFriction = platformFriction;
         this.yOrigin = boardDimensions.height;
+        this.platformFactory = platformFactory;
+        this.random = random;
     }
 
-    nextPlatform(): BasicPlatform | undefined {
-        if (this.yOrigin - this.lastPlatform.position.y <= MINIMUM_PLATFORM_DISTANCE) {
+    nextPlatform(): Platform | undefined {
+        if (this.lastPlatform && this.yOrigin - this.lastPlatform.position.y <= MINIMUM_PLATFORM_DISTANCE) {
             return undefined;
         }
-        const xOrigin = Math.floor(Math.random() * (this.boardDimensions.width - BASIC_PLATFORM_WIDTH));
-        this.lastPlatform = new BasicPlatform({ x: xOrigin, y: this.yOrigin }, this.platformSpeed, this.platformFriction);
-        return this.lastPlatform;
+        const kindRoll: number = this.random();
+        const xOrigin: number = Math.floor(this.random() * (this.boardDimensions.width - PLATFORM_WIDTH));
+        const platform: Platform | undefined = this.platformFactory.getPlatform(kindRoll, { x: xOrigin, y: this.yOrigin });
+        if (platform) {
+            this.lastPlatform = platform;
+        }
+        return platform;
     }
 }

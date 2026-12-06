@@ -1,6 +1,6 @@
 import type { Size } from './geometry/geometry';
 import { Renderer } from './renderer/renderer';
-import { GAME_CONFIG } from './game-config/game-config';
+import { GAME_CONFIG } from './game/game-config';
 import { ABOUT_LICENSES_EVENT } from './about/about';
 import { MENU_ABOUT_EVENT, MENU_SETTINGS_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
@@ -14,13 +14,14 @@ import { Starfield } from './starfield/starfield';
 import { HUD_ROLL_MS } from './hud/hud';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
 import { MouseCursor } from './mouse-cursor/mouse-cursor';
-import { createGame, Game, GAME_LOOP_PERIOD, GameStats, GENERATOR_LOOP_PERIOD } from './game-session/game-session';
-import { toTickMotion } from './game-session/tick-motion';
+import { createGame, Game, GAME_LOOP_PERIOD, GameStats, GENERATOR_LOOP_PERIOD } from './game/game';
+import { toMotionPerTick } from './game/motion-per-tick';
 import { SETTINGS_EFFECTS_EVENT, SETTINGS_EFFECTS_PREVIEW_EVENT } from './settings/settings';
 import { type EffectsSettings, SoundEffect, SoundEffects } from './sound/sound-effects';
 import bounceUrl from '../resources/sounds/bounce.wav';
 import lifeLostUrl from '../resources/sounds/life-lost.wav';
 import heartUrl from '../resources/sounds/heart.wav';
+import glassBreakUrl from '../resources/sounds/glass-break.wav';
 import { ItemKind } from './item/item';
 
 const KEY_LEFT = 37;
@@ -59,6 +60,7 @@ class Application {
         [SoundEffect.Bounce]: bounceUrl,
         [SoundEffect.LifeLost]: lifeLostUrl,
         [SoundEffect.HeartPicked]: heartUrl,
+        [SoundEffect.GlassBroke]: glassBreakUrl,
     });
     game?: Game;
     paused = false;
@@ -73,7 +75,7 @@ class Application {
         // Drawn once for every game, so a frame only copies images.
         this.sprites = createSprites(view.theme, view.layout.board);
         // The stars scroll behind the menu too, so they outlive every game.
-        const starfield = new Starfield(this.boardDimensions.height, toTickMotion(GAME_CONFIG.motion, GAME_LOOP_PERIOD).platformSpeed);
+        const starfield = new Starfield(this.boardDimensions.height, toMotionPerTick(GAME_CONFIG.motion, GAME_LOOP_PERIOD).platformSpeed);
         this.renderer = new Renderer(this.canvas, starfield, this.sprites);
         this.renderer.draw();
         window.setInterval(() => starfield.move(), GAME_LOOP_PERIOD);
@@ -141,6 +143,7 @@ class Application {
         game.ball.bouncedHard = () => this.sounds.play(SoundEffect.Bounce);
         game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
         game.itemPickedUpListener = (kind) => this.sounds.play(PICKUP_SOUNDS[kind]);
+        game.platformBrokeListener = () => this.sounds.play(SoundEffect.GlassBroke);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
         this.view.spikes.grow();
