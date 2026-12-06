@@ -20,10 +20,11 @@ div.game-screen-title {
     margin-bottom: 12px;
 }
 
+/* The column is as wide as its longest label, and every button takes that width. */
 div.game-screen-buttons {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     gap: 14px;
 }
 
