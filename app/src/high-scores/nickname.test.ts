@@ -20,6 +20,10 @@ describe('toNickname', () => {
         expect(toNickname('  ZED  ')).toBe('ZED');
     });
 
+    it('capitalises the name', () => {
+        expect(toNickname('Ann b42')).toBe('ANN B42');
+    });
+
     it.each(['', '   ', '!!!'])('gives ??? for %j, which has no character of a name', (text) => {
         expect(toNickname(text)).toBe('???');
     });

@@ -2,23 +2,48 @@
     margin: 0;
 }
 
-.high-scores-table {
-    border-collapse: collapse;
+/* Rows are flex lines rather than table rows, so the dots after the name stretch to the score, whatever its width. */
+.high-scores-table,
+.high-scores-table tbody {
+    display: block;
 }
 
-.high-scores-table td {
-    padding: 0 0.5ch;
+/* high-scores.ts sets --nickname-length; around the name go the rank (3), its gap (1), a space and at least four dots (5), and the score's gap and five digits (6). */
+.high-scores-table {
+    width: calc((var(--nickname-length) + 15) * 1ch);
+}
+
+.high-scores-table tr {
+    display: flex;
+}
+
+/* :where keeps this below the cell classes, whose gaps it would otherwise remove. */
+:where(.high-scores-table td) {
+    padding: 0;
     white-space: nowrap;
 }
 
-.high-scores-rank,
-.high-scores-score {
+.high-scores-rank {
+    width: 3ch;
     text-align: right;
 }
 
 .high-scores-name {
-    min-width: 11ch;
+    flex: 1;
+    min-width: 0;
+    padding-left: 1ch;
     text-align: left;
+    /* Clipped across only, so the name field's focus outline still shows above and below. */
+    overflow-x: clip;
+}
+
+.high-scores-name::after {
+    content: " ................................";
+}
+
+.high-scores-score {
+    padding-left: 1ch;
+    text-align: right;
 }
 
 .high-scores-new {
@@ -28,7 +53,7 @@
 /* The sunken look of the settings controls. */
 .high-scores-name-input {
     box-sizing: content-box;
-    width: 10ch;
+    width: calc(var(--nickname-length) * 1ch);
     margin: 0;
     padding: 0 2px;
     border: 2px solid;
@@ -41,6 +66,7 @@
     /* 1.6 lines and the 2 px borders fill the 2 lines of the other rows, so the row keeps their height. */
     line-height: 1.6;
     text-shadow: inherit;
+    text-transform: uppercase;
 }
 
 .high-scores-name-input:focus-visible {

@@ -9,5 +9,5 @@ export function nicknameCharacters(text: string): string {
 }
 
 export function toNickname(text: string): string {
-    return nicknameCharacters(text).trim() || NO_NICKNAME;
+    return nicknameCharacters(text).trim().toUpperCase() || NO_NICKNAME;
 }

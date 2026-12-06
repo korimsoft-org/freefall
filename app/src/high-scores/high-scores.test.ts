@@ -134,9 +134,9 @@ describe('GameHighScores', () => {
             ]);
         });
 
-        it('saves the name on OK', () => {
+        it('saves the name on OK, in capitals', () => {
             const { rows, nameInput, button } = givenANewHighScore();
-            type(nameInput(), 'ZED');
+            type(nameInput(), 'zed');
 
             button('OK').click();
 

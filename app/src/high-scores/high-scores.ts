@@ -59,7 +59,7 @@ class GameHighScoresElement extends HTMLElement {
         render(html`
             <header class="heading">High Scores</header>
             ${this.entry ? html`<p class="high-scores-message">New high score!<br>Enter your name.</p>` : nothing}
-            <table class="high-scores-table text-normal">
+            <table class="high-scores-table text-normal" style="--nickname-length: ${NICKNAME_MAX_LENGTH}">
                 <tbody>
                     ${rows.map((row: HighScore, rank: number) => html`
                         <tr class=${rank === this.highlighted ? NEW_HIGH_SCORE_CLASS : ''}>

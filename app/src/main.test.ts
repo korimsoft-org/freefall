@@ -940,13 +940,13 @@ describe('high scores', () => {
         expect(rows()[9]).toBe('10. SKY 1000');
     });
 
-    it('saves the name on OK too', async () => {
+    it('saves the name on OK too, in capitals', async () => {
         const { finalScore } = await givenANewHighScoreAfterThreeFalls();
         type('Ann B');
 
         within(highScoresScreen()).getByRole('button', { name: 'OK' }).click();
 
-        expect(rows()[8]).toBe(`9. Ann B ${finalScore()}`);
+        expect(rows()[8]).toBe(`9. ANN B ${finalScore()}`);
     });
 
     it('keeps the score as ??? when Escape closes the screen before a name is typed, and selects Start again', async () => {
