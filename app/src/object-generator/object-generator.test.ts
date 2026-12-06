@@ -1,31 +1,33 @@
 import { ObjectGenerator } from './object-generator';
-import { createPlatformFactories } from './platform-factories';
-import { PlatformGenerator, type PlatformFactory } from '../platform/platform-generator';
-import type { PlatformKind } from '../platform/platform-kind';
+import { PlatformGenerator } from '../platform/platform-generator';
+import { PlatformFactory } from '../platform/platform-factory';
 import type { Platform } from '../platform/platform';
 import { BasicPlatform } from '../platform/basic-platform/basic-platform';
 import { GlassPlatform } from '../platform/glass-platform/glass-platform';
+import type { Item } from '../item/item';
 import { Life } from '../item/life/life';
-import type { SpawningConfig } from '../game-config/game-config';
+import type { SpawningConfig } from '../game/game-config';
+import { toPlatformConfigurationPerTick } from '../game/motion-per-tick';
 import { givenRandomNumbers, PLATFORM_SPEED_3_PER_TICK_UP } from '../test/fixtures/fixtures';
-import { NO_GLASS, onlyBasic } from '../test/fixtures/platforms';
+import { NO_GLASS, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
-const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = onlyBasic({ chance: 0.5, friction: 0, items: { life: 0.01 } });
+const TICK_LENGTH_MS = 20;
+const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.01 } });
 
 type Generated = {
     generator: ObjectGenerator,
-    platforms: jest.Mock<void, [Platform]>,
-    items: jest.Mock,
+    platforms: Platform[],
+    items: Item[],
 };
 
 function givenAGenerator(spawning: SpawningConfig): Generated {
-    const factories: Record<PlatformKind, PlatformFactory> = createPlatformFactories({ speed: PLATFORM_SPEED_3_PER_TICK_UP, basicFriction: 0, glass: { friction: 0, breakSpeed: 5, breakSlowdown: 0.2, crackTicks: 38 } });
-    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500), factories);
-    const platforms: jest.Mock<void, [Platform]> = jest.fn();
-    const items: jest.Mock = jest.fn();
-    generator.platformGenerated = platforms;
-    generator.itemGenerated = items;
+    const factory: PlatformFactory = new PlatformFactory(toPlatformConfigurationPerTick(spawning, PLATFORM_SPEED_3_PER_TICK_UP, TICK_LENGTH_MS));
+    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500, factory));
+    const platforms: Platform[] = [];
+    const items: Item[] = [];
+    generator.platformGenerated = platform => platforms.push(platform);
+    generator.itemGenerated = item => items.push(item);
     return { generator, platforms, items };
 }
 
@@ -40,8 +42,8 @@ describe('ObjectGenerator', () => {
 
         generator.tick();
 
-        expect(platforms).not.toHaveBeenCalled();
-        expect(items).not.toHaveBeenCalled();
+        expect(platforms).toEqual([]);
+        expect(items).toEqual([]);
     });
 
     it('makes a platform with no item for a platform roll of 0.49 and an item roll of 0.01, not under the life chance of 0.01', () => {
@@ -50,9 +52,9 @@ describe('ObjectGenerator', () => {
 
         generator.tick();
 
-        expect(platforms).toHaveBeenCalledTimes(1);
-        expect(platforms.mock.calls[0][0].position).toEqual({ x: 50, y: 500 });
-        expect(items).not.toHaveBeenCalled();
+        expect(platforms).toHaveLength(1);
+        expect(platforms[0].position).toEqual({ x: 50, y: 500 });
+        expect(items).toEqual([]);
     });
 
     it('puts a life on the new platform for an item roll of 0.009, under the life chance of 0.01', () => {
@@ -61,31 +63,31 @@ describe('ObjectGenerator', () => {
 
         generator.tick();
 
-        expect(items).toHaveBeenCalledTimes(1);
-        const life: Life = items.mock.calls[0][0];
+        expect(items).toHaveLength(1);
+        const life: Item = items[0];
         expect(life).toBeInstanceOf(Life);
-        expect(life.carrier).toBe(platforms.mock.calls[0][0]);
+        expect(life.carrier).toBe(platforms[0]);
     });
 
     it('takes its chances from the config it is given: a platform chance of 1 and a life chance of 1 put a life on every platform', () => {
         givenRandomNumbers(0.99);
-        const { generator, platforms, items } = givenAGenerator(onlyBasic({ chance: 1, friction: 0, items: { life: 1 } }));
+        const { generator, platforms, items } = givenAGenerator(givenOnlyBasicPlatforms({ chance: 1, friction: 0, items: { life: 1 } }));
 
         generator.tick();
 
-        expect(platforms).toHaveBeenCalledTimes(1);
-        expect(items).toHaveBeenCalledTimes(1);
+        expect(platforms).toHaveLength(1);
+        expect(items).toHaveLength(1);
     });
 
     it('makes nothing while the last platform is still too close to the bottom, whatever the rolls', () => {
         givenRandomNumbers(0);
-        const { generator, platforms, items } = givenAGenerator(onlyBasic({ chance: 1, friction: 0, items: { life: 1 } }));
+        const { generator, platforms, items } = givenAGenerator(givenOnlyBasicPlatforms({ chance: 1, friction: 0, items: { life: 1 } }));
         generator.tick();
 
         generator.tick();
 
-        expect(platforms).toHaveBeenCalledTimes(1);
-        expect(items).toHaveBeenCalledTimes(1);
+        expect(platforms).toHaveLength(1);
+        expect(items).toHaveLength(1);
     });
 
     describe('with basic platforms at 0.45 and glass at 0.05, stacked on one roll', () => {
@@ -100,7 +102,7 @@ describe('ObjectGenerator', () => {
 
             generator.tick();
 
-            expect(platforms.mock.calls[0][0]).toBeInstanceOf(BasicPlatform);
+            expect(platforms[0]).toBeInstanceOf(BasicPlatform);
         });
 
         it('makes a glass platform for a roll of 0.46, between 0.45 and 0.45 + 0.05, with the items of glass: a life for a life chance of 1', () => {
@@ -109,8 +111,8 @@ describe('ObjectGenerator', () => {
 
             generator.tick();
 
-            expect(platforms.mock.calls[0][0]).toBeInstanceOf(GlassPlatform);
-            expect(items).toHaveBeenCalledTimes(1);
+            expect(platforms[0]).toBeInstanceOf(GlassPlatform);
+            expect(items).toHaveLength(1);
         });
 
         it('makes nothing for a roll of 0.5, past both', () => {
@@ -119,7 +121,7 @@ describe('ObjectGenerator', () => {
 
             generator.tick();
 
-            expect(platforms).not.toHaveBeenCalled();
+            expect(platforms).toEqual([]);
         });
     });
 });

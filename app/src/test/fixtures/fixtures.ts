@@ -1,5 +1,5 @@
 import { Ball, type BallConfig } from '../../ball/ball';
-import type { MotionConfig } from '../../game-config/game-config';
+import type { MotionConfig } from '../../game/game-config';
 import { BasicPlatform } from '../../platform/basic-platform/basic-platform';
 import { BAND_COUNT, Theme } from '../../theme/theme';
 import type { Sprites } from '../../renderer/sprites';

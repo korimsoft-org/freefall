@@ -9,13 +9,13 @@ import {
 import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
 import type { Theme } from './theme/theme';
-import { GAME_CONFIG, type GameConfig } from './game-config/game-config';
+import { GAME_CONFIG, type GameConfig } from './game/game-config';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ZOOM_SCREEN_MS } from './zoom-screen/zoom-screen';
 import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
 import { type FakeAudioContext, givenWebAudio, soundsLoaded } from './test/fixtures/audio';
-import { NO_GLASS, onlyBasic } from './test/fixtures/platforms';
+import { NO_GLASS, givenOnlyBasicPlatforms } from './test/fixtures/platforms';
 
 const BOARD_ART_HEIGHT = 500;
 const SCREEN_1024_BY_600 = { width: 1024, height: 600, pixelRatio: 1 };
@@ -118,7 +118,7 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     const createElement = jest.spyOn(document, 'createElement');
     await jest.isolateModulesAsync(async () => {
         // Always, because a mock from an earlier test would otherwise stay in place.
-        jest.doMock('./game-config/game-config', () => ({ GAME_CONFIG: page.config ?? GAME_CONFIG }));
+        jest.doMock('./game/game-config', () => ({ GAME_CONFIG: page.config ?? GAME_CONFIG }));
         await import('./game');
     });
     // Given only after the import, because lit-html draws a random number of its own when it loads.
@@ -949,7 +949,7 @@ describe('platforms in a running game', () => {
         const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
-            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: onlyBasic({ chance: 0.5, friction: 0, items: { life: 0.02 } }) };
+            return { lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.02 } }) };
         }
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
@@ -1051,7 +1051,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: onlyBasic({ chance: 0.5, friction: 0, items: { life: 0.01 } }) },
+            config: { lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.01 } }) },
         });
         startButton.click();
 

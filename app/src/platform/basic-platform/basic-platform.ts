@@ -4,8 +4,10 @@ import { CollisionZoneKind, type CollisionRect } from '../../collision/collision
 import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from '../platform';
+import { PlatformKind } from '../platform-kind';
 
 export class BasicPlatform implements Platform {
+    readonly kind = PlatformKind.Basic;
     position: Point;
     previousPosition: Point;
     width = PLATFORM_WIDTH;
@@ -13,8 +15,6 @@ export class BasicPlatform implements Platform {
     speed: number;
     friction: number;
     overTop: (platform: Platform) => void = () => {};
-    // A basic platform never breaks; the field is there because every platform has it.
-    broken: (platform: Platform) => void = () => {};
 
     constructor(position: Point, speed: number, friction: number) {
         this.position = { ...position };

@@ -1,12 +1,13 @@
-import { toTickAcceleration, toTickMotion, toTickPlatforms, toTickSpeed, type TickMotion } from './tick-motion';
-import type { MotionConfig, SpawningConfig } from '../game-config/game-config';
-import type { PlatformTicks } from '../object-generator/platform-factories';
+import { toAccelerationPerTick, toMotionPerTick, toPlatformConfigurationPerTick, toSpeedPerTick, type MotionPerTick } from './motion-per-tick';
+import type { MotionConfig, SpawningConfig } from './game-config';
+import type { PlatformConfigurationPerTick } from '../platform/platform-factory';
+import { PlatformKind } from '../platform/platform-kind';
 
 const MOTION: MotionConfig = { platformRiseSpeed: 150, gravity: 250, sidewaysTopSpeed: 325, sidewaysAcceleration: 3250, airFriction: 2500, minimalUserControlShare: 0.15 };
 
-describe('toTickMotion', () => {
+describe('toMotionPerTick', () => {
     it('turns 150 px/s rising, 250 px/s² gravity, 325 px/s sideways top speed, 3250 px/s² acceleration and 2500 px/s² air friction into −3, 0.1, 6.5, 1.3 and 1 per 20 ms tick', () => {
-        const motion: TickMotion = toTickMotion(MOTION, 20);
+        const motion: MotionPerTick = toMotionPerTick(MOTION, 20);
 
         expect(motion.platformSpeed).toBeCloseTo(-3);
         expect(motion.gravity).toBeCloseTo(0.1);
@@ -16,7 +17,7 @@ describe('toTickMotion', () => {
     });
 
     it('scales speeds with the tick and accelerations with its square: at 40 ms ticks, −6, 0.4, 13, 5.2 and 4', () => {
-        const motion: TickMotion = toTickMotion(MOTION, 40);
+        const motion: MotionPerTick = toMotionPerTick(MOTION, 40);
 
         expect(motion.platformSpeed).toBeCloseTo(-6);
         expect(motion.gravity).toBeCloseTo(0.4);
@@ -26,33 +27,34 @@ describe('toTickMotion', () => {
     });
 
     it('keeps the minimal user control share of 0.15, a share and not a rate, whatever the tick', () => {
-        const motion: TickMotion = toTickMotion(MOTION, 40);
+        const motion: MotionPerTick = toMotionPerTick(MOTION, 40);
 
         expect(motion.sideways.minimalUserControlShare).toBe(0.15);
     });
 });
 
-describe('toTickAcceleration', () => {
+describe('toAccelerationPerTick', () => {
     it('turns 2500 px/s² into 1 px per 20 ms tick squared', () => {
-        expect(toTickAcceleration(2500, 20)).toBeCloseTo(1);
+        expect(toAccelerationPerTick(2500, 20)).toBeCloseTo(1);
     });
 });
 
-describe('toTickSpeed', () => {
+describe('toSpeedPerTick', () => {
     it('turns 250 px/s into 5 px per 20 ms tick', () => {
-        expect(toTickSpeed(250, 20)).toBeCloseTo(5);
+        expect(toSpeedPerTick(250, 20)).toBeCloseTo(5);
     });
 });
 
-describe('toTickPlatforms', () => {
+describe('toPlatformConfigurationPerTick', () => {
     const SPAWNING: SpawningConfig = {
         basic: { chance: 0.45, friction: 2500, items: {} },
         glass: { chance: 0.05, friction: -1250, breakSpeed: 250, breakSlowdown: 0.2, crackMs: 750, items: {} },
     };
 
-    it('turns the platform kinds into 20 ms ticks: frictions of 2500 and −1250 px/s² into 1 and −0.5, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up', () => {
-        const ticks: PlatformTicks = toTickPlatforms(SPAWNING, -3, 20);
+    it('keeps the kinds\' chances and turns the platform kinds into 20 ms ticks: frictions of 2500 and −1250 px/s² into 1 and −0.5, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up', () => {
+        const ticks: PlatformConfigurationPerTick = toPlatformConfigurationPerTick(SPAWNING, -3, 20);
 
+        expect(ticks.chances).toEqual({ [PlatformKind.Basic]: 0.45, [PlatformKind.Glass]: 0.05 });
         expect(ticks.speed).toBe(-3);
         expect(ticks.basicFriction).toBeCloseTo(1);
         expect(ticks.glass.friction).toBeCloseTo(-0.5);
@@ -61,6 +63,6 @@ describe('toTickPlatforms', () => {
     });
 
     it('keeps the break slowdown of 0.2, a share and not a rate, whatever the tick', () => {
-        expect(toTickPlatforms(SPAWNING, -3, 40).glass.breakSlowdown).toBe(0.2);
+        expect(toPlatformConfigurationPerTick(SPAWNING, -3, 40).glass.breakSlowdown).toBe(0.2);
     });
 });

@@ -3,16 +3,16 @@ import type { Size } from '../geometry/geometry';
 import type { GameState } from '../renderer/renderer';
 import type { BoardElement } from '../renderer/board-visitor';
 import type { Platform } from '../platform/platform';
-import { PlatformGenerator, type PlatformFactory } from '../platform/platform-generator';
-import type { PlatformKind } from '../platform/platform-kind';
+import { PlatformGenerator } from '../platform/platform-generator';
+import { PlatformFactory } from '../platform/platform-factory';
+import { isBreakable } from '../platform/breakable-platform';
 import { GlassShards } from '../platform/glass-platform/glass-shards';
 import { ObjectGenerator } from '../object-generator/object-generator';
-import { createPlatformFactories } from '../object-generator/platform-factories';
-import type { GameConfig, LivesConfig, RespawnConfig } from '../game-config/game-config';
+import type { GameConfig, LivesConfig, RespawnConfig } from './game-config';
 import type { Item, ItemKind, ItemTarget } from '../item/item';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
-import { toTickMotion, toTickPlatforms, type TickMotion } from './tick-motion';
+import { toMotionPerTick, toPlatformConfigurationPerTick, type MotionPerTick } from './motion-per-tick';
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
@@ -89,13 +89,17 @@ export class Game implements GameState, ItemTarget {
 
     onPlatformGenerated(platform: Platform): void {
         platform.overTop = (p) => this.onPlatformGone(p);
-        platform.broken = (p) => this.onPlatformBroken(p);
+        if (isBreakable(platform)) {
+            platform.broken = (p) => this.onPlatformBroken(p);
+        }
         this.platforms.push(platform);
     }
 
     onPlatformGone(platform: Platform): void {
         platform.overTop = () => {};
-        platform.broken = () => {};
+        if (isBreakable(platform)) {
+            platform.broken = () => {};
+        }
         this.platforms = this.platforms.filter(p => p !== platform);
         this.items = this.items.filter(item => item.carrier !== platform);
     }
@@ -155,9 +159,9 @@ export class GameStats {
 }
 
 export function createGame(board: Size, config: GameConfig): Game {
-    const motion: TickMotion = toTickMotion(config.motion, GAME_LOOP_PERIOD);
-    const factories: Record<PlatformKind, PlatformFactory> = createPlatformFactories(toTickPlatforms(config.spawning, motion.platformSpeed, GAME_LOOP_PERIOD));
-    const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board), factories);
+    const motion: MotionPerTick = toMotionPerTick(config.motion, GAME_LOOP_PERIOD);
+    const platformFactory: PlatformFactory = new PlatformFactory(toPlatformConfigurationPerTick(config.spawning, motion.platformSpeed, GAME_LOOP_PERIOD));
+    const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board, platformFactory));
     const ball: Ball = new Ball({
         position: { x: Math.floor(board.width / 2), y: 3 * BALL_RADIUS },
         radius: BALL_RADIUS,

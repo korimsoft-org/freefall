@@ -2,7 +2,7 @@ import type { Theme } from '../../theme/theme';
 import type { GlassPlatformShape } from '../../renderer/board-visitor';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { paintRects } from '../../canvas/canvas';
-import { ART_PIXEL, linePixels } from '../../pixel-art/pixel-art';
+import { ART_PIXEL, ddaLine } from '../../pixel-art/pixel-art';
 import { artPixels, sprite } from '../../pixel-art/sprite-canvas';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 import { GLASS_CRACK_STAGES } from './glass-platform';
@@ -31,10 +31,10 @@ export function createGlassPlatformSprite(theme: Theme): GlassPlatformSprite {
         { position: { x: 0, y: h - 1 }, w, h: 1, color: edge },
         { position: { x: 0, y: 0 }, w: 1, h, color: edge },
         { position: { x: w - 1, y: 0 }, w: 1, h, color: edge },
-        ...GLASS_SHINES.flatMap(path => linePixels(path, shine)),
+        ...GLASS_SHINES.flatMap(path => ddaLine(path, shine)),
     ];
     const frames: HTMLCanvasElement[] = Array.from({ length: GLASS_CRACK_STAGES + 1 }, (_, stage) => {
-        const cracks: ColoredRect[] = GLASS_CRACKS.slice(0, stage).flat().flatMap(path => linePixels(path, crack));
+        const cracks: ColoredRect[] = GLASS_CRACKS.slice(0, stage).flat().flatMap(path => ddaLine(path, crack));
         return sprite(w, h, ctx => paintRects(ctx, [...pane, ...cracks]));
     });
     return new GlassPlatformSprite(frames);

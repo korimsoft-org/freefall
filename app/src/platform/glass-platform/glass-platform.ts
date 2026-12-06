@@ -1,9 +1,11 @@
 import type { Point } from '../../geometry/geometry';
 import type { BoardVisitor } from '../../renderer/board-visitor';
 import { CollisionZoneKind, type CollisionRect } from '../../collision/collision-zones';
-import type { Breakable, CollisionVisitor } from '../../collision/collision-visitor';
+import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from '../platform';
+import { PlatformKind } from '../platform-kind';
+import type { BreakablePlatform } from '../breakable-platform';
 
 export const GLASS_CRACK_STAGES = 3;
 
@@ -14,7 +16,8 @@ export type GlassMaterial = {
     crackTicks: number,
 };
 
-export class GlassPlatform implements Platform, Breakable {
+export class GlassPlatform implements BreakablePlatform {
+    readonly kind = PlatformKind.Glass;
     position: Point;
     previousPosition: Point;
     width = PLATFORM_WIDTH;

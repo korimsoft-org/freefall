@@ -1,8 +1,8 @@
 import { createSprites, Sprites } from '../../app/src/renderer/sprites';
 import { Renderer } from '../../app/src/renderer/renderer';
 import { Starfield } from '../../app/src/starfield/starfield';
-import { toTickMotion } from '../../app/src/game-session/tick-motion';
-import { GAME_LOOP_PERIOD } from '../../app/src/game-session/game-session';
+import { toMotionPerTick } from '../../app/src/game/motion-per-tick';
+import { GAME_LOOP_PERIOD } from '../../app/src/game/game';
 import { givenTheme } from '../../app/src/test/fixtures/fixtures';
 import { medianMs } from './measure';
 import { Better, Metric, reportMetrics } from '../metric';
@@ -19,7 +19,7 @@ function drawMetrics(scenario: Scenario): Metric[] {
     const canvas: HTMLCanvasElement = document.createElement('canvas');
     canvas.width = BOARD.width * CANVAS_SCALE;
     canvas.height = BOARD.height * CANVAS_SCALE;
-    const starfield: Starfield = new Starfield(BOARD.height, toTickMotion(scenario.config.motion, GAME_LOOP_PERIOD).platformSpeed);
+    const starfield: Starfield = new Starfield(BOARD.height, toMotionPerTick(scenario.config.motion, GAME_LOOP_PERIOD).platformSpeed);
     const renderer: Renderer = new Renderer(canvas, starfield, sprites);
     const ms: number = medianMs(() => {
         const play: Play = startPlay(scenario);

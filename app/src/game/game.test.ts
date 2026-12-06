@@ -1,18 +1,18 @@
-import { createGame, Game } from './game-session';
-import type { GameConfig } from '../game-config/game-config';
+import { createGame, Game } from './game';
+import type { GameConfig } from './game-config';
 import type { Size } from '../geometry/geometry';
 import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
 import { ItemKind } from '../item/item';
 import { GlassPlatform } from '../platform/glass-platform/glass-platform';
 import { GlassShards, SHARD_LIFE_TICKS } from '../platform/glass-platform/glass-shards';
-import { NO_GLASS, onlyBasic } from '../test/fixtures/platforms';
+import { NO_GLASS, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
 
 const BOARD: Size = { width: 300, height: 500 };
 const CONFIG: GameConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
     motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
-    spawning: onlyBasic({ chance: 1, friction: 0, items: { life: 0.5 } }),
+    spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, items: { life: 0.5 } }),
 };
 
 function givenAStartedGame(): Game {
@@ -117,7 +117,7 @@ describe('Game', () => {
     });
 
     it('gives each generated platform the friction of the config, turned into 20 ms ticks: 25 px/s² is 0.01 px/tick', () => {
-        const game: Game = createGame(BOARD, { ...CONFIG, spawning: onlyBasic({ chance: 1, friction: 25, items: {} }) });
+        const game: Game = createGame(BOARD, { ...CONFIG, spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 25, items: {} }) });
         game.gameStarted(() => {});
         givenRandomNumbers(0);
 

@@ -1,26 +1,31 @@
-import type { Point, Size } from '../geometry/geometry';
+import type { Size } from '../geometry/geometry';
 import { PLATFORM_WIDTH, type Platform } from './platform';
+import type { PlatformFactory } from './platform-factory';
 
 const MINIMUM_PLATFORM_DISTANCE = 30;
-
-export type PlatformFactory = (position: Point) => Platform;
 
 export class PlatformGenerator {
     boardDimensions: Size;
     yOrigin: number;
     lastPlatform?: Platform;
+    private readonly factory: PlatformFactory;
 
-    constructor(boardDimensions: Size) {
+    constructor(boardDimensions: Size, factory: PlatformFactory) {
         this.boardDimensions = boardDimensions;
         this.yOrigin = boardDimensions.height;
+        this.factory = factory;
     }
 
-    nextPlatform(make: PlatformFactory): Platform | undefined {
+    nextPlatform(): Platform | undefined {
         if (this.lastPlatform && this.yOrigin - this.lastPlatform.position.y <= MINIMUM_PLATFORM_DISTANCE) {
             return undefined;
         }
+        const kindRoll: number = Math.random();
         const xOrigin: number = Math.floor(Math.random() * (this.boardDimensions.width - PLATFORM_WIDTH));
-        this.lastPlatform = make({ x: xOrigin, y: this.yOrigin });
-        return this.lastPlatform;
+        const platform: Platform | undefined = this.factory.getRandom(kindRoll, { x: xOrigin, y: this.yOrigin });
+        if (platform) {
+            this.lastPlatform = platform;
+        }
+        return platform;
     }
 }
