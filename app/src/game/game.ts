@@ -12,7 +12,7 @@ import type { GameConfig, LivesConfig, RespawnConfig } from './game-config';
 import type { Item, ItemKind, ItemTarget } from '../item/item';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
-import { toMotionPerTick, toPlatformConfigurationPerTick, type MotionPerTick } from './motion-per-tick';
+import { toMotionPerTick, toPlatformFactoryConfiguration, type MotionPerTick } from './motion-per-tick';
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
@@ -160,8 +160,8 @@ export class GameStats {
 
 export function createGame(board: Size, config: GameConfig): Game {
     const motion: MotionPerTick = toMotionPerTick(config.motion, GAME_LOOP_PERIOD);
-    const platformFactory: PlatformFactory = new PlatformFactory(toPlatformConfigurationPerTick(config.spawning, motion.platformSpeed, GAME_LOOP_PERIOD));
-    const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board, platformFactory));
+    const platformFactory: PlatformFactory = new PlatformFactory(toPlatformFactoryConfiguration(config.spawning, motion.platformSpeed, GAME_LOOP_PERIOD));
+    const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board, platformFactory, Math.random));
     const ball: Ball = new Ball({
         position: { x: Math.floor(board.width / 2), y: 3 * BALL_RADIUS },
         radius: BALL_RADIUS,

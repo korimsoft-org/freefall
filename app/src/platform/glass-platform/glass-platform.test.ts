@@ -58,7 +58,7 @@ describe('GlassPlatform', () => {
     });
 
     it('stays whole and uncracked while nothing lands on it', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
         platform.broken = jest.fn();
 
         moveTimes(platform, 100);
@@ -68,7 +68,7 @@ describe('GlassPlatform', () => {
     });
 
     it('breaks 30 moves after it starts cracking, for a crack time of 30 ticks', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
         platform.broken = jest.fn();
 
         platform.crack();
@@ -80,7 +80,7 @@ describe('GlassPlatform', () => {
     });
 
     it('keeps its first crack time when cracked again: still breaking 30 moves after the first crack', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
         platform.broken = jest.fn();
 
         platform.crack();
@@ -92,7 +92,7 @@ describe('GlassPlatform', () => {
     });
 
     it('shows its cracks in 3 stages over the 30 ticks: stage 1 from the crack, 2 after 10 moves, 3 after 20', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
 
         platform.crack();
         const stages: number[] = [platform.crackStage];

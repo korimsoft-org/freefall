@@ -10,12 +10,12 @@ export function givenOnlyBasicPlatforms(basic: PlatformSpawning): SpawningConfig
     return { basic, glass: NO_GLASS };
 }
 
-const GLASS: GlassMaterial = { friction: 0, breakSpeed: 5, breakSlowdown: 0.2, crackTicks: 30 };
+const GLASS: GlassMaterial = { friction: 0, breakSpeed: 5, breakSlowdown: 0.2, crackingDurationTicks: 30 };
 
 export function givenAGlassPlatform(glass: { position: Point, speed: number } & Partial<GlassMaterial>): GlassPlatform {
     return new GlassPlatform(glass.position, glass.speed, { ...GLASS, ...glass });
 }
 
 export function givenAPlatformFactory(chances: PlatformChances): PlatformFactory {
-    return new PlatformFactory({ chances, speed: PLATFORM_SPEED_3_PER_TICK_UP, basicFriction: 0, glass: GLASS });
+    return new PlatformFactory({ chances, speedPerTick: PLATFORM_SPEED_3_PER_TICK_UP, basicFriction: 0, glass: GLASS });
 }

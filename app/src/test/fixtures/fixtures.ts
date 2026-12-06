@@ -12,6 +12,7 @@ import { LifeSprite } from '../../item/life/life-sprite';
 import { GlassPlatformSprite } from '../../platform/glass-platform/glass-platform-sprite';
 import { GlassShardsSprite } from '../../platform/glass-platform/glass-shards-sprite';
 import type { Point, Size } from '../../geometry/geometry';
+import type { Random } from '../../chance/random';
 
 export type { BasicPlatform, Size };
 
@@ -173,4 +174,10 @@ export function givenRandomNumbers(...numbers: number[]): void {
         random.mockReturnValueOnce(number);
     }
     random.mockReturnValue(numbers[numbers.length - 1]);
+}
+
+// A random source that gives these numbers in order and then keeps giving the last one, like givenRandomNumbers without touching Math.random.
+export function givenRolls(...numbers: number[]): Random {
+    let next = 0;
+    return () => numbers[Math.min(next++, numbers.length - 1)];
 }

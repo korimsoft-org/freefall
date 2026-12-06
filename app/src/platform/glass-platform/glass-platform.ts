@@ -13,7 +13,7 @@ export type GlassMaterial = {
     friction: number,
     breakSpeed: number,
     breakSlowdown: number,
-    crackTicks: number,
+    crackingDurationTicks: number,
 };
 
 export class GlassPlatform implements BreakablePlatform {
@@ -26,7 +26,7 @@ export class GlassPlatform implements BreakablePlatform {
     friction: number;
     readonly breakSpeed: number;
     readonly breakSlowdown: number;
-    private readonly crackTicks: number;
+    private readonly crackingDurationTicks: number;
     private crackedTicks?: number;
     private shattered = false;
     overTop: (platform: Platform) => void = () => {};
@@ -39,14 +39,14 @@ export class GlassPlatform implements BreakablePlatform {
         this.friction = material.friction;
         this.breakSpeed = material.breakSpeed;
         this.breakSlowdown = material.breakSlowdown;
-        this.crackTicks = material.crackTicks;
+        this.crackingDurationTicks = material.crackingDurationTicks;
     }
 
     get crackStage(): number {
         if (this.crackedTicks === undefined) {
             return 0;
         }
-        return 1 + Math.min(GLASS_CRACK_STAGES - 1, Math.floor(this.crackedTicks * GLASS_CRACK_STAGES / this.crackTicks));
+        return 1 + Math.min(GLASS_CRACK_STAGES - 1, Math.floor(this.crackedTicks * GLASS_CRACK_STAGES / this.crackingDurationTicks));
     }
 
     crack(): void {
@@ -66,7 +66,7 @@ export class GlassPlatform implements BreakablePlatform {
         this.position = { x: this.position.x, y: this.position.y + this.speed };
         if (this.crackedTicks !== undefined) {
             this.crackedTicks++;
-            if (this.crackedTicks >= this.crackTicks) {
+            if (this.crackedTicks >= this.crackingDurationTicks) {
                 this.shatter();
                 return;
             }

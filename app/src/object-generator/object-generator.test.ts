@@ -7,7 +7,7 @@ import { GlassPlatform } from '../platform/glass-platform/glass-platform';
 import type { Item } from '../item/item';
 import { Life } from '../item/life/life';
 import type { SpawningConfig } from '../game/game-config';
-import { toPlatformConfigurationPerTick } from '../game/motion-per-tick';
+import { toPlatformFactoryConfiguration } from '../game/motion-per-tick';
 import { givenRandomNumbers, PLATFORM_SPEED_3_PER_TICK_UP } from '../test/fixtures/fixtures';
 import { NO_GLASS, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
 
@@ -22,8 +22,8 @@ type Generated = {
 };
 
 function givenAGenerator(spawning: SpawningConfig): Generated {
-    const factory: PlatformFactory = new PlatformFactory(toPlatformConfigurationPerTick(spawning, PLATFORM_SPEED_3_PER_TICK_UP, TICK_LENGTH_MS));
-    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500, factory));
+    const factory: PlatformFactory = new PlatformFactory(toPlatformFactoryConfiguration(spawning, PLATFORM_SPEED_3_PER_TICK_UP, TICK_LENGTH_MS));
+    const generator: ObjectGenerator = new ObjectGenerator(spawning, new PlatformGenerator(BOARD_300_BY_500, factory, Math.random));
     const platforms: Platform[] = [];
     const items: Item[] = [];
     generator.platformGenerated = platform => platforms.push(platform);

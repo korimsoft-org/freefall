@@ -1,6 +1,6 @@
 import type { MotionConfig, SpawningConfig } from './game-config';
 import type { SidewaysMotion } from '../ball/sideways';
-import type { PlatformConfigurationPerTick } from '../platform/platform-factory';
+import type { PlatformFactoryConfiguration } from '../platform/platform-factory';
 import { PlatformKind } from '../platform/platform-kind';
 
 const MS_PER_SECOND = 1000;
@@ -24,17 +24,17 @@ export function toMotionPerTick(motion: MotionConfig, tickLengthMs: number): Mot
     };
 }
 
-export function toPlatformConfigurationPerTick(spawning: SpawningConfig, platformSpeed: number, tickLengthMs: number): PlatformConfigurationPerTick {
+export function toPlatformFactoryConfiguration(spawning: SpawningConfig, platformSpeed: number, tickLengthMs: number): PlatformFactoryConfiguration {
     const { friction, breakSpeed, breakSlowdown, crackMs } = spawning.glass;
     return {
         chances: { [PlatformKind.Basic]: spawning.basic.chance, [PlatformKind.Glass]: spawning.glass.chance },
-        speed: platformSpeed,
+        speedPerTick: platformSpeed,
         basicFriction: toAccelerationPerTick(spawning.basic.friction, tickLengthMs),
         glass: {
             friction: toAccelerationPerTick(friction, tickLengthMs),
             breakSpeed: toSpeedPerTick(breakSpeed, tickLengthMs),
             breakSlowdown,
-            crackTicks: Math.ceil(crackMs / tickLengthMs),
+            crackingDurationTicks: Math.ceil(crackMs / tickLengthMs),
         },
     };
 }

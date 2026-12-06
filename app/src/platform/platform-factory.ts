@@ -7,28 +7,28 @@ import { kindForRoll } from '../chance/kind-for-roll';
 
 export type PlatformChances = Partial<Record<PlatformKind, number>>;
 
-export type PlatformConfigurationPerTick = {
+export type PlatformFactoryConfiguration = {
     chances: PlatformChances,
-    speed: number,
+    speedPerTick: number,
     basicFriction: number,
     glass: GlassMaterial,
 };
 
 export class PlatformFactory {
-    private readonly configuration: PlatformConfigurationPerTick;
+    private readonly configuration: PlatformFactoryConfiguration;
 
-    constructor(configuration: PlatformConfigurationPerTick) {
+    constructor(configuration: PlatformFactoryConfiguration) {
         this.configuration = configuration;
     }
 
-    getRandom(roll: number, position: Point): Platform | undefined {
-        const { chances, speed, basicFriction, glass } = this.configuration;
+    getPlatform(roll: number, position: Point): Platform | undefined {
+        const { chances, speedPerTick, basicFriction, glass } = this.configuration;
         const kind: PlatformKind | undefined = kindForRoll(roll, chances);
         switch (kind) {
             case PlatformKind.Basic:
-                return new BasicPlatform(position, speed, basicFriction);
+                return new BasicPlatform(position, speedPerTick, basicFriction);
             case PlatformKind.Glass:
-                return new GlassPlatform(position, speed, glass);
+                return new GlassPlatform(position, speedPerTick, glass);
             case undefined:
                 return undefined;
         }
