@@ -4,7 +4,7 @@ A casual arcade game inspired by the 16-bit era: a page and its TypeScript in `a
 The markup is written as lit-html templates: the page in `app/src/page/page.ts`, each custom element's insides in its own `render()`; `app/index.html` has an empty body.
 New graphics should look like 16-bit era pixel art, like the welcome logo.
 Colours live only in `app/resources/styles/theme.css`, as CSS variables of the one default theme; the canvas reads them through `readTheme()` in `app/src/theme/theme.ts`.
-The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame`, `--hud-life-size`) live only in `app/resources/styles/style.css`; the code reads them through `readLayout()` in `app/src/layout/layout.ts`. The board is drawn in art pixels of 1 × 1 unit (`ART_PIXEL` in `app/src/pixel-art/pixel-art.ts`), so its 300 × 500 units are 300 × 500 art pixels, from sprites drawn once when the page loads, each in its domain's folder (e.g. `app/src/ball/ball-sprite.ts`) and gathered by `app/src/renderer/sprites.ts`.
+The sizes the code also needs (`--board-width`, `--board-height`, `--board-frame`, `--hud-life-size`) live only in `app/resources/styles/style.css`; the code reads them through `readLayout()` in `app/src/layout/layout.ts`. The board is drawn in art pixels of 1 × 1 unit, so its 300 × 500 units are 300 × 500 art pixels, from sprites drawn once when the page loads, each in its domain's folder (e.g. `app/src/ball/ball-sprite.ts`) and gathered by `app/src/renderer/sprites.ts`.
 
 ## Code structure
 

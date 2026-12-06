@@ -1,12 +1,5 @@
-import type { Path, Size } from '../geometry/geometry';
+import type { Path } from '../geometry/geometry';
 import type { ColoredRect } from './colored-rect';
-
-// The board is drawn in art pixels of 1 × 1 board unit, so a 300 × 500 board is 300 × 500 art pixels.
-export const ART_PIXEL = 1;
-
-export function artSize(size: Size): Size {
-    return { width: size.width / ART_PIXEL, height: size.height / ART_PIXEL };
-}
 
 export function pixel(x: number, y: number, color: string): ColoredRect {
     return { position: { x, y }, w: 1, h: 1, color };

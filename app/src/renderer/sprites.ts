@@ -1,6 +1,5 @@
 import type { Size } from '../geometry/geometry';
 import type { Theme } from '../theme/theme';
-import { artSize } from '../pixel-art/pixel-art';
 import { createBackdrop } from '../board/backdrop-sprite';
 import { BallSprite, createBallSprite } from '../ball/ball-sprite';
 import { BasicPlatformSprite, createBasicPlatformSprite } from '../platform/basic-platform/basic-platform-sprite';
@@ -21,14 +20,13 @@ export type Sprites = {
 };
 
 export function createSprites(theme: Theme, board: Size): Sprites {
-    const boardArt = artSize(board);
     return {
-        backdrop: createBackdrop(theme, boardArt),
+        backdrop: createBackdrop(theme, board),
         ball: createBallSprite(theme),
         platform: createBasicPlatformSprite(theme),
         glassPlatform: createGlassPlatformSprite(theme),
         glassShards: createGlassShardsSprite(theme),
         life: createLifeSprite(theme),
-        starLayers: createStarLayers(theme, boardArt),
+        starLayers: createStarLayers(theme, board),
     };
 }

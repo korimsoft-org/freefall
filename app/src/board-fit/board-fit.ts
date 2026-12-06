@@ -1,6 +1,5 @@
 import type { Size } from '../geometry/geometry';
 import type { Theme } from '../theme/theme';
-import { ART_PIXEL, artSize } from '../pixel-art/pixel-art';
 import { ditheredBands } from '../board/dithered-bands';
 import { contextOf, paintRects } from '../canvas/canvas';
 import type { Layout } from '../layout/layout';
@@ -52,10 +51,10 @@ export function boardFit(room: Room, layout: Layout): BoardFit {
 // Where that would shrink the board too much, the board fills the space instead: its canvases are drawn at the next whole
 // multiple of the art and the browser shrinks them smoothly, so every art pixel still looks the same size, its edges a little soft.
 function artScale(largestScale: number, pixelRatio: number, framedBoard: Size): ArtScale {
-    const devicePixels: number = ART_PIXEL * largestScale * pixelRatio;
+    const devicePixels: number = largestScale * pixelRatio;
     const wholeDevicePixels: number = Math.floor(devicePixels);
     if (wholeDevicePixels < 1 || wholeDevicePixels >= WHOLE_PIXEL_MIN_SHARE * devicePixels) {
-        return { scale: Math.max(1, wholeDevicePixels) / (ART_PIXEL * pixelRatio), canvasScale: 1 };
+        return { scale: Math.max(1, wholeDevicePixels) / pixelRatio, canvasScale: 1 };
     }
     // Centring on whole device pixels can move the board half a device pixel either way, so it leaves one device pixel to spare.
     const spare: number = 1 / (pixelRatio * Math.min(framedBoard.width, framedBoard.height));
@@ -98,9 +97,8 @@ export function fitBoard(view: FitView, theme: Theme, layout: Layout): void {
     style.setProperty('--board-top', `${top}px`);
     style.setProperty('--board-left', `${left}px`);
     style.setProperty('--art-rendering', canvasScale === 1 ? 'pixelated' : 'auto');
-    const boardArt: Size = artSize(layout.board);
-    view.canvas.width = boardArt.width * canvasScale;
-    view.canvas.height = boardArt.height * canvasScale;
+    view.canvas.width = layout.board.width * canvasScale;
+    view.canvas.height = layout.board.height * canvasScale;
     paintPageBackdrop(view.backdrop, scale, canvasScale, theme);
 }
 
@@ -110,13 +108,12 @@ export function keepBoardFitted(view: FitView, theme: Theme, layout: Layout): vo
 }
 
 function paintPageBackdrop(backdrop: HTMLCanvasElement, scale: number, canvasScale: number, theme: Theme): void {
-    const artPixelSize = ART_PIXEL * scale;
-    const width = Math.ceil(window.innerWidth / artPixelSize);
-    const height = Math.ceil(window.innerHeight / artPixelSize);
+    const width = Math.ceil(window.innerWidth / scale);
+    const height = Math.ceil(window.innerHeight / scale);
     backdrop.width = width * canvasScale;
     backdrop.height = height * canvasScale;
-    backdrop.style.width = `${width * artPixelSize}px`;
-    backdrop.style.height = `${height * artPixelSize}px`;
+    backdrop.style.width = `${width * scale}px`;
+    backdrop.style.height = `${height * scale}px`;
     const ctx: CanvasRenderingContext2D = contextOf(backdrop);
     ctx.scale(canvasScale, canvasScale);
     paintRects(ctx, ditheredBands(width, height, theme));

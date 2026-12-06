@@ -1,7 +1,7 @@
 import type { Theme } from '../../theme/theme';
 import type { LifeShape } from '../../renderer/board-visitor';
 import { paintRects } from '../../canvas/canvas';
-import { ART_PIXEL, gridRects } from '../../pixel-art/pixel-art';
+import { gridRects } from '../../pixel-art/pixel-art';
 import { BoardSprite, sprite } from '../../pixel-art/sprite-canvas';
 import { heartPixels } from './heart-pixels';
 import { LIFE_HEIGHT, LIFE_WIDTH } from './life';
@@ -13,5 +13,5 @@ export class LifeSprite extends BoardSprite {
 }
 
 export function createLifeSprite(theme: Theme): LifeSprite {
-    return new LifeSprite(sprite(LIFE_WIDTH / ART_PIXEL, LIFE_HEIGHT / ART_PIXEL, ctx => paintRects(ctx, gridRects(heartPixels(theme)))));
+    return new LifeSprite(sprite(LIFE_WIDTH, LIFE_HEIGHT, ctx => paintRects(ctx, gridRects(heartPixels(theme)))));
 }

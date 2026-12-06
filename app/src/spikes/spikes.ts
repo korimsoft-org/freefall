@@ -2,12 +2,12 @@ import './spikes.css';
 import { html, render } from 'lit-html';
 import { styleMap } from 'lit-html/directives/style-map.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { ART_PIXEL, rectsSvg } from '../pixel-art/pixel-art';
+import { rectsSvg } from '../pixel-art/pixel-art';
 import { SPIKE_ART_HEIGHT, spikeStrip } from './spike-strip';
 import type { Theme } from '../theme/theme';
 
 // In board units; the ball loses a life where it touches the spikes' tips.
-export const SPIKE_HEIGHT = SPIKE_ART_HEIGHT * ART_PIXEL;
+export const SPIKE_HEIGHT = SPIKE_ART_HEIGHT;
 
 const GROWN_CLASS = 'grown';
 
@@ -29,7 +29,7 @@ class GameSpikesElement extends HTMLElement {
 
     // The strips' markup is built once and shared by every game.
     setUp(setup: SpikesSetup): void {
-        const width = setup.boardWidth / ART_PIXEL;
+        const width = setup.boardWidth;
         const pointingDown = spikeStrip(width, setup.theme);
         const pointingUp = pointingDown.map(rect => ({
             ...rect,

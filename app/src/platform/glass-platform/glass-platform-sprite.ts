@@ -2,7 +2,7 @@ import type { Theme } from '../../theme/theme';
 import type { GlassPlatformShape } from '../../renderer/board-visitor';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { paintRects } from '../../canvas/canvas';
-import { ART_PIXEL, ddaLine } from '../../pixel-art/pixel-art';
+import { ddaLine } from '../../pixel-art/pixel-art';
 import { artPixels, sprite } from '../../pixel-art/sprite-canvas';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 import { GLASS_CRACK_STAGES } from './glass-platform';
@@ -22,8 +22,8 @@ export class GlassPlatformSprite {
 }
 
 export function createGlassPlatformSprite(theme: Theme): GlassPlatformSprite {
-    const w: number = PLATFORM_WIDTH / ART_PIXEL;
-    const h: number = PLATFORM_HEIGHT / ART_PIXEL;
+    const w: number = PLATFORM_WIDTH;
+    const h: number = PLATFORM_HEIGHT;
     const { face, edge, shine, crack } = theme.glass;
     const pane: ColoredRect[] = [
         { position: { x: 0, y: 0 }, w, h, color: face },

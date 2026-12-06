@@ -1,4 +1,4 @@
-import { artSize, gridRects, ddaLine, pixel, rectsSvg } from './pixel-art';
+import { gridRects, ddaLine, pixel, rectsSvg } from './pixel-art';
 
 describe('rectsSvg', () => {
     it('is a sharp-edged SVG of the given size with one rectangle per rect, in its colour', () => {
@@ -12,12 +12,6 @@ describe('rectsSvg', () => {
         const rects = Array.from(svg.querySelectorAll('rect'))
             .map(r => ['x', 'y', 'width', 'height', 'fill'].map(name => r.getAttribute(name)));
         expect(rects).toEqual([['1', '2', '3', '1', '#123456'], ['0', '0', '12', '1', '#abcdef']]);
-    });
-});
-
-describe('artSize', () => {
-    it('is the size in art pixels of 1 × 1 board unit', () => {
-        expect(artSize({ width: 300, height: 500 })).toEqual({ width: 300, height: 500 });
     });
 });
 
