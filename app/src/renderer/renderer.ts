@@ -1,6 +1,6 @@
 import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from './sprites';
-import type { BallShape, BoardElement, BoardVisitor, GlassPlatformShape, LifeShape, Moving, MovingGlassShards, PlatformShape } from './board-visitor';
+import type { BallShape, BoardElement, BoardVisitor, FloatingTextShape, GlassPlatformShape, LifeShape, Moving, MovingGlassShards, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
 import { getPointBetween } from '../geometry/between';
 import type { Point } from '../geometry/geometry';
@@ -81,6 +81,10 @@ export class Renderer implements BoardVisitor {
 
     visitLife(life: LifeShape & Moving): void {
         this.sprites.life.draw(this.ctx, { position: this.onItsWay(life) });
+    }
+
+    visitFloatingText(text: FloatingTextShape & Moving): void {
+        this.sprites.floatingText.draw(this.ctx, { position: this.onItsWay(text), text: text.text, alpha: text.alpha });
     }
 
     private onItsWay(moving: Moving): Point {

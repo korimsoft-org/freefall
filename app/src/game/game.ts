@@ -9,10 +9,11 @@ import { PlatformFactory } from '../platform/platform-factory';
 import { isBreakable } from '../platform/breakable-platform';
 import { GlassShards } from '../platform/glass-platform/glass-shards';
 import { ObjectGenerator } from '../object-generator/object-generator';
-import type { LivesConfig, PlayConfig, RespawnConfig } from './game-config';
+import type { ItemsConfig, LivesConfig, PlayConfig, RespawnConfig } from './game-config';
 import type { Item, ItemKind, ItemTarget } from '../item/item';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
+import { FloatingText } from '../floating-text/floating-text';
 import { toMotionPerTick, toPlatformFactoryConfiguration, type MotionPerTick } from './motion-per-tick';
 
 export const GAME_LOOP_PERIOD = 20;
@@ -27,6 +28,7 @@ export type GameParts = {
     objectGenerator: ObjectGenerator,
     lives: LivesConfig,
     respawn: RespawnConfig,
+    items: ItemsConfig,
 };
 
 export class Game implements GameState, ItemTarget {
@@ -35,10 +37,12 @@ export class Game implements GameState, ItemTarget {
     spikes: SpikeTrap;
     objectGenerator: ObjectGenerator;
     livesConfig: LivesConfig;
+    itemsConfig: ItemsConfig;
     passThroughTicks: number;
     platforms: Platform[] = [];
     items: Item[] = [];
     shards: GlassShards[] = [];
+    texts: FloatingText[] = [];
     gameStats = new GameStats(0, 0);
     running = false;
     gameStatsChanged: (gameStats: GameStats) => void = () => {};
@@ -47,11 +51,12 @@ export class Game implements GameState, ItemTarget {
     platformBrokeListener: () => void = () => {};
     platformLandedListener: (kind: PlatformKind) => void = () => {};
 
-    constructor({ ball, edges, spikes, objectGenerator, lives, respawn }: GameParts) {
+    constructor({ ball, edges, spikes, objectGenerator, lives, respawn, items }: GameParts) {
         this.ball = ball;
         this.edges = edges;
         this.spikes = spikes;
         this.livesConfig = lives;
+        this.itemsConfig = items;
         this.passThroughTicks = Math.ceil(respawn.passThroughMs / GAME_LOOP_PERIOD);
         this.objectGenerator = objectGenerator;
         this.objectGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
@@ -59,7 +64,7 @@ export class Game implements GameState, ItemTarget {
     }
 
     elements(): BoardElement[] {
-        return [this.ball, ...this.platforms, ...this.items, ...this.shards];
+        return [this.ball, ...this.platforms, ...this.items, ...this.shards, ...this.texts];
     }
 
     onGeneratorLoopTick(): void {
@@ -74,6 +79,10 @@ export class Game implements GameState, ItemTarget {
             shards.move();
         }
         this.shards = this.shards.filter(shards => !shards.done);
+        for (const text of this.texts) {
+            text.move();
+        }
+        this.texts = this.texts.filter(text => !text.done);
         const ballYOriginal = this.ball.position.y;
         const livesBefore = this.gameStats.lives;
         this.ball.passThrough.tick(this.ball.getCollisionZone(), this.platforms);
@@ -122,7 +131,17 @@ export class Game implements GameState, ItemTarget {
     onItemPickedUp(item: Item): void {
         this.items = this.items.filter(other => other !== item);
         item.applyTo(this);
+        this.gainScore(this.itemsConfig[item.kind].score, item);
         this.itemPickedUpListener(item.kind);
+    }
+
+    private gainScore(score: number, item: Item): void {
+        if (score <= 0) {
+            return;
+        }
+        this.gameStats.score += score;
+        this.texts.push(new FloatingText(`+${score}`, { x: item.position.x + item.width / 2, y: item.position.y }));
+        this.gameStatsChanged(this.gameStats);
     }
 
     gainLife(): void {
@@ -174,5 +193,5 @@ export function createGame(board: Size, config: PlayConfig): Game {
     });
     const edges: BoardEdges = new BoardEdges(board);
     const spikes: SpikeTrap = new SpikeTrap(board);
-    return new Game({ ball, edges, spikes, objectGenerator, lives: config.lives, respawn: config.respawn });
+    return new Game({ ball, edges, spikes, objectGenerator, lives: config.lives, respawn: config.respawn, items: config.items });
 }

@@ -65,6 +65,9 @@
     --color-life-shade: var(--palette-crimson);
     --color-life-shine: var(--palette-blush);
 
+    --color-floating-text-face: var(--palette-white);
+    --color-floating-text-outline: var(--palette-ink);
+
     --color-spike-base: var(--palette-deep);
     --color-spike-light: var(--palette-pale);
     --color-spike-shade: var(--palette-blue);

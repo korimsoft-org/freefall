@@ -8,6 +8,7 @@ import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import { BallSprite } from '../../ball/ball-sprite';
 import { PlacedSprite } from '../../pixel-art/board-sprite';
+import { FloatingTextSprite } from '../../floating-text/floating-text-sprite';
 import { StarLayers } from '../../starfield/star-layers';
 import { GlassPlatformSprite } from '../../platform/glass-platform/glass-platform-sprite';
 import { GlassShardsSprite } from '../../platform/glass-platform/glass-shards-sprite';
@@ -46,6 +47,7 @@ export function givenTheme(): Theme {
         goo: { dark: '#600001', mid: '#600002', light: '#600003', shine: '#600004' },
         star: { far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204' },
         life: { outline: '#11fe01', face: '#11fe02', shade: '#11fe03', shine: '#11fe04' },
+        floatingText: { face: '#f107e1', outline: '#f107e2' },
         spike: { base: '#5b1c01', light: '#5b1c02', shade: '#5b1c03', tip: '#5b1c04' },
         touchIcon: { face: '#70c101', shadow: '#70c102' },
     };
@@ -65,6 +67,8 @@ export function givenTheme(): Theme {
         'glass-edge': theme.glass.edge,
         'glass-shine': theme.glass.shine,
         'glass-crack': theme.glass.crack,
+        'floating-text-face': theme.floatingText.face,
+        'floating-text-outline': theme.floatingText.outline,
         'goo-dark': theme.goo.dark,
         'goo-mid': theme.goo.mid,
         'goo-light': theme.goo.light,
@@ -104,6 +108,7 @@ export const PLAIN_SPRITE_COLORS = {
     glassShards: ['#5a4d01', '#5a4d02', '#5a4d03'],
     stickyPlatform: '#60a701',
     life: '#11fe01',
+    floatingText: { face: '#f107e1', outline: '#f107e2' },
 };
 
 export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
@@ -117,6 +122,7 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
         glassShards: new GlassShardsSprite(colors.glassShards.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),
         stickyPlatform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.stickyPlatform }])),
         life: new PlacedSprite(givenACanvasPainted(18, 16, [{ position: { x: 0, y: 0 }, w: 18, h: 16, color: colors.life }])),
+        floatingText: new FloatingTextSprite(colors.floatingText),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
 }

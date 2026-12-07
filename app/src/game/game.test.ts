@@ -2,7 +2,8 @@ import { createGame, Game } from './game';
 import type { PlayConfig } from './game-config';
 import type { Size } from '../geometry/geometry';
 import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
-import { ItemKind } from '../item/item';
+import { ItemKind, type Item } from '../item/item';
+import { FLOATING_TEXT_LIFE_TICKS } from '../floating-text/floating-text';
 import { GlassPlatform } from '../platform/glass-platform/glass-platform';
 import { StickyPlatform } from '../platform/sticky-platform/sticky-platform';
 import type { Platform } from '../platform/platform';
@@ -14,6 +15,7 @@ const BOARD: Size = { width: 300, height: 500 };
 const CONFIG: PlayConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
+    items: { life: { score: 500 } },
     motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
     spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.5 } }),
 };
@@ -88,6 +90,59 @@ describe('Game', () => {
 
         expect(game.gameStats.lives).toBe(4);
         expect(game.itemPickedUpListener).toHaveBeenCalledWith(ItemKind.Life);
+    });
+
+    it('adds the score of the config for a heart picked up, also at the most lives, and tells its stats listener', () => {
+        const game: Game = createGame(BOARD, { ...CONFIG, lives: { start: 4, max: 4 } });
+        game.gameStatsChanged = jest.fn();
+        game.gameStarted(() => {});
+        givenRandomNumbers(0);
+        game.onGeneratorLoopTick();
+
+        game.onItemPickedUp(game.items[0]);
+
+        expect(game.gameStats.score).toBe(500);
+        expect(game.gameStatsChanged).toHaveBeenLastCalledWith(expect.objectContaining({ score: 500 }));
+    });
+
+    it('puts the score as "+500" on the board, bottom centre at the top middle of the heart (9 px, half its 18 px width, right of its left edge), after the other elements', () => {
+        const game: Game = givenAStartedGame();
+        givenRandomNumbers(0);
+        game.onGeneratorLoopTick();
+        const heart: Item = game.items[0];
+
+        game.onItemPickedUp(heart);
+
+        expect(game.texts).toHaveLength(1);
+        expect(game.texts[0]).toMatchObject({ text: '+500', position: { x: heart.position.x + 9, y: heart.position.y } });
+        expect(game.elements().at(-1)).toBe(game.texts[0]);
+    });
+
+    it('takes the floating score off the board once its 24 ticks are over', () => {
+        const game: Game = givenAStartedGame();
+        givenRandomNumbers(0);
+        game.onGeneratorLoopTick();
+        game.onItemPickedUp(game.items[0]);
+
+        for (let tick = 0; tick < FLOATING_TEXT_LIFE_TICKS - 1; tick++) {
+            game.onGameLoopTick();
+        }
+        expect(game.texts).toHaveLength(1);
+        game.onGameLoopTick();
+
+        expect(game.texts).toEqual([]);
+    });
+
+    it('adds no score and shows no text for an item whose score is 0', () => {
+        const game: Game = createGame(BOARD, { ...CONFIG, items: { life: { score: 0 } } });
+        game.gameStarted(() => {});
+        givenRandomNumbers(0);
+        game.onGeneratorLoopTick();
+
+        game.onItemPickedUp(game.items[0]);
+
+        expect(game.gameStats.score).toBe(0);
+        expect(game.texts).toEqual([]);
     });
 
     it('moves by the motion of the config, turned into 20 ms ticks: 300 px/s rising is 6 px, 500 px/s² gravity 0.2 px/tick, 2500 px/s² sideways acceleration 1 px/tick in the first move', () => {
