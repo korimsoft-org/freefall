@@ -1,23 +1,22 @@
 import './settings.css';
 import { html, render } from 'lit-html';
 import { defineOnce } from '../custom-element/custom-element';
-import { ZOOM_SCREEN_CLASS, ZoomScreen } from '../zoom-screen/zoom-screen';
+import { ZoomScreenElement } from '../zoom-screen/zoom-screen-element';
 import type { EffectsSettings } from '../sound/sound-effects';
 
-export const SETTINGS_VOLUME_MAX = 10;
+const SETTINGS_VOLUME_MAX = 10;
 export const SETTINGS_EFFECTS_EVENT = 'effects-settings';
 export const SETTINGS_EFFECTS_PREVIEW_EVENT = 'effects-preview';
 
-class GameSettingsElement extends HTMLElement {
-    private readonly zoom = new ZoomScreen(this);
+class GameSettingsElement extends ZoomScreenElement {
     private muted = false;
 
     connectedCallback(): void {
-        this.classList.add(ZOOM_SCREEN_CLASS, 'text-small');
-        this.draw();
+        super.connectedCallback();
+        this.render();
     }
 
-    private draw(): void {
+    private render(): void {
         render(html`
             <header class="heading">Settings</header>
             <div class="settings-options">
@@ -36,14 +35,6 @@ class GameSettingsElement extends HTMLElement {
                 </label>
             </div>
             <button class="game-control back" @click=${this.onBack}>Back</button>`, this);
-    }
-
-    open(origin: HTMLElement): void {
-        this.zoom.open(origin);
-    }
-
-    close(): void {
-        this.zoom.close();
     }
 
     private effectsSettings(): EffectsSettings {
@@ -66,13 +57,8 @@ class GameSettingsElement extends HTMLElement {
 
     private readonly onMuteToggled = (event: Event) => {
         this.muted = (event.target as HTMLInputElement).checked;
-        this.draw();
+        this.render();
         this.onEffectsChanged();
-    };
-
-    private readonly onBack = (event: Event) => {
-        event.preventDefault();
-        this.close();
     };
 }
 

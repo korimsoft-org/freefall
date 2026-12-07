@@ -7,12 +7,10 @@ import type { Sprites } from '../../renderer/sprites';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import { BallSprite } from '../../ball/ball-sprite';
-import { BasicPlatformSprite } from '../../platform/basic-platform/basic-platform-sprite';
+import { PlacedSprite } from '../../pixel-art/sprite-canvas';
 import { StarLayers } from '../../starfield/star-layers';
-import { LifeSprite } from '../../item/life/life-sprite';
 import { GlassPlatformSprite } from '../../platform/glass-platform/glass-platform-sprite';
 import { GlassShardsSprite } from '../../platform/glass-platform/glass-shards-sprite';
-import { StickyPlatformSprite } from '../../platform/sticky-platform/sticky-platform-sprite';
 import type { Point, Size } from '../../geometry/geometry';
 import type { Random } from '../../chance/random';
 
@@ -114,11 +112,11 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     return {
         backdrop: givenACanvasPainted(300, 500, [{ position: { x: 0, y: 0 }, w: 300, h: 500, color: colors.backdrop }]),
         ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color: colors.ball }])),
-        platform: new BasicPlatformSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.platform }])),
+        platform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.platform }])),
         glassPlatform: new GlassPlatformSprite(colors.glassPlatform.map(color => givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color }]))),
         glassShards: new GlassShardsSprite(colors.glassShards.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),
-        stickyPlatform: new StickyPlatformSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.stickyPlatform }])),
-        life: new LifeSprite(givenACanvasPainted(18, 16, [{ position: { x: 0, y: 0 }, w: 18, h: 16, color: colors.life }])),
+        stickyPlatform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.stickyPlatform }])),
+        life: new PlacedSprite(givenACanvasPainted(18, 16, [{ position: { x: 0, y: 0 }, w: 18, h: 16, color: colors.life }])),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
 }

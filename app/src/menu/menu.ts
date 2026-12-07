@@ -2,7 +2,7 @@ import './menu.css';
 import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
+import { dispatchOnClick, GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
 
 export const MENU_START_EVENT = 'start';
 export const MENU_HIGH_SCORES_EVENT = 'high-scores';
@@ -68,25 +68,10 @@ class GameMenuElement extends HTMLElement {
 
     private readonly onKeyDown = (event: KeyboardEvent) => moveFocusOnArrowKeys(event, this.buttons.value);
 
-    private readonly onStart = (event: Event) => {
-        event.preventDefault();
-        this.dispatchEvent(new CustomEvent(MENU_START_EVENT));
-    };
-
-    private readonly onHighScores = (event: Event) => {
-        event.preventDefault();
-        this.dispatchEvent(new CustomEvent(MENU_HIGH_SCORES_EVENT, { detail: event.currentTarget }));
-    };
-
-    private readonly onSettings = (event: Event) => {
-        event.preventDefault();
-        this.dispatchEvent(new CustomEvent(MENU_SETTINGS_EVENT, { detail: event.currentTarget }));
-    };
-
-    private readonly onAbout = (event: Event) => {
-        event.preventDefault();
-        this.dispatchEvent(new CustomEvent(MENU_ABOUT_EVENT, { detail: event.currentTarget }));
-    };
+    private readonly onStart = dispatchOnClick(this, MENU_START_EVENT);
+    private readonly onHighScores = dispatchOnClick(this, MENU_HIGH_SCORES_EVENT);
+    private readonly onSettings = dispatchOnClick(this, MENU_SETTINGS_EVENT);
+    private readonly onAbout = dispatchOnClick(this, MENU_ABOUT_EVENT);
 }
 
 export const GameMenu = defineOnce('game-menu', GameMenuElement);

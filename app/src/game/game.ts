@@ -1,4 +1,4 @@
-import { Ball } from '../ball/ball';
+import { Ball, BALL_RADIUS } from '../ball/ball';
 import type { Size } from '../geometry/geometry';
 import type { GameState } from '../renderer/renderer';
 import type { BoardElement } from '../renderer/board-visitor';
@@ -19,8 +19,6 @@ export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
 export const GENERATOR_TICKS = GENERATOR_LOOP_PERIOD / GAME_LOOP_PERIOD;
 export const MAX_CATCH_UP_TICKS = 5;
-
-const BALL_RADIUS = 10;
 
 export type GameParts = {
     ball: Ball,

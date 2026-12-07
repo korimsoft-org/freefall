@@ -4,9 +4,10 @@ import { CollisionZoneKind, type CollisionRect } from '../../collision/collision
 import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
 import { type Carrier, type Item, ItemKind, type ItemTarget } from '../item';
+import { HEART } from './heart-shape';
 
-export const LIFE_WIDTH = 18;
-export const LIFE_HEIGHT = 16;
+export const LIFE_WIDTH = HEART[0].length;
+export const LIFE_HEIGHT = HEART.length;
 
 export class Life implements Item {
     readonly kind = ItemKind.Life;

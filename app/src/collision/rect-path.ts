@@ -2,7 +2,8 @@ import type { Path } from '../geometry/geometry';
 import type { CollisionCircle, CollisionRect } from './collision-zones';
 import type { Contact } from './contact';
 import { cornerContact } from './corner-contact';
-import { entersCircle, pointAt } from './path-touch';
+import { getPointBetween } from '../geometry/between';
+import { entersCircle } from './path-touch';
 
 type CornerSpot = {
     x: number,
@@ -33,7 +34,7 @@ export function rectPath(circle: CollisionCircle, rect: CollisionRect): Contact 
         return undefined;
     }
     const first = touches.reduce((earliest, touch) => touch.at < earliest.at ? touch : earliest);
-    const point = pointAt(path, first.at);
+    const point = getPointBetween(path.from, path.to, first.at);
     const top = rect.position.y;
     if (first.corner) {
         const centre = { x: point.x, y: top + point.y };
@@ -49,7 +50,7 @@ function topTouch(path: Path, radius: number, leftEdge: number, rightEdge: numbe
         return undefined;
     }
     const at = (-radius - from.y) / (to.y - from.y);
-    const x = pointAt(path, at).x;
+    const x = getPointBetween(path.from, path.to, at).x;
     return leftEdge < x && x < rightEdge ? { at } : undefined;
 }
 
@@ -58,7 +59,7 @@ function cornerTouch(path: Path, radius: number, corner: CornerSpot): Touch | un
     if (at === undefined) {
         return undefined;
     }
-    const point = pointAt(path, at);
+    const point = getPointBetween(path.from, path.to, at);
     const besideEdge = corner.side === 'left' ? point.x <= corner.x : point.x >= corner.x;
     return besideEdge && point.y <= 0 ? { at, corner } : undefined;
 }

@@ -18,6 +18,7 @@ const KICK_FADE = .9;
 // Resting on a rising platform, the ball rebounds slightly and touches it again only every move or two.
 const GROUND_MOVES = 3;
 export const HARD_BOUNCE_SPEED = 2;
+export const BALL_RADIUS = 10;
 
 export class Ball implements BoardElement, CollidingCircle {
     position: Point;
