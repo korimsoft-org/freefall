@@ -17,7 +17,7 @@ import type { Rect } from '../geometry/geometry';
 
 const ON_A_TICK: ClockSharesBetweenFrames = { stars: 0, game: 0 };
 
-const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS, stickyPlatform: STICKY_PLATFORM } = PLAIN_SPRITE_COLORS;
+const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS, stickyPlatform: STICKY_PLATFORM, floatingText: FLOATING_TEXT } = PLAIN_SPRITE_COLORS;
 
 type Drawing = {
     board: HTMLCanvasElement,
@@ -102,6 +102,16 @@ describe('Renderer', () => {
 
         expect(colorsIn(board, { position: { x: 41, y: 200 }, w: 18, h: 16 })).toEqual(new Set([LIFE]));
         expect([pixelAt(board, { x: 40, y: 200 }), pixelAt(board, { x: 59, y: 200 })]).toEqual(['transparent', 'transparent']);
+    });
+
+    it('draws a floating text on its way between ticks, at its alpha: "." halfway from (10, 30) to (10, 20) rests on (10, 25)', () => {
+        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+        renderer.draw({ stars: 0, game: 0.5 });
+
+        renderer.visitFloatingText({ text: '.', position: { x: 10, y: 20 }, previousPosition: { x: 10, y: 30 }, alpha: 1 });
+
+        expect(pixelAt(board, { x: 10, y: 23 })).toBe(FLOATING_TEXT.face);
+        expect(pixelAt(board, { x: 10, y: 24 })).toBe(FLOATING_TEXT.outline);
     });
 
     it('draws a glass platform in the frame of its crack stage, with its top left corner at its position (51.4, 200.4), rounded to (51, 200)', () => {

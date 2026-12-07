@@ -14,6 +14,12 @@ export type PlatformSpawning = {
     items: ItemChances,
 };
 
+export type ItemConfig = {
+    score: number,
+};
+
+export type ItemsConfig = Record<ItemKind, ItemConfig>;
+
 export type GlassSpawning = PlatformSpawning & {
     breakSpeed: number,
     breakSlowdown: number,
@@ -49,6 +55,7 @@ export type PlayConfig = {
     respawn: RespawnConfig,
     motion: MotionConfig,
     spawning: SpawningConfig,
+    items: ItemsConfig,
 };
 
 export type GameConfig = PlayConfig & {

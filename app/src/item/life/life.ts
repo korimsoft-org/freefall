@@ -13,6 +13,7 @@ export class Life implements Item {
     readonly kind = ItemKind.Life;
     readonly carrier: Carrier;
     readonly offsetX: number;
+    readonly width = LIFE_WIDTH;
     pickedUp: (item: Item) => void = () => {};
 
     constructor(carrier: Carrier, offsetX: number) {
@@ -33,7 +34,7 @@ export class Life implements Item {
             kind: CollisionZoneKind.Rect,
             previousPosition: this.previousPosition,
             position: this.position,
-            width: LIFE_WIDTH,
+            width: this.width,
             height: LIFE_HEIGHT,
         };
     }

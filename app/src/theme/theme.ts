@@ -41,6 +41,10 @@ export type Theme = {
         shade: string,
         shine: string,
     },
+    floatingText: {
+        face: string,
+        outline: string,
+    },
     spike: {
         base: string,
         light: string,
@@ -98,6 +102,10 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
             face: color('life-face'),
             shade: color('life-shade'),
             shine: color('life-shine'),
+        },
+        floatingText: {
+            face: color('floating-text-face'),
+            outline: color('floating-text-outline'),
         },
         spike: {
             base: color('spike-base'),

@@ -85,6 +85,7 @@ describe('Life', () => {
             visitStickyPlatform: visitedPlatform => visited.push(['sticky platform', visitedPlatform]),
             visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
+            visitFloatingText: visitedText => visited.push(['floating text', visitedText]),
         };
 
         life.accept(visitor);
