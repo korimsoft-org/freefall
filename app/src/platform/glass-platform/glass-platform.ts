@@ -7,9 +7,9 @@ import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from '../platform';
 import { PlatformKind } from '../platform-kind';
 import type { BreakablePlatform } from '../breakable-platform';
 import { GLASS_CRACKS } from './glass-cracks';
+import type { SolidMaterial } from '../solid-material';
 
-export type GlassMaterial = {
-    friction: number,
+export type GlassMaterial = SolidMaterial & {
     breakSpeed: number,
     breakSlowdown: number,
     crackingDurationTicks: number,
@@ -23,12 +23,16 @@ export class GlassPlatform implements BreakablePlatform {
     height = PLATFORM_HEIGHT;
     speed: number;
     friction: number;
+    bounce: number;
+    topSpeedShare: number;
+    cornerKick: number;
     readonly breakSpeed: number;
     readonly breakSlowdown: number;
     private readonly crackingDurationTicks: number;
     private crackedTicks?: number;
     private shattered = false;
     overTop: (platform: Platform) => void = () => {};
+    landed: (platform: Platform) => void = () => {};
     broken: (platform: Platform) => void = () => {};
 
     constructor(position: Point, speed: number, material: GlassMaterial) {
@@ -36,6 +40,9 @@ export class GlassPlatform implements BreakablePlatform {
         this.previousPosition = { ...position };
         this.speed = speed;
         this.friction = material.friction;
+        this.bounce = material.bounce;
+        this.topSpeedShare = material.topSpeedShare;
+        this.cornerKick = material.cornerKick;
         this.breakSpeed = material.breakSpeed;
         this.breakSlowdown = material.breakSlowdown;
         this.crackingDurationTicks = material.crackingDurationTicks;
@@ -74,6 +81,10 @@ export class GlassPlatform implements BreakablePlatform {
         if (this.position.y < 0) {
             this.overTop(this);
         }
+    }
+
+    landedHard(): void {
+        this.landed(this);
     }
 
     getCollisionZone(): CollisionRect {

@@ -1,7 +1,14 @@
 import type { CollisionZone, HasCollisionZone } from './collision-zones';
 import type { Contact } from './contact';
 
-export type Solid = { speed: number, friction: number };
+export type Solid = {
+    speed: number,
+    friction: number,
+    bounce: number,
+    topSpeedShare: number,
+    cornerKick: number,
+    landedHard(): void,
+};
 
 export type Breakable = Solid & {
     breakSpeed: number,

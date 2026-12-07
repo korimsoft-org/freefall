@@ -8,6 +8,9 @@ export type ItemChances = Partial<Record<ItemKind, number>>;
 export type PlatformSpawning = {
     chance: number,
     friction: number,
+    bounce: number,
+    topSpeedShare: number,
+    cornerKick: number,
     items: ItemChances,
 };
 
@@ -20,6 +23,7 @@ export type GlassSpawning = PlatformSpawning & {
 export type SpawningConfig = {
     [PlatformKind.Basic]: PlatformSpawning,
     [PlatformKind.Glass]: GlassSpawning,
+    [PlatformKind.Sticky]: PlatformSpawning,
 };
 
 export type LivesConfig = {

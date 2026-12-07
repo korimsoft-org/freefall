@@ -17,7 +17,7 @@ import { WELCOME_TOTAL_MS } from './welcome/welcome';
 import { ZOOM_SCREEN_MS } from './zoom-screen/zoom-screen';
 import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
 import { type FakeAudioContext, givenWebAudio, soundsLoaded } from './test/fixtures/audio';
-import { NO_GLASS, givenOnlyBasicPlatforms } from './test/fixtures/platforms';
+import { NO_GLASS, NO_STICKY, givenOnlyBasicPlatforms } from './test/fixtures/platforms';
 
 const BOARD_ART_HEIGHT = 500;
 const SCREEN_1024_BY_600 = { width: 1024, height: 600, pixelRatio: 1 };
@@ -403,9 +403,9 @@ describe('sound effects', () => {
         return { page, audio: webAudio.contexts[0] };
     }
 
-    it('loads the 4 sounds once when the page loads, and starts the audio only on Start', async () => {
+    it('loads the 5 sounds once when the page loads, and starts the audio only on Start', async () => {
         const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
-        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'glass-break.wav', 'heart.wav', 'life-lost.wav']);
+        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'glass-break.wav', 'goo.wav', 'heart.wav', 'life-lost.wav']);
         expect(audio.state).toBe('suspended');
 
         page.startButton.click();
@@ -434,7 +434,7 @@ describe('sound effects', () => {
     });
 
     it('plays the glass sound when the ball falls from the top onto a glass platform, fast enough to break it, and goes on falling to the spikes', async () => {
-        const onlyGlass: GameConfig = { ...GAME_CONFIG, spawning: { basic: { chance: 0, friction: 0, items: {} }, glass: { ...NO_GLASS, chance: 1 } } };
+        const onlyGlass: GameConfig = { ...GAME_CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: { ...NO_GLASS, chance: 1 }, sticky: NO_STICKY } };
         const { page, audio } = await givenTheGamePageWithSound(PLATFORM_AT_X_100_UNDER_THE_BALL, onlyGlass);
         page.startButton.click();
 
@@ -444,6 +444,17 @@ describe('sound effects', () => {
 
         expect(page.lives()).toBe('2');
         expect(audio.started.slice(0, 2)).toEqual([{ decodedFrom: 'glass-break.wav' }, { decodedFrom: 'life-lost.wav' }]);
+    });
+
+    it('plays the goo sound, and no bounce, when a sticky platform catches the falling ball', async () => {
+        const onlySticky: GameConfig = { ...GAME_CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: NO_GLASS, sticky: { ...NO_STICKY, chance: 1 } } };
+        const { page, audio } = await givenTheGamePageWithSound(PLATFORM_AT_X_100_UNDER_THE_BALL, onlySticky);
+        page.startButton.click();
+
+        jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS + 500);
+
+        expect(page.lives()).toBe('3');
+        expect(audio.started).toEqual([{ decodedFrom: 'goo.wav' }]);
     });
 
     it('plays the heart sound when the ball falls onto a heart, which gives a fourth life (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {
@@ -1126,7 +1137,7 @@ describe('platforms in a running game', () => {
         const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
-            return { highScores: GAME_CONFIG.highScores, lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.02 } }) };
+            return { highScores: GAME_CONFIG.highScores, lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.02 } }) };
         }
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
@@ -1228,7 +1239,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { highScores: GAME_CONFIG.highScores, lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, items: { life: 0.01 } }) },
+            config: { highScores: GAME_CONFIG.highScores, lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.01 } }) },
         });
         startButton.click();
 

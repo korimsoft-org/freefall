@@ -23,6 +23,12 @@ export type Theme = {
         shine: string,
         crack: string,
     },
+    goo: {
+        dark: string,
+        mid: string,
+        light: string,
+        shine: string,
+    },
     star: {
         far: string,
         near: string,
@@ -74,6 +80,12 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
             edge: color('glass-edge'),
             shine: color('glass-shine'),
             crack: color('glass-crack'),
+        },
+        goo: {
+            dark: color('goo-dark'),
+            mid: color('goo-mid'),
+            light: color('goo-light'),
+            shine: color('goo-shine'),
         },
         star: {
             far: color('star-far'),

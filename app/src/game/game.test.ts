@@ -4,15 +4,18 @@ import type { Size } from '../geometry/geometry';
 import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
 import { ItemKind } from '../item/item';
 import { GlassPlatform } from '../platform/glass-platform/glass-platform';
+import { StickyPlatform } from '../platform/sticky-platform/sticky-platform';
+import type { Platform } from '../platform/platform';
+import { PlatformKind } from '../platform/platform-kind';
 import { GlassShards, SHARD_LIFE_TICKS } from '../platform/glass-platform/glass-shards';
-import { NO_GLASS, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
+import { NO_GLASS, NO_STICKY, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
 
 const BOARD: Size = { width: 300, height: 500 };
 const CONFIG: PlayConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
     motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
-    spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, items: { life: 0.5 } }),
+    spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.5 } }),
 };
 
 function givenAStartedGame(): Game {
@@ -117,7 +120,7 @@ describe('Game', () => {
     });
 
     it('gives each generated platform the friction of the config, turned into 20 ms ticks: 25 px/s² is 0.01 px/tick', () => {
-        const game: Game = createGame(BOARD, { ...CONFIG, spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 25, items: {} }) });
+        const game: Game = createGame(BOARD, { ...CONFIG, spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 25, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }) });
         game.gameStarted(() => {});
         givenRandomNumbers(0);
 
@@ -137,8 +140,36 @@ describe('Game', () => {
         expect(game.elements()).toEqual([game.ball, game.platforms[0], game.items[0]]);
     });
 
+    it('tells its landing listener the kind of a platform the ball landed hard on, and nothing once the platform is gone', () => {
+        const game: Game = givenAStartedGame();
+        game.platformLandedListener = jest.fn();
+        givenRandomNumbers(0);
+        game.onGeneratorLoopTick();
+        const platform: Platform = game.platforms[0];
+
+        platform.landedHard();
+        game.onPlatformGone(platform);
+        platform.landedHard();
+
+        expect(game.platformLandedListener).toHaveBeenCalledTimes(1);
+        expect(game.platformLandedListener).toHaveBeenCalledWith(PlatformKind.Basic);
+    });
+
+    it('makes sticky platforms from the config, with its bounce of 0 and its friction of 1500 px/s², 0.6 px per 20 ms tick squared', () => {
+        const onlySticky: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: NO_GLASS, sticky: { ...NO_STICKY, chance: 1, friction: 1500 } } };
+        const game: Game = createGame(BOARD, onlySticky);
+        game.gameStarted(() => {});
+        givenRandomNumbers(0);
+
+        game.onGeneratorLoopTick();
+
+        expect(game.platforms[0]).toBeInstanceOf(StickyPlatform);
+        expect(game.platforms[0].bounce).toBe(0);
+        expect(game.platforms[0].friction).toBeCloseTo(0.6);
+    });
+
     describe('with only glass platforms, each carrying a heart', () => {
-        const ONLY_GLASS: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, items: {} }, glass: { ...NO_GLASS, chance: 1, crackMs: 100, items: { life: 1 } } } };
+        const ONLY_GLASS: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: { ...NO_GLASS, chance: 1, crackMs: 100, items: { life: 1 } }, sticky: NO_STICKY } };
 
         function givenAGameWithGlass(): { game: Game, glass: GlassPlatform } {
             const game: Game = createGame(BOARD, ONLY_GLASS);

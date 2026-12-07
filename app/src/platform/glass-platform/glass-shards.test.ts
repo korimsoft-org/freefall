@@ -77,7 +77,7 @@ describe('GlassShards', () => {
 
     it('accepts a visitor as glass shards', () => {
         const shards: GlassShards = new GlassShards(PANE_AT_100_200);
-        const visitor: BoardVisitor = { visitBall: jest.fn(), visitPlatform: jest.fn(), visitGlassPlatform: jest.fn(), visitGlassShards: jest.fn(), visitLife: jest.fn() };
+        const visitor: BoardVisitor = { visitBall: jest.fn(), visitPlatform: jest.fn(), visitGlassPlatform: jest.fn(), visitStickyPlatform: jest.fn(), visitGlassShards: jest.fn(), visitLife: jest.fn() };
 
         shards.accept(visitor);
 

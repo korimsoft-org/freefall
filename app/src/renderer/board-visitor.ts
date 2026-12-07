@@ -15,6 +15,7 @@ export type BoardVisitor = {
     visitBall(ball: BallShape & Moving): void,
     visitPlatform(platform: PlatformShape & Moving): void,
     visitGlassPlatform(platform: GlassPlatformShape & Moving): void,
+    visitStickyPlatform(platform: PlatformShape & Moving): void,
     visitGlassShards(shards: MovingGlassShards): void,
     visitLife(life: LifeShape & Moving): void,
 };

@@ -1,7 +1,8 @@
-import type { MotionConfig, SpawningConfig } from './game-config';
+import type { MotionConfig, PlatformSpawning, SpawningConfig } from './game-config';
 import type { SidewaysMotion } from '../ball/sideways';
 import type { PlatformFactoryConfiguration } from '../platform/platform-factory';
 import { PlatformKind } from '../platform/platform-kind';
+import type { SolidMaterial } from '../platform/solid-material';
 
 const MS_PER_SECOND = 1000;
 
@@ -25,17 +26,27 @@ export function toMotionPerTick(motion: MotionConfig, tickLengthMs: number): Mot
 }
 
 export function toPlatformFactoryConfiguration(spawning: SpawningConfig, platformSpeed: number, tickLengthMs: number): PlatformFactoryConfiguration {
-    const { friction, breakSpeed, breakSlowdown, crackMs } = spawning.glass;
+    const { basic, glass, sticky } = spawning;
     return {
-        chances: { [PlatformKind.Basic]: spawning.basic.chance, [PlatformKind.Glass]: spawning.glass.chance },
+        chances: { [PlatformKind.Basic]: basic.chance, [PlatformKind.Glass]: glass.chance, [PlatformKind.Sticky]: sticky.chance },
         speedPerTick: platformSpeed,
-        basicFriction: toAccelerationPerTick(spawning.basic.friction, tickLengthMs),
+        basic: toSolidMaterial(basic, tickLengthMs),
         glass: {
-            friction: toAccelerationPerTick(friction, tickLengthMs),
-            breakSpeed: toSpeedPerTick(breakSpeed, tickLengthMs),
-            breakSlowdown,
-            crackingDurationTicks: Math.ceil(crackMs / tickLengthMs),
+            ...toSolidMaterial(glass, tickLengthMs),
+            breakSpeed: toSpeedPerTick(glass.breakSpeed, tickLengthMs),
+            breakSlowdown: glass.breakSlowdown,
+            crackingDurationTicks: Math.ceil(glass.crackMs / tickLengthMs),
         },
+        sticky: toSolidMaterial(sticky, tickLengthMs),
+    };
+}
+
+function toSolidMaterial({ friction, bounce, topSpeedShare, cornerKick }: PlatformSpawning, tickLengthMs: number): SolidMaterial {
+    return {
+        friction: toAccelerationPerTick(friction, tickLengthMs),
+        bounce,
+        topSpeedShare,
+        cornerKick: toSpeedPerTick(cornerKick, tickLengthMs),
     };
 }
 

@@ -3,6 +3,7 @@ import type { Size } from '../geometry/geometry';
 import type { GameState } from '../renderer/renderer';
 import type { BoardElement } from '../renderer/board-visitor';
 import type { Platform } from '../platform/platform';
+import type { PlatformKind } from '../platform/platform-kind';
 import { PlatformGenerator } from '../platform/platform-generator';
 import { PlatformFactory } from '../platform/platform-factory';
 import { isBreakable } from '../platform/breakable-platform';
@@ -46,6 +47,7 @@ export class Game implements GameState, ItemTarget {
     lifeLostListener: () => void = () => {};
     itemPickedUpListener: (kind: ItemKind) => void = () => {};
     platformBrokeListener: () => void = () => {};
+    platformLandedListener: (kind: PlatformKind) => void = () => {};
 
     constructor({ ball, edges, spikes, objectGenerator, lives, respawn }: GameParts) {
         this.ball = ball;
@@ -91,6 +93,7 @@ export class Game implements GameState, ItemTarget {
 
     onPlatformGenerated(platform: Platform): void {
         platform.overTop = (p) => this.onPlatformGone(p);
+        platform.landed = (p) => this.platformLandedListener(p.kind);
         if (isBreakable(platform)) {
             platform.broken = (p) => this.onPlatformBroken(p);
         }
@@ -99,6 +102,7 @@ export class Game implements GameState, ItemTarget {
 
     onPlatformGone(platform: Platform): void {
         platform.overTop = () => {};
+        platform.landed = () => {};
         if (isBreakable(platform)) {
             platform.broken = () => {};
         }

@@ -44,7 +44,8 @@ export function rectPath(circle: CollisionCircle, rect: CollisionRect): Contact 
 
 function topTouch(path: Path, radius: number, leftEdge: number, rightEdge: number): Touch | undefined {
     const { from, to } = path;
-    if (from.y > -radius || to.y < -radius || to.y === from.y) {
+    const noNewTouch: boolean = from.y >= -radius || to.y < -radius || to.y === from.y;
+    if (noNewTouch) {
         return undefined;
     }
     const at = (-radius - from.y) / (to.y - from.y);
