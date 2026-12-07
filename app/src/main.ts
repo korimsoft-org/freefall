@@ -24,7 +24,9 @@ import bounceUrl from '../resources/sounds/bounce.wav';
 import lifeLostUrl from '../resources/sounds/life-lost.wav';
 import heartUrl from '../resources/sounds/heart.wav';
 import glassBreakUrl from '../resources/sounds/glass-break.wav';
+import gooUrl from '../resources/sounds/goo.wav';
 import { ItemKind } from './item/item';
+import { PlatformKind } from './platform/platform-kind';
 import { loadHighScores, saveHighScores } from './high-scores/high-score-store';
 import type { HighScoreTable } from './high-scores/high-score-table';
 import { HIGH_SCORES_SAVED_EVENT } from './high-scores/high-scores';
@@ -34,6 +36,11 @@ const KEY_RIGHT = 39;
 const PAUSE_KEY = 'Escape';
 const PICKUP_SOUNDS: Record<ItemKind, SoundEffect> = {
     [ItemKind.Life]: SoundEffect.HeartPicked,
+};
+const LANDING_SOUNDS: Record<PlatformKind, SoundEffect> = {
+    [PlatformKind.Basic]: SoundEffect.Bounce,
+    [PlatformKind.Glass]: SoundEffect.Bounce,
+    [PlatformKind.Sticky]: SoundEffect.Goo,
 };
 
 type View = Page & {
@@ -66,6 +73,7 @@ class Application {
         [SoundEffect.LifeLost]: lifeLostUrl,
         [SoundEffect.HeartPicked]: heartUrl,
         [SoundEffect.GlassBroke]: glassBreakUrl,
+        [SoundEffect.Goo]: gooUrl,
     });
     highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
     game?: Game;
@@ -163,10 +171,10 @@ class Application {
 
         game.gameStatsChanged = (gs) => this.updateGameStats(gs);
         this.sounds.resume();
-        game.ball.bouncedHard = () => this.sounds.play(SoundEffect.Bounce);
         game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
         game.itemPickedUpListener = (kind) => this.sounds.play(PICKUP_SOUNDS[kind]);
         game.platformBrokeListener = () => this.sounds.play(SoundEffect.GlassBroke);
+        game.platformLandedListener = (kind) => this.sounds.play(LANDING_SOUNDS[kind]);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();
         this.view.spikes.grow();

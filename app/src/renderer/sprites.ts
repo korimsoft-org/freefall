@@ -5,6 +5,7 @@ import { BallSprite, createBallSprite } from '../ball/ball-sprite';
 import { BasicPlatformSprite, createBasicPlatformSprite } from '../platform/basic-platform/basic-platform-sprite';
 import { createGlassPlatformSprite, GlassPlatformSprite } from '../platform/glass-platform/glass-platform-sprite';
 import { createGlassShardsSprite, GlassShardsSprite } from '../platform/glass-platform/glass-shards-sprite';
+import { createStickyPlatformSprite, StickyPlatformSprite } from '../platform/sticky-platform/sticky-platform-sprite';
 import { createLifeSprite, LifeSprite } from '../item/life/life-sprite';
 import { createStarLayers, StarLayers } from '../starfield/star-layers';
 
@@ -15,6 +16,7 @@ export type Sprites = {
     platform: BasicPlatformSprite,
     glassPlatform: GlassPlatformSprite,
     glassShards: GlassShardsSprite,
+    stickyPlatform: StickyPlatformSprite,
     life: LifeSprite,
     starLayers: StarLayers,
 };
@@ -26,6 +28,7 @@ export function createSprites(theme: Theme, board: Size): Sprites {
         platform: createBasicPlatformSprite(theme),
         glassPlatform: createGlassPlatformSprite(theme),
         glassShards: createGlassShardsSprite(theme),
+        stickyPlatform: createStickyPlatformSprite(theme),
         life: createLifeSprite(theme),
         starLayers: createStarLayers(theme, board),
     };

@@ -47,14 +47,14 @@ describe('GlassPlatform', () => {
     });
 
     it('collides as a breakable, with its friction, break speed and slowdown', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3, friction: 0.1, breakSpeed: 5, breakSlowdown: 0.2 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3, friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
         const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onBreakable: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
 
         platform.collide(visitor, ON_TOP);
 
         expect(visitor.onBreakable).toHaveBeenCalledWith(platform, ON_TOP);
         expect(visitor.onSolid).not.toHaveBeenCalled();
-        expect(platform).toMatchObject({ friction: 0.1, breakSpeed: 5, breakSlowdown: 0.2 });
+        expect(platform).toMatchObject({ friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
     });
 
     it('stays whole and uncracked while nothing lands on it', () => {
@@ -119,7 +119,7 @@ describe('GlassPlatform', () => {
 
     it('accepts a visitor as a glass platform', () => {
         const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: 0 });
-        const visitor: BoardVisitor = { visitBall: jest.fn(), visitPlatform: jest.fn(), visitGlassPlatform: jest.fn(), visitGlassShards: jest.fn(), visitLife: jest.fn() };
+        const visitor: BoardVisitor = { visitBall: jest.fn(), visitPlatform: jest.fn(), visitGlassPlatform: jest.fn(), visitStickyPlatform: jest.fn(), visitGlassShards: jest.fn(), visitLife: jest.fn() };
 
         platform.accept(visitor);
 

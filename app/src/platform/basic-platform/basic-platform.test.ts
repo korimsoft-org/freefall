@@ -67,19 +67,29 @@ describe('BasicPlatform', () => {
         expect(visitor.onTrap).not.toHaveBeenCalled();
     });
 
-    it('has the friction it was made with: 0.5 for a sticky one', () => {
-        const platform: BasicPlatform = new BasicPlatform({ x: 100, y: 200 }, -3, 0.5);
+    it('has the friction and the bounce it was made with: 0.5 and 0.25', () => {
+        const platform: BasicPlatform = new BasicPlatform({ x: 100, y: 200 }, -3, { friction: 0.5, bounce: 0.25 });
 
-        expect(platform.friction).toBe(0.5);
+        expect(platform).toMatchObject({ friction: 0.5, bounce: 0.25 });
     });
 
-        it('accepts a visitor as a platform', () => {
+    it('tells its landed callback that the ball landed hard on it', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        platform.landed = jest.fn();
+
+        platform.landedHard();
+
+        expect(platform.landed).toHaveBeenCalledWith(platform);
+    });
+
+    it('accepts a visitor as a platform', () => {
         const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 });
         const visited: unknown[] = [];
         const visitor: BoardVisitor = {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
             visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
             visitGlassPlatform: visitedPlatform => visited.push(['glass platform', visitedPlatform]),
+            visitStickyPlatform: visitedPlatform => visited.push(['sticky platform', visitedPlatform]),
             visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
         };

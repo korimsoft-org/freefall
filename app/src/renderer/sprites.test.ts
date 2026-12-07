@@ -14,10 +14,11 @@ describe('createSprites', () => {
 
         const sprites = createSprites(givenTheme(), GAME_LAYOUT.board);
 
-        expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(13);
+        expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(14);
         expect(size(sprites.backdrop)).toEqual([300, 500]);
         expect(size(sprites.ball.canvas)).toEqual([20, 20]);
         expect(size(sprites.platform.canvas)).toEqual([100, 10]);
+        expect(size(sprites.stickyPlatform.canvas)).toEqual([100, 10]);
         expect(sprites.glassPlatform.frames.map(size)).toEqual(Array(4).fill([100, 10]));
         expect(sprites.glassShards.variants.map(size)).toEqual([[2, 2], [3, 1], [2, 3]]);
         expect(size(sprites.life.canvas)).toEqual([18, 16]);

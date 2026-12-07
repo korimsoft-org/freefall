@@ -68,6 +68,10 @@ export class Renderer implements BoardVisitor {
         this.sprites.glassPlatform.draw(this.ctx, { position: this.onItsWay(platform), crackStage: platform.crackStage });
     }
 
+    visitStickyPlatform(platform: PlatformShape & Moving): void {
+        this.sprites.stickyPlatform.draw(this.ctx, { position: this.onItsWay(platform) });
+    }
+
     visitGlassShards(shards: MovingGlassShards): void {
         this.sprites.glassShards.draw(this.ctx, {
             pieces: shards.pieces.map(piece => ({ position: this.onItsWay(piece), variant: piece.variant })),

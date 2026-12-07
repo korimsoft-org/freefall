@@ -4,7 +4,8 @@ import type { Collider, Pickup } from '../collision/collision-visitor';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
 import { givenABall, givenAPlatform, BasicPlatform } from '../test/fixtures/fixtures';
-import { givenAGlassPlatform } from '../test/fixtures/platforms';
+import { givenAGlassPlatform, givenAStickyPlatform } from '../test/fixtures/platforms';
+import type { StickyPlatform } from '../platform/sticky-platform/sticky-platform';
 import type { GlassPlatform } from '../platform/glass-platform/glass-platform';
 import type { Platform } from '../platform/platform';
 
@@ -296,53 +297,53 @@ describe('Ball', () => {
         expect(ball.position.x).toBe(100 - 10);
     });
 
-    it('bounces hard once when it falls from 100 px above onto a platform rising 3 px a move, not again on the small rebounds while it rests there', () => {
+    it('lands hard once, telling the platform, when it falls from 100 px above onto a platform rising 3 px a move, not again on the small rebounds while it rests there', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 400 }, speed: -3 });
         const ball: Ball = givenABall({ position: { x: 150, y: 300 }, radius: 10 });
-        ball.bouncedHard = jest.fn();
+        platform.landed = jest.fn();
 
         for (let move = 0; move < 60; move++) {
             platform.move();
             ball.move(onTheBoard(platform));
         }
 
-        expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
+        expect(platform.landed).toHaveBeenCalledTimes(1);
     });
 
-    it(`bounces hard when it lands at 2.05 px a move (1.95 plus a move of gravity), ${HARD_BOUNCE_SPEED} or faster, measured against the platform`, () => {
+    it(`tells the platform it landed hard when it lands at 2.05 px a move (1.95 plus a move of gravity), ${HARD_BOUNCE_SPEED} or faster, measured against the platform`, () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
         ball.velocity.y = 1.95;
-        ball.bouncedHard = jest.fn();
+        platform.landed = jest.fn();
 
         ball.move(onTheBoard(platform));
 
-        expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
+        expect(platform.landed).toHaveBeenCalledTimes(1);
     });
 
-    it(`does not bounce hard when it lands at 1.9 px a move (1.8 plus a move of gravity), under ${HARD_BOUNCE_SPEED}`, () => {
+    it(`does not tell the platform it landed hard when it lands at 1.9 px a move (1.8 plus a move of gravity), under ${HARD_BOUNCE_SPEED}`, () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
         ball.velocity.y = 1.8;
-        ball.bouncedHard = jest.fn();
+        platform.landed = jest.fn();
 
         ball.move(onTheBoard(platform));
 
         expect(ball.position.y).toBe(90);
-        expect(ball.bouncedHard).not.toHaveBeenCalled();
+        expect(platform.landed).not.toHaveBeenCalled();
     });
 
-    it('does not bounce hard when it hits the side of a platform, however fast it falls', () => {
+    it('does not tell the platform it landed hard when it hits the side of a platform, however fast it falls', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
         const ball: Ball = givenABall({ position: { x: 90, y: 102 }, radius: 10 });
         ball.velocity.y = 3;
         ball.goRight();
-        ball.bouncedHard = jest.fn();
+        platform.landed = jest.fn();
 
         ball.move(onTheBoard(platform));
 
         expect(ball.position.x).toBe(100 - 10);
-        expect(ball.bouncedHard).not.toHaveBeenCalled();
+        expect(platform.landed).not.toHaveBeenCalled();
     });
 
     it('is stopped by the right side of a platform while going left', () => {
@@ -381,6 +382,43 @@ describe('Ball', () => {
         expect(ball.velocity.y).toBeCloseTo(-13 / 4);
     });
 
+    it('bounces back by the bounce of the platform it lands on: 0.5 of 10 px a move, against a platform at rest', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, bounce: 0.5 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 85 }, radius: 10 });
+        ball.velocity.y = 9.9;
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.position.y).toBe(90);
+        expect(ball.velocity.y).toBeCloseTo(-5);
+    });
+
+    it('does not bounce off a sticky platform of bounce 0: it lands at 10 px a move and goes on at the platform\'s speed, rising 3 px a move', () => {
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 103 }, speed: -3 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 85 }, radius: 10 });
+        ball.velocity.y = 9.9;
+
+        platform.move();
+        ball.move(onTheBoard(platform));
+
+        expect(ball.position.y).toBe(90);
+        expect(ball.velocity.y).toBeCloseTo(-3);
+    });
+
+    it('rides a sticky platform rising 3 px a move, its bottom on the platform\'s top after every move', () => {
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 400 }, speed: -3 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 389.9 }, radius: 10 });
+        const gaps: number[] = [];
+
+        for (let move = 0; move < 20; move++) {
+            platform.move();
+            ball.move(onTheBoard(platform));
+            gaps.push(Math.round(platform.position.y - (ball.position.y + ball.radius)));
+        }
+
+        expect(gaps).toEqual(Array(20).fill(0));
+    });
+
     it('lands on a platform rising from the bottom, whenever that platform sets off while it falls', () => {
         const fellThrough: number[] = [];
         for (let setOff = 0; setOff <= 60; setOff++) {
@@ -411,14 +449,14 @@ describe('Ball', () => {
             const glass: GlassPlatform = givenGlassAt100();
             const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
             ball.velocity.y = 4.9;
-            ball.bouncedHard = jest.fn();
+            glass.landed = jest.fn();
 
             ball.move(onTheBoard(glass));
 
             expect(glass.broken).toHaveBeenCalledWith(glass);
             expect(ball.position.y).toBeCloseTo(93);
             expect(ball.velocity.y).toBeCloseTo(4);
-            expect(ball.bouncedHard).not.toHaveBeenCalled();
+            expect(glass.landed).not.toHaveBeenCalled();
         });
 
         it('measures the landing against the glass: 3.9 px a move onto glass rising 1.1 px a move is 5 px a move, enough to shatter it', () => {
@@ -437,7 +475,7 @@ describe('Ball', () => {
             const glass: GlassPlatform = givenGlassAt100();
             const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
             ball.velocity.y = 4.8;
-            ball.bouncedHard = jest.fn();
+            glass.landed = jest.fn();
 
             ball.move(onTheBoard(glass));
 
@@ -445,7 +483,7 @@ describe('Ball', () => {
             expect(glass.crackStage).toBe(1);
             expect(ball.position.y).toBe(90);
             expect(ball.velocity.y).toBeCloseTo(-4.9 / 4);
-            expect(ball.bouncedHard).toHaveBeenCalledTimes(1);
+            expect(glass.landed).toHaveBeenCalledTimes(1);
         });
 
         it('takes the friction of the glass it lands on, like a solid: 1.3 + 0.5 px a move of braking for a friction of 0.5', () => {
@@ -491,6 +529,7 @@ describe('Ball', () => {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
             visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
             visitGlassPlatform: visitedPlatform => visited.push(['glass platform', visitedPlatform]),
+            visitStickyPlatform: visitedPlatform => visited.push(['sticky platform', visitedPlatform]),
             visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
         };

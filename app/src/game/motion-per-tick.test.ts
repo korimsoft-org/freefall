@@ -47,22 +47,30 @@ describe('toSpeedPerTick', () => {
 
 describe('toPlatformFactoryConfiguration', () => {
     const SPAWNING: SpawningConfig = {
-        basic: { chance: 0.45, friction: 2500, items: {} },
-        glass: { chance: 0.05, friction: -1250, breakSpeed: 250, breakSlowdown: 0.2, crackMs: 750, items: {} },
+        basic: { chance: 0.45, friction: 2500, bounce: 0.25, items: {} },
+        glass: { chance: 0.05, friction: -1250, bounce: 0.3, breakSpeed: 250, breakSlowdown: 0.2, crackMs: 750, items: {} },
+        sticky: { chance: 0.04, friction: 1250, bounce: 0, items: {} },
     };
 
-    it('keeps the kinds\' chances and turns the platform kinds into 20 ms ticks: frictions of 2500 and −1250 px/s² into 1 and −0.5, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up', () => {
+    it('keeps the kinds\' chances and turns the platform kinds into 20 ms ticks: frictions of 2500, −1250 and 1250 px/s² into 1, −0.5 and 0.5, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up', () => {
         const ticks: PlatformFactoryConfiguration = toPlatformFactoryConfiguration(SPAWNING, -3, 20);
 
-        expect(ticks.chances).toEqual({ [PlatformKind.Basic]: 0.45, [PlatformKind.Glass]: 0.05 });
+        expect(ticks.chances).toEqual({ [PlatformKind.Basic]: 0.45, [PlatformKind.Glass]: 0.05, [PlatformKind.Sticky]: 0.04 });
         expect(ticks.speedPerTick).toBe(-3);
-        expect(ticks.basicFriction).toBeCloseTo(1);
+        expect(ticks.basic.friction).toBeCloseTo(1);
         expect(ticks.glass.friction).toBeCloseTo(-0.5);
+        expect(ticks.sticky.friction).toBeCloseTo(0.5);
         expect(ticks.glass.breakSpeed).toBeCloseTo(5);
         expect(ticks.glass.crackingDurationTicks).toBe(38);
     });
 
     it('keeps the break slowdown of 0.2, a share and not a rate, whatever the tick', () => {
         expect(toPlatformFactoryConfiguration(SPAWNING, -3, 40).glass.breakSlowdown).toBe(0.2);
+    });
+
+    it('keeps the bounces of 0.25, 0.3 and 0, shares and not rates, whatever the tick', () => {
+        const ticks: PlatformFactoryConfiguration = toPlatformFactoryConfiguration(SPAWNING, -3, 40);
+
+        expect([ticks.basic.bounce, ticks.glass.bounce, ticks.sticky.bounce]).toEqual([0.25, 0.3, 0]);
     });
 });

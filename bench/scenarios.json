@@ -2,8 +2,9 @@
     "normal": {},
     "busy": {
         "spawning": {
-            "basic": { "chance": 0.9, "friction": 0, "items": { "life": 0.3 } },
-            "glass": { "chance": 0.1, "friction": 0, "breakSpeed": 300, "breakSlowdown": 0.3, "crackMs": 500, "items": { "life": 0.3 } }
+            "basic": { "chance": 0.8, "friction": 0, "bounce": 0.25, "items": { "life": 0.3 } },
+            "glass": { "chance": 0.1, "friction": 0, "bounce": 0.25, "breakSpeed": 300, "breakSlowdown": 0.3, "crackMs": 500, "items": { "life": 0.3 } },
+            "sticky": { "chance": 0.1, "friction": 1500, "bounce": 0, "items": { "life": 0.3 } }
         }
     }
 }

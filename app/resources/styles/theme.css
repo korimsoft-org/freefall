@@ -12,6 +12,10 @@
     --palette-red: #e02040;
     --palette-crimson: #a01030;
     --palette-blush: #ffb0c0;
+    --palette-moss: #1c5c18;
+    --palette-green: #38a830;
+    --palette-lime: #78e048;
+    --palette-mint: #d0ffb8;
 
     --color-background-band-0: var(--palette-ink);
     --color-background-band-1: #04042c;
@@ -45,6 +49,11 @@
     --color-glass-edge: var(--palette-pale);
     --color-glass-shine: var(--palette-ice);
     --color-glass-crack: var(--palette-white);
+
+    --color-goo-dark: var(--palette-moss);
+    --color-goo-mid: var(--palette-green);
+    --color-goo-light: var(--palette-lime);
+    --color-goo-shine: var(--palette-mint);
 
     --color-star-far: var(--palette-blue);
     --color-star-near: var(--palette-sky);

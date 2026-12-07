@@ -14,7 +14,6 @@ export type BallConfig = {
     sideways: SidewaysMotion,
 };
 
-const BOUNCE = .25;
 const EDGE_KICK = .5;
 const KICK_FADE = .9;
 // Resting on a rising platform, the ball rebounds slightly and touches it again only every move or two.
@@ -36,7 +35,6 @@ export class Ball implements BoardElement, CollidingCircle {
     groundedMoves = 0;
     passThrough = new PassThrough();
     hitsTrap: () => void = () => {};
-    bouncedHard: () => void = () => {};
 
     constructor({ position, radius, gravity, sideways }: BallConfig) {
         this.position = { ...position };
@@ -101,9 +99,9 @@ export class Ball implements BoardElement, CollidingCircle {
         this.position = contact.position;
         if (contact.side === 'top' || contact.corner) {
             const impactSpeed: number = this.velocity.y - solid.speed;
-            this.velocity.y = solid.speed - Math.abs(this.velocity.y * BOUNCE);
+            this.velocity.y = solid.speed - Math.abs(this.velocity.y * solid.bounce);
             if (impactSpeed >= HARD_BOUNCE_SPEED) {
-                this.bouncedHard();
+                solid.landedHard();
             }
             this.platformFriction = solid.friction;
             this.groundedMoves = GROUND_MOVES;

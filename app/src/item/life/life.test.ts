@@ -82,6 +82,7 @@ describe('Life', () => {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
             visitPlatform: visitedPlatform => visited.push(['platform', visitedPlatform]),
             visitGlassPlatform: visitedPlatform => visited.push(['glass platform', visitedPlatform]),
+            visitStickyPlatform: visitedPlatform => visited.push(['sticky platform', visitedPlatform]),
             visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
         };
