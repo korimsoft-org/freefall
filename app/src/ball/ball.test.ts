@@ -6,8 +6,9 @@ import { SpikeTrap } from '../spikes/spike-trap';
 import { givenABall, givenAPlatform, BasicPlatform } from '../test/fixtures/fixtures';
 import { givenAGlassPlatform, givenAStickyPlatform } from '../test/fixtures/platforms';
 import type { StickyPlatform } from '../platform/sticky-platform/sticky-platform';
-import type { GlassPlatform } from '../platform/glass-platform/glass-platform';
+import type { GlassMaterial, GlassPlatform } from '../platform/glass-platform/glass-platform';
 import type { Platform } from '../platform/platform';
+import type { Point } from '../geometry/geometry';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
@@ -23,13 +24,13 @@ function moveTimes(ball: Ball, times: number, ...platforms: Platform[]): void {
 
 describe('Ball', () => {
     it('starts where it is put', () => {
-        const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
 
         expect(ball).toMatchObject({ position: { x: 150, y: 30 }, radius: 10 });
     });
 
     it('starts at rest: its first move only drops it by gravity, 0.1 px', () => {
-        const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, gravity: 0.1 });
 
         ball.move(onTheBoard());
 
@@ -48,7 +49,7 @@ describe('Ball', () => {
     });
 
     it('goes back to where it started, at rest, when asked', () => {
-        const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10, gravity: 0.1 });
         ball.goRight();
         moveTimes(ball, 5);
 
@@ -61,7 +62,7 @@ describe('Ball', () => {
     });
 
     it('speeds up by 1.3 px a move while steered, to 6.5 px a move, then slides to a stop by 1.3 px a move when let go', () => {
-        const ball: Ball = givenABall({ position: { x: 100, y: 100 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 100, y: 100 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
 
         ball.goRight();
         moveTimes(ball, 6);
@@ -73,7 +74,7 @@ describe('Ball', () => {
     });
 
     it('turns when steered the other way, braking by 1.3 + 1.3 px a move', () => {
-        const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.x = 6.5;
 
         ball.goLeft();
@@ -85,7 +86,7 @@ describe('Ball', () => {
 
     it('brakes by the friction of the platform it rests on as well as the air friction: 1.3 + 0.5 px a move on a sticky platform of friction 0.5', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: 0.5 });
-        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.y = 1;
         ball.move(onTheBoard(platform));
         ball.velocity.x = 5;
@@ -97,7 +98,7 @@ describe('Ball', () => {
 
     it('brakes only by the air friction, 1.3 px a move, on a basic platform, whose friction is 0', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.y = 1;
         ball.move(onTheBoard(platform));
         ball.velocity.x = 5;
@@ -109,7 +110,7 @@ describe('Ball', () => {
 
     it('keeps the friction of the platform it bounced off for 3 moves, then brakes by the air friction alone: 0.7 px a move on a slippery platform of friction −0.6, then 1.3', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: -0.6 });
-        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.y = 1;
         ball.move(onTheBoard(platform));
         ball.velocity.x = 6.5;
@@ -120,7 +121,7 @@ describe('Ball', () => {
     });
 
     it('falls 0.1 px further on each move than on the move before', () => {
-        const ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10, gravity: 0.1 });
 
         ball.move(onTheBoard());
         expect(ball.position.y).toBeCloseTo(100.1);
@@ -130,9 +131,8 @@ describe('Ball', () => {
         expect(ball.position.y).toBeCloseTo(100.6);
     });
 
-    it('hits a trap when its top edge reaches the tips of the top spikes, 8 px below the top', () => {
-        // top edge at 17.1 − 10 = 7.1 after one move
-        const ball = givenABall({ position: { x: 150, y: 17 }, radius: 10 });
+    it('hits a trap when its top edge reaches the tips of the top spikes, 8 px below the top: at 17.1 − 10 = 7.1 px after one move of 0.1 px of gravity', () => {
+        const ball: Ball = givenABall({ position: { x: 150, y: 17 }, radius: 10, gravity: 0.1 });
         ball.hitsTrap = jest.fn();
 
         ball.move(onTheBoard());
@@ -141,9 +141,8 @@ describe('Ball', () => {
         expect(ball.position.y).toBeCloseTo(17.1);
     });
 
-    it('hits no trap while its top edge is still below the top spikes', () => {
-        // top edge at 18.1 − 10 = 8.1 after one move
-        const ball = givenABall({ position: { x: 150, y: 18 }, radius: 10 });
+    it('hits no trap while its top edge is still below the top spikes: at 18.1 − 10 = 8.1 px after one move of 0.1 px of gravity', () => {
+        const ball: Ball = givenABall({ position: { x: 150, y: 18 }, radius: 10, gravity: 0.1 });
         ball.hitsTrap = jest.fn();
 
         ball.move(onTheBoard());
@@ -151,9 +150,8 @@ describe('Ball', () => {
         expect(ball.hitsTrap).not.toHaveBeenCalled();
     });
 
-    it('stops with its bottom edge on the tips of the bottom spikes, 8 px above the bottom, and hits a trap there', () => {
-        // bottom edge at 482.1 + 10 after one move, past 500 − 8
-        const ball = givenABall({ position: { x: 150, y: 482 }, radius: 10 });
+    it('stops with its bottom edge on the tips of the bottom spikes, 8 px above the bottom, and hits a trap there, when one move of 0.1 px of gravity takes its bottom edge to 482.1 + 10, past 500 − 8', () => {
+        const ball: Ball = givenABall({ position: { x: 150, y: 482 }, radius: 10, gravity: 0.1 });
         ball.hitsTrap = jest.fn();
 
         ball.move(onTheBoard());
@@ -163,7 +161,7 @@ describe('Ball', () => {
     });
 
     it('hits no trap in the middle of the board', () => {
-        const ball = givenABall({ position: { x: 150, y: 250 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 250 }, radius: 10 });
         ball.hitsTrap = jest.fn();
 
         ball.move(onTheBoard());
@@ -172,12 +170,12 @@ describe('Ball', () => {
     });
 
     it('cannot leave the board through its sides', () => {
-        const leftBall = givenABall({ position: { x: 12, y: 100 }, radius: 10 });
+        const leftBall: Ball = givenABall({ position: { x: 12, y: 100 }, radius: 10 });
         leftBall.velocity.x = -5;
         leftBall.goLeft();
         leftBall.move(onTheBoard());
 
-        const rightBall = givenABall({ position: { x: 288, y: 100 }, radius: 10 });
+        const rightBall: Ball = givenABall({ position: { x: 288, y: 100 }, radius: 10 });
         rightBall.velocity.x = 5;
         rightBall.goRight();
         rightBall.move(onTheBoard());
@@ -187,7 +185,7 @@ describe('Ball', () => {
     });
 
     it('loses its sideways speed against a board edge, so it leaves it as soon as it is steered away', () => {
-        const ball: Ball = givenABall({ position: { x: 12, y: 100 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 12, y: 100 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.x = -6.5;
         ball.goLeft();
         ball.move(onTheBoard());
@@ -210,29 +208,25 @@ describe('Ball', () => {
         expect(ball.velocity.x).toBe(0);
     });
 
-    it('lands on a platform and bounces up with the platform speed and a quarter of its own', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: -3 });
-        const ball = givenABall({ position: { x: 150, y: 80 }, radius: 10 });
+    it('falls 0.1 × n(n + 1) / 2 px in n moves from rest at a gravity of 0.1, so 9.1 px in 13 moves, above a platform rising 3 px a move, lands on it in the 14th at 1.4 px a move and bounces up with the platform speed and a quarter of its own: 3 + 1.4 × 0.25 px, less 0.1 of gravity', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: -3, bounce: 0.25 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 80 }, radius: 10, gravity: 0.1 });
 
-        // From rest it falls 0.1·n(n+1)/2 px in n moves: 9.1 px after 13 moves
-        // (bottom edge at 99.1, above the platform), 10.5 px after 14 (on it).
         moveTimes(ball, 13, platform);
         expect(ball.position.y).toBeCloseTo(89.1);
         ball.move(onTheBoard(platform));
         expect(ball.position.y).toBe(90);
 
-        // It was falling 1.4 px a move; it now rises 3 + 1.4 / 4 = 3.35 px,
-        // less 0.1 of gravity.
         ball.move(onTheBoard());
-        expect(ball.position.y).toBeCloseTo(90 - 3.25);
+        expect(ball.position.y).toBeCloseTo(90 - (3 + 1.4 * 0.25 - 0.1));
     });
 
     it('bounces off the left corner of a platform when its centre is past the edge, and falls past it', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball = givenABall({ position: { x: 98, y: 91 }, radius: 10 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, cornerKick: 0.5 });
+        const ball: Ball = givenABall({ position: { x: 98, y: 91 }, radius: 10 });
 
         ball.move(onTheBoard(platform));
-        const afterHit = { x: ball.position.x, y: ball.position.y };
+        const afterHit: Point = { x: ball.position.x, y: ball.position.y };
         expect(Math.hypot(afterHit.x - 100, afterHit.y - 100)).toBeCloseTo(10);
         expect(afterHit.x).toBeLessThan(98);
 
@@ -245,11 +239,11 @@ describe('Ball', () => {
     });
 
     it('bounces off the right corner of a platform to the right', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball = givenABall({ position: { x: 202, y: 91 }, radius: 10 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, cornerKick: 0.5 });
+        const ball: Ball = givenABall({ position: { x: 202, y: 91 }, radius: 10 });
 
         ball.move(onTheBoard(platform));
-        const afterHit = ball.position.x;
+        const afterHit: number = ball.position.x;
         ball.move(onTheBoard(platform));
         expect(ball.position.x).toBeCloseTo(afterHit + .5);
 
@@ -259,25 +253,25 @@ describe('Ball', () => {
     });
 
     it('keeps the kick from a corner after the player lets go of the keys, and it fades', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball = givenABall({ position: { x: 98, y: 91 }, radius: 10 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, cornerKick: 0.5 });
+        const ball: Ball = givenABall({ position: { x: 98, y: 91 }, radius: 10 });
         ball.move(onTheBoard(platform));
         ball.stopHorizontal();
 
-        const before = ball.position.x;
+        const before: number = ball.position.x;
         ball.move(onTheBoard());
-        const firstStep = before - ball.position.x;
-        const afterFirst = ball.position.x;
+        const firstStep: number = before - ball.position.x;
+        const afterFirst: number = ball.position.x;
         ball.move(onTheBoard());
-        const secondStep = afterFirst - ball.position.x;
+        const secondStep: number = afterFirst - ball.position.x;
 
         expect(firstStep).toBeCloseTo(.5);
         expect(secondStep).toBeCloseTo(.45);
     });
 
     it('climbs back onto the platform from a corner when steered toward it, already going 3.7 px a move, so 5 px in this move', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball = givenABall({ position: { x: 98, y: 91 }, radius: 10 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 98, y: 91 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.x = 3.7;
         ball.goRight();
 
@@ -288,8 +282,8 @@ describe('Ball', () => {
     });
 
     it('is stopped by the left side of a platform while going right', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball = givenABall({ position: { x: 90, y: 105 }, radius: 10 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 90, y: 105 }, radius: 10 });
         ball.goRight();
 
         ball.move(onTheBoard(platform));
@@ -312,7 +306,7 @@ describe('Ball', () => {
 
     it(`tells the platform it landed hard when it lands at 2.05 px a move (1.95 plus a move of gravity), ${HARD_BOUNCE_SPEED} or faster, measured against the platform`, () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10, gravity: 0.1 });
         ball.velocity.y = 1.95;
         platform.landed = jest.fn();
 
@@ -323,7 +317,7 @@ describe('Ball', () => {
 
     it(`does not tell the platform it landed hard when it lands at 1.9 px a move (1.8 plus a move of gravity), under ${HARD_BOUNCE_SPEED}`, () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 89 }, radius: 10, gravity: 0.1 });
         ball.velocity.y = 1.8;
         platform.landed = jest.fn();
 
@@ -347,8 +341,8 @@ describe('Ball', () => {
     });
 
     it('is stopped by the right side of a platform while going left', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball = givenABall({ position: { x: 210, y: 105 }, radius: 10 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 210, y: 105 }, radius: 10 });
         ball.goLeft();
 
         ball.move(onTheBoard(platform));
@@ -357,34 +351,33 @@ describe('Ball', () => {
         expect(ball.position.x).toBe(200 + 10);
     });
 
-    it('lands on a platform it would pass in one move, falling 13 px a move against the rising platform', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 103 }, speed: -3 });
-        const ball = givenABall({ position: { x: 150, y: 91 }, radius: 10 });
+    it('lands on a platform it would pass in one move, falling 10 px a move (9.9 plus 0.1 of gravity) against a platform rising 3 px a move, which would take its centre 1 px below the platform top, and bounces back by a quarter', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 103 }, speed: -3, bounce: 0.25 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 91 }, radius: 10, gravity: 0.1 });
         ball.velocity.y = 9.9;
 
         platform.move();
         ball.move(onTheBoard(platform));
 
-        // 10 px of fall plus 3 px of rise: its centre would end 1 px below the platform top.
         expect(ball.position.y).toBe(90);
-        expect(ball.velocity.y).toBeCloseTo(-3 - 10 / 4);
+        expect(ball.velocity.y).toBeCloseTo(-3 - 10 * 0.25);
     });
 
-    it('bounces off a corner it would pass in one move', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
-        const ball = givenABall({ position: { x: 95, y: 88 }, radius: 10 });
+    it('bounces off a corner it would pass in one move, falling 13 px a move (12.9 plus 0.1 of gravity), back by a quarter', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, bounce: 0.25 });
+        const ball: Ball = givenABall({ position: { x: 95, y: 88 }, radius: 10, gravity: 0.1 });
         ball.velocity.y = 12.9;
 
         ball.move(onTheBoard(platform));
 
         expect(Math.hypot(ball.position.x - 100, ball.position.y - 100)).toBeCloseTo(10);
         expect(ball.position.y).toBeLessThan(100);
-        expect(ball.velocity.y).toBeCloseTo(-13 / 4);
+        expect(ball.velocity.y).toBeCloseTo(-13 * 0.25);
     });
 
     it('bounces back by the bounce of the platform it lands on: 0.5 of 10 px a move, against a platform at rest', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, bounce: 0.5 });
-        const ball: Ball = givenABall({ position: { x: 150, y: 85 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 85 }, radius: 10, gravity: 0.1 });
         ball.velocity.y = 9.9;
 
         ball.move(onTheBoard(platform));
@@ -394,8 +387,8 @@ describe('Ball', () => {
     });
 
     it('does not bounce off a sticky platform of bounce 0: it lands at 10 px a move and goes on at the platform\'s speed, rising 3 px a move', () => {
-        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 103 }, speed: -3 });
-        const ball: Ball = givenABall({ position: { x: 150, y: 85 }, radius: 10 });
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 103 }, speed: -3, bounce: 0 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 85 }, radius: 10, gravity: 0.1 });
         ball.velocity.y = 9.9;
 
         platform.move();
@@ -406,8 +399,8 @@ describe('Ball', () => {
     });
 
     it('rolls off the edge of a sticky platform it rides while steered towards it, at the platform\'s top speed of 2.6 px a move, without stopping there', () => {
-        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 300 }, speed: -3 });
-        const ball: Ball = givenABall({ position: { x: 185, y: 289.9 }, radius: 10 });
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 300 }, speed: -3, topSpeedShare: 0.4 });
+        const ball: Ball = givenABall({ position: { x: 185, y: 289.9 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.x = 2.6;
         ball.goRight();
         const steps: number[] = [];
@@ -424,9 +417,9 @@ describe('Ball', () => {
     });
 
     it('is braked on a sticky platform with a top speed share of 0.4 down to 2.6 px a move, by 1.3 + 0.6 a move, though steered on the same way at 6.5', () => {
-        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 0, y: 300 }, speed: 0 });
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 0, y: 300 }, speed: 0, friction: 0.6, topSpeedShare: 0.4 });
         platform.width = 300;
-        const ball: Ball = givenABall({ position: { x: 20, y: 289.9 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 20, y: 289.9 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.x = 6.5;
         ball.goRight();
         const speeds: number[] = [];
@@ -440,7 +433,7 @@ describe('Ball', () => {
     });
 
     it('gets only the sticky platform\'s corner kick of 0.1 px a move from its corner', () => {
-        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 100 }, speed: 0, cornerKick: 0.1 });
         const ball: Ball = givenABall({ position: { x: 202, y: 91 }, radius: 10 });
 
         ball.move(onTheBoard(platform));
@@ -449,7 +442,7 @@ describe('Ball', () => {
     });
 
     it('rides a sticky platform rising 3 px a move, its bottom on the platform\'s top after every move', () => {
-        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 400 }, speed: -3 });
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 400 }, speed: -3, bounce: 0 });
         const ball: Ball = givenABall({ position: { x: 150, y: 389.9 }, radius: 10 });
         const gaps: number[] = [];
 
@@ -465,8 +458,8 @@ describe('Ball', () => {
     it('lands on a platform rising from the bottom, whenever that platform sets off while it falls', () => {
         const fellThrough: number[] = [];
         for (let setOff = 0; setOff <= 60; setOff++) {
-            const platform = givenAPlatform({ position: { x: 100, y: 500 }, speed: -3 });
-            const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
+            const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 500 }, speed: -3 });
+            const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
             for (let move = 0; move < 200 && ball.velocity.y >= 0 && ball.position.y <= platform.position.y; move++) {
                 if (move >= setOff) {
                     platform.move();
@@ -482,15 +475,15 @@ describe('Ball', () => {
     });
 
     describe('on glass that breaks at 5 px a move, slowing the ball by 0.2', () => {
-        function givenGlassAt100(): GlassPlatform {
-            const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 100 }, speed: 0, breakSpeed: 5, breakSlowdown: 0.2 });
+        function givenGlassAt100(material: Partial<GlassMaterial> = {}): GlassPlatform {
+            const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 100 }, speed: 0, breakSpeed: 5, breakSlowdown: 0.2, ...material });
             glass.broken = jest.fn();
             return glass;
         }
 
         it('shatters the glass when it lands at 5 px a move (4.9 plus a move of gravity), and goes on through it, 20 % slower: 4 px a move', () => {
             const glass: GlassPlatform = givenGlassAt100();
-            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
+            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10, gravity: 0.1 });
             ball.velocity.y = 4.9;
             glass.landed = jest.fn();
 
@@ -502,10 +495,10 @@ describe('Ball', () => {
             expect(glass.landed).not.toHaveBeenCalled();
         });
 
-        it('measures the landing against the glass: 3.9 px a move onto glass rising 1.1 px a move is 5 px a move, enough to shatter it', () => {
+        it('measures the landing against the glass: 3.9 px a move onto glass rising 1.1 px a move is 5 px a move with 0.1 of gravity, enough to shatter it', () => {
             const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 101.1 }, speed: -1.1, breakSpeed: 5 });
             glass.broken = jest.fn();
-            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
+            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10, gravity: 0.1 });
             ball.velocity.y = 3.9;
 
             glass.move();
@@ -514,9 +507,9 @@ describe('Ball', () => {
             expect(glass.broken).toHaveBeenCalled();
         });
 
-        it('lands and bounces on the glass when it lands slower, at 4.9 px a move, and starts it cracking', () => {
-            const glass: GlassPlatform = givenGlassAt100();
-            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10 });
+        it('lands and bounces on the glass when it lands slower, at 4.9 px a move (4.8 plus 0.1 of gravity), back by its bounce of 0.25, and starts it cracking', () => {
+            const glass: GlassPlatform = givenGlassAt100({ bounce: 0.25 });
+            const ball: Ball = givenABall({ position: { x: 150, y: 88 }, radius: 10, gravity: 0.1 });
             ball.velocity.y = 4.8;
             glass.landed = jest.fn();
 
@@ -525,13 +518,13 @@ describe('Ball', () => {
             expect(glass.broken).not.toHaveBeenCalled();
             expect(glass.crackStage).toBe(1);
             expect(ball.position.y).toBe(90);
-            expect(ball.velocity.y).toBeCloseTo(-4.9 / 4);
+            expect(ball.velocity.y).toBeCloseTo(-4.9 * 0.25);
             expect(glass.landed).toHaveBeenCalledTimes(1);
         });
 
         it('takes the friction of the glass it lands on, like a solid: 1.3 + 0.5 px a move of braking for a friction of 0.5', () => {
             const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: 0.5 });
-            const ball: Ball = givenABall({ position: { x: 150, y: 89.9 }, radius: 10 });
+            const ball: Ball = givenABall({ position: { x: 150, y: 89.9 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
             ball.velocity.x = 6.5;
 
             moveTimes(ball, 1, glass);
@@ -566,7 +559,7 @@ describe('Ball', () => {
     });
 
     it('accepts a visitor as a ball', () => {
-        const ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
+        const ball: Ball = givenABall({ position: { x: 150, y: 30 }, radius: 10 });
         const visited: unknown[] = [];
         const visitor: BoardVisitor = {
             visitBall: visitedBall => visited.push(['ball', visitedBall]),
