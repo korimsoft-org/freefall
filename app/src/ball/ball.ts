@@ -1,4 +1,4 @@
-import type { Point } from '../geometry/geometry';
+import type { Point, Vector } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import { CollisionZoneKind, type CollisionCircle } from '../collision/collision-zones';
 import type { Breakable, Collider, Pickup, Solid } from '../collision/collision-visitor';
@@ -29,12 +29,11 @@ export class Ball implements BoardElement, CollidingCircle {
     gravity: number;
     sideways: SidewaysMotion;
     steering: Steering = Steering.None;
-    speedX = 0;
-    // Separate from speedX, so a kick fades at its own pace, whatever the controls do.
+    velocity: Vector = { x: 0, y: 0 };
+    // Separate from velocity.x, so a kick fades at its own pace, whatever the controls do.
     kickX = 0;
     platformFriction = 0;
     groundedMoves = 0;
-    speedY = 0;
     passThrough = new PassThrough();
     hitsTrap: () => void = () => {};
     bouncedHard: () => void = () => {};
@@ -52,9 +51,8 @@ export class Ball implements BoardElement, CollidingCircle {
         this.position = { ...this.initialPosition };
         this.previousPosition = { ...this.initialPosition };
         this.steering = Steering.None;
-        this.speedX = 0;
+        this.velocity = { x: 0, y: 0 };
         this.kickX = 0;
-        this.speedY = 0;
         this.groundedMoves = 0;
     }
 
@@ -72,13 +70,13 @@ export class Ball implements BoardElement, CollidingCircle {
 
     move(colliders: Collider[]): void {
         this.previousPosition = this.position;
-        this.speedY += this.gravity;
+        this.velocity.y += this.gravity;
         const platformFriction: number = this.groundedMoves > 0 ? this.platformFriction : 0;
-        this.speedX = nextSidewaysSpeed(this.speedX, this.steering, platformFriction, this.sideways);
+        this.velocity.x = nextSidewaysSpeed(this.velocity.x, this.steering, platformFriction, this.sideways);
         this.groundedMoves = Math.max(this.groundedMoves - 1, 0);
         this.position = {
-            x: this.position.x + this.speedX + this.kickX,
-            y: this.position.y + this.speedY,
+            x: this.position.x + this.velocity.x + this.kickX,
+            y: this.position.y + this.velocity.y,
         };
         this.kickX *= KICK_FADE;
         collide(this, colliders);
@@ -89,28 +87,28 @@ export class Ball implements BoardElement, CollidingCircle {
             kind: CollisionZoneKind.Circle,
             path: { from: this.previousPosition, to: this.position },
             radius: this.radius,
-            velocity: { x: this.speedX + this.kickX, y: this.speedY },
+            velocity: { x: this.velocity.x + this.kickX, y: this.velocity.y },
         };
     }
 
     onWall(contact: Contact): void {
         this.position = contact.position;
-        this.speedX = 0;
+        this.velocity.x = 0;
         this.kickX = 0;
     }
 
     onSolid(solid: Solid, contact: Contact): void {
         this.position = contact.position;
         if (contact.side === 'top' || contact.corner) {
-            const impactSpeed: number = this.speedY - solid.speed;
-            this.speedY = solid.speed - Math.abs(this.speedY * BOUNCE);
+            const impactSpeed: number = this.velocity.y - solid.speed;
+            this.velocity.y = solid.speed - Math.abs(this.velocity.y * BOUNCE);
             if (impactSpeed >= HARD_BOUNCE_SPEED) {
                 this.bouncedHard();
             }
             this.platformFriction = solid.friction;
             this.groundedMoves = GROUND_MOVES;
         } else if (contact.side === 'left' || contact.side === 'right') {
-            this.speedX = 0;
+            this.velocity.x = 0;
         }
         if (contact.corner) {
             this.kickX = (contact.side === 'left' ? -1 : 1) * EDGE_KICK;
@@ -120,9 +118,9 @@ export class Ball implements BoardElement, CollidingCircle {
     // A hard landing goes through the glass, slowed down, so the ball keeps the position it moved to.
     onBreakable(breakable: Breakable, contact: Contact): void {
         const landing: boolean = contact.side === 'top' || contact.corner !== undefined;
-        if (landing && this.speedY - breakable.speed >= breakable.breakSpeed) {
+        if (landing && this.velocity.y - breakable.speed >= breakable.breakSpeed) {
             breakable.shatter();
-            this.speedY *= 1 - breakable.breakSlowdown;
+            this.velocity.y *= 1 - breakable.breakSlowdown;
             return;
         }
         this.onSolid(breakable, contact);

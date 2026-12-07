@@ -28,9 +28,7 @@ const KEY_UP = 38;
 const KEY_RIGHT = 39;
 const GAME_TICK_MS = 20;
 const PLATFORM_TICK_MS = 200;
-// Game ticks (20 ms) and animation frames (16 ms) line up again every 80 ms,
-// so between two frames 80 ms apart exactly 4 game ticks have run.
-const FOUR_TICKS_BETWEEN_FRAMES_MS = 80;
+const FOUR_TICKS_MS = 4 * GAME_TICK_MS;
 // The first random number of each platform tick is the chance roll: 0.99 is
 // never below 0.5, so no platform ever appears.
 const NO_PLATFORMS = [0.99];
@@ -187,9 +185,19 @@ function lift(name: 'Left' | 'Right', pointerId = 1): void {
     touchButton(name).dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId }));
 }
 
+// One animation frame per game tick, so every frame shows the game right on a tick, as the tests expect;
+// the tests of the frame loop itself change the frame length.
+let frameMs: number = GAME_TICK_MS;
+
+function nextFrame(): void {
+    jest.advanceTimersByTime(frameMs);
+}
+
 beforeEach(() => {
     localStorage.clear();
     jest.useFakeTimers();
+    frameMs = GAME_TICK_MS;
+    jest.spyOn(window, 'requestAnimationFrame').mockImplementation(callback => window.setTimeout(() => callback(performance.now()), frameMs));
     jest.spyOn(console, 'debug').mockImplementation(() => {});
 });
 
@@ -283,10 +291,10 @@ describe('game page before the start', () => {
 
     it('draws the stars behind the menu, scrolling them as in a game, and runs no game', async () => {
         const { drawnStars, drawnBall, drawnPlatforms, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         const before = drawnStars();
 
-        jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(10 * FOUR_TICKS_MS);
 
         // 40 game ticks: 40 · 0.6 = 24 units and 40 · 1.35 = 54 units
         expect(drawnStars().far - before.far).toBe(-24);
@@ -365,11 +373,11 @@ describe('the settings screen', () => {
         const pause: HTMLElement = elementById('pause', HTMLElement);
         const settings: HTMLElement = elementById('settings', HTMLElement);
         within(pause).getByRole('button', { name: 'Settings' }).click();
-        jest.advanceTimersToNextFrame();
+        nextFrame();
         const before: { x: number, y: number } = drawnBall();
 
         document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-        jest.advanceTimersByTime(ZOOM_SCREEN_MS + FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(ZOOM_SCREEN_MS + FOUR_TICKS_MS);
 
         expect(settings.hidden).toBe(true);
         expect(pause.hidden).toBe(false);
@@ -505,7 +513,7 @@ describe('starting a game', () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
 
         startButton.click();
-        jest.advanceTimersToNextFrame();
+        nextFrame();
 
         expect(drawnBall()).toEqual({ x: 150, y: 30 });
     });
@@ -556,10 +564,11 @@ describe('a running game', () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_RIGHT);
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
+        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x - before).toBe(26);
     });
@@ -568,10 +577,11 @@ describe('a running game', () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_LEFT);
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
+        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x - before).toBe(-26);
     });
@@ -580,12 +590,12 @@ describe('a running game', () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         press(KEY_RIGHT);
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         release(KEY_RIGHT);
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x).toBe(before);
     });
@@ -595,7 +605,7 @@ describe('a running game', () => {
         startButton.click();
 
         press(KEY_UP);
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x).toBe(150);
     });
@@ -603,11 +613,11 @@ describe('a running game', () => {
     it('scrolls the stars up, the far layer slower than the near one', async () => {
         const { startButton, drawnStars } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         const before = drawnStars();
 
         // 40 game ticks
-        jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(10 * FOUR_TICKS_MS);
 
         // 40 · 0.6 = 24 units and 40 · 1.35 = 54 units
         expect(drawnStars().far - before.far).toBe(-24);
@@ -623,7 +633,7 @@ describe('a running game', () => {
 
         jest.advanceTimersByTime(GAME_TICK_MS);
         expect(lives()).toBe('2');
-        jest.advanceTimersToNextFrame();
+        nextFrame();
         expect(drawnBall()).toEqual({ x: 150, y: 30 });
     });
 
@@ -648,12 +658,12 @@ describe('a running game', () => {
         const drawnInFrames: (frames: number) => boolean[] = (frames) => {
             const drawn: boolean[] = [];
             for (let frame = 0; frame < frames; frame++) {
-                jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+                jest.advanceTimersByTime(FOUR_TICKS_MS);
                 drawn.push(!Number.isNaN(drawnBall().x));
             }
             return drawn;
         };
-        const framesPassingThrough: number = Math.floor(GAME_CONFIG.respawn.passThroughMs / FOUR_TICKS_BETWEEN_FRAMES_MS);
+        const framesPassingThrough: number = Math.floor(GAME_CONFIG.respawn.passThroughMs / FOUR_TICKS_MS);
 
         const whilePassingThrough: boolean[] = drawnInFrames(framesPassingThrough);
         const afterwards: boolean[] = drawnInFrames(5);
@@ -678,15 +688,54 @@ describe('a running game', () => {
     });
 });
 
+describe('game time', () => {
+    // From x = 50 the platform rises clear of the ball, which falls at x = 150.
+    const ONE_PLATFORM_AT_X_50 = [0, 0.25, 0.99];
+
+    it('keeps the game at its speed when frames come only every 60 ms: 3 ticks a frame, 30 ticks in 10 frames, 0.1 · 30 · 31 / 2 = 46.5 px fallen', async () => {
+        frameMs = 3 * GAME_TICK_MS;
+        const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+
+        jest.advanceTimersByTime(10 * frameMs);
+
+        expect(score()).toBe('46');
+    });
+
+    it('slows the game down rather than make up more than 5 ticks in a frame: 2 frames a second apart run 10 ticks, 0.1 · 10 · 11 / 2 = 5.5 px fallen', async () => {
+        frameMs = 1000;
+        const { startButton, score } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+        startButton.click();
+
+        jest.advanceTimersByTime(2 * frameMs);
+
+        expect(score()).toBe('5');
+    });
+
+    it('draws a platform on its way on a frame halfway between two ticks: halfway from y 488 to y 485 is 486.5, drawn at 487', async () => {
+        frameMs = GAME_TICK_MS / 2;
+        const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: ONE_PLATFORM_AT_X_50 });
+        startButton.click();
+        // made at y = 500 on the 10th tick, at 488 after the 14th and 485 after the 15th, which the frame right on it draws at 488
+        jest.advanceTimersByTime(15 * GAME_TICK_MS);
+        expect(drawnPlatforms()).toEqual([{ x: 50, y: 488 }]);
+
+        nextFrame();
+
+        expect(drawnPlatforms()).toEqual([{ x: 50, y: 487 }]);
+    });
+});
+
 describe('touch controls in a running game', () => {
     it('move the ball right at 6.5 px per tick, its top speed, once Right has been held for 5 ticks (1.3 px faster each tick)', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Right');
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
+        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x - before).toBe(26);
     });
@@ -695,10 +744,11 @@ describe('touch controls in a running game', () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Left');
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
+        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x - before).toBe(-26);
     });
@@ -707,12 +757,12 @@ describe('touch controls in a running game', () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
         hold('Right');
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         lift('Right');
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x).toBe(before);
     });
@@ -722,12 +772,12 @@ describe('touch controls in a running game', () => {
         startButton.click();
         hold('Left', 1);
         hold('Right', 2);
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         lift('Right', 2);
-        jest.advanceTimersByTime(2 * FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x - before).toBe(-26);
     });
@@ -737,7 +787,7 @@ describe('touch controls in a running game', () => {
         hold('Right');
 
         startButton.click();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x).toBe(150);
     });
@@ -822,10 +872,10 @@ describe('game over', () => {
         for (let tick = 0; menu.hidden && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
             jest.advanceTimersByTime(GAME_TICK_MS);
         }
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         const before = drawnStars();
 
-        jest.advanceTimersByTime(10 * FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(10 * FOUR_TICKS_MS);
 
         // no pixel of the ball's highlight anywhere on the board
         expect(drawnBall().x).toBeNaN();
@@ -856,7 +906,7 @@ describe('game over', () => {
         const canvasesBefore = canvasesMade();
 
         startButton.click();
-        jest.advanceTimersToNextFrame();
+        nextFrame();
 
         expect(canvasesMade()).toBe(canvasesBefore);
         expect(drawnBall()).toEqual({ x: 150, y: 30 });
@@ -992,25 +1042,21 @@ describe('platforms in a running game', () => {
         const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
 
-        jest.advanceTimersByTime(PLATFORM_TICK_MS - 10);
+        // made at y = 500, right under the board, on the 10th tick, and drawn one tick behind
+        jest.advanceTimersByTime(PLATFORM_TICK_MS + GAME_TICK_MS);
         expect(drawnPlatforms()).toEqual([]);
 
-        // to the first animation frame after the platform tick, at 208 ms
-        jest.advanceTimersByTime(18);
-        const { x, y } = drawnPlatforms().at(-1) ?? { x: NaN, y: NaN };
-        expect(x).toBe(50);
-        // made at 500 px; it may already have risen one tick by the next frame
-        expect(y).toBeGreaterThanOrEqual(497);
-        expect(y).toBeLessThanOrEqual(500);
+        jest.advanceTimersByTime(GAME_TICK_MS);
+        expect(drawnPlatforms().at(-1)).toEqual({ x: 50, y: 497 });
     });
 
     it('rises 3 px per game tick', async () => {
         const { startButton, drawnPlatforms } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: ONE_PLATFORM_AT_X_50 });
         startButton.click();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS * 3);
+        jest.advanceTimersByTime(FOUR_TICKS_MS * 3);
         const before = drawnPlatforms().at(-1)?.y ?? NaN;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnPlatforms().at(-1)?.y).toBe(before - 12);
     });
@@ -1020,7 +1066,7 @@ describe('platforms in a running game', () => {
         startButton.click();
         jest.advanceTimersByTime(PLATFORM_TICK_MS + TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP * GAME_TICK_MS);
 
-        jest.advanceTimersToNextFrame();
+        nextFrame();
 
         expect(drawnPlatforms()).toEqual([]);
     });
@@ -1145,7 +1191,7 @@ describe('hearts in a running game', () => {
         });
         startButton.click();
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS * 5);
+        jest.advanceTimersByTime(FOUR_TICKS_MS * 5);
 
         const platform: { x: number, y: number } = drawnPlatforms()[0];
         expect(drawnHearts(canvas, theme)).toEqual([{ x: 0, y: platform.y - 16 }]);
@@ -1159,7 +1205,7 @@ describe('hearts in a running game', () => {
         startButton.click();
         jest.advanceTimersByTime(PLATFORM_TICK_MS + TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP * GAME_TICK_MS);
 
-        jest.advanceTimersToNextFrame();
+        nextFrame();
 
         expect(drawnHearts(canvas, theme)).toEqual([]);
     });
@@ -1172,7 +1218,7 @@ describe('hearts in a running game', () => {
         startButton.click();
 
         waitUntil(() => lives() !== '3');
-        jest.advanceTimersToNextFrame();
+        nextFrame();
 
         expect(lives()).toBe('4');
         expect(drawnHearts(canvas, theme)).toEqual([]);
@@ -1247,7 +1293,7 @@ describe('pausing a game', () => {
         const { drawnBall, drawnPlatforms, score } = await givenARunningGame(ONE_PLATFORM_AT_X_50);
         jest.advanceTimersByTime(PLATFORM_TICK_MS);
         pressEscape();
-        jest.advanceTimersToNextFrame();
+        nextFrame();
         const before = { ball: drawnBall(), platforms: drawnPlatforms(), score: score() };
 
         jest.advanceTimersByTime(LONG_PAUSE_MS);
@@ -1256,14 +1302,40 @@ describe('pausing a game', () => {
         expect({ ball: drawnBall(), platforms: drawnPlatforms(), score: score() }).toEqual(before);
     });
 
+    it('holds the board still while paused, also when the pause comes halfway between two ticks, and goes on scrolling the stars', async () => {
+        frameMs = GAME_TICK_MS / 2;
+        const { drawnBall, drawnPlatforms, drawnStars } = await givenARunningGame(ONE_PLATFORM_AT_X_50);
+        jest.advanceTimersByTime(PLATFORM_TICK_MS + GAME_TICK_MS / 2);
+        pressEscape();
+        nextFrame();
+        const before = { ball: drawnBall(), platforms: drawnPlatforms(), stars: drawnStars() };
+
+        jest.advanceTimersByTime(LONG_PAUSE_MS);
+
+        expect(before.platforms).toHaveLength(1);
+        expect({ ball: drawnBall(), platforms: drawnPlatforms() }).toEqual({ ball: before.ball, platforms: before.platforms });
+        expect(drawnStars().near).toBeLessThan(before.stars.near);
+    });
+
+    it('does not make up the time of a pause: the frame after it runs one tick, the 11th, so 0.1 · 11 · 12 / 2 = 6.6 px have been fallen', async () => {
+        const { score } = await givenARunningGame();
+        pressEscape();
+        jest.advanceTimersByTime(LONG_PAUSE_MS);
+
+        pressEscape();
+        nextFrame();
+
+        expect(score()).toBe('6');
+    });
+
     it('goes on with the game on Escape again, focusing the canvas', async () => {
         const { canvas, drawnBall } = await givenARunningGame();
         pressEscape();
-        jest.advanceTimersToNextFrame();
+        nextFrame();
         const before = drawnBall().y;
 
         pressEscape();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(thePauseScreen().element.hidden).toBe(true);
         expect(document.activeElement).toBe(canvas);
@@ -1273,11 +1345,11 @@ describe('pausing a game', () => {
     it('goes on with the game when Resume is clicked', async () => {
         const { drawnBall } = await givenARunningGame();
         pressEscape();
-        jest.advanceTimersToNextFrame();
+        nextFrame();
         const before = drawnBall().y;
 
         thePauseScreen().resumeButton().click();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(thePauseScreen().element.hidden).toBe(true);
         expect(drawnBall().y).toBeGreaterThan(before);
@@ -1331,7 +1403,7 @@ describe('pausing a game', () => {
 
         press(KEY_RIGHT);
         pressEscape();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x).toBe(150);
     });
@@ -1339,14 +1411,14 @@ describe('pausing a game', () => {
     it('lets go of the steering, so the ball slides to a stop within 4 ticks when the game goes on instead of drifting on', async () => {
         const { drawnBall } = await givenARunningGame();
         press(KEY_RIGHT);
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         pressEscape();
-        jest.advanceTimersToNextFrame();
+        nextFrame();
         pressEscape();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
         const before = drawnBall().x;
 
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x).toBe(before);
     });
@@ -1357,7 +1429,7 @@ describe('pausing a game', () => {
 
         hold('Right');
         pressEscape();
-        jest.advanceTimersByTime(FOUR_TICKS_BETWEEN_FRAMES_MS);
+        jest.advanceTimersByTime(FOUR_TICKS_MS);
 
         expect(drawnBall().x).toBe(150);
     });

@@ -1,0 +1,36 @@
+import { clamp } from '../math/clamp';
+
+export type FixedStepClockConfig = {
+    stepMs: number,
+    maxCatchUpMs: number,
+    onClockTick: (tick: number) => void,
+};
+
+// Runs the game in steps of the same length, however long the frames between them take.
+export class FixedStepClock {
+    private readonly stepMs: number;
+    private readonly maxCatchUpMs: number;
+    private readonly onClockTick: (tick: number) => void;
+    private totalTicksElapsed = 0;
+    private unspentMs = 0;
+
+    constructor({ stepMs, maxCatchUpMs, onClockTick }: FixedStepClockConfig) {
+        this.stepMs = stepMs;
+        this.maxCatchUpMs = maxCatchUpMs;
+        this.onClockTick = onClockTick;
+    }
+
+    advance(elapsedMs: number): void {
+        this.unspentMs += clamp(elapsedMs, 0, this.maxCatchUpMs);
+        while (this.unspentMs >= this.stepMs) {
+            this.unspentMs -= this.stepMs;
+            this.totalTicksElapsed++;
+            this.onClockTick(this.totalTicksElapsed);
+        }
+    }
+
+    // How far the time has got from the last step towards the next one, from 0 up to (but not reaching) 1.
+    get shareBetweenTicks(): number {
+        return this.unspentMs / this.stepMs;
+    }
+}

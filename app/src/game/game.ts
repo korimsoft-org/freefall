@@ -16,6 +16,8 @@ import { toMotionPerTick, toPlatformFactoryConfiguration, type MotionPerTick } f
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
+export const GENERATOR_TICKS = GENERATOR_LOOP_PERIOD / GAME_LOOP_PERIOD;
+export const MAX_CATCH_UP_TICKS = 5;
 
 const BALL_RADIUS = 10;
 

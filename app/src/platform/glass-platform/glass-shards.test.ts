@@ -1,4 +1,5 @@
 import type { BoardVisitor } from '../../renderer/board-visitor';
+import type { Point } from '../../geometry/geometry';
 import { GlassShards, SHARD_COUNT, SHARD_LIFE_TICKS } from './glass-shards';
 import { givenRandomNumbers } from '../../test/fixtures/fixtures';
 
@@ -22,6 +23,18 @@ describe('GlassShards', () => {
 
         expect(shards.pieces).toHaveLength(SHARD_COUNT);
         expect(shards.pieces.map(piece => piece.position)).toEqual(Array.from({ length: 10 }, (_, i) => ({ x: 105 + 10 * i, y: 205 })));
+    });
+
+    it('starts each piece where it was made, and remembers where it was before each move', () => {
+        givenRandomNumbers(0.5);
+        const shards: GlassShards = new GlassShards(PANE_AT_100_200);
+        expect(shards.pieces[0].previousPosition).toEqual({ x: 105, y: 205 });
+
+        const before: Point = shards.pieces[0].position;
+        shards.move();
+
+        expect(shards.pieces[0].previousPosition).toEqual(before);
+        expect(shards.pieces[0].position).not.toEqual(before);
     });
 
     it('sends the pieces left of the middle to the left and the ones right of it to the right', () => {
