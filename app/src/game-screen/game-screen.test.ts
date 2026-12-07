@@ -1,4 +1,4 @@
-import { moveFocusOnArrowKeys } from './game-control';
+import { clickedControl, dispatchOnClick, moveFocusOnArrowKeys } from './game-screen';
 
 type ButtonList = {
     container: HTMLElement,
@@ -92,5 +92,22 @@ describe('moveFocusOnArrowKeys', () => {
 
         expect(focused()).toBe('One');
         expect(event.defaultPrevented).toBe(false);
+    });
+});
+
+describe('dispatchOnClick', () => {
+    it('sends the event from the element with the clicked control as its detail, instead of the click\'s default action', () => {
+        const element: HTMLElement = document.createElement('div');
+        const button: HTMLButtonElement = document.createElement('button');
+        element.append(button);
+        button.addEventListener('click', dispatchOnClick(element, 'chosen'));
+        const sent: Event[] = [];
+        element.addEventListener('chosen', event => sent.push(event));
+        const click: MouseEvent = new MouseEvent('click', { cancelable: true });
+
+        button.dispatchEvent(click);
+
+        expect(sent.map(clickedControl)).toEqual([button]);
+        expect(click.defaultPrevented).toBe(true);
     });
 });

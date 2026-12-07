@@ -1,7 +1,8 @@
 import type { Path, Point } from '../geometry/geometry';
 import type { CollisionCircle } from './collision-zones';
 import type { Contact, Side } from './contact';
-import { entersCircle, pointAt } from './path-touch';
+import { getPointBetween } from '../geometry/between';
+import { entersCircle } from './path-touch';
 
 // The target may move too, so the ball's path is measured from the target's centre, before and after its move.
 export function circleContact(ball: CollisionCircle, target: CollisionCircle): Contact | undefined {
@@ -11,7 +12,7 @@ export function circleContact(ball: CollisionCircle, target: CollisionCircle): C
     };
     const reach: number = ball.radius + target.radius;
     const at: number | undefined = entersCircle(path, { x: 0, y: 0 }, reach);
-    const touchPoint: Point | undefined = at === undefined ? outOfOverlap(path.to, reach) : pointAt(path, at);
+    const touchPoint: Point | undefined = at === undefined ? outOfOverlap(path.to, reach) : getPointBetween(path.from, path.to, at);
     if (touchPoint === undefined) {
         return undefined;
     }

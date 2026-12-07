@@ -1,9 +1,9 @@
 import type { Theme } from '../../theme/theme';
-import type { PlatformShape } from '../../renderer/board-visitor';
 import type { Point } from '../../geometry/geometry';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { paintRects } from '../../canvas/canvas';
-import { BoardSprite, sprite } from '../../pixel-art/sprite-canvas';
+import { sprite } from '../../pixel-art/sprite-canvas';
+import { PlacedSprite } from '../../pixel-art/board-sprite';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 
 export const GOO_DEPTH = 3;
@@ -20,13 +20,7 @@ export const GOO_SHINES: Point[] = [
     { x: 4, y: 1 }, { x: 5, y: 1 }, { x: 31, y: 1 }, { x: 47, y: 2 }, { x: 64, y: 1 }, { x: 65, y: 1 }, { x: 82, y: 1 },
 ];
 
-export class StickyPlatformSprite extends BoardSprite {
-    draw(ctx: CanvasRenderingContext2D, platform: PlatformShape): void {
-        this.drawAt(ctx, platform.position);
-    }
-}
-
-export function createStickyPlatformSprite(theme: Theme): StickyPlatformSprite {
+export function createStickyPlatformSprite(theme: Theme): PlacedSprite {
     const w: number = PLATFORM_WIDTH;
     const h: number = PLATFORM_HEIGHT;
     const { face, top, shadow } = theme.platform;
@@ -49,5 +43,5 @@ export function createStickyPlatformSprite(theme: Theme): StickyPlatformSprite {
         { position: { x, y: GOO_DEPTH + length }, w: DRIP_WIDTH, h: 1, color: dark },
     ]);
     const shines: ColoredRect[] = GOO_SHINES.map(position => ({ position, w: 1, h: 1, color: shine }));
-    return new StickyPlatformSprite(sprite(w, h, ctx => paintRects(ctx, [...body, ...goo, ...drips, ...shines])));
+    return new PlacedSprite(sprite(w, h, ctx => paintRects(ctx, [...body, ...goo, ...drips, ...shines])));
 }

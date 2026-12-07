@@ -1,5 +1,5 @@
 import type { Theme } from '../theme/theme';
-import { gridRects, rectsSvg } from '../pixel-art/pixel-art';
+import { pixelGridToSvg, type PixelGrid } from '../pixel-art/pixel-art';
 
 export const ControlIcon = {
     left: 'left',
@@ -42,7 +42,7 @@ const FACES: Record<ControlIcon, string[]> = {
 };
 
 // The shadow falls one art pixel down and to the right, as the shadow of the menu's text does.
-export function controlIconPixels(icon: ControlIcon, theme: Theme): (string | null)[][] {
+export function controlIconPixels(icon: ControlIcon, theme: Theme): PixelGrid {
     const face: string[] = FACES[icon];
     const isFace = (x: number, y: number): boolean => face[y]?.[x] === '#';
     const width: number = face[0].length + 1;
@@ -56,6 +56,5 @@ export function controlIconPixels(icon: ControlIcon, theme: Theme): (string | nu
 }
 
 export function controlIconSvg(icon: ControlIcon, theme: Theme): string {
-    const pixels: (string | null)[][] = controlIconPixels(icon, theme);
-    return rectsSvg(pixels[0].length, pixels.length, gridRects(pixels));
+    return pixelGridToSvg(controlIconPixels(icon, theme));
 }

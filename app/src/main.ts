@@ -1,9 +1,9 @@
-import type { Size } from './geometry/geometry';
 import { Renderer } from './renderer/renderer';
 import { GAME_CONFIG } from './game/game-config';
 import { ABOUT_LICENSES_EVENT } from './about/about';
 import { MENU_ABOUT_EVENT, MENU_HIGH_SCORES_EVENT, MENU_SETTINGS_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
+import { clickedControl } from './game-screen/game-screen';
 import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT, PAUSE_SETTINGS_EVENT } from './pause/pause';
 import { keepBoardFitted } from './board-fit/board-fit';
 import { Page, renderPage } from './page/page';
@@ -31,8 +31,10 @@ import { loadHighScores, saveHighScores } from './high-scores/high-score-store';
 import type { HighScoreTable } from './high-scores/high-score-table';
 import { HIGH_SCORES_SAVED_EVENT } from './high-scores/high-scores';
 
-const KEY_LEFT = 37;
-const KEY_RIGHT = 39;
+const KEY_DIRECTIONS: Partial<Record<string, SteerDirection>> = {
+    ArrowLeft: SteerDirection.left,
+    ArrowRight: SteerDirection.right,
+};
 const PAUSE_KEY = 'Escape';
 const PICKUP_SOUNDS: Record<ItemKind, SoundEffect> = {
     [ItemKind.Life]: SoundEffect.HeartPicked,
@@ -63,8 +65,6 @@ const initView = (): View => {
 
 class Application {
     view: View;
-    canvas: HTMLCanvasElement;
-    boardDimensions: Size;
     sprites: Sprites;
     renderer: Renderer;
     mouseCursor = new MouseCursor(document.body);
@@ -83,21 +83,19 @@ class Application {
 
     constructor(view: View) {
         this.view = view;
-        this.canvas = view.canvas;
-        this.boardDimensions = view.layout.board;
 
         // Drawn once for every game, so a frame only copies images.
         this.sprites = createSprites(view.theme, view.layout.board);
         // The stars scroll behind the menu too, so they outlive every game.
-        const starfield = new Starfield(this.boardDimensions.height, toMotionPerTick(GAME_CONFIG.motion, GAME_LOOP_PERIOD).platformSpeed);
-        this.renderer = new Renderer(this.canvas, starfield, this.sprites);
+        const starfield = new Starfield(view.layout.board.height, toMotionPerTick(GAME_CONFIG.motion, GAME_LOOP_PERIOD).platformSpeed);
+        this.renderer = new Renderer(view.canvas, starfield, this.sprites);
         this.starClock = fixedStepClock(() => starfield.move());
         this.renderer.draw({ stars: 0, game: 0 });
         startFrameLoop(elapsedMs => this.frame(elapsedMs));
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
         this.view.menu.addEventListener(MENU_HIGH_SCORES_EVENT, (event) => {
-            this.view.highScores.open((event as CustomEvent<HTMLElement>).detail, this.highScores);
+            this.view.highScores.open(clickedControl(event), this.highScores);
         });
         this.view.highScores.addEventListener(HIGH_SCORES_SAVED_EVENT, (event) => {
             this.highScores = (event as CustomEvent<HighScoreTable>).detail;
@@ -105,10 +103,10 @@ class Application {
         });
         this.view.menu.addEventListener(MENU_SETTINGS_EVENT, (event) => this.openSettings(event));
         this.view.menu.addEventListener(MENU_ABOUT_EVENT, (event) => {
-            this.view.about.open((event as CustomEvent<HTMLElement>).detail);
+            this.view.about.open(clickedControl(event));
         });
         this.view.about.addEventListener(ABOUT_LICENSES_EVENT, (event) => {
-            this.view.licenses.open((event as CustomEvent<HTMLElement>).detail);
+            this.view.licenses.open(clickedControl(event));
         });
         this.view.controls.addEventListener(CONTROLS_STEER_EVENT, (event) => {
             if (this.game && !this.paused) {
@@ -149,7 +147,7 @@ class Application {
     }
 
     openSettings(event: Event): void {
-        this.view.settings.open((event as CustomEvent<HTMLElement>).detail);
+        this.view.settings.open(clickedControl(event));
     }
 
     startClick(): void {
@@ -158,18 +156,21 @@ class Application {
 
         this.view.canvas.focus();
 
-        const game: Game = createGame(this.boardDimensions, GAME_CONFIG);
+        const game: Game = createGame(this.view.layout.board, GAME_CONFIG);
 
         window.onkeydown = (e) => {
             if (e.key === PAUSE_KEY) {
                 this.togglePause();
             } else if (!this.paused) {
-                this.keyDown(e.keyCode, game);
+                const direction: SteerDirection | undefined = KEY_DIRECTIONS[e.key];
+                if (direction) {
+                    this.steer(direction, game);
+                }
             }
         };
-        window.onkeyup = () => this.keyUp(game);
+        window.onkeyup = () => this.steer(SteerDirection.none, game);
 
-        game.gameStatsChanged = (gs) => this.updateGameStats(gs);
+        game.gameStatsChanged = (gameStats) => this.view.hud.show(gameStats);
         this.sounds.resume();
         game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
         game.itemPickedUpListener = (kind) => this.sounds.play(PICKUP_SOUNDS[kind]);
@@ -254,25 +255,6 @@ class Application {
         if (rank !== undefined) {
             this.view.highScores.openNewHighScore(this.view.menu.start, { table: this.highScores, rank, score });
         }
-    }
-
-    updateGameStats(gameStats: GameStats): void {
-        this.view.hud.show(gameStats);
-    }
-
-    keyDown(currentKey: number, gameState: Game): void {
-        if (gameState.running) {
-            if (currentKey == KEY_LEFT) {
-                gameState.ball.goLeft();
-            }
-            if (currentKey == KEY_RIGHT) {
-                gameState.ball.goRight();
-            }
-        }
-    }
-
-    keyUp(game: Game): void {
-        game.ball.stopHorizontal();
     }
 
     steer(direction: SteerDirection, game: Game): void {

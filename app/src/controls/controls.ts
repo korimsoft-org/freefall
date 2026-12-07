@@ -1,6 +1,7 @@
 import './controls.css';
 import { html, render } from 'lit-html';
 import { defineOnce } from '../custom-element/custom-element';
+import { dispatchOnClick } from '../game-screen/game-screen';
 import { ControlIcon, controlIconSvg } from './control-icon-pixels';
 import type { Theme } from '../theme/theme';
 
@@ -84,10 +85,7 @@ class GameControlsElement extends HTMLElement {
         }
     };
 
-    private readonly onPause = (event: Event) => {
-        event.preventDefault();
-        this.dispatchEvent(new CustomEvent(CONTROLS_PAUSE_EVENT));
-    };
+    private readonly onPause = dispatchOnClick(this, CONTROLS_PAUSE_EVENT);
 
     private readonly keepContextMenuClosed = (event: Event) => event.preventDefault();
 

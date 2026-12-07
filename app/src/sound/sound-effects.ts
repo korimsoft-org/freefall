@@ -19,7 +19,7 @@ export type AudioBackend = {
     fetchData: (url: string) => Promise<ArrayBuffer>,
 };
 
-export const WEB_AUDIO: AudioBackend = {
+const WEB_AUDIO: AudioBackend = {
     createContext: () => typeof AudioContext === 'undefined' ? undefined : new AudioContext(),
     fetchData: async (url) => (await fetch(url)).arrayBuffer(),
 };

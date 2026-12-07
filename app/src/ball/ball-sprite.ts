@@ -1,11 +1,11 @@
 import type { Theme } from '../theme/theme';
 import type { BallShape } from '../renderer/board-visitor';
-import { paintRects } from '../canvas/canvas';
-import { gridRects } from '../pixel-art/pixel-art';
-import { BoardSprite, sprite } from '../pixel-art/sprite-canvas';
+import { gridSprite } from '../pixel-art/sprite-canvas';
+import { BoardSprite } from '../pixel-art/board-sprite';
+import { BALL_RADIUS } from './ball';
 import { ballPixels } from './ball-pixels';
 
-export const BALL_DIAMETER = 20;
+export const BALL_DIAMETER = 2 * BALL_RADIUS;
 export const BALL_BLINK_TICKS = 4;
 
 export class BallSprite extends BoardSprite {
@@ -18,5 +18,5 @@ export class BallSprite extends BoardSprite {
 }
 
 export function createBallSprite(theme: Theme): BallSprite {
-    return new BallSprite(sprite(BALL_DIAMETER, BALL_DIAMETER, ctx => paintRects(ctx, gridRects(ballPixels(BALL_DIAMETER, theme)))));
+    return new BallSprite(gridSprite(ballPixels(BALL_DIAMETER, theme)));
 }

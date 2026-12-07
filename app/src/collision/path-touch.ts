@@ -17,10 +17,3 @@ export function entersCircle(path: Path, centre: Point, radius: number): number 
     const at = (-b - Math.sqrt(discriminant)) / (2 * a);
     return 0 <= at && at <= 1 ? at : undefined;
 }
-
-export function pointAt(path: Path, at: number): Point {
-    return {
-        x: path.from.x + at * (path.to.x - path.from.x),
-        y: path.from.y + at * (path.to.y - path.from.y),
-    };
-}

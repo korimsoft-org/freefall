@@ -1,0 +1,18 @@
+export const HEART = [
+    '...OOOO....OOOO...',
+    '..OSSFFO..OFFFFO..',
+    '.OSSSFFFOOFFFFFDO.',
+    'OSSFFFFFFFFFFFFFDO',
+    'OSFFFFFFFFFFFFFFDO',
+    'OSFFFFFFFFFFFFFFDO',
+    'OFFFFFFFFFFFFFFFDO',
+    'OFFFFFFFFFFFFFFDDO',
+    '.OFFFFFFFFFFFFFDO.',
+    '..OFFFFFFFFFFFDO..',
+    '...OFFFFFFFFFDO...',
+    '....OFFFFFFFDO....',
+    '.....OFFFFFDO.....',
+    '......OFFFDO......',
+    '.......OFDO.......',
+    '........OO........',
+];

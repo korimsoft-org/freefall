@@ -1,20 +1,14 @@
 import type { Theme } from '../../theme/theme';
-import type { PlatformShape } from '../../renderer/board-visitor';
 import { paintRects } from '../../canvas/canvas';
-import { BoardSprite, sprite } from '../../pixel-art/sprite-canvas';
+import { sprite } from '../../pixel-art/sprite-canvas';
+import { PlacedSprite } from '../../pixel-art/board-sprite';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 
-export class BasicPlatformSprite extends BoardSprite {
-    draw(ctx: CanvasRenderingContext2D, platform: PlatformShape): void {
-        this.drawAt(ctx, platform.position);
-    }
-}
-
-export function createBasicPlatformSprite(theme: Theme): BasicPlatformSprite {
+export function createBasicPlatformSprite(theme: Theme): PlacedSprite {
     const w = PLATFORM_WIDTH;
     const h = PLATFORM_HEIGHT;
     const { face, top, shadow, glint } = theme.platform;
-    return new BasicPlatformSprite(sprite(w, h, ctx => paintRects(ctx, [
+    return new PlacedSprite(sprite(w, h, ctx => paintRects(ctx, [
         { position: { x: 0, y: 0 }, w, h, color: face },
         { position: { x: 0, y: 0 }, w, h: 1, color: top },
         { position: { x: 0, y: 0 }, w: 1, h, color: top },

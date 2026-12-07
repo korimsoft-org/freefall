@@ -4,7 +4,7 @@ import { gridRects } from '../pixel-art/pixel-art';
 
 // One spike pointing down from its base at the top: b base, l lit, s shaded, t tip, . empty.
 // Its 12 pixels repeat across the strip, so the spikes stand side by side like the teeth of a saw.
-export const SPIKE_PATTERN = [
+const SPIKE_PATTERN = [
     'bbbbbbbbbbbb',
     'llllllssssss',
     '.lllllsssss.',

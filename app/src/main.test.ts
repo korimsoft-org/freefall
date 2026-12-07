@@ -23,9 +23,9 @@ const BOARD_ART_HEIGHT = 500;
 const SCREEN_1024_BY_600 = { width: 1024, height: 600, pixelRatio: 1 };
 const TICKS_TO_WAIT_AT_MOST = 1000;
 
-const KEY_LEFT = 37;
-const KEY_UP = 38;
-const KEY_RIGHT = 39;
+const KEY_LEFT = 'ArrowLeft';
+const KEY_UP = 'ArrowUp';
+const KEY_RIGHT = 'ArrowRight';
 const GAME_TICK_MS = 20;
 const PLATFORM_TICK_MS = 200;
 const FOUR_TICKS_MS = 4 * GAME_TICK_MS;
@@ -157,8 +157,8 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     };
 }
 
-function press(keyCode: number): void {
-    window.dispatchEvent(new KeyboardEvent('keydown', { keyCode }));
+function press(key: string): void {
+    window.dispatchEvent(new KeyboardEvent('keydown', { key }));
 }
 
 function pressOnThePage(key: string): void {
@@ -169,8 +169,8 @@ function pressOn(element: HTMLElement, key: string): void {
     element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 }
 
-function release(keyCode: number): void {
-    window.dispatchEvent(new KeyboardEvent('keyup', { keyCode }));
+function release(key: string): void {
+    window.dispatchEvent(new KeyboardEvent('keyup', { key }));
 }
 
 function touchButton(name: 'Left' | 'Right'): HTMLElement {

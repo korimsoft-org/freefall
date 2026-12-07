@@ -3,7 +3,8 @@ import type { GlassPlatformShape } from '../../renderer/board-visitor';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { paintRects } from '../../canvas/canvas';
 import { ddaLine } from '../../pixel-art/pixel-art';
-import { artPixels, sprite } from '../../pixel-art/sprite-canvas';
+import { sprite } from '../../pixel-art/sprite-canvas';
+import { drawImageAt } from '../../pixel-art/art-pixels';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 import { GLASS_CRACKS, GLASS_SHINES } from './glass-cracks';
 
@@ -16,7 +17,7 @@ export class GlassPlatformSprite {
     }
 
     draw(ctx: CanvasRenderingContext2D, platform: GlassPlatformShape): void {
-        ctx.drawImage(this.frames[platform.crackStage], artPixels(platform.position.x), artPixels(platform.position.y));
+        drawImageAt(ctx, this.frames[platform.crackStage], platform.position);
     }
 }
 

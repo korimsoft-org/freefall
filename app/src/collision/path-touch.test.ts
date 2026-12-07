@@ -1,4 +1,4 @@
-import { entersCircle, pointAt } from './path-touch';
+import { entersCircle } from './path-touch';
 
 const CENTRE = { x: 100, y: 100 };
 
@@ -21,11 +21,5 @@ describe('entersCircle, for a circle of radius 10 around (100, 100)', () => {
 
     it('is none for a path that starts touching and goes away', () => {
         expect(entersCircle({ from: { x: 100, y: 90 }, to: { x: 100, y: 80 } }, CENTRE, 10)).toBeUndefined();
-    });
-});
-
-describe('pointAt', () => {
-    it('is the point that far along the path', () => {
-        expect(pointAt({ from: { x: 0, y: 0 }, to: { x: 40, y: 20 } }, 0.25)).toEqual({ x: 10, y: 5 });
     });
 });
