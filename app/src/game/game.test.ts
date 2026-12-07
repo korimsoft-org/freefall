@@ -65,7 +65,7 @@ describe('Game', () => {
         expect(game.ball.passThrough.active).toBe(true);
     });
 
-    it('tells its listener each time the ball hits a trap, also when that costs the last of the 3 lives', () => {
+    it('tells its listener each time the ball hits a trap, also when that costs the last of the 3 lives, and ends the game on the third', () => {
         const game: Game = createGame(BOARD, CONFIG);
         const gameOver: jest.Mock = jest.fn();
         game.lifeLostListener = jest.fn();

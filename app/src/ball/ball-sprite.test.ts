@@ -43,11 +43,15 @@ describe('BallSprite', () => {
         expect(pixelsUnder(board, sprite.canvas, { x: 140, y: 20 })).toEqual(drawn ? pixelsOf(sprite.canvas) : empty);
     });
 
-    it('is drawn steadily once it no longer passes through, whatever its age, at (150, 30), so its corner is at art pixel (140, 20)', () => {
+    it.each([
+        0,
+        BALL_BLINK_TICKS,
+        2 * BALL_BLINK_TICKS - 1,
+    ])('is drawn steadily once it no longer passes through, whatever its age: %d, at (150, 30), so its corner is at art pixel (140, 20)', (age: number) => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: { active: false, age: BALL_BLINK_TICKS } });
+        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: { active: false, age } });
 
         expect(pixelsUnder(board, sprite.canvas, { x: 140, y: 20 })).toEqual(pixelsOf(sprite.canvas));
     });

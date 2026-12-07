@@ -159,13 +159,13 @@ describe('GameWelcome', () => {
         expect(skipped).not.toHaveBeenCalled();
     });
 
-    it('is not skipped by other keys', () => {
+    it.each(['Enter', 'Tab', 'a'])('is not skipped by other keys: %s', (key: string) => {
         const { welcome } = givenAWelcome(ONE_DEVICE_PIXEL_PER_CSS_PIXEL);
-        const skipped = jest.fn();
+        const skipped: jest.Mock = jest.fn();
         welcome.addEventListener(WELCOME_SKIPPED_EVENT, skipped);
         welcome.play(BOARD_WIDTH);
 
-        press('Enter');
+        press(key);
 
         expect(welcome.hidden).toBe(false);
         expect(skipped).not.toHaveBeenCalled();

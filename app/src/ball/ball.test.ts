@@ -84,7 +84,7 @@ describe('Ball', () => {
         expect(ball.position.x).toBeCloseTo(150 + 3.9 + 1.3 - 1.3);
     });
 
-    it('brakes by the friction of the platform it rests on as well as the air friction: 1.3 + 0.5 px a move on a sticky platform of friction 0.5', () => {
+    it('brakes by the friction of the platform it rests on as well as the air friction: 1.3 + 0.5 px a move on a platform of friction 0.5', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: 0.5 });
         const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.y = 1;
@@ -108,7 +108,7 @@ describe('Ball', () => {
         expect(ball.velocity.x).toBeCloseTo(3.7);
     });
 
-    it('keeps the friction of the platform it bounced off for 3 moves, then brakes by the air friction alone: 0.7 px a move on a slippery platform of friction −0.6, then 1.3', () => {
+    it('keeps the friction of the platform it bounced off for 3 moves, then brakes by the air friction alone: 0.7 px a move on a platform of friction −0.6, then 1.3', () => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, friction: -0.6 });
         const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.y = 1;

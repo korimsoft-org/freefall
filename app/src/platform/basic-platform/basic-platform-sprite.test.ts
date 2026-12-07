@@ -19,7 +19,7 @@ describe('createBasicPlatformSprite', () => {
     });
 });
 
-describe('BasicPlatformSprite', () => {
+describe('the basic platform sprite', () => {
     it('draws the platform with its top left corner at its position, rounded to whole art pixels: (51.4, 498.6) to (51, 499), which makes its top row the last row of the board', () => {
         const sprite = createBasicPlatformSprite(givenTheme());
         const board = givenABoardCanvas();

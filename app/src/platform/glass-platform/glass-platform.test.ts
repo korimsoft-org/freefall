@@ -46,15 +46,20 @@ describe('GlassPlatform', () => {
         expect(platform.overTop).toHaveBeenCalledWith(platform);
     });
 
-    it('collides as a breakable, with its friction, break speed and slowdown', () => {
+    it('has the material it was made with: friction 0.1, bounce 0.3, break speed 5 and slowdown 0.2', () => {
         const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3, friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
+
+        expect(platform).toMatchObject({ friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
+    });
+
+    it('collides as a breakable', () => {
+        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3 });
         const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onBreakable: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
 
         platform.collide(visitor, ON_TOP);
 
         expect(visitor.onBreakable).toHaveBeenCalledWith(platform, ON_TOP);
         expect(visitor.onSolid).not.toHaveBeenCalled();
-        expect(platform).toMatchObject({ friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
     });
 
     it('stays whole and uncracked while nothing lands on it', () => {

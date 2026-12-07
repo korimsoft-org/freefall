@@ -34,7 +34,7 @@ describe('createStickyPlatformSprite', () => {
     });
 });
 
-describe('StickyPlatformSprite', () => {
+describe('the sticky platform sprite', () => {
     it('draws the platform with its top left corner at its position, rounded to whole art pixels: (51.4, 200.6) to (51, 201)', () => {
         const sprite = createStickyPlatformSprite(givenTheme());
         const board = givenABoardCanvas();
