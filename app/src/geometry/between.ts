@@ -1,5 +1,5 @@
 import type { Point } from './geometry';
 
-export function between(from: Point, to: Point, share: number): Point {
-    return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };
+export function getPointBetween(start: Point, end: Point, fraction: number): Point {
+    return { x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction };
 }

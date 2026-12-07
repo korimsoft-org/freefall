@@ -137,7 +137,7 @@ class Application {
         if (this.game?.running && !this.paused) {
             this.gameClock?.advance(elapsedMs);
         }
-        this.renderer.draw({ stars: this.starClock.share, game: this.gameClock?.share ?? 0 });
+        this.renderer.draw({ stars: this.starClock.shareBetweenTicks, game: this.gameClock?.shareBetweenTicks ?? 0 });
     }
 
     openSettings(event: Event): void {
@@ -280,8 +280,8 @@ class Application {
     }
 }
 
-function fixedStepClock(step: (tick: number) => void): FixedStepClock {
-    return new FixedStepClock({ stepMs: GAME_LOOP_PERIOD, maxCatchUpMs: MAX_CATCH_UP_TICKS * GAME_LOOP_PERIOD, step });
+function fixedStepClock(onClockTick: (tick: number) => void): FixedStepClock {
+    return new FixedStepClock({ stepMs: GAME_LOOP_PERIOD, maxCatchUpMs: MAX_CATCH_UP_TICKS * GAME_LOOP_PERIOD, onClockTick });
 }
 
 new Application(initView());

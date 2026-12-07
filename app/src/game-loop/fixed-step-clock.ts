@@ -3,35 +3,34 @@ import { clamp } from '../math/clamp';
 export type FixedStepClockConfig = {
     stepMs: number,
     maxCatchUpMs: number,
-    step: (tick: number) => void,
+    onClockTick: (tick: number) => void,
 };
 
 // Runs the game in steps of the same length, however long the frames between them take.
 export class FixedStepClock {
     private readonly stepMs: number;
     private readonly maxCatchUpMs: number;
-    private readonly step: (tick: number) => void;
-    private tick = 0;
+    private readonly onClockTick: (tick: number) => void;
+    private totalTicksElapsed = 0;
     private unspentMs = 0;
 
-    constructor({ stepMs, maxCatchUpMs, step }: FixedStepClockConfig) {
+    constructor({ stepMs, maxCatchUpMs, onClockTick }: FixedStepClockConfig) {
         this.stepMs = stepMs;
         this.maxCatchUpMs = maxCatchUpMs;
-        this.step = step;
+        this.onClockTick = onClockTick;
     }
 
-    // Past the cap the game slows down, rather than spend every frame catching up on the frames before.
     advance(elapsedMs: number): void {
         this.unspentMs += clamp(elapsedMs, 0, this.maxCatchUpMs);
         while (this.unspentMs >= this.stepMs) {
             this.unspentMs -= this.stepMs;
-            this.tick++;
-            this.step(this.tick);
+            this.totalTicksElapsed++;
+            this.onClockTick(this.totalTicksElapsed);
         }
     }
 
     // How far the time has got from the last step towards the next one, from 0 up to (but not reaching) 1.
-    get share(): number {
+    get shareBetweenTicks(): number {
         return this.unspentMs / this.stepMs;
     }
 }

@@ -1,5 +1,5 @@
 import { createSprites, Sprites } from '../../app/src/renderer/sprites';
-import { Renderer, type FrameShares } from '../../app/src/renderer/renderer';
+import { Renderer, type ClockSharesBetweenFrames } from '../../app/src/renderer/renderer';
 import { Starfield } from '../../app/src/starfield/starfield';
 import { toMotionPerTick } from '../../app/src/game/motion-per-tick';
 import { GAME_LOOP_PERIOD } from '../../app/src/game/game';
@@ -14,7 +14,7 @@ const MICROSECONDS_PER_MS = 1000;
 // Two canvas pixels per art pixel, as on a common laptop screen.
 const CANVAS_SCALE = 2;
 // Between two ticks, so every frame works out where things are on their way.
-const BETWEEN_TICKS: FrameShares = { stars: 0.5, game: 0.5 };
+const BETWEEN_TICKS: ClockSharesBetweenFrames = { stars: 0.5, game: 0.5 };
 
 function drawMetrics(scenario: Scenario): Metric[] {
     const sprites: Sprites = createSprites(givenTheme(), BOARD);

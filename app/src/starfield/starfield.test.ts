@@ -1,4 +1,4 @@
-import { Starfield, type StarOffsets } from './starfield';
+import { Starfield, type StarLayersOffsets } from './starfield';
 import { PLATFORM_SPEED_3_PER_TICK_UP } from '../test/fixtures/fixtures';
 
 describe('Starfield', () => {
@@ -44,7 +44,7 @@ describe('Starfield', () => {
     it('tells where the layers are a share of the way to their next move: halfway to −0.6 and −1.35 is −0.3 and −0.675', () => {
         const starfield: Starfield = new Starfield(500, PLATFORM_SPEED_3_PER_TICK_UP);
 
-        const offsets: StarOffsets = starfield.at(0.5);
+        const offsets: StarLayersOffsets = starfield.adjustedToFrameTime(0.5);
 
         expect(offsets.far).toBeCloseTo(-0.3);
         expect(offsets.near).toBeCloseTo(-0.675);
@@ -55,7 +55,7 @@ describe('Starfield', () => {
         const starfield: Starfield = new Starfield(500, PLATFORM_SPEED_3_PER_TICK_UP);
         starfield.far = -499.9;
 
-        const offsets: StarOffsets = starfield.at(0.5);
+        const offsets: StarLayersOffsets = starfield.adjustedToFrameTime(0.5);
 
         expect(offsets.far).toBeCloseTo(-0.2);
     });

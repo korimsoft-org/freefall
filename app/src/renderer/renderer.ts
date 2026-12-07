@@ -2,7 +2,7 @@ import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from './sprites';
 import type { BallShape, BoardElement, BoardVisitor, GlassPlatformShape, LifeShape, Moving, MovingGlassShards, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
-import { between } from '../geometry/between';
+import { getPointBetween } from '../geometry/between';
 import type { Point } from '../geometry/geometry';
 
 export type GameState = {
@@ -10,7 +10,7 @@ export type GameState = {
 };
 
 // How far each clock is from its last tick towards the next one, from 0 up to 1.
-export type FrameShares = {
+export type ClockSharesBetweenFrames = {
     stars: number,
     game: number,
 };
@@ -40,13 +40,13 @@ export class Renderer implements BoardVisitor {
     }
 
     // The backdrop covers the whole canvas, so nothing needs clearing first.
-    draw(shares: FrameShares): void {
+    draw(shares: ClockSharesBetweenFrames): void {
         // Resizing the canvas resets its context, so the scale and the smoothing are set again for every frame.
         const canvasScale: number = this.canvas.width / this.sprites.backdrop.width;
         this.ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
         this.ctx.imageSmoothingEnabled = false;
         this.ctx.drawImage(this.sprites.backdrop, 0, 0);
-        this.sprites.starLayers.draw(this.ctx, this.starfield.at(shares.stars));
+        this.sprites.starLayers.draw(this.ctx, this.starfield.adjustedToFrameTime(shares.stars));
         this.gameShare = shares.game;
 
         if (this.gameState) {
@@ -80,6 +80,6 @@ export class Renderer implements BoardVisitor {
     }
 
     private onItsWay(moving: Moving): Point {
-        return between(moving.previousPosition, moving.position, this.gameShare);
+        return getPointBetween(moving.previousPosition, moving.position, this.gameShare);
     }
 }

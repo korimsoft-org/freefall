@@ -4,7 +4,7 @@ type Clocked = { clock: FixedStepClock, ticks: number[] };
 
 function givenAClock({ stepMs = 20, maxCatchUpMs = 100 }: { stepMs?: number, maxCatchUpMs?: number } = {}): Clocked {
     const ticks: number[] = [];
-    const clock: FixedStepClock = new FixedStepClock({ stepMs, maxCatchUpMs, step: tick => ticks.push(tick) });
+    const clock: FixedStepClock = new FixedStepClock({ stepMs, maxCatchUpMs, onClockTick: tick => ticks.push(tick) });
     return { clock, ticks };
 }
 
@@ -41,7 +41,7 @@ describe('FixedStepClock', () => {
         clock.advance(10);
 
         expect(ticks).toEqual([1, 2, 3, 4, 5]);
-        expect(clock.share).toBeCloseTo(0.5);
+        expect(clock.shareBetweenTicks).toBeCloseTo(0.5);
     });
 
     it('tells how far it is into the next step: 30 ms is one step of 20 ms and half of the next', () => {
@@ -49,12 +49,12 @@ describe('FixedStepClock', () => {
 
         clock.advance(30);
 
-        expect(clock.share).toBeCloseTo(0.5);
+        expect(clock.shareBetweenTicks).toBeCloseTo(0.5);
     });
 
     it('starts at the beginning of a step', () => {
         const { clock }: Clocked = givenAClock();
 
-        expect(clock.share).toBe(0);
+        expect(clock.shareBetweenTicks).toBe(0);
     });
 });

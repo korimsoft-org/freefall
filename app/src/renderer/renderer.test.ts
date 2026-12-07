@@ -1,4 +1,4 @@
-import { Renderer, type FrameShares } from './renderer';
+import { Renderer, type ClockSharesBetweenFrames } from './renderer';
 import { Starfield } from '../starfield/starfield';
 import {
     givenABall,
@@ -15,7 +15,7 @@ import type { Ball } from '../ball/ball';
 import type { BasicPlatform } from '../platform/basic-platform/basic-platform';
 import type { Rect } from '../geometry/geometry';
 
-const ON_A_TICK: FrameShares = { stars: 0, game: 0 };
+const ON_A_TICK: ClockSharesBetweenFrames = { stars: 0, game: 0 };
 
 const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS } = PLAIN_SPRITE_COLORS;
 
