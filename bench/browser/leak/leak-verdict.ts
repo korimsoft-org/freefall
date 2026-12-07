@@ -1,4 +1,5 @@
 import type { MemorySample } from './sample-memory.ts';
+import { slope } from '../../statistics.ts';
 
 // Sprite caches, the JIT and the first menu animations settle during the first games.
 export const WARM_UP_GAMES = 3;
@@ -18,18 +19,6 @@ export type LeakCheck = {
 };
 
 export const leaks = (check: LeakCheck): boolean => check.measured > check.limit;
-
-function slope(values: number[]): number {
-    const meanX: number = (values.length - 1) / 2;
-    const meanY: number = values.reduce((sum, value) => sum + value, 0) / values.length;
-    let covariance = 0;
-    let variance = 0;
-    values.forEach((value, x) => {
-        covariance += (x - meanX) * (value - meanY);
-        variance += (x - meanX) ** 2;
-    });
-    return covariance / variance;
-}
 
 const lowest = (values: number[]): number => Math.min(...values);
 

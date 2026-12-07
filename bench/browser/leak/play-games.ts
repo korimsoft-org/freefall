@@ -1,5 +1,5 @@
 import type { Locator, Page } from 'playwright-core';
-import { skipHighScore, START_TIMEOUT_MS, STEER_KEYS, STEER_MS } from '../play-game.ts';
+import { skipEnteringHighScore, START_TIMEOUT_MS, STEER_KEYS, STEER_MS } from '../play-game.ts';
 
 const PAUSE_KEY = 'Escape';
 
@@ -25,7 +25,7 @@ export async function playGames(page: Page, games: number, afterGame: (game: num
         await steer(page);
         await page.keyboard.press(PAUSE_KEY);
         await quit.click();
-        await skipHighScore(page);
+        await skipEnteringHighScore(page);
         await start.waitFor({ state: 'visible', timeout: START_TIMEOUT_MS });
         await afterGame(game);
     }
