@@ -234,4 +234,29 @@ describe('GameHud', () => {
         expect(balls()).toHaveLength(3);
         expect(blinking()).toEqual([false, false, false]);
     });
+
+    it('shows the row of a fresh HUD again, with no lit marker comments left of the removed balls (lit-html 3.3.1 to 3.3.3 leave one each without patches/lit-html@3.3.3.patch)', () => {
+        const rowContents = (hud: GameHud): string[] => Array.from(hud.querySelector('.lives')?.childNodes ?? [])
+            .filter(node => node.nodeType !== Node.TEXT_NODE || node.textContent?.trim())
+            .map(node => {
+                if (node.nodeType === Node.COMMENT_NODE) {
+                    return 'lit marker';
+                }
+                return node instanceof HTMLElement && node.classList.contains('life-lost') ? 'blinking ball' : 'ball';
+            });
+        const { hud: freshHud } = givenAHud();
+        freshHud.show({ lives: 3, score: 0 });
+        const freshRow: string[] = rowContents(freshHud);
+        const { hud } = givenAHud();
+
+        for (let game = 0; game < 5; game++) {
+            hud.show({ lives: 3, score: 0 });
+            hud.show({ lives: 1, score: 0 });
+            jest.advanceTimersByTime(LIFE_BLINK_MS);
+        }
+        hud.show({ lives: 3, score: 0 });
+
+        expect(freshRow.filter(kind => kind === 'ball')).toHaveLength(3);
+        expect(rowContents(hud)).toEqual(freshRow);
+    });
 });

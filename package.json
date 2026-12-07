@@ -12,7 +12,8 @@
     "bench:node": "jest -c jest.bench.config.ts --runInBand",
     "bench": "node bench/run.ts",
     "bench:browser": "node bench/browser/run.ts",
-    "bench:compare": "node bench/compare.ts"
+    "bench:compare": "node bench/compare.ts",
+    "test:leak": "node bench/browser/leak/run.ts"
   },
   "author": "Korimsoft",
   "license": "GPL-3.0-only",

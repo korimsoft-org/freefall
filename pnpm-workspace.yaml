@@ -5,3 +5,6 @@ allowBuilds:
 overrides:
   minimatch: ^11.0.1
   glob: ^14.0.6
+
+patchedDependencies:
+  lit-html@3.3.3: patches/lit-html@3.3.3.patch

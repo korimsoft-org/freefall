@@ -1,5 +1,6 @@
 import { Better, type Metric } from './metric.ts';
 import { formatNumber, type Row } from './table.ts';
+import { median } from './statistics.ts';
 
 export const Verdict = {
     Better: 'better',
@@ -10,7 +11,6 @@ export const Verdict = {
 
 export type Verdict = typeof Verdict[keyof typeof Verdict];
 
-const median = (values: number[]): number => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)];
 const spread = (values: number[]): number => Math.max(...values) - Math.min(...values);
 
 function verdict(better: Better, base: number, current: number, noise: number): Verdict {
