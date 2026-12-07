@@ -44,8 +44,8 @@ export function rectPath(circle: CollisionCircle, rect: CollisionRect): Contact 
 
 function topTouch(path: Path, radius: number, leftEdge: number, rightEdge: number): Touch | undefined {
     const { from, to } = path;
-    // A ball resting right on the top, as on a platform that does not bounce it, is no new touch; else it would be held where it started.
-    if (from.y >= -radius || to.y < -radius || to.y === from.y) {
+    const isBallResting: boolean = from.y >= -radius || to.y < -radius || to.y === from.y;
+    if (isBallResting) {
         return undefined;
     }
     const at = (-radius - from.y) / (to.y - from.y);

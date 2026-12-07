@@ -12,7 +12,7 @@ export type Grip = {
     topSpeedShare: number,
 };
 
-export const AIR: Grip = { friction: 0, topSpeedShare: 1 };
+export const AIR_GRIP: Grip = { friction: 0, topSpeedShare: 1 };
 
 export const Steering = {
     Left: -1,

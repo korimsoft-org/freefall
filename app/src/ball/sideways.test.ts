@@ -1,4 +1,4 @@
-import { AIR, nextSidewaysSpeed, Steering, type Grip, type SidewaysMotion } from './sideways';
+import { AIR_GRIP, nextSidewaysSpeed, Steering, type Grip, type SidewaysMotion } from './sideways';
 
 const MOTION: SidewaysMotion = { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 };
 
@@ -29,23 +29,23 @@ function onAPlatform(friction: number, topSpeedShare: number = FULL_TOP_SPEED): 
 
 describe('nextSidewaysSpeed', () => {
     it('speeds up by the acceleration, 1.3 a move, up to the top speed of 6.5 and no further', () => {
-        const right: number[] = testProgression(nextSidewaysSpeed, { moves: 6, from: 0, steering: Steering.Right, grip: AIR });
-        const left: number[] = testProgression(nextSidewaysSpeed, { moves: 6, from: 0, steering: Steering.Left, grip: AIR });
+        const right: number[] = testProgression(nextSidewaysSpeed, { moves: 6, from: 0, steering: Steering.Right, grip: AIR_GRIP });
+        const left: number[] = testProgression(nextSidewaysSpeed, { moves: 6, from: 0, steering: Steering.Left, grip: AIR_GRIP });
 
         expect(right).toEqual([1.3, 2.6, 3.9, 5.2, 6.5, 6.5].map(speed => expect.closeTo(speed)));
         expect(left).toEqual([-1.3, -2.6, -3.9, -5.2, -6.5, -6.5].map(speed => expect.closeTo(speed)));
     });
 
     it('slows by the air friction, 1.3 a move, when not steered, and stays at 0 without turning back', () => {
-        const fromRight: number[] = testProgression(nextSidewaysSpeed, { moves: 6, from: 6.5, steering: Steering.None, grip: AIR });
-        const fromLeft: number[] = testProgression(nextSidewaysSpeed, { moves: 3, from: -2, steering: Steering.None, grip: AIR });
+        const fromRight: number[] = testProgression(nextSidewaysSpeed, { moves: 6, from: 6.5, steering: Steering.None, grip: AIR_GRIP });
+        const fromLeft: number[] = testProgression(nextSidewaysSpeed, { moves: 3, from: -2, steering: Steering.None, grip: AIR_GRIP });
 
         expect(fromRight).toEqual([5.2, 3.9, 2.6, 1.3, 0, 0].map(speed => expect.closeTo(speed)));
         expect(fromLeft).toEqual([-0.7, 0, 0].map(speed => expect.closeTo(speed)));
     });
 
     it('turns by the acceleration and the air friction together, 2.6 a move, when steered against its motion', () => {
-        const speeds: number[] = testProgression(nextSidewaysSpeed, { moves: 4, from: 6.5, steering: Steering.Left, grip: AIR });
+        const speeds: number[] = testProgression(nextSidewaysSpeed, { moves: 4, from: 6.5, steering: Steering.Left, grip: AIR_GRIP });
 
         expect(speeds).toEqual([3.9, 1.3, -1.3, -2.6].map(speed => expect.closeTo(speed)));
     });

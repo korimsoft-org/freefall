@@ -5,7 +5,7 @@ import type { Breakable, Collider, Pickup, Solid } from '../collision/collision-
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
 import { PassThrough } from './pass-through';
-import { AIR, nextSidewaysSpeed, Steering, type Grip, type SidewaysMotion } from './sideways';
+import { AIR_GRIP, nextSidewaysSpeed, Steering, type Grip, type SidewaysMotion } from './sideways';
 
 export type BallConfig = {
     position: Point,
@@ -30,7 +30,7 @@ export class Ball implements BoardElement, CollidingCircle {
     velocity: Vector = { x: 0, y: 0 };
     // Separate from velocity.x, so a kick fades at its own pace, whatever the controls do.
     kickX = 0;
-    ground: Grip = AIR;
+    ground: Grip = AIR_GRIP;
     groundedMoves = 0;
     passThrough = new PassThrough();
     hitsTrap: () => void = () => {};
@@ -68,7 +68,7 @@ export class Ball implements BoardElement, CollidingCircle {
     move(colliders: Collider[]): void {
         this.previousPosition = this.position;
         this.velocity.y += this.gravity;
-        const grip: Grip = this.groundedMoves > 0 ? this.ground : AIR;
+        const grip: Grip = this.groundedMoves > 0 ? this.ground : AIR_GRIP;
         this.velocity.x = nextSidewaysSpeed(this.velocity.x, this.steering, grip, this.sideways);
         this.groundedMoves = Math.max(this.groundedMoves - 1, 0);
         this.position = {
