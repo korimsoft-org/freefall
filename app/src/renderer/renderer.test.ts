@@ -70,7 +70,6 @@ describe('Renderer', () => {
 
         expect(colorsIn(board, { position: { x: 280, y: 40 }, w: 40, h: 40 })).toEqual(new Set([BALL]));
         expect([pixelAt(board, { x: 279, y: 40 }), pixelAt(board, { x: 320, y: 79 })]).toEqual([BACKDROP, BACKDROP]);
-        expect(contextOf(board).imageSmoothingEnabled).toBe(false);
     });
 
     it('draws without smoothing', () => {

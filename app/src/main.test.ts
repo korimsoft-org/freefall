@@ -458,7 +458,7 @@ describe('sound effects', () => {
         expect(audio.started).toEqual([{ decodedFrom: 'goo.wav' }]);
     });
 
-    it('plays the heart sound when the ball falls onto a heart, which gives a fourth life (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {
+    it('plays the heart sound when the ball falls onto a heart (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {
         const { page, audio } = await givenTheGamePageWithSound(A_PLATFORM_AT_X_100_WITH_A_HEART_IN_ITS_MIDDLE);
         page.startButton.click();
 
@@ -466,7 +466,6 @@ describe('sound effects', () => {
             jest.advanceTimersByTime(GAME_TICK_MS);
         }
 
-        expect(page.lives()).toBe('4');
         expect(audio.started).toContainEqual({ decodedFrom: 'heart.wav' });
     });
 

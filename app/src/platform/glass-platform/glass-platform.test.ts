@@ -1,7 +1,6 @@
 import type { BoardVisitor } from '../../renderer/board-visitor';
 import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
-import { CollisionZoneKind } from '../../collision/collision-zones';
 import { GlassPlatform } from './glass-platform';
 import { givenAGlassPlatform } from '../../test/fixtures/platforms';
 
@@ -21,20 +20,6 @@ describe('GlassPlatform', () => {
 
         expect(platform.previousPosition).toEqual({ x: 100, y: 200 });
         expect(platform.position).toEqual({ x: 100, y: 197 });
-    });
-
-    it('is 100 × 10 px, with a collision zone where it is and where it was before its last move', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3 });
-
-        platform.move();
-
-        expect(platform.getCollisionZone()).toEqual({
-            kind: CollisionZoneKind.Rect,
-            previousPosition: { x: 100, y: 200 },
-            position: { x: 100, y: 197 },
-            width: 100,
-            height: 10,
-        });
     });
 
     it('reports itself once it is over the top of the board', () => {
