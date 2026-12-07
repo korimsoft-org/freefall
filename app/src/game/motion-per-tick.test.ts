@@ -47,9 +47,9 @@ describe('toSpeedPerTick', () => {
 
 describe('toPlatformFactoryConfiguration', () => {
     const SPAWNING: SpawningConfig = {
-        basic: { chance: 0.45, friction: 2500, bounce: 0.25, items: {} },
-        glass: { chance: 0.05, friction: -1250, bounce: 0.3, breakSpeed: 250, breakSlowdown: 0.2, crackMs: 750, items: {} },
-        sticky: { chance: 0.04, friction: 1250, bounce: 0, items: {} },
+        basic: { chance: 0.45, friction: 2500, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} },
+        glass: { chance: 0.05, friction: -1250, bounce: 0.3, topSpeedShare: 1, cornerKick: 25, breakSpeed: 250, breakSlowdown: 0.2, crackMs: 750, items: {} },
+        sticky: { chance: 0.04, friction: 1250, bounce: 0, topSpeedShare: 0.4, cornerKick: 5, items: {} },
     };
 
     it('keeps the kinds\' chances and turns the platform kinds into 20 ms ticks: frictions of 2500, −1250 and 1250 px/s² into 1, −0.5 and 0.5, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up', () => {
@@ -68,9 +68,17 @@ describe('toPlatformFactoryConfiguration', () => {
         expect(toPlatformFactoryConfiguration(SPAWNING, -3, 40).glass.breakSlowdown).toBe(0.2);
     });
 
-    it('keeps the bounces of 0.25, 0.3 and 0, shares and not rates, whatever the tick', () => {
+    it('keeps the bounces of 0.25, 0.3 and 0 and the top speed shares of 1, 1 and 0.4, shares and not rates, whatever the tick', () => {
         const ticks: PlatformFactoryConfiguration = toPlatformFactoryConfiguration(SPAWNING, -3, 40);
 
         expect([ticks.basic.bounce, ticks.glass.bounce, ticks.sticky.bounce]).toEqual([0.25, 0.3, 0]);
+        expect([ticks.basic.topSpeedShare, ticks.glass.topSpeedShare, ticks.sticky.topSpeedShare]).toEqual([1, 1, 0.4]);
+    });
+
+    it('turns corner kicks of 25 and 5 px/s into 0.5 and 0.1 px per 20 ms tick', () => {
+        const ticks: PlatformFactoryConfiguration = toPlatformFactoryConfiguration(SPAWNING, -3, 20);
+
+        expect(ticks.basic.cornerKick).toBeCloseTo(0.5);
+        expect(ticks.sticky.cornerKick).toBeCloseTo(0.1);
     });
 });

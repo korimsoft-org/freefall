@@ -67,10 +67,10 @@ describe('BasicPlatform', () => {
         expect(visitor.onTrap).not.toHaveBeenCalled();
     });
 
-    it('has the friction and the bounce it was made with: 0.5 and 0.25', () => {
-        const platform: BasicPlatform = new BasicPlatform({ x: 100, y: 200 }, -3, { friction: 0.5, bounce: 0.25 });
+    it('has the material it was made with: friction 0.5, bounce 0.25, top speed share 1 and corner kick 0.5', () => {
+        const platform: BasicPlatform = new BasicPlatform({ x: 100, y: 200 }, -3, { friction: 0.5, bounce: 0.25, topSpeedShare: 1, cornerKick: 0.5 });
 
-        expect(platform).toMatchObject({ friction: 0.5, bounce: 0.25 });
+        expect(platform).toMatchObject({ friction: 0.5, bounce: 0.25, topSpeedShare: 1, cornerKick: 0.5 });
     });
 
     it('tells its landed callback that the ball landed hard on it', () => {

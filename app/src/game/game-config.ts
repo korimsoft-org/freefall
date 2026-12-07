@@ -9,6 +9,8 @@ export type PlatformSpawning = {
     chance: number,
     friction: number,
     bounce: number,
+    topSpeedShare: number,
+    cornerKick: number,
     items: ItemChances,
 };
 

@@ -13,7 +13,7 @@ import { NO_GLASS, NO_STICKY, givenOnlyBasicPlatforms } from '../test/fixtures/p
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 const TICK_LENGTH_MS = 20;
-const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, items: { life: 0.01 } });
+const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.01 } });
 
 type Generated = {
     generator: ObjectGenerator,
@@ -71,7 +71,7 @@ describe('ObjectGenerator', () => {
 
     it('takes its chances from the config it is given: a platform chance of 1 and a life chance of 1 put a life on every platform', () => {
         givenRandomNumbers(0.99);
-        const { generator, platforms, items } = givenAGenerator(givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, items: { life: 1 } }));
+        const { generator, platforms, items } = givenAGenerator(givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 1 } }));
 
         generator.tick();
 
@@ -81,7 +81,7 @@ describe('ObjectGenerator', () => {
 
     it('makes nothing while the last platform is still too close to the bottom, whatever the rolls', () => {
         givenRandomNumbers(0);
-        const { generator, platforms, items } = givenAGenerator(givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, items: { life: 1 } }));
+        const { generator, platforms, items } = givenAGenerator(givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 1 } }));
         generator.tick();
 
         generator.tick();
@@ -92,7 +92,7 @@ describe('ObjectGenerator', () => {
 
     describe('with basic platforms at 0.45 and glass at 0.05, stacked on one roll', () => {
         const BASIC_THEN_GLASS: SpawningConfig = {
-            basic: { chance: 0.45, friction: 0, bounce: 0.25, items: {} },
+            basic: { chance: 0.45, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} },
             glass: { ...NO_GLASS, chance: 0.05, items: { life: 1 } },
             sticky: NO_STICKY,
         };

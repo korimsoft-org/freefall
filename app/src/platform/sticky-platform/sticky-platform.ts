@@ -16,6 +16,8 @@ export class StickyPlatform implements Platform {
     speed: number;
     friction: number;
     bounce: number;
+    topSpeedShare: number;
+    cornerKick: number;
     overTop: (platform: Platform) => void = () => {};
     landed: (platform: Platform) => void = () => {};
 
@@ -25,6 +27,8 @@ export class StickyPlatform implements Platform {
         this.speed = speed;
         this.friction = material.friction;
         this.bounce = material.bounce;
+        this.topSpeedShare = material.topSpeedShare;
+        this.cornerKick = material.cornerKick;
     }
 
     move(): void {

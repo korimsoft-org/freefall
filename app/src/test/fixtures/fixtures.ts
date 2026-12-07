@@ -1,6 +1,7 @@
 import { Ball, type BallConfig } from '../../ball/ball';
 import type { MotionConfig } from '../../game/game-config';
 import { BasicPlatform } from '../../platform/basic-platform/basic-platform';
+import type { SolidMaterial } from '../../platform/solid-material';
 import { BAND_COUNT, Theme } from '../../theme/theme';
 import type { Sprites } from '../../renderer/sprites';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
@@ -30,8 +31,10 @@ export function givenABall(ball: { position: Point, radius: number } & Partial<B
 
 export const QUARTER_BOUNCE = 0.25;
 
-export function givenAPlatform(platform: { position: Point, speed: number, friction?: number, bounce?: number }): BasicPlatform {
-    return new BasicPlatform(platform.position, platform.speed, { friction: platform.friction ?? 0, bounce: platform.bounce ?? QUARTER_BOUNCE });
+export const HALF_PIXEL_CORNER_KICK = 0.5;
+
+export function givenAPlatform(platform: { position: Point, speed: number } & Partial<SolidMaterial>): BasicPlatform {
+    return new BasicPlatform(platform.position, platform.speed, { friction: 0, bounce: QUARTER_BOUNCE, topSpeedShare: 1, cornerKick: HALF_PIXEL_CORNER_KICK, ...platform });
 }
 
 // jsdom does not load theme.css, so the root gets test colours that are easy to tell apart.

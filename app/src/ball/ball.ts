@@ -5,7 +5,7 @@ import type { Breakable, Collider, Pickup, Solid } from '../collision/collision-
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
 import { PassThrough } from './pass-through';
-import { nextSidewaysSpeed, Steering, type SidewaysMotion } from './sideways';
+import { AIR, nextSidewaysSpeed, Steering, type Grip, type SidewaysMotion } from './sideways';
 
 export type BallConfig = {
     position: Point,
@@ -14,7 +14,6 @@ export type BallConfig = {
     sideways: SidewaysMotion,
 };
 
-const EDGE_KICK = .5;
 const KICK_FADE = .9;
 // Resting on a rising platform, the ball rebounds slightly and touches it again only every move or two.
 const GROUND_MOVES = 3;
@@ -31,7 +30,7 @@ export class Ball implements BoardElement, CollidingCircle {
     velocity: Vector = { x: 0, y: 0 };
     // Separate from velocity.x, so a kick fades at its own pace, whatever the controls do.
     kickX = 0;
-    platformFriction = 0;
+    ground: Grip = AIR;
     groundedMoves = 0;
     passThrough = new PassThrough();
     hitsTrap: () => void = () => {};
@@ -69,8 +68,8 @@ export class Ball implements BoardElement, CollidingCircle {
     move(colliders: Collider[]): void {
         this.previousPosition = this.position;
         this.velocity.y += this.gravity;
-        const platformFriction: number = this.groundedMoves > 0 ? this.platformFriction : 0;
-        this.velocity.x = nextSidewaysSpeed(this.velocity.x, this.steering, platformFriction, this.sideways);
+        const grip: Grip = this.groundedMoves > 0 ? this.ground : AIR;
+        this.velocity.x = nextSidewaysSpeed(this.velocity.x, this.steering, grip, this.sideways);
         this.groundedMoves = Math.max(this.groundedMoves - 1, 0);
         this.position = {
             x: this.position.x + this.velocity.x + this.kickX,
@@ -103,13 +102,13 @@ export class Ball implements BoardElement, CollidingCircle {
             if (impactSpeed >= HARD_BOUNCE_SPEED) {
                 solid.landedHard();
             }
-            this.platformFriction = solid.friction;
+            this.ground = { friction: solid.friction, topSpeedShare: solid.topSpeedShare };
             this.groundedMoves = GROUND_MOVES;
         } else if (contact.side === 'left' || contact.side === 'right') {
             this.velocity.x = 0;
         }
         if (contact.corner) {
-            this.kickX = (contact.side === 'left' ? -1 : 1) * EDGE_KICK;
+            this.kickX = (contact.side === 'left' ? -1 : 1) * solid.cornerKick;
         }
     }
 

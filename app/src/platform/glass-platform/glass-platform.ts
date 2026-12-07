@@ -24,6 +24,8 @@ export class GlassPlatform implements BreakablePlatform {
     speed: number;
     friction: number;
     bounce: number;
+    topSpeedShare: number;
+    cornerKick: number;
     readonly breakSpeed: number;
     readonly breakSlowdown: number;
     private readonly crackingDurationTicks: number;
@@ -39,6 +41,8 @@ export class GlassPlatform implements BreakablePlatform {
         this.speed = speed;
         this.friction = material.friction;
         this.bounce = material.bounce;
+        this.topSpeedShare = material.topSpeedShare;
+        this.cornerKick = material.cornerKick;
         this.breakSpeed = material.breakSpeed;
         this.breakSlowdown = material.breakSlowdown;
         this.crackingDurationTicks = material.crackingDurationTicks;

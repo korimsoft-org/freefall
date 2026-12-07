@@ -405,14 +405,14 @@ describe('Ball', () => {
         expect(ball.velocity.y).toBeCloseTo(-3);
     });
 
-    it('rolls off the edge of a sticky platform it rides while steered towards it, at its top speed of 6.5 px a move, without stopping there', () => {
+    it('rolls off the edge of a sticky platform it rides while steered towards it, at the platform\'s top speed of 2.6 px a move, without stopping there', () => {
         const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 300 }, speed: -3 });
         const ball: Ball = givenABall({ position: { x: 185, y: 289.9 }, radius: 10 });
-        ball.velocity.x = 6.5;
+        ball.velocity.x = 2.6;
         ball.goRight();
         const steps: number[] = [];
 
-        for (let move = 0; move < 6; move++) {
+        for (let move = 0; move < 12; move++) {
             const before: number = ball.position.x;
             platform.move();
             ball.move(onTheBoard(platform));
@@ -421,6 +421,31 @@ describe('Ball', () => {
 
         expect(ball.position.x).toBeGreaterThan(200 + ball.radius);
         expect(steps.every(step => step > 2)).toBe(true);
+    });
+
+    it('is braked on a sticky platform with a top speed share of 0.4 down to 2.6 px a move, by 1.3 + 0.6 a move, though steered on the same way at 6.5', () => {
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 0, y: 300 }, speed: 0 });
+        platform.width = 300;
+        const ball: Ball = givenABall({ position: { x: 20, y: 289.9 }, radius: 10 });
+        ball.velocity.x = 6.5;
+        ball.goRight();
+        const speeds: number[] = [];
+
+        for (let move = 0; move < 5; move++) {
+            ball.move(onTheBoard(platform));
+            speeds.push(ball.velocity.x);
+        }
+
+        expect(speeds).toEqual([6.5, 4.6, 2.7, 2.6, 2.6].map(speed => expect.closeTo(speed)));
+    });
+
+    it('gets only the sticky platform\'s corner kick of 0.1 px a move from its corner', () => {
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+        const ball: Ball = givenABall({ position: { x: 202, y: 91 }, radius: 10 });
+
+        ball.move(onTheBoard(platform));
+
+        expect(ball.kickX).toBeCloseTo(0.1);
     });
 
     it('rides a sticky platform rising 3 px a move, its bottom on the platform\'s top after every move', () => {

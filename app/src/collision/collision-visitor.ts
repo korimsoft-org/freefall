@@ -5,6 +5,8 @@ export type Solid = {
     speed: number,
     friction: number,
     bounce: number,
+    topSpeedShare: number,
+    cornerKick: number,
     landedHard(): void,
 };
 

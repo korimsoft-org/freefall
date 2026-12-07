@@ -7,10 +7,10 @@ import { givenAStickyPlatform } from '../../test/fixtures/platforms';
 import { StickyPlatform } from './sticky-platform';
 
 describe('StickyPlatform', () => {
-    it('is of the sticky kind, with the friction and the bounce it was made with: 0.6 and 0', () => {
-        const platform: StickyPlatform = new StickyPlatform({ x: 100, y: 200 }, -3, { friction: 0.6, bounce: 0 });
+    it('is of the sticky kind, with the material it was made with: friction 0.6, bounce 0, top speed share 0.4 and corner kick 0.1', () => {
+        const platform: StickyPlatform = new StickyPlatform({ x: 100, y: 200 }, -3, { friction: 0.6, bounce: 0, topSpeedShare: 0.4, cornerKick: 0.1 });
 
-        expect(platform).toMatchObject({ kind: PlatformKind.Sticky, friction: 0.6, bounce: 0 });
+        expect(platform).toMatchObject({ kind: PlatformKind.Sticky, friction: 0.6, bounce: 0, topSpeedShare: 0.4, cornerKick: 0.1 });
     });
 
     it('moves by its speed and remembers where it was before', () => {

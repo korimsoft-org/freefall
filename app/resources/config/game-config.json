@@ -19,12 +19,16 @@
             "chance": 0.4,
             "friction": 0,
             "bounce": 0.25,
+            "topSpeedShare": 1,
+            "cornerKick": 25,
             "items": { "life": 0.02 }
         },
         "glass": {
             "chance": 0.05,
             "friction": 0,
             "bounce": 0.25,
+            "topSpeedShare": 1,
+            "cornerKick": 25,
             "breakSpeed": 300,
             "breakSlowdown": 0.3,
             "crackMs": 500,
@@ -34,6 +38,8 @@
             "chance": 0.05,
             "friction": 1500,
             "bounce": 0,
+            "topSpeedShare": 0.4,
+            "cornerKick": 5,
             "items": { "life": 0.02 }
         }
     }

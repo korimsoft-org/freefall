@@ -41,8 +41,13 @@ export function toPlatformFactoryConfiguration(spawning: SpawningConfig, platfor
     };
 }
 
-function toSolidMaterial({ friction, bounce }: PlatformSpawning, tickLengthMs: number): SolidMaterial {
-    return { friction: toAccelerationPerTick(friction, tickLengthMs), bounce };
+function toSolidMaterial({ friction, bounce, topSpeedShare, cornerKick }: PlatformSpawning, tickLengthMs: number): SolidMaterial {
+    return {
+        friction: toAccelerationPerTick(friction, tickLengthMs),
+        bounce,
+        topSpeedShare,
+        cornerKick: toSpeedPerTick(cornerKick, tickLengthMs),
+    };
 }
 
 export function toSpeedPerTick(perSecond: number, tickLengthMs: number): number {

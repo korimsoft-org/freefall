@@ -15,7 +15,7 @@ const CONFIG: PlayConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
     motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
-    spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, items: { life: 0.5 } }),
+    spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.5 } }),
 };
 
 function givenAStartedGame(): Game {
@@ -120,7 +120,7 @@ describe('Game', () => {
     });
 
     it('gives each generated platform the friction of the config, turned into 20 ms ticks: 25 px/s² is 0.01 px/tick', () => {
-        const game: Game = createGame(BOARD, { ...CONFIG, spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 25, bounce: 0.25, items: {} }) });
+        const game: Game = createGame(BOARD, { ...CONFIG, spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 25, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }) });
         game.gameStarted(() => {});
         givenRandomNumbers(0);
 
@@ -156,7 +156,7 @@ describe('Game', () => {
     });
 
     it('makes sticky platforms from the config, with its bounce of 0 and its friction of 1500 px/s², 0.6 px per 20 ms tick squared', () => {
-        const onlySticky: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, items: {} }, glass: NO_GLASS, sticky: { ...NO_STICKY, chance: 1, friction: 1500 } } };
+        const onlySticky: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: NO_GLASS, sticky: { ...NO_STICKY, chance: 1, friction: 1500 } } };
         const game: Game = createGame(BOARD, onlySticky);
         game.gameStarted(() => {});
         givenRandomNumbers(0);
@@ -169,7 +169,7 @@ describe('Game', () => {
     });
 
     describe('with only glass platforms, each carrying a heart', () => {
-        const ONLY_GLASS: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, items: {} }, glass: { ...NO_GLASS, chance: 1, crackMs: 100, items: { life: 1 } }, sticky: NO_STICKY } };
+        const ONLY_GLASS: PlayConfig = { ...CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: { ...NO_GLASS, chance: 1, crackMs: 100, items: { life: 1 } }, sticky: NO_STICKY } };
 
         function givenAGameWithGlass(): { game: Game, glass: GlassPlatform } {
             const game: Game = createGame(BOARD, ONLY_GLASS);
