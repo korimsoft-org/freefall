@@ -405,6 +405,24 @@ describe('Ball', () => {
         expect(ball.velocity.y).toBeCloseTo(-3);
     });
 
+    it('rolls off the edge of a sticky platform it rides while steered towards it, at its top speed of 6.5 px a move, without stopping there', () => {
+        const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 300 }, speed: -3 });
+        const ball: Ball = givenABall({ position: { x: 185, y: 289.9 }, radius: 10 });
+        ball.velocity.x = 6.5;
+        ball.goRight();
+        const steps: number[] = [];
+
+        for (let move = 0; move < 6; move++) {
+            const before: number = ball.position.x;
+            platform.move();
+            ball.move(onTheBoard(platform));
+            steps.push(ball.position.x - before);
+        }
+
+        expect(ball.position.x).toBeGreaterThan(200 + ball.radius);
+        expect(steps.every(step => step > 2)).toBe(true);
+    });
+
     it('rides a sticky platform rising 3 px a move, its bottom on the platform\'s top after every move', () => {
         const platform: StickyPlatform = givenAStickyPlatform({ position: { x: 100, y: 400 }, speed: -3 });
         const ball: Ball = givenABall({ position: { x: 150, y: 389.9 }, radius: 10 });

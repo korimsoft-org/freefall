@@ -22,6 +22,10 @@ describe('rectPath, for a 100 × 10 px rectangle at (100, 100) and a circle of r
         expect(rectPath(circleFrom({ x: 150, y: 70 }, { x: 150, y: 85 }), RECT)).toBeUndefined();
     });
 
+    it('is none for a circle resting right on the rectangle top at (197, 90), that rolls past the right corner to (203.5, 90.1), clear of it', () => {
+        expect(rectPath(circleFrom({ x: 197, y: 90 }, { x: 203.5, y: 90.1 }), RECT)).toBeUndefined();
+    });
+
     it('is none for a circle that started with its bottom edge already below the rectangle top', () => {
         expect(rectPath(circleFrom({ x: 150, y: 95 }, { x: 150, y: 115 }), RECT)).toBeUndefined();
     });
