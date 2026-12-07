@@ -108,38 +108,28 @@ describe('GameHighScores', () => {
             expect(within(highScores).queryByRole('button', { name: 'Back' })).toBeNull();
         });
 
-        it('drops the characters of the name the arcade font does not draw as they are typed', () => {
+        it.each([
+            ['drops the characters of the name the arcade font does not draw as they are typed', 'Zoë_<3!', 'Zo3'],
+            ['cuts a name pasted longer than 10 characters, keeping letters, digits and spaces', 'Ann B 42XYZ', 'Ann B 42XY'],
+        ])('%s: %j leaves %j', (_case: string, typed: string, kept: string) => {
             const { nameInput } = givenANewHighScore();
 
-            type(nameInput(), 'Zoë_<3!');
+            type(nameInput(), typed);
 
-            expect(nameInput().value).toBe('Zo3');
+            expect(nameInput().value).toBe(kept);
         });
 
-        it('cuts a name pasted longer than 10 characters, keeping letters, digits and spaces', () => {
-            const { nameInput } = givenANewHighScore();
-
-            type(nameInput(), 'Ann B 42XYZ');
-
-            expect(nameInput().value).toBe('Ann B 42XY');
-        });
-
-        it('saves the name without the spaces around it', () => {
+        it.each([
+            ['the name without the spaces around it', '  ZED  ', '2. ZED 250'],
+            ['??? for a name of only spaces', '   ', '2. ??? 250'],
+            ['the name in capitals', 'zed', '2. ZED 250'],
+        ])('saves on OK %s: %j as the row %j', (_case: string, typed: string, row: string) => {
             const { rows, nameInput, button } = givenANewHighScore();
-            type(nameInput(), '  ZED  ');
+            type(nameInput(), typed);
 
             button('OK').click();
 
-            expect(rows()[1]).toBe('2. ZED 250');
-        });
-
-        it('saves ??? for a name of only spaces', () => {
-            const { rows, nameInput, button } = givenANewHighScore();
-            type(nameInput(), '   ');
-
-            button('OK').click();
-
-            expect(rows()[1]).toBe('2. ??? 250');
+            expect(rows()[1]).toBe(row);
         });
 
         it('saves the name on Enter, showing the board with the row still highlighted, Back selected, and sending the new board', () => {
@@ -159,15 +149,6 @@ describe('GameHighScores', () => {
                 { name: 'ZED', score: 250 },
                 { name: 'B', score: 200 },
             ]);
-        });
-
-        it('saves the name on OK, in capitals', () => {
-            const { rows, nameInput, button } = givenANewHighScore();
-            type(nameInput(), 'zed');
-
-            button('OK').click();
-
-            expect(rows()[1]).toBe('2. ZED 250');
         });
 
         it('saves ??? when Escape closes it with no name typed, and closes', () => {

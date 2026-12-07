@@ -2,6 +2,7 @@ import { GameHud, HUD_ROLL_MS, LIFE_BLINK_MS } from './hud';
 import { givenTheme } from '../test/fixtures/fixtures';
 import { GAME_LAYOUT } from '../test/fixtures/layout';
 import { ballSvg } from '../ball/ball-pixels';
+import type { Theme } from '../theme/theme';
 
 type HudPage = {
     hud: GameHud,
@@ -131,28 +132,16 @@ describe('GameHud', () => {
         expect(blinking()).toEqual([false, false, false]);
     });
 
-    it('draws each 12 px life as the shaded ball, 12 art pixels across, in the colours of the theme', () => {
+    it.each([12, 16])('draws each %d px life as the shaded ball, as many art pixels across, in the colours of the theme', (size: number) => {
         const { hud, balls } = givenAHud();
-        const theme = givenTheme();
-        const expected = document.createElement('span');
-        expected.innerHTML = ballSvg(12, theme);
-        hud.useTheme(theme, GAME_LAYOUT.lifeBall);
+        const theme: Theme = givenTheme();
+        const expected: HTMLSpanElement = document.createElement('span');
+        expected.innerHTML = ballSvg(size, theme);
+        hud.useTheme(theme, size);
 
         hud.show({ lives: 3, score: 0 });
 
-        expect(balls().map(ball => ball.innerHTML)).toEqual([expected.innerHTML, expected.innerHTML, expected.innerHTML]);
-    });
-
-    it('draws a 16 px life as a ball 16 art pixels across', () => {
-        const { hud, balls } = givenAHud();
-        const theme = givenTheme();
-        const expected = document.createElement('span');
-        expected.innerHTML = ballSvg(16, theme);
-        hud.useTheme(theme, 16);
-
-        hud.show({ lives: 1, score: 0 });
-
-        expect(balls()[0].innerHTML).toBe(expected.innerHTML);
+        expect(balls().map((ball: HTMLElement) => ball.innerHTML)).toEqual([expected.innerHTML, expected.innerHTML, expected.innerHTML]);
     });
 
     it('draws the same ball for the lives of the next game', () => {

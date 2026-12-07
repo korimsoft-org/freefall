@@ -138,28 +138,19 @@ describe('GameSettings', () => {
         expect(document.activeElement).toBe(checkbox('Mute all'));
     });
 
-    it('tells the effects volume of 3 out of 10 as 0.3 while the slider moves, without a sample', () => {
+    it.each([
+        ['while the slider moves (input), without a sample', 'input', '3', 0.3, 0],
+        ['once the slider is let go (change), with a sample at the new volume', 'change', '4', 0.4, 1],
+    ])('tells the effects volume %s: %s at %s out of 10 is %d, with %d samples', (_case: string, eventType: string, value: string, volume: number, samples: number) => {
         const { settings, settingsButton, slider } = givenSettings();
         settings.open(settingsButton);
         const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
         const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
 
-        slideTo(slider('Effects volume'), '3', 'input');
+        slideTo(slider('Effects volume'), value, eventType);
 
-        expect(changes).toEqual([{ volume: 0.3 }]);
-        expect(previews).toHaveLength(0);
-    });
-
-    it('asks for a sample at the new volume once the effects slider is let go', () => {
-        const { settings, settingsButton, slider } = givenSettings();
-        settings.open(settingsButton);
-        const changes: EffectsSettings[] = listenFor<EffectsSettings>(settings, SETTINGS_EFFECTS_EVENT);
-        const previews: unknown[] = listenFor<unknown>(settings, SETTINGS_EFFECTS_PREVIEW_EVENT);
-
-        slideTo(slider('Effects volume'), '4', 'change');
-
-        expect(changes).toEqual([{ volume: 0.4 }]);
-        expect(previews).toHaveLength(1);
+        expect(changes).toEqual([{ volume }]);
+        expect(previews).toHaveLength(samples);
     });
 
     it('asks for no sample when the music volume is let go', () => {

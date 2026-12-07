@@ -30,9 +30,11 @@ describe('rectPath, for a 100 × 10 px rectangle at (100, 100) and a circle of r
         expect(rectPath(circleFrom({ x: 150, y: 95 }, { x: 150, y: 115 }), RECT)).toBeUndefined();
     });
 
-    it('is none for a circle falling more than a radius beside the rectangle', () => {
-        expect(rectPath(circleFrom({ x: 85, y: 80 }, { x: 85, y: 110 }), RECT)).toBeUndefined();
-        expect(rectPath(circleFrom({ x: 215, y: 80 }, { x: 215, y: 110 }), RECT)).toBeUndefined();
+    it.each([
+        ['left', 85],
+        ['right', 215],
+    ])('is none for a circle falling more than a radius beside the rectangle, on its %s at x %d', (_side: string, x: number) => {
+        expect(rectPath(circleFrom({ x, y: 80 }, { x, y: 110 }), RECT)).toBeUndefined();
     });
 
     it.each([

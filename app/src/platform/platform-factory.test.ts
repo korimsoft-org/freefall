@@ -16,25 +16,15 @@ const BASIC_0_4_GLASS_0_05_STICKY_0_05: PlatformFactoryConfiguration = {
 describe('PlatformFactory', () => {
     const factory: PlatformFactory = new PlatformFactory(BASIC_0_4_GLASS_0_05_STICKY_0_05);
 
-    it('makes a basic platform where it is asked, with the speed and the basic material, for a roll of 0.39, under 0.4', () => {
-        const platform: Platform | undefined = factory.getPlatform(0.39, { x: 40, y: 500 });
+    it.each([
+        { kind: PlatformKind.Basic, roll: 0.39, slice: 'under 0.4', type: BasicPlatform, material: { friction: 0.5, bounce: 0.25, topSpeedShare: 1, cornerKick: 0.5 } },
+        { kind: PlatformKind.Glass, roll: 0.41, slice: 'between 0.4 and 0.4 + 0.05', type: GlassPlatform, material: { friction: -0.2, bounce: 0.3, topSpeedShare: 0.9, cornerKick: 0.4, breakSpeed: 5, breakSlowdown: 0.2 } },
+        { kind: PlatformKind.Sticky, roll: 0.46, slice: 'between 0.45 and 0.45 + 0.05', type: StickyPlatform, material: { friction: 0.6, bounce: 0, topSpeedShare: 0.4, cornerKick: 0.1 } },
+    ])('makes a $kind platform where it is asked, with the speed and the $kind material $material, for a roll of $roll, $slice', ({ kind, roll, type, material }) => {
+        const platform: Platform | undefined = factory.getPlatform(roll, { x: 40, y: 500 });
 
-        expect(platform).toBeInstanceOf(BasicPlatform);
-        expect(platform).toMatchObject({ kind: PlatformKind.Basic, position: { x: 40, y: 500 }, speed: -3, friction: 0.5, bounce: 0.25, topSpeedShare: 1, cornerKick: 0.5 });
-    });
-
-    it('makes a glass platform where it is asked, with the speed and the glass material, break speed and slowdown, for a roll of 0.41, between 0.4 and 0.4 + 0.05', () => {
-        const platform: Platform | undefined = factory.getPlatform(0.41, { x: 40, y: 500 });
-
-        expect(platform).toBeInstanceOf(GlassPlatform);
-        expect(platform).toMatchObject({ kind: PlatformKind.Glass, position: { x: 40, y: 500 }, speed: -3, friction: -0.2, bounce: 0.3, topSpeedShare: 0.9, cornerKick: 0.4, breakSpeed: 5, breakSlowdown: 0.2 });
-    });
-
-    it('makes a sticky platform where it is asked, with the speed and the sticky material, for a roll of 0.46, between 0.45 and 0.45 + 0.05', () => {
-        const platform: Platform | undefined = factory.getPlatform(0.46, { x: 40, y: 500 });
-
-        expect(platform).toBeInstanceOf(StickyPlatform);
-        expect(platform).toMatchObject({ kind: PlatformKind.Sticky, position: { x: 40, y: 500 }, speed: -3, friction: 0.6, bounce: 0, topSpeedShare: 0.4, cornerKick: 0.1 });
+        expect(platform).toBeInstanceOf(type);
+        expect(platform).toMatchObject({ kind, position: { x: 40, y: 500 }, speed: -3, ...material });
     });
 
     it('makes nothing for a roll of 0.5, past all the chances', () => {

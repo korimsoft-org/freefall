@@ -64,15 +64,16 @@ describe('toPlatformFactoryConfiguration', () => {
         expect(ticks.glass.crackingDurationTicks).toBe(38);
     });
 
-    it('keeps the break slowdown of 0.2, a share and not a rate, whatever the tick', () => {
-        expect(toPlatformFactoryConfiguration(SPAWNING, -3, 40).glass.breakSlowdown).toBe(0.2);
-    });
-
-    it('keeps the bounces of 0.25, 0.3 and 0 and the top speed shares of 1, 1 and 0.4, shares and not rates, whatever the tick', () => {
-        const ticks: PlatformFactoryConfiguration = toPlatformFactoryConfiguration(SPAWNING, -3, 40);
-
-        expect([ticks.basic.bounce, ticks.glass.bounce, ticks.sticky.bounce]).toEqual([0.25, 0.3, 0]);
-        expect([ticks.basic.topSpeedShare, ticks.glass.topSpeedShare, ticks.sticky.topSpeedShare]).toEqual([1, 1, 0.4]);
+    it.each([
+        ['the break slowdown of the glass platform', 0.2, (ticks: PlatformFactoryConfiguration): number => ticks.glass.breakSlowdown],
+        ['the bounce of the basic platform', 0.25, (ticks: PlatformFactoryConfiguration): number => ticks.basic.bounce],
+        ['the bounce of the glass platform', 0.3, (ticks: PlatformFactoryConfiguration): number => ticks.glass.bounce],
+        ['the bounce of the sticky platform', 0, (ticks: PlatformFactoryConfiguration): number => ticks.sticky.bounce],
+        ['the top speed share of the basic platform', 1, (ticks: PlatformFactoryConfiguration): number => ticks.basic.topSpeedShare],
+        ['the top speed share of the glass platform', 1, (ticks: PlatformFactoryConfiguration): number => ticks.glass.topSpeedShare],
+        ['the top speed share of the sticky platform', 0.4, (ticks: PlatformFactoryConfiguration): number => ticks.sticky.topSpeedShare],
+    ])('keeps %s, a share and not a rate, whatever the tick: %d at 40 ms ticks', (_share: string, share: number, shareOf: (ticks: PlatformFactoryConfiguration) => number) => {
+        expect(shareOf(toPlatformFactoryConfiguration(SPAWNING, -3, 40))).toBe(share);
     });
 
     it('turns corner kicks of 25 and 5 px/s into 0.5 and 0.1 px per 20 ms tick', () => {

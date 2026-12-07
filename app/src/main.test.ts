@@ -571,40 +571,34 @@ describe('a running game', () => {
         expect(score()).toBe('5');
     });
 
-    it('moves the ball right at 6.5 px per tick, its top speed, once the right arrow has been held for 5 ticks (1.3 px faster each tick)', async () => {
+    it.each([
+        ['right', 'the right arrow', (): void => press(KEY_RIGHT), 26],
+        ['left', 'the left arrow', (): void => press(KEY_LEFT), -26],
+        ['right', 'the Right touch button', (): void => hold('Right'), 26],
+        ['left', 'the Left touch button', (): void => hold('Left'), -26],
+    ])('moves the ball %s at 6.5 px per tick, its top speed, once %s has been held for 5 ticks (1.3 px faster each tick): the 8th frame, right on a tick, draws the ball after its 7th tick, and the next 4 ticks move it by %d px', async (_direction: string, _control: string, steer: () => void, moved: number) => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
-        press(KEY_RIGHT);
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
+        steer();
         jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
+        const before: number = drawnBall().x;
 
         jest.advanceTimersByTime(FOUR_TICKS_MS);
 
-        expect(drawnBall().x - before).toBe(26);
+        expect(drawnBall().x - before).toBe(moved);
     });
 
-    it('moves the ball left at 6.5 px per tick, its top speed, once the left arrow has been held for 5 ticks (1.3 px faster each tick)', async () => {
+    it.each([
+        ['the right arrow is released', (): void => press(KEY_RIGHT), (): void => release(KEY_RIGHT)],
+        ['the Right touch button is lifted', (): void => hold('Right'), (): void => lift('Right')],
+    ])('slows the ball to a stop within 4 ticks after %s, from 5.2 px a tick by 1.3 px a tick', async (_control: string, steer: () => void, letGo: () => void) => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
-        press(KEY_LEFT);
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
-        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
+        steer();
         jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x - before).toBe(-26);
-    });
-
-    it('slows the ball to a stop within 4 ticks after the key is released, from 5.2 px a tick by 1.3 px a tick', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        press(KEY_RIGHT);
+        letGo();
         jest.advanceTimersByTime(FOUR_TICKS_MS);
-        release(KEY_RIGHT);
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-        const before = drawnBall().x;
+        const before: number = drawnBall().x;
 
         jest.advanceTimersByTime(FOUR_TICKS_MS);
 
@@ -738,46 +732,6 @@ describe('game time', () => {
 });
 
 describe('touch controls in a running game', () => {
-    it('move the ball right at 6.5 px per tick, its top speed, once Right has been held for 5 ticks (1.3 px faster each tick)', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        hold('Right');
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
-        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x - before).toBe(26);
-    });
-
-    it('move the ball left at 6.5 px per tick, its top speed, once Left has been held for 5 ticks (1.3 px faster each tick)', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        hold('Left');
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
-        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x - before).toBe(-26);
-    });
-
-    it('slow the ball to a stop within 4 ticks after the button is lifted, from 5.2 px a tick by 1.3 px a tick', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        hold('Right');
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-        lift('Right');
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x).toBe(before);
-    });
-
     it('turn the ball left again when Right is lifted while Left is still held: at top speed left 8 ticks later, after braking from 5.2 px a tick right', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();

@@ -45,22 +45,17 @@ describe('GameControls', () => {
         expect(buttons()).toEqual(['Left', 'Right']);
     });
 
-    it('steers left while Left is held and stops when it is lifted', () => {
-        const { left, steered } = givenControls();
+    it.each([
+        ['left', 'Left'],
+        ['right', 'Right'],
+    ])('steers %s while %s is held and stops when it is lifted', (direction: string, name: string) => {
+        const { controls, steered } = givenControls();
+        const button: HTMLElement = within(controls).getByRole('button', { name });
 
-        touch(left(), 'pointerdown', 1);
-        touch(left(), 'pointerup', 1);
+        touch(button, 'pointerdown', 1);
+        touch(button, 'pointerup', 1);
 
-        expect(steered).toEqual(['left', 'none']);
-    });
-
-    it('steers right while Right is held and stops when it is lifted', () => {
-        const { right, steered } = givenControls();
-
-        touch(right(), 'pointerdown', 1);
-        touch(right(), 'pointerup', 1);
-
-        expect(steered).toEqual(['right', 'none']);
+        expect(steered).toEqual([direction, 'none']);
     });
 
     it('goes back to the button still held when the other one is lifted', () => {

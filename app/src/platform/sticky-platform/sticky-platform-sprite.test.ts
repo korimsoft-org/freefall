@@ -18,12 +18,10 @@ describe('createStickyPlatformSprite', () => {
         expect(GOO_SHINES.map(({ x, y }) => pixels[y][x])).toEqual(Array(GOO_SHINES.length).fill(goo.shine));
     });
 
-    it('lets each drip run down the front from the goo, mid goo ending in a dark drop, with the platform\'s face under it', () => {
-        for (const { x, length } of GOO_DRIPS) {
-            expect(pixels[GOO_DEPTH][x]).toBe(goo.mid);
-            expect(pixels[GOO_DEPTH + length][x + 1]).toBe(goo.dark);
-            expect(pixels[GOO_DEPTH + length + 1][x]).toBe(platform.face);
-        }
+    it.each(GOO_DRIPS)('lets the drip at x $x run $length px down the front from the goo, mid goo ending in a dark drop, with the platform\'s face under it', ({ x, length }) => {
+        expect(pixels[GOO_DEPTH][x]).toBe(goo.mid);
+        expect(pixels[GOO_DEPTH + length][x + 1]).toBe(goo.dark);
+        expect(pixels[GOO_DEPTH + length + 1][x]).toBe(platform.face);
     });
 
     it('shows the platform under the goo: its face, its lit left edge and its dark bottom and right edges', () => {
