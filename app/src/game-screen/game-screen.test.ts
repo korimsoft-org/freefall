@@ -1,4 +1,4 @@
-import { clickedControl, dispatchOnClick, moveFocusOnArrowKeys } from './game-control';
+import { clickedControl, dispatchOnClick, moveFocusOnArrowKeys } from './game-screen';
 
 type ButtonList = {
     container: HTMLElement,

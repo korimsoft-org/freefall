@@ -5,7 +5,7 @@ import type { Contact } from '../../collision/contact';
 import type { Platform } from '../platform';
 import { PlatformKind } from '../platform-kind';
 import type { BreakablePlatform } from '../breakable-platform';
-import { RisingPlatform } from '../rising-platform';
+import { AbstractPlatform } from '../abstract-platform';
 import { GLASS_CRACKS } from './glass-cracks';
 import type { SolidMaterial } from '../solid-material';
 
@@ -15,7 +15,7 @@ export type GlassMaterial = SolidMaterial & {
     crackingDurationTicks: number,
 };
 
-export class GlassPlatform extends RisingPlatform implements BreakablePlatform {
+export class GlassPlatform extends AbstractPlatform implements BreakablePlatform {
     readonly kind = PlatformKind.Glass;
     readonly breakSpeed: number;
     readonly breakSlowdown: number;

@@ -1,4 +1,4 @@
-import './game-control.css';
+import './game-screen.css';
 
 export const GAME_SCREEN_CLASS = 'game-screen';
 

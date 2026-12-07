@@ -1,7 +1,7 @@
 import './controls.css';
 import { html, render } from 'lit-html';
 import { defineOnce } from '../custom-element/custom-element';
-import { dispatchOnClick } from '../game-control/game-control';
+import { dispatchOnClick } from '../game-screen/game-screen';
 import { ControlIcon, controlIconSvg } from './control-icon-pixels';
 import type { Theme } from '../theme/theme';
 

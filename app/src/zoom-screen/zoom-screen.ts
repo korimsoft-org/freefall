@@ -1,5 +1,5 @@
 import './zoom-screen.css';
-import { moveFocus, moveFocusOnArrowKeys } from '../game-control/game-control';
+import { moveFocus, moveFocusOnArrowKeys } from '../game-screen/game-screen';
 
 export const ZOOM_SCREEN_MS = 300;
 export const ZOOM_SCREEN_CLASS = 'zoom-screen';

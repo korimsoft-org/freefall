@@ -3,7 +3,7 @@ import { GAME_CONFIG } from './game/game-config';
 import { ABOUT_LICENSES_EVENT } from './about/about';
 import { MENU_ABOUT_EVENT, MENU_HIGH_SCORES_EVENT, MENU_SETTINGS_EVENT, MENU_START_EVENT } from './menu/menu';
 import { CONTROLS_PAUSE_EVENT, CONTROLS_STEER_EVENT, SteerDirection } from './controls/controls';
-import { clickedControl } from './game-control/game-control';
+import { clickedControl } from './game-screen/game-screen';
 import { PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT, PAUSE_SETTINGS_EVENT } from './pause/pause';
 import { keepBoardFitted } from './board-fit/board-fit';
 import { Page, renderPage } from './page/page';

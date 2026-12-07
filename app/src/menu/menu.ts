@@ -2,7 +2,7 @@ import './menu.css';
 import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { dispatchOnClick, GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
+import { dispatchOnClick, GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-screen/game-screen';
 
 export const MENU_START_EVENT = 'start';
 export const MENU_HIGH_SCORES_EVENT = 'high-scores';

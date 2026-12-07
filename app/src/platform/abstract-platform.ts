@@ -7,7 +7,7 @@ import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from './platform';
 import type { PlatformKind } from './platform-kind';
 import type { SolidMaterial } from './solid-material';
 
-export abstract class RisingPlatform implements Platform {
+export abstract class AbstractPlatform implements Platform {
     abstract readonly kind: PlatformKind;
     position: Point;
     previousPosition: Point;

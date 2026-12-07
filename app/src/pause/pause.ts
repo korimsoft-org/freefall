@@ -1,7 +1,7 @@
 import { html, render } from 'lit-html';
 import { createRef, ref } from 'lit-html/directives/ref.js';
 import { defineOnce } from '../custom-element/custom-element';
-import { dispatchOnClick, GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-control/game-control';
+import { dispatchOnClick, GAME_SCREEN_CLASS, moveFocusOnArrowKeys } from '../game-screen/game-screen';
 
 export const PAUSE_RESUME_EVENT = 'resume';
 export const PAUSE_SETTINGS_EVENT = 'settings';

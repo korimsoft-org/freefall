@@ -2,7 +2,7 @@ import './about.css';
 import { html, nothing, render } from 'lit-html';
 import logoUrl from '../../resources/images/logo.svg';
 import { defineOnce } from '../custom-element/custom-element';
-import { dispatchOnClick } from '../game-control/game-control';
+import { dispatchOnClick } from '../game-screen/game-screen';
 import { ZoomScreenElement } from '../zoom-screen/zoom-screen-element';
 import { BuildLabel, buildLabel } from './build-label';
 

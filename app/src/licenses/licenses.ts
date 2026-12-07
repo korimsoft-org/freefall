@@ -4,7 +4,7 @@ import { createRef, ref, type Ref } from 'lit-html/directives/ref.js';
 import { THIRD_PARTY_NOTICES } from 'virtual:third-party-notices';
 import { defineOnce } from '../custom-element/custom-element';
 import { ZoomScreenElement } from '../zoom-screen/zoom-screen-element';
-import { ARROW_KEY_STEPS } from '../game-control/game-control';
+import { ARROW_KEY_STEPS } from '../game-screen/game-screen';
 import type { ThirdPartyNotice } from './third-party-notice';
 
 export const LICENSES_SCROLL_STEP = 32;

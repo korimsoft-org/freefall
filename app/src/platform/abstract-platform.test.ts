@@ -2,7 +2,7 @@ import { CollisionZoneKind } from '../collision/collision-zones';
 import { givenAPlatform } from '../test/fixtures/fixtures';
 import { BasicPlatform } from './basic-platform/basic-platform';
 
-describe('RisingPlatform', () => {
+describe('AbstractPlatform', () => {
     it('rises by its speed', () => {
         const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
