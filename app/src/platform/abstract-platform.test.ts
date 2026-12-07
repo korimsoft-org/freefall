@@ -4,7 +4,7 @@ import { BasicPlatform } from './basic-platform/basic-platform';
 
 describe('AbstractPlatform', () => {
     it('rises by its speed and remembers where it was before its last move', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
         expect(platform.previousPosition.y).toBe(200);
 
         platform.move();
@@ -14,7 +14,7 @@ describe('AbstractPlatform', () => {
     });
 
     it('reports itself once it is over the top of the board', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 2 }, speed: -3 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 2 }, speed: -3 });
         platform.overTop = jest.fn();
 
         platform.move();
@@ -23,7 +23,7 @@ describe('AbstractPlatform', () => {
     });
 
     it('is not over the top while it is still at 0', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 3 }, speed: -3 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 3 }, speed: -3 });
         platform.overTop = jest.fn();
 
         platform.move();
@@ -32,7 +32,7 @@ describe('AbstractPlatform', () => {
     });
 
     it('has a collision zone where it is and where it was before its last move', () => {
-        const platform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
 
         platform.move();
 

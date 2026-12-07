@@ -14,6 +14,7 @@ describe('FloatingText', () => {
 
     it('fades in 4 steps over its 24 ticks: 1, 0.75, 0.5 and 0.25, 6 moves each, and is done after 24', () => {
         const text: FloatingText = new FloatingText('+500', { x: 100, y: 200 });
+        const movesPerStep: number = FLOATING_TEXT_LIFE_TICKS / 4;
         const alphas: number[] = [];
 
         for (let move = 0; move < FLOATING_TEXT_LIFE_TICKS; move++) {
@@ -22,7 +23,7 @@ describe('FloatingText', () => {
             text.move();
         }
 
-        expect(alphas).toEqual([...Array(6).fill(1), ...Array(6).fill(0.75), ...Array(6).fill(0.5), ...Array(6).fill(0.25)]);
+        expect(alphas).toEqual([...Array(movesPerStep).fill(1), ...Array(movesPerStep).fill(0.75), ...Array(movesPerStep).fill(0.5), ...Array(movesPerStep).fill(0.25)]);
         expect(text.done).toBe(true);
     });
 

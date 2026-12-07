@@ -7,9 +7,9 @@ type ButtonList = {
 };
 
 function givenButtons(...names: string[]): ButtonList {
-    const container = document.createElement('div');
-    const buttons = names.map(name => {
-        const button = document.createElement('button');
+    const container: HTMLDivElement = document.createElement('div');
+    const buttons: HTMLButtonElement[] = names.map((name: string) => {
+        const button: HTMLButtonElement = document.createElement('button');
         button.textContent = name;
         return button;
     });
@@ -19,7 +19,7 @@ function givenButtons(...names: string[]): ButtonList {
 }
 
 function press(key: string, container: HTMLElement): KeyboardEvent {
-    const event = new KeyboardEvent('keydown', { key, cancelable: true });
+    const event: KeyboardEvent = new KeyboardEvent('keydown', { key, cancelable: true });
     moveFocusOnArrowKeys(event, container);
     return event;
 }
@@ -66,7 +66,7 @@ describe('moveFocusOnArrowKeys', () => {
         const { container, buttons, focused } = givenButtons('One', 'Two');
         buttons[0].focus();
 
-        const event = press('ArrowLeft', container);
+        const event: KeyboardEvent = press('ArrowLeft', container);
 
         expect(focused()).toBe('One');
         expect(event.defaultPrevented).toBe(false);
