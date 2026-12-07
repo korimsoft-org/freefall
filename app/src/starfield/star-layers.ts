@@ -3,7 +3,8 @@ import type { ColoredRect } from '../pixel-art/colored-rect';
 import type { Theme } from '../theme/theme';
 import { paintRects } from '../canvas/canvas';
 import { pixel } from '../pixel-art/pixel-art';
-import { artPixels, sprite } from '../pixel-art/sprite-canvas';
+import { sprite } from '../pixel-art/sprite-canvas';
+import { artPixels } from '../pixel-art/art-pixels';
 import type { StarLayersOffsets } from './starfield';
 import { seededRandom } from './seeded-random';
 

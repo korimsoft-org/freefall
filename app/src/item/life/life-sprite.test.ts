@@ -1,4 +1,4 @@
-import type { PlacedSprite } from '../../pixel-art/sprite-canvas';
+import type { PlacedSprite } from '../../pixel-art/board-sprite';
 import { createLifeSprite } from './life-sprite';
 import { heartPixels } from './heart-pixels';
 import { contextOf } from '../../canvas/canvas';

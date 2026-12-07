@@ -2,7 +2,8 @@ import type { Theme } from '../../theme/theme';
 import type { Point } from '../../geometry/geometry';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { paintRects } from '../../canvas/canvas';
-import { PlacedSprite, sprite } from '../../pixel-art/sprite-canvas';
+import { sprite } from '../../pixel-art/sprite-canvas';
+import { PlacedSprite } from '../../pixel-art/board-sprite';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 
 export const GOO_DEPTH = 3;

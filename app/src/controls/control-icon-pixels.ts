@@ -1,5 +1,5 @@
 import type { Theme } from '../theme/theme';
-import { gridSvg, type PixelGrid } from '../pixel-art/pixel-art';
+import { pixelGridToSvg, type PixelGrid } from '../pixel-art/pixel-art';
 
 export const ControlIcon = {
     left: 'left',
@@ -56,5 +56,5 @@ export function controlIconPixels(icon: ControlIcon, theme: Theme): PixelGrid {
 }
 
 export function controlIconSvg(icon: ControlIcon, theme: Theme): string {
-    return gridSvg(controlIconPixels(icon, theme));
+    return pixelGridToSvg(controlIconPixels(icon, theme));
 }

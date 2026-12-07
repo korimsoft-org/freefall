@@ -1,6 +1,7 @@
 import type { Theme } from '../../theme/theme';
 import { paintRects } from '../../canvas/canvas';
-import { PlacedSprite, sprite } from '../../pixel-art/sprite-canvas';
+import { sprite } from '../../pixel-art/sprite-canvas';
+import { PlacedSprite } from '../../pixel-art/board-sprite';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 
 export function createBasicPlatformSprite(theme: Theme): PlacedSprite {

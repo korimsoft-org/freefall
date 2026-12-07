@@ -2,7 +2,7 @@ import type { Size } from '../geometry/geometry';
 import type { Theme } from '../theme/theme';
 import { createBackdrop } from '../board/backdrop-sprite';
 import { BallSprite, createBallSprite } from '../ball/ball-sprite';
-import type { PlacedSprite } from '../pixel-art/sprite-canvas';
+import type { PlacedSprite } from '../pixel-art/board-sprite';
 import { createBasicPlatformSprite } from '../platform/basic-platform/basic-platform-sprite';
 import { createGlassPlatformSprite, GlassPlatformSprite } from '../platform/glass-platform/glass-platform-sprite';
 import { createGlassShardsSprite, GlassShardsSprite } from '../platform/glass-platform/glass-shards-sprite';

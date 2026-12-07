@@ -1,4 +1,4 @@
-import { gridRects, gridSvg, ddaLine, pixel, rectsSvg } from './pixel-art';
+import { gridRects, pixelGridToSvg, ddaLine, pixel, rectsSvg } from './pixel-art';
 
 describe('rectsSvg', () => {
     it('is a sharp-edged SVG of the given size with one rectangle per rect, in its colour', () => {
@@ -32,11 +32,11 @@ describe('gridRects', () => {
     });
 });
 
-describe('gridSvg', () => {
+describe('pixelGridToSvg', () => {
     it('is an SVG as wide as a row and as high as the rows of a 3 × 2 grid, with one square per coloured cell', () => {
         const host: HTMLDivElement = document.createElement('div');
 
-        host.innerHTML = gridSvg([
+        host.innerHTML = pixelGridToSvg([
             ['#aa0001', null, null],
             [null, null, '#bb0001'],
         ]);

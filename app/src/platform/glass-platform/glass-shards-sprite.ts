@@ -1,7 +1,8 @@
 import type { Theme } from '../../theme/theme';
 import type { GlassShardsShape } from '../../renderer/board-visitor';
 import type { PixelGrid } from '../../pixel-art/pixel-art';
-import { drawImageAt, gridSprite } from '../../pixel-art/sprite-canvas';
+import { gridSprite } from '../../pixel-art/sprite-canvas';
+import { drawImageAt } from '../../pixel-art/art-pixels';
 import { SHARD_SHAPES } from './glass-shard-shapes';
 
 export class GlassShardsSprite {

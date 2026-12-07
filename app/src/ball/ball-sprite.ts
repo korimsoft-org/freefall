@@ -1,6 +1,7 @@
 import type { Theme } from '../theme/theme';
 import type { BallShape } from '../renderer/board-visitor';
-import { BoardSprite, gridSprite } from '../pixel-art/sprite-canvas';
+import { gridSprite } from '../pixel-art/sprite-canvas';
+import { BoardSprite } from '../pixel-art/board-sprite';
 import { BALL_RADIUS } from './ball';
 import { ballPixels } from './ball-pixels';
 

@@ -7,7 +7,7 @@ import type { Sprites } from '../../renderer/sprites';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import { BallSprite } from '../../ball/ball-sprite';
-import { PlacedSprite } from '../../pixel-art/sprite-canvas';
+import { PlacedSprite } from '../../pixel-art/board-sprite';
 import { StarLayers } from '../../starfield/star-layers';
 import { GlassPlatformSprite } from '../../platform/glass-platform/glass-platform-sprite';
 import { GlassShardsSprite } from '../../platform/glass-platform/glass-shards-sprite';

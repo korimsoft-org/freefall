@@ -16,7 +16,7 @@ export function rectsSvg(width: number, height: number, rects: ColoredRect[]): s
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" shape-rendering="crispEdges" aria-hidden="true">${squares.join('')}</svg>`;
 }
 
-export function gridSvg(grid: PixelGrid): string {
+export function pixelGridToSvg(grid: PixelGrid): string {
     return rectsSvg(grid[0].length, grid.length, gridRects(grid));
 }
 
