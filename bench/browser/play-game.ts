@@ -1,8 +1,8 @@
 import type { Locator, Page } from 'playwright-core';
 
-const STEER_MS = 800;
-const STEER_KEYS: (string | null)[] = ['ArrowLeft', 'ArrowRight', null];
-const START_TIMEOUT_MS = 15000;
+export const STEER_MS = 800;
+export const STEER_KEYS: (string | null)[] = ['ArrowLeft', 'ArrowRight', null];
+export const START_TIMEOUT_MS = 15000;
 
 export type Played<T> = T & { restarts: number };
 

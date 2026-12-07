@@ -60,6 +60,22 @@ Both play two scenarios from `bench/scenarios.json`: `normal`, the game's own `g
 
 `pnpm bench:compare <ref>` (default `main`) checks the ref out in a temporary worktree, benchmarks it and the working tree in turns (`--rounds 3` by default; `--node-only` skips the browser) and prints both medians, the change and a verdict: `better`, `worse`, or `~ noise` when the difference is no larger than how much a side's own rounds differ. The numbers only mean something next to each other, from the same machine; it only works against commits that already have the benchmark.
 
+## Memory-leak test
+
+```
+pnpm test:leak
+```
+
+Builds the `busy` scenario without minifying, so the classes keep their names, and plays 30 short games in headless Chromium (`FREEFALL_LEAK_GAMES` to change the number). Each game starts, steers for a few seconds, then is paused and quit, which ends it the same way as losing. After every game it forces a garbage collection, reads Chromium's counters (the JS heap in use, the event listeners, the DOM nodes) and takes a heap snapshot to count the live objects of each class.
+
+It prints one line per game, then its checks, and fails when, after 3 warm-up games:
+
+- the event listeners or the DOM nodes grow;
+- any class of the game gains objects (for example one more `Game` and `Ball` after every game). The failure names those classes, the game's own first. V8's plain `Object` and `Array` are not checked, as they keep settling for about ten games;
+- the heap grows by more than 50 KB per game (the slope of a straight line through the samples). This only catches large leaks: a whole finished game held on to costs about 3 KB.
+
+The counts compare the lowest of the first 3 games after warm-up with the lowest of the last 3, so a sample taken while a screen animates does not count. It takes about a minute and a half, uses the same Chromium as the benchmark (`FREEFALL_CHROMIUM`) and does not run in CI.
+
 ## Releasing
 
 Every pull request merged into `main` is a release. The Release workflow builds the game, tags the merge commit `v<n>`, one more than the highest `v<n>` tag so far, and makes a GitHub release `v<n>` with the built game as `freefall-v<n>.zip`. Nothing is committed back to `main`, so the git tags hold the real version and `version` in `package.json` stays `1.0.0`. The About screen of a release says `Build <n>`; any other build names its branch and the release it is based on, such as `Build update-about-screen (based on v34)`. Do not push `v*` tags by hand.

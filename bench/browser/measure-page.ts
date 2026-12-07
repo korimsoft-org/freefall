@@ -2,12 +2,12 @@ import type { CDPSession, Page } from 'playwright-core';
 import type { PageMeasurement, ProbeCounts } from './passes.ts';
 import { PROBE_GLOBAL } from './page-probe.ts';
 
-type ChromiumMetric = { name: string, value: number };
+export type ChromiumMetric = { name: string, value: number };
 
-const metricOf = (metrics: ChromiumMetric[], name: string): number =>
+export const metricOf = (metrics: ChromiumMetric[], name: string): number =>
     metrics.find(metric => metric.name === name)?.value ?? Number.NaN;
 
-async function chromiumMetrics(cdp: CDPSession): Promise<ChromiumMetric[]> {
+export async function chromiumMetrics(cdp: CDPSession): Promise<ChromiumMetric[]> {
     return (await cdp.send('Performance.getMetrics')).metrics;
 }
 

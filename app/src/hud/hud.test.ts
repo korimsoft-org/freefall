@@ -234,4 +234,21 @@ describe('GameHud', () => {
         expect(balls()).toHaveLength(3);
         expect(blinking()).toEqual([false, false, false]);
     });
+
+    it('leaves no lit marker comment of the removed balls in the row (lit-html 3.3.1 to 3.3.3 leave one each without patches/lit-html@3.3.3.patch)', () => {
+        const nodesInRow = (hud: GameHud): number => hud.querySelector('.lives')?.childNodes.length ?? 0;
+        const { hud: freshHud } = givenAHud();
+        freshHud.show({ lives: 3, score: 0 });
+        const freshRow: number = nodesInRow(freshHud);
+        const { hud } = givenAHud();
+
+        for (let game = 0; game < 5; game++) {
+            hud.show({ lives: 3, score: 0 });
+            hud.show({ lives: 1, score: 0 });
+            jest.advanceTimersByTime(LIFE_BLINK_MS);
+        }
+        hud.show({ lives: 3, score: 0 });
+
+        expect(nodesInRow(hud)).toBe(freshRow);
+    });
 });
