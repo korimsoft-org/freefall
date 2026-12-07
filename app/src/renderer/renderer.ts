@@ -1,10 +1,18 @@
 import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from './sprites';
-import type { BallShape, BoardElement, BoardVisitor, GlassPlatformShape, GlassShardsShape, LifeShape, PlatformShape } from './board-visitor';
+import type { BallShape, BoardElement, BoardVisitor, GlassPlatformShape, LifeShape, Moving, MovingGlassShards, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
+import { between } from '../geometry/between';
+import type { Point } from '../geometry/geometry';
 
 export type GameState = {
     elements(): BoardElement[],
+};
+
+// How far each clock is from its last tick towards the next one, from 0 up to 1.
+export type FrameShares = {
+    stars: number,
+    game: number,
 };
 
 // The canvas has a whole number of pixels per art pixel, which board-fit.ts sets; CSS scales it to the board.
@@ -14,6 +22,7 @@ export class Renderer implements BoardVisitor {
     starfield: Starfield;
     sprites: Sprites;
     gameState?: GameState;
+    private gameShare = 0;
 
     constructor(canvas: HTMLCanvasElement, starfield: Starfield, sprites: Sprites) {
         this.canvas = canvas;
@@ -30,42 +39,47 @@ export class Renderer implements BoardVisitor {
         this.gameState = undefined;
     }
 
-    // An arrow function, so that requestAnimationFrame calls it with this bound.
     // The backdrop covers the whole canvas, so nothing needs clearing first.
-    draw = (): void => {
+    draw(shares: FrameShares): void {
         // Resizing the canvas resets its context, so the scale and the smoothing are set again for every frame.
         const canvasScale: number = this.canvas.width / this.sprites.backdrop.width;
         this.ctx.setTransform(canvasScale, 0, 0, canvasScale, 0, 0);
         this.ctx.imageSmoothingEnabled = false;
         this.ctx.drawImage(this.sprites.backdrop, 0, 0);
-        this.sprites.starLayers.draw(this.ctx, this.starfield);
+        this.sprites.starLayers.draw(this.ctx, this.starfield.at(shares.stars));
+        this.gameShare = shares.game;
 
         if (this.gameState) {
             for (const element of this.gameState.elements()) {
                 element.accept(this);
             }
         }
-
-        window.requestAnimationFrame(this.draw);
-    };
-
-    visitBall(ball: BallShape): void {
-        this.sprites.ball.draw(this.ctx, ball);
     }
 
-    visitPlatform(platform: PlatformShape): void {
-        this.sprites.platform.draw(this.ctx, platform);
+    visitBall(ball: BallShape & Moving): void {
+        this.sprites.ball.draw(this.ctx, { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough });
     }
 
-    visitGlassPlatform(platform: GlassPlatformShape): void {
-        this.sprites.glassPlatform.draw(this.ctx, platform);
+    visitPlatform(platform: PlatformShape & Moving): void {
+        this.sprites.platform.draw(this.ctx, { position: this.onItsWay(platform) });
     }
 
-    visitGlassShards(shards: GlassShardsShape): void {
-        this.sprites.glassShards.draw(this.ctx, shards);
+    visitGlassPlatform(platform: GlassPlatformShape & Moving): void {
+        this.sprites.glassPlatform.draw(this.ctx, { position: this.onItsWay(platform), crackStage: platform.crackStage });
     }
 
-    visitLife(life: LifeShape): void {
-        this.sprites.life.draw(this.ctx, life);
+    visitGlassShards(shards: MovingGlassShards): void {
+        this.sprites.glassShards.draw(this.ctx, {
+            pieces: shards.pieces.map(piece => ({ position: this.onItsWay(piece), variant: piece.variant })),
+            alpha: shards.alpha,
+        });
+    }
+
+    visitLife(life: LifeShape & Moving): void {
+        this.sprites.life.draw(this.ctx, { position: this.onItsWay(life) });
+    }
+
+    private onItsWay(moving: Moving): Point {
+        return between(moving.previousPosition, moving.position, this.gameShare);
     }
 }

@@ -18,6 +18,7 @@ export type BrokenPane = {
 
 export type Shard = {
     position: Point,
+    previousPosition: Point,
     velocity: Point,
     variant: number,
 };
@@ -31,8 +32,10 @@ export class GlassShards implements BoardElement {
         this.pieces = Array.from({ length: SHARD_COUNT }, (_, i) => {
             const x: number = pane.position.x + (i + 0.5) * pane.width / SHARD_COUNT;
             const outward: number = (x - pane.position.x - halfWidth) / halfWidth;
+            const position: Point = { x, y: pane.position.y + pane.height / 2 };
             return {
-                position: { x, y: pane.position.y + pane.height / 2 },
+                position,
+                previousPosition: position,
                 velocity: { x: outward * SHARD_SPREAD * (0.5 + Math.random()), y: pane.speed - SHARD_LIFT * Math.random() },
                 variant: i % SHARD_SHAPES.length,
             };
@@ -51,6 +54,7 @@ export class GlassShards implements BoardElement {
     move(): void {
         this.age++;
         for (const piece of this.pieces) {
+            piece.previousPosition = piece.position;
             piece.velocity = { x: piece.velocity.x, y: piece.velocity.y + SHARD_GRAVITY };
             piece.position = { x: piece.position.x + piece.velocity.x, y: piece.position.y + piece.velocity.y };
         }

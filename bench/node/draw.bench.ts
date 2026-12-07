@@ -1,5 +1,5 @@
 import { createSprites, Sprites } from '../../app/src/renderer/sprites';
-import { Renderer } from '../../app/src/renderer/renderer';
+import { Renderer, type FrameShares } from '../../app/src/renderer/renderer';
 import { Starfield } from '../../app/src/starfield/starfield';
 import { toMotionPerTick } from '../../app/src/game/motion-per-tick';
 import { GAME_LOOP_PERIOD } from '../../app/src/game/game';
@@ -13,6 +13,8 @@ const TIMED_FRAMES = 200;
 const MICROSECONDS_PER_MS = 1000;
 // Two canvas pixels per art pixel, as on a common laptop screen.
 const CANVAS_SCALE = 2;
+// Between two ticks, so every frame works out where things are on their way.
+const BETWEEN_TICKS: FrameShares = { stars: 0.5, game: 0.5 };
 
 function drawMetrics(scenario: Scenario): Metric[] {
     const sprites: Sprites = createSprites(givenTheme(), BOARD);
@@ -31,7 +33,7 @@ function drawMetrics(scenario: Scenario): Metric[] {
         for (let i = 0; i < TIMED_FRAMES; i++) {
             play.tick();
             starfield.move();
-            renderer.draw();
+            renderer.draw(BETWEEN_TICKS);
             // The canvas records drawing and does it only when its pixels are read.
             renderer.ctx.getImageData(0, 0, 1, 1);
         }
@@ -43,7 +45,5 @@ function drawMetrics(scenario: Scenario): Metric[] {
 }
 
 it('times drawing a frame of a full board', () => {
-    // Every frame asks for the next one, which the benchmark draws itself.
-    window.requestAnimationFrame = () => 0;
     reportMetrics('draw', SCENARIOS.flatMap(drawMetrics));
 });

@@ -4,7 +4,7 @@ import type { Theme } from '../theme/theme';
 import { paintRects } from '../canvas/canvas';
 import { pixel } from '../pixel-art/pixel-art';
 import { artPixels, sprite } from '../pixel-art/sprite-canvas';
-import type { Starfield } from './starfield';
+import type { StarOffsets } from './starfield';
 import { seededRandom } from './seeded-random';
 
 // One star for so many art pixels of each layer.
@@ -23,9 +23,9 @@ export class StarLayers {
         this.near = near;
     }
 
-    draw(ctx: CanvasRenderingContext2D, starfield: Starfield): void {
-        drawLayer(ctx, this.far, starfield.far);
-        drawLayer(ctx, this.near, starfield.near);
+    draw(ctx: CanvasRenderingContext2D, offsets: StarOffsets): void {
+        drawLayer(ctx, this.far, offsets.far);
+        drawLayer(ctx, this.near, offsets.near);
     }
 }
 

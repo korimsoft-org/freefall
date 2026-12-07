@@ -4,15 +4,19 @@ export type BallPassThroughShape = { active: boolean, age: number };
 export type BallShape = { position: Point, radius: number, passThrough: BallPassThroughShape };
 export type PlatformShape = { position: Point };
 export type GlassPlatformShape = { position: Point, crackStage: number };
-export type GlassShardsShape = { pieces: { position: Point, variant: number }[], alpha: number };
+export type GlassShardShape = { position: Point, variant: number };
+export type GlassShardsShape = { pieces: GlassShardShape[], alpha: number };
 export type LifeShape = { position: Point };
+// Where a thing was after the tick before, so a frame between two ticks can draw it on its way.
+export type Moving = { position: Point, previousPosition: Point };
+export type MovingGlassShards = { pieces: (GlassShardShape & Moving)[], alpha: number };
 
 export type BoardVisitor = {
-    visitBall(ball: BallShape): void,
-    visitPlatform(platform: PlatformShape): void,
-    visitGlassPlatform(platform: GlassPlatformShape): void,
-    visitGlassShards(shards: GlassShardsShape): void,
-    visitLife(life: LifeShape): void,
+    visitBall(ball: BallShape & Moving): void,
+    visitPlatform(platform: PlatformShape & Moving): void,
+    visitGlassPlatform(platform: GlassPlatformShape & Moving): void,
+    visitGlassShards(shards: MovingGlassShards): void,
+    visitLife(life: LifeShape & Moving): void,
 };
 
 export type BoardElement = { accept(visitor: BoardVisitor): void };

@@ -14,7 +14,9 @@ import { Starfield } from './starfield/starfield';
 import { HUD_ROLL_MS } from './hud/hud';
 import { WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT } from './welcome/welcome';
 import { MouseCursor } from './mouse-cursor/mouse-cursor';
-import { createGame, Game, GAME_LOOP_PERIOD, GameStats, GENERATOR_LOOP_PERIOD } from './game/game';
+import { createGame, Game, GAME_LOOP_PERIOD, GameStats, GENERATOR_TICKS, MAX_CATCH_UP_TICKS } from './game/game';
+import { FixedStepClock } from './game-loop/fixed-step-clock';
+import { startFrameLoop } from './game-loop/frame-loop';
 import { toMotionPerTick } from './game/motion-per-tick';
 import { SETTINGS_EFFECTS_EVENT, SETTINGS_EFFECTS_PREVIEW_EVENT } from './settings/settings';
 import { type EffectsSettings, SoundEffect, SoundEffects } from './sound/sound-effects';
@@ -68,8 +70,8 @@ class Application {
     highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
     game?: Game;
     paused = false;
-    gameLoop?: number;
-    platformGeneratorLoop?: number;
+    starClock: FixedStepClock;
+    gameClock?: FixedStepClock;
 
     constructor(view: View) {
         this.view = view;
@@ -81,8 +83,9 @@ class Application {
         // The stars scroll behind the menu too, so they outlive every game.
         const starfield = new Starfield(this.boardDimensions.height, toMotionPerTick(GAME_CONFIG.motion, GAME_LOOP_PERIOD).platformSpeed);
         this.renderer = new Renderer(this.canvas, starfield, this.sprites);
-        this.renderer.draw();
-        window.setInterval(() => starfield.move(), GAME_LOOP_PERIOD);
+        this.starClock = fixedStepClock(() => starfield.move());
+        this.renderer.draw({ stars: 0, game: 0 });
+        startFrameLoop(elapsedMs => this.frame(elapsedMs));
 
         this.view.menu.addEventListener(MENU_START_EVENT, () => this.startClick());
         this.view.menu.addEventListener(MENU_HIGH_SCORES_EVENT, (event) => {
@@ -128,6 +131,15 @@ class Application {
         this.view.welcome.play(this.view.board.getBoundingClientRect().width);
     }
 
+    frame(elapsedMs: number): void {
+        this.starClock.advance(elapsedMs);
+        // Not advanced while paused, so the paused time is never made up and the board stays still.
+        if (this.game?.running && !this.paused) {
+            this.gameClock?.advance(elapsedMs);
+        }
+        this.renderer.draw({ stars: this.starClock.share, game: this.gameClock?.share ?? 0 });
+    }
+
     openSettings(event: Event): void {
         this.view.settings.open((event as CustomEvent<HTMLElement>).detail);
     }
@@ -162,17 +174,18 @@ class Application {
 
         this.game = game;
         this.renderer.show(game);
-        this.startLoops(game);
+        this.gameClock = fixedStepClock(tick => this.tick(game, tick));
     }
 
-    startLoops(game: Game): void {
-        this.gameLoop = window.setInterval(() => game.onGameLoopTick(), GAME_LOOP_PERIOD);
-        this.platformGeneratorLoop = window.setInterval(() => game.onGeneratorLoopTick(), GENERATOR_LOOP_PERIOD);
-    }
-
-    stopLoops(): void {
-        clearInterval(this.gameLoop);
-        clearInterval(this.platformGeneratorLoop);
+    // A frame may hold several ticks; the game can end in one of them.
+    tick(game: Game, tick: number): void {
+        if (!game.running) {
+            return;
+        }
+        game.onGameLoopTick();
+        if (tick % GENERATOR_TICKS === 0) {
+            game.onGeneratorLoopTick();
+        }
     }
 
     togglePause(): void {
@@ -188,7 +201,6 @@ class Application {
             return;
         }
         this.paused = true;
-        this.stopLoops();
         this.game.ball.stopHorizontal();
         this.mouseCursor.stopAutoHide();
         this.view.controls.hidePause();
@@ -201,7 +213,6 @@ class Application {
         }
         this.paused = false;
         this.view.pause.hide();
-        this.startLoops(this.game);
         this.mouseCursor.startAutoHide();
         this.view.controls.showPause();
         this.view.canvas.focus();
@@ -218,7 +229,7 @@ class Application {
     }
 
     gameOver(gameStats: GameStats): void {
-        this.stopLoops();
+        this.gameClock = undefined;
         this.view.controls.hidePause();
         this.renderer.clear();
         this.view.hud.rollOut();
@@ -267,6 +278,10 @@ class Application {
             }
         }
     }
+}
+
+function fixedStepClock(step: (tick: number) => void): FixedStepClock {
+    return new FixedStepClock({ stepMs: GAME_LOOP_PERIOD, maxCatchUpMs: MAX_CATCH_UP_TICKS * GAME_LOOP_PERIOD, step });
 }
 
 new Application(initView());
