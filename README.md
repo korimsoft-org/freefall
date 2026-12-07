@@ -71,10 +71,10 @@ Builds the `busy` scenario without minifying, so the classes keep their names, a
 It prints one line per game, then its checks, and fails when, after 3 warm-up games:
 
 - the event listeners or the DOM nodes grow;
-- any class of the game gains objects (for example one more `Game` and `Ball` after every game). The failure names those classes, the game's own first. V8's plain `Object` and `Array` are not checked, as they keep settling for about ten games;
+- any class of the game gains more than 0.25 objects per game, measured as the slope of a straight line through its counts (for example one more `Game` and `Ball` after every game). The last game stays in memory until the next one starts, so a class's count goes up and down with what that game held; a leak adds to it game after game. The failure names those classes, the game's own first. The browser's own classes (`Object`, `Array`, `SVGRectElement` …) are not checked: they come and go with what the browser caches and the screens that animate, and the DOM nodes check covers its elements;
 - the heap grows by more than 50 KB per game (the slope of a straight line through the samples). This only catches large leaks: a whole finished game held on to costs about 3 KB.
 
-The counts compare the lowest of the first 3 games after warm-up with the lowest of the last 3, so a sample taken while a screen animates does not count. It takes about a minute and a half, uses the same Chromium as the benchmark (`FREEFALL_CHROMIUM`) and does not run in CI.
+The listener and DOM node counts compare the lowest of the first 3 games after warm-up with the lowest of the last 3, so a sample taken while a screen animates does not count. It takes about a minute and a half, uses the same Chromium as the benchmark (`FREEFALL_CHROMIUM`) and does not run in CI.
 
 ## Releasing
 

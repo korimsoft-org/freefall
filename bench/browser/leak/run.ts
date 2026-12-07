@@ -12,12 +12,23 @@ import { leakChecks, leaks, WARM_UP_GAMES, type LeakCheck } from './leak-verdict
 const SCENARIO = 'busy';
 const games: number = Number(process.env.FREEFALL_LEAK_GAMES ?? 30);
 
-async function sampleGames(url: string): Promise<MemorySample[]> {
+type Played = {
+    samples: MemorySample[],
+    browserClasses: string[],
+};
+
+async function globalClasses(page: Page): Promise<string[]> {
+    return page.evaluate(() => Object.getOwnPropertyNames(window)
+        .filter(name => typeof (window as unknown as Record<string, unknown>)[name] === 'function'));
+}
+
+async function sampleGames(url: string): Promise<Played> {
     const browser: Browser = await chromium.launch({ executablePath: chromiumPath });
     try {
         const page: Page = await browser.newPage({ viewport: VIEWPORT });
         await page.addInitScript(pageProbe, { seed: SEED, longFrameMs: LONG_FRAME_MS });
         await page.goto(url);
+        const browserClasses: string[] = await globalClasses(page);
         const cdp: CDPSession = await page.context().newCDPSession(page);
         await cdp.send('Performance.enable');
         const samples: MemorySample[] = [];
@@ -28,21 +39,21 @@ async function sampleGames(url: string): Promise<MemorySample[]> {
             process.stdout.write(`game ${game}: heap ${(sample.heapBytes / 1e6).toFixed(2)} MB, `
                 + `${sample.listeners} listeners, ${sample.nodes} nodes${warmUp}\n`);
         });
-        return samples;
+        return { samples, browserClasses };
     } finally {
         await browser.close();
     }
 }
 
 const server: PreviewServer = await servedScenario(SCENARIO, BenchBuild.Readable);
-let samples: MemorySample[];
+let played: Played;
 try {
-    samples = await sampleGames(server.resolvedUrls?.local[0] ?? '');
+    played = await sampleGames(server.resolvedUrls?.local[0] ?? '');
 } finally {
     await server.close();
 }
 
-const checks: LeakCheck[] = leakChecks(samples);
+const checks: LeakCheck[] = leakChecks(played.samples, played.browserClasses);
 for (const check of checks) {
     const verdict: string = leaks(check) ? 'LEAK' : 'ok';
     process.stdout.write(`${check.name}: ${check.measured.toFixed(2)} ${check.unit} (limit ${check.limit}) ${verdict}\n`);
