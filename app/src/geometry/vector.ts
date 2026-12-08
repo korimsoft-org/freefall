@@ -19,3 +19,11 @@ function isComponents(args: VectorComponents | VectorEnds): args is VectorCompon
 export function offset(point: Point, vector: Vector): Point {
     return { x: point.x + vector.x, y: point.y + vector.y };
 }
+
+export function scale(vector: Vector, factor: number): Vector {
+    return { x: vector.x * factor, y: vector.y * factor };
+}
+
+export function lengthOf(vector: Vector): number {
+    return Math.hypot(vector.x, vector.y);
+}

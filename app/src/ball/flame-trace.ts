@@ -1,5 +1,6 @@
 import type { Point, Vector } from '../geometry/geometry';
 import type { FireColors } from '../theme/theme';
+import { lengthOf, offset, scale } from '../geometry/vector';
 
 export type FlameTracePuff = { diameter: number, heat: keyof FireColors };
 
@@ -14,13 +15,14 @@ export const FLAME_TRACE_PUFFS: FlameTracePuff[] = [
 
 // The trace starts at the ball's edge and reaches back as far as FLAME_TRACE_TICKS moves like its last one, so a faster ball trails a longer trace.
 export function flameTracePuffCentres(centre: Point, radius: number, lastMove: Vector): Point[] {
-    const speed: number = Math.hypot(lastMove.x, lastMove.y);
+    const speed: number = lengthOf(lastMove);
     if (speed === 0) {
         return [];
     }
+    const backwards: Vector = scale(lastMove, -1 / speed);
     const length: number = FLAME_TRACE_TICKS * speed;
     return FLAME_TRACE_PUFFS.map((_, i) => {
         const distance: number = radius + length * (i + 1) / FLAME_TRACE_PUFFS.length;
-        return { x: centre.x - lastMove.x / speed * distance, y: centre.y - lastMove.y / speed * distance };
+        return offset(centre, scale(backwards, distance));
     });
 }
