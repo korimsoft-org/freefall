@@ -5,6 +5,7 @@ export type Layout = {
     board: Size,
     boardFrame: number,
     lifeBall: number,
+    powerUpLine: number,
 };
 
 export function readLayout(root: HTMLElement = document.documentElement): Layout {
@@ -20,5 +21,6 @@ export function readLayout(root: HTMLElement = document.documentElement): Layout
         board: { width: size('board-width'), height: size('board-height') },
         boardFrame: size('board-frame'),
         lifeBall: size('hud-life-size'),
+        powerUpLine: size('hud-power-up-width'),
     };
 }

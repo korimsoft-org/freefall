@@ -16,6 +16,11 @@
     --palette-green: #38a830;
     --palette-lime: #78e048;
     --palette-mint: #d0ffb8;
+    --palette-ember: #701008;
+    --palette-scarlet: #d82810;
+    --palette-orange: #f87818;
+    --palette-yellow: #f8d030;
+    --palette-cream: #fff4b0;
 
     --color-background-band-0: var(--palette-ink);
     --color-background-band-1: #04042c;
@@ -38,6 +43,13 @@
     --color-ball-shadow: var(--palette-mid);
     --color-ball-rim-lit: var(--palette-mid);
     --color-ball-rim-dark: var(--palette-blue);
+
+    --color-fireball-highlight: var(--palette-cream);
+    --color-fireball-light: var(--palette-yellow);
+    --color-fireball-mid: var(--palette-orange);
+    --color-fireball-shadow: var(--palette-scarlet);
+    --color-fireball-rim-lit: var(--palette-orange);
+    --color-fireball-rim-dark: var(--palette-ember);
 
     --color-platform-face: var(--palette-mid);
     --color-platform-top: var(--palette-pale);
@@ -65,6 +77,16 @@
     --color-life-shade: var(--palette-crimson);
     --color-life-shine: var(--palette-blush);
 
+    --color-flame-outline: var(--palette-ember);
+    --color-flame-red: var(--palette-scarlet);
+    --color-flame-orange: var(--palette-orange);
+    --color-flame-yellow: var(--palette-yellow);
+
+    --color-explosion-dark: var(--palette-ember);
+    --color-explosion-red: var(--palette-scarlet);
+    --color-explosion-orange: var(--palette-orange);
+    --color-explosion-yellow: var(--palette-yellow);
+
     --color-floating-text-face: var(--palette-white);
     --color-floating-text-outline: var(--palette-ink);
 
@@ -76,6 +98,8 @@
     --color-text: var(--palette-white);
     --color-text-shadow: var(--palette-ink);
     --color-screen-overlay: color-mix(in srgb, var(--palette-ink) 60%, transparent);
+    --color-power-up-face: var(--palette-orange);
+    --color-power-up-outline: var(--palette-ink);
     --color-touch-icon-face: var(--palette-white);
     --color-touch-icon-shadow: var(--palette-ink);
     --color-menu-button-face: var(--palette-deep);

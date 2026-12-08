@@ -20,6 +20,8 @@ export abstract class AbstractPlatform implements Platform {
     cornerKick: number;
     overTop: (platform: Platform) => void = () => {};
     landed: (platform: Platform) => void = () => {};
+    exploded: (platform: Platform) => void = () => {};
+    private hasExploded = false;
 
     constructor(position: Point, speed: number, material: SolidMaterial) {
         this.position = { ...position };
@@ -38,6 +40,15 @@ export abstract class AbstractPlatform implements Platform {
 
     landedHard(): void {
         this.landed(this);
+    }
+
+    // The ball can touch it again before the game takes it off the board, and it explodes only once.
+    explode(): void {
+        if (this.hasExploded) {
+            return;
+        }
+        this.hasExploded = true;
+        this.exploded(this);
     }
 
     getCollisionZone(): CollisionRect {

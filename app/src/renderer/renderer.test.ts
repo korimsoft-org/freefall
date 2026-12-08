@@ -17,7 +17,7 @@ import type { Rect } from '../geometry/geometry';
 
 const ON_A_TICK: ClockSharesBetweenFrames = { stars: 0, game: 0 };
 
-const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS, stickyPlatform: STICKY_PLATFORM, floatingText: FLOATING_TEXT } = PLAIN_SPRITE_COLORS;
+const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS, stickyPlatform: STICKY_PLATFORM, floatingText: FLOATING_TEXT, fireball: FIREBALL, explosion: CHUNK_VARIANTS, burningBall: BURNING_BALL } = PLAIN_SPRITE_COLORS;
 
 type Drawing = {
     board: HTMLCanvasElement,
@@ -143,6 +143,39 @@ describe('Renderer', () => {
         });
 
         expect([pixelAt(board, { x: 10, y: 20 }), pixelAt(board, { x: 30, y: 40 })]).toEqual([SHARD_VARIANTS[0], SHARD_VARIANTS[2]]);
+    });
+
+    it('draws a fireball with its top left corner at its position (41.4, 200.4), rounded to the whole art pixel (41, 200)', () => {
+        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+
+        renderer.visitFireball({ position: { x: 41.4, y: 200.4 }, previousPosition: { x: 41.4, y: 200.4 } });
+
+        expect(colorsIn(board, { position: { x: 41, y: 200 }, w: 11, h: 15 })).toEqual(new Set([FIREBALL]));
+        expect([pixelAt(board, { x: 40, y: 200 }), pixelAt(board, { x: 52, y: 200 })]).toEqual(['transparent', 'transparent']);
+    });
+
+    it('draws each explosion chunk in its variant on its way between ticks: halfway from (10, 30) to (10, 20) is (10, 25)', () => {
+        const { board, renderer } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+        renderer.draw({ stars: 0, game: 0.5 });
+
+        renderer.visitExplosion({
+            chunks: [
+                { position: { x: 10, y: 20 }, previousPosition: { x: 10, y: 30 }, variant: 1 },
+                { position: { x: 50, y: 60 }, previousPosition: { x: 50, y: 60 }, variant: 3 },
+            ],
+            alpha: 1,
+        });
+
+        expect([pixelAt(board, { x: 10, y: 25 }), pixelAt(board, { x: 50, y: 60 })]).toEqual([CHUNK_VARIANTS[1], CHUNK_VARIANTS[3]]);
+    });
+
+    it('draws a burning ball in its first flame at the start of its fire', () => {
+        const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+        ball.fire.start(10);
+
+        renderer.draw(ON_A_TICK);
+
+        expect(colorsIn(board, { position: { x: 140, y: 20 }, w: 20, h: 20 })).toEqual(new Set([BURNING_BALL[0]]));
     });
 
     it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {

@@ -60,3 +60,24 @@ describe('AbstractPlatform', () => {
         expect(platform.landed).toHaveBeenCalledWith(platform);
     });
 });
+
+describe('AbstractPlatform exploding', () => {
+    it('tells whoever listens that it exploded', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        platform.exploded = jest.fn();
+
+        platform.explode();
+
+        expect(platform.exploded).toHaveBeenCalledWith(platform);
+    });
+
+    it('explodes only once, however often the ball touches it again', () => {
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        platform.exploded = jest.fn();
+
+        platform.explode();
+        platform.explode();
+
+        expect(platform.exploded).toHaveBeenCalledTimes(1);
+    });
+});

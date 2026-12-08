@@ -1,5 +1,5 @@
 import { Ball, BALL_RADIUS } from '../ball/ball';
-import type { Size } from '../geometry/geometry';
+import type { Point, Size } from '../geometry/geometry';
 import type { GameState } from '../renderer/renderer';
 import type { BoardElement } from '../renderer/board-visitor';
 import type { Platform } from '../platform/platform';
@@ -14,6 +14,7 @@ import type { Item, ItemKind, ItemTarget } from '../item/item';
 import { BoardEdges } from '../board/board-edges';
 import { SpikeTrap } from '../spikes/spike-trap';
 import { FloatingText } from '../floating-text/floating-text';
+import { Explosion } from '../explosion/explosion';
 import { toMotionPerTick, toPlatformFactoryConfiguration, type MotionPerTick } from './motion-per-tick';
 
 export const GAME_LOOP_PERIOD = 20;
@@ -39,9 +40,11 @@ export class Game implements GameState, ItemTarget {
     livesConfig: LivesConfig;
     itemsConfig: ItemsConfig;
     passThroughTicks: number;
+    fireTicks: number;
     platforms: Platform[] = [];
     items: Item[] = [];
     shards: GlassShards[] = [];
+    explosions: Explosion[] = [];
     texts: FloatingText[] = [];
     gameStats = new GameStats(0, 0);
     running = false;
@@ -49,6 +52,8 @@ export class Game implements GameState, ItemTarget {
     lifeLostListener: () => void = () => {};
     itemPickedUpListener: (kind: ItemKind) => void = () => {};
     platformBrokeListener: () => void = () => {};
+    platformExplodedListener: () => void = () => {};
+    powerUpChanged: (remainingShare: number) => void = () => {};
     platformLandedListener: (kind: PlatformKind) => void = () => {};
 
     constructor({ ball, edges, spikes, objectGenerator, lives, respawn, items }: GameParts) {
@@ -58,13 +63,14 @@ export class Game implements GameState, ItemTarget {
         this.livesConfig = lives;
         this.itemsConfig = items;
         this.passThroughTicks = Math.ceil(respawn.passThroughMs / GAME_LOOP_PERIOD);
+        this.fireTicks = Math.ceil(items.fireball.durationMs / GAME_LOOP_PERIOD);
         this.objectGenerator = objectGenerator;
         this.objectGenerator.platformGenerated = (p) => this.onPlatformGenerated(p);
         this.objectGenerator.itemGenerated = (item) => this.onItemGenerated(item);
     }
 
     elements(): BoardElement[] {
-        return [this.ball, ...this.platforms, ...this.items, ...this.shards, ...this.texts];
+        return [this.ball, ...this.platforms, ...this.items, ...this.shards, ...this.explosions, ...this.texts];
     }
 
     onGeneratorLoopTick(): void {
@@ -79,12 +85,17 @@ export class Game implements GameState, ItemTarget {
             shards.move();
         }
         this.shards = this.shards.filter(shards => !shards.done);
+        for (const explosion of this.explosions) {
+            explosion.move();
+        }
+        this.explosions = this.explosions.filter(explosion => !explosion.done);
         for (const text of this.texts) {
             text.move();
         }
         this.texts = this.texts.filter(text => !text.done);
         const ballYOriginal = this.ball.position.y;
         const livesBefore = this.gameStats.lives;
+        this.burnDown();
         this.ball.passThrough.tick(this.ball.getCollisionZone(), this.platforms);
         const platforms: Platform[] = this.ball.passThrough.active ? [] : this.platforms;
         // Items before platforms, so a ball landing on a platform still touches the heart on it.
@@ -101,6 +112,7 @@ export class Game implements GameState, ItemTarget {
     onPlatformGenerated(platform: Platform): void {
         platform.overTop = (p) => this.onPlatformGone(p);
         platform.landed = (p) => this.platformLandedListener(p.kind);
+        platform.exploded = (p) => this.onPlatformExploded(p);
         if (isBreakable(platform)) {
             platform.broken = (p) => this.onPlatformBroken(p);
         }
@@ -110,6 +122,7 @@ export class Game implements GameState, ItemTarget {
     onPlatformGone(platform: Platform): void {
         platform.overTop = () => {};
         platform.landed = () => {};
+        platform.exploded = () => {};
         if (isBreakable(platform)) {
             platform.broken = () => {};
         }
@@ -123,6 +136,13 @@ export class Game implements GameState, ItemTarget {
         this.platformBrokeListener();
     }
 
+    onPlatformExploded(platform: Platform): void {
+        this.onPlatformGone(platform);
+        this.explosions.push(new Explosion(platform));
+        this.gainScore(this.itemsConfig.fireball.explosionScore, { x: platform.position.x + platform.width / 2, y: platform.position.y });
+        this.platformExplodedListener();
+    }
+
     onItemGenerated(item: Item): void {
         item.pickedUp = (picked) => this.onItemPickedUp(picked);
         this.items.push(item);
@@ -131,16 +151,16 @@ export class Game implements GameState, ItemTarget {
     onItemPickedUp(item: Item): void {
         this.items = this.items.filter(other => other !== item);
         item.applyTo(this);
-        this.gainScore(this.itemsConfig[item.kind].score, item);
+        this.gainScore(this.itemsConfig[item.kind].score, { x: item.position.x + item.width / 2, y: item.position.y });
         this.itemPickedUpListener(item.kind);
     }
 
-    private gainScore(score: number, item: Item): void {
+    private gainScore(score: number, bottomCentre: Point): void {
         if (score <= 0) {
             return;
         }
         this.gameStats.score += score;
-        this.texts.push(new FloatingText(`+${score}`, { x: item.position.x + item.width / 2, y: item.position.y }));
+        this.texts.push(new FloatingText(`+${score}`, bottomCentre));
         this.gameStatsChanged(this.gameStats);
     }
 
@@ -149,9 +169,15 @@ export class Game implements GameState, ItemTarget {
         this.gameStatsChanged(this.gameStats);
     }
 
+    igniteBall(): void {
+        this.ball.fire.start(this.fireTicks);
+        this.powerUpChanged(this.ball.fire.remainingShare);
+    }
+
     gameStarted(gameOverHandler: () => void): void {
         this.gameStats.lives = this.livesConfig.start;
         this.running = true;
+        this.putOutFire();
         this.ball.hitsTrap = () => {
             this.lifeLost();
             if (this.gameStats.lives <= 0) {
@@ -166,8 +192,22 @@ export class Game implements GameState, ItemTarget {
         this.gameStats.lives--;
         this.ball.toInitialPosition();
         this.ball.passThrough.start(this.passThroughTicks);
+        this.putOutFire();
         this.gameStatsChanged(this.gameStats);
         this.lifeLostListener();
+    }
+
+    private burnDown(): void {
+        if (!this.ball.fire.active) {
+            return;
+        }
+        this.ball.fire.tick();
+        this.powerUpChanged(this.ball.fire.remainingShare);
+    }
+
+    private putOutFire(): void {
+        this.ball.fire.stop();
+        this.powerUpChanged(0);
     }
 }
 
@@ -190,6 +230,7 @@ export function createGame(board: Size, config: PlayConfig): Game {
         radius: BALL_RADIUS,
         gravity: motion.gravity,
         sideways: motion.sideways,
+        explodeSlowdown: config.items.fireball.explodeSlowdown,
     });
     const edges: BoardEdges = new BoardEdges(board);
     const spikes: SpikeTrap = new SpikeTrap(board);

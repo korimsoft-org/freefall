@@ -1,0 +1,17 @@
+export const FLAME = [
+    '.....O.....',
+    '....ORO....',
+    '....ORO....',
+    '...ORARO...',
+    '...ORARO...',
+    '..ORAAARO..',
+    '..ORAYARO..',
+    '.ORAAYAARO.',
+    '.ORAYYYARO.',
+    'ORAAYYYAARO',
+    'ORAYYYYYARO',
+    'ORAYYYYYARO',
+    '.ORAYYYARO.',
+    '..ORAAARO..',
+    '...OOOOO...',
+];

@@ -25,6 +25,8 @@ import lifeLostUrl from '../resources/sounds/life-lost.wav';
 import heartUrl from '../resources/sounds/heart.wav';
 import glassBreakUrl from '../resources/sounds/glass-break.wav';
 import gooUrl from '../resources/sounds/goo.wav';
+import fireballUrl from '../resources/sounds/fireball.wav';
+import explosionUrl from '../resources/sounds/explosion.wav';
 import { ItemKind } from './item/item';
 import { PlatformKind } from './platform/platform-kind';
 import { loadHighScores, saveHighScores } from './high-scores/high-score-store';
@@ -38,6 +40,7 @@ const KEY_DIRECTIONS: Partial<Record<string, SteerDirection>> = {
 const PAUSE_KEY = 'Escape';
 const PICKUP_SOUNDS: Record<ItemKind, SoundEffect> = {
     [ItemKind.Life]: SoundEffect.HeartPicked,
+    [ItemKind.Fireball]: SoundEffect.FireballPicked,
 };
 const LANDING_SOUNDS: Record<PlatformKind, SoundEffect> = {
     [PlatformKind.Basic]: SoundEffect.Bounce,
@@ -56,6 +59,7 @@ const initView = (): View => {
     const layout = readLayout();
     const view = { ...renderPage(document.body), theme, layout };
     view.hud.useTheme(theme, layout.lifeBall);
+    view.hud.usePowerUpLine(layout.powerUpLine);
     view.controls.useTheme(theme);
     // In step with the HUD, which rolls in and out at the same time.
     view.spikes.setUp({ theme, boardWidth: layout.board.width, moveMs: HUD_ROLL_MS });
@@ -74,6 +78,8 @@ class Application {
         [SoundEffect.HeartPicked]: heartUrl,
         [SoundEffect.GlassBroke]: glassBreakUrl,
         [SoundEffect.Goo]: gooUrl,
+        [SoundEffect.FireballPicked]: fireballUrl,
+        [SoundEffect.Explosion]: explosionUrl,
     });
     highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
     game?: Game;
@@ -171,10 +177,12 @@ class Application {
         window.onkeyup = () => this.steer(SteerDirection.none, game);
 
         game.gameStatsChanged = (gameStats) => this.view.hud.show(gameStats);
+        game.powerUpChanged = (remainingShare) => this.view.hud.showPowerUp(remainingShare);
         this.sounds.resume();
         game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
         game.itemPickedUpListener = (kind) => this.sounds.play(PICKUP_SOUNDS[kind]);
         game.platformBrokeListener = () => this.sounds.play(SoundEffect.GlassBroke);
+        game.platformExplodedListener = () => this.sounds.play(SoundEffect.Explosion);
         game.platformLandedListener = (kind) => this.sounds.play(LANDING_SOUNDS[kind]);
         game.gameStarted(() => this.gameOver(game.gameStats));
         this.view.hud.rollIn();

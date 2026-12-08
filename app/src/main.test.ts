@@ -66,7 +66,7 @@ function ballOn(board: string[][], theme: Theme): { x: number, y: number } {
         const y = pixels.findIndex(row => row.includes(theme.ball.highlight));
         return { x: pixels[y]?.indexOf(theme.ball.highlight) ?? NaN, y };
     };
-    const inSprite = firstHighlight(ballPixels(20, theme));
+    const inSprite = firstHighlight(ballPixels(20, theme.ball));
     const onBoard = firstHighlight(board);
     // the sprite's corner is one radius up and left of the ball's centre
     return { x: onBoard.x - inSprite.x + 10, y: onBoard.y - inSprite.y + 10 };
@@ -390,6 +390,7 @@ describe('the settings screen', () => {
 describe('sound effects', () => {
     const PLATFORM_AT_X_100_UNDER_THE_BALL: number[] = [0, 0.5, 0.99];
     const A_PLATFORM_AT_X_100_WITH_A_HEART_IN_ITS_MIDDLE: number[] = [0, 0.5, 0, 0.5, 0.99];
+    const A_PLATFORM_AT_X_100_WITH_AN_ITEM_IN_ITS_MIDDLE: number[] = A_PLATFORM_AT_X_100_WITH_A_HEART_IN_ITS_MIDDLE;
     let webAudio: { contexts: FakeAudioContext[], remove: () => void };
 
     beforeEach(() => {
@@ -404,9 +405,9 @@ describe('sound effects', () => {
         return { page, audio: webAudio.contexts[0] };
     }
 
-    it('loads the 5 sounds once when the page loads, and starts the audio only on Start', async () => {
+    it('loads the 7 sounds once when the page loads, and starts the audio only on Start', async () => {
         const { page, audio } = await givenTheGamePageWithSound(NO_PLATFORMS);
-        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'glass-break.wav', 'goo.wav', 'heart.wav', 'life-lost.wav']);
+        expect(audio.decoded.sort()).toEqual(['bounce.wav', 'explosion.wav', 'fireball.wav', 'glass-break.wav', 'goo.wav', 'heart.wav', 'life-lost.wav']);
         expect(audio.state).toBe('suspended');
 
         page.startButton.click();
@@ -467,6 +468,17 @@ describe('sound effects', () => {
         }
 
         expect(audio.started).toContainEqual({ decodedFrom: 'heart.wav' });
+    });
+
+    it('plays the fireball sound when the ball falls onto a fireball, and the explosion sound when it then burns through the platform under it (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a fireball, 0.5 puts the fireball in its middle)', async () => {
+        const { page, audio } = await givenTheGamePageWithSound(A_PLATFORM_AT_X_100_WITH_AN_ITEM_IN_ITS_MIDDLE, ONLY_FIREBALLS);
+        page.startButton.click();
+
+        for (let tick = 0; !audio.started.some(sound => sound.decodedFrom === 'explosion.wav') && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
+
+        expect(audio.started).toEqual([{ decodedFrom: 'fireball.wav' }, { decodedFrom: 'explosion.wav' }]);
     });
 
     it('plays a sample bounce at 40 % when the effects slider is let go at 4 in the menu\'s settings, before any game', async () => {
@@ -1123,6 +1135,47 @@ describe('platforms in a running game', () => {
 
             expect(fallen).toBeLessThan(127);
         });
+    });
+});
+
+const ONLY_FIREBALLS: GameConfig = { ...TEST_CONFIG, spawning: givenOnlyBasicPlatforms({ chance: 0.4, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { fireball: 1 } }) };
+
+describe('fireballs in a running game', () => {
+    const A_FIREBALL_UNDER_THE_BALL = [0, 0.5, 0, 0.5, 0.99];
+
+    function powerUpLine(): HTMLElement | null {
+        return elementById('hud', HTMLElement).querySelector('.power-up-left');
+    }
+
+    it('shows a full 60 px power-up line in the HUD when the ball picks up a fireball, shorter 10 ticks later, and none once its 2 s are over (rolls: 0 makes a platform, 0.5 puts it at x 100, 0 gives it a fireball, 0.5 puts the fireball in its middle, 0.99 makes nothing more)', async () => {
+        const { startButton } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: A_FIREBALL_UNDER_THE_BALL, config: ONLY_FIREBALLS });
+        startButton.click();
+        expect(powerUpLine()).toBeNull();
+
+        for (let tick = 0; powerUpLine() === null && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
+        expect(powerUpLine()?.style.width).toBe('60px');
+
+        jest.advanceTimersByTime(10 * GAME_TICK_MS);
+        expect(parseFloat(powerUpLine()?.style.width ?? '')).toBeLessThan(60);
+
+        jest.advanceTimersByTime(TEST_CONFIG.items.fireball.durationMs);
+        expect(powerUpLine()).toBeNull();
+    });
+
+    it('draws the burning ball in the fireball colours, with no pixel of the ball\'s own highlight left on the board', async () => {
+        const { startButton, canvas, theme } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: A_FIREBALL_UNDER_THE_BALL, config: ONLY_FIREBALLS });
+        startButton.click();
+
+        for (let tick = 0; powerUpLine() === null && tick < TICKS_TO_WAIT_AT_MOST; tick++) {
+            jest.advanceTimersByTime(GAME_TICK_MS);
+        }
+        nextFrame();
+
+        const board: string[] = pixelsOf(canvas).flat();
+        expect(board).toContain(theme.fireball.highlight);
+        expect(board).not.toContain(theme.ball.highlight);
     });
 });
 

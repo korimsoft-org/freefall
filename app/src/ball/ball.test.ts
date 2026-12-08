@@ -476,6 +476,103 @@ describe('Ball', () => {
         });
     });
 
+    describe('on fire, its fall slowed by 0.3 at each platform it explodes', () => {
+        function givenABurningBall(position: Point): Ball {
+            const ball: Ball = givenABall({ position, radius: 10, gravity: 0.1, explodeSlowdown: 0.3 });
+            ball.fire.start(10);
+            return ball;
+        }
+
+        function givenAPlatformAt100(): BasicPlatform {
+            const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0 });
+            platform.exploded = jest.fn();
+            platform.landed = jest.fn();
+            return platform;
+        }
+
+        it('explodes a platform it lands on at 5 px a move (4.9 plus 0.1 of gravity) and goes on through it, 30 % slower: 3.5 px a move', () => {
+            const platform: BasicPlatform = givenAPlatformAt100();
+            const ball: Ball = givenABurningBall({ x: 150, y: 88 });
+            ball.velocity.y = 4.9;
+
+            ball.move(onTheBoard(platform));
+
+            expect(platform.exploded).toHaveBeenCalledWith(platform);
+            expect(ball.position.y).toBeCloseTo(93);
+            expect(ball.velocity.y).toBeCloseTo(3.5);
+            expect(platform.landed).not.toHaveBeenCalled();
+        });
+
+        it('explodes a platform whose side it touches, and goes on sideways where it moved, its sideways speed kept', () => {
+            const platform: BasicPlatform = givenAPlatformAt100();
+            const ball: Ball = givenABurningBall({ x: 90, y: 102 });
+            ball.velocity.x = 3;
+            ball.goRight();
+
+            ball.move(onTheBoard(platform));
+
+            expect(platform.exploded).toHaveBeenCalledTimes(1);
+            expect(ball.position.x).toBeGreaterThan(100 - 10);
+            expect(ball.velocity.x).toBeGreaterThan(0);
+        });
+
+        it('explodes a platform at whose corner it lands, without a corner kick', () => {
+            const platform: BasicPlatform = givenAPlatformAt100();
+            const ball: Ball = givenABurningBall({ x: 95, y: 88 });
+            ball.velocity.y = 4.9;
+
+            ball.move(onTheBoard(platform));
+
+            expect(platform.exploded).toHaveBeenCalledTimes(1);
+            expect(ball.kickX).toBe(0);
+        });
+
+        it('explodes glass it lands on softly, at 2 px a move, below the 5 px a move that would shatter it, and neither cracks nor shatters it', () => {
+            const glass: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 100 }, speed: 0, breakSpeed: 5 });
+            glass.exploded = jest.fn();
+            glass.broken = jest.fn();
+            const ball: Ball = givenABurningBall({ x: 150, y: 88 });
+            ball.velocity.y = 1.9;
+
+            ball.move(onTheBoard(glass));
+
+            expect(glass.exploded).toHaveBeenCalledWith(glass);
+            expect(glass.broken).not.toHaveBeenCalled();
+            expect(glass.crackStage).toBe(0);
+            expect(ball.velocity.y).toBeCloseTo(2 * 0.7);
+        });
+
+        it('lands on a platform again once the fire is out', () => {
+            const platform: BasicPlatform = givenAPlatformAt100();
+            const ball: Ball = givenABurningBall({ x: 150, y: 88 });
+            ball.fire.stop();
+            ball.velocity.y = 4.9;
+
+            ball.move(onTheBoard(platform));
+
+            expect(platform.exploded).not.toHaveBeenCalled();
+            expect(ball.position.y).toBe(90);
+        });
+
+        it('still picks up a pickup it touches', () => {
+            const ball: Ball = givenABurningBall({ x: 150, y: 100 });
+            const pickup: Pickup = { pickUp: jest.fn() };
+
+            ball.onPickup(pickup);
+
+            expect(pickup.pickUp).toHaveBeenCalledTimes(1);
+        });
+
+        it('still hits a trap at the bottom spikes', () => {
+            const ball: Ball = givenABurningBall({ x: 150, y: 482 });
+            ball.hitsTrap = jest.fn();
+
+            ball.move(onTheBoard());
+
+            expect(ball.hitsTrap).toHaveBeenCalled();
+        });
+    });
+
     it('picks up a pickup it touches and goes on through it, its position and speed unchanged', () => {
         const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
         ball.velocity.y = 2;
@@ -498,6 +595,8 @@ describe('Ball', () => {
             visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
             visitFloatingText: visitedText => visited.push(['floating text', visitedText]),
+            visitFireball: visitedFireball => visited.push(['fireball', visitedFireball]),
+            visitExplosion: visitedExplosion => visited.push(['explosion', visitedExplosion]),
         };
 
         ball.accept(visitor);

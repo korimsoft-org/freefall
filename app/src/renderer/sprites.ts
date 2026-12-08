@@ -8,6 +8,8 @@ import { createGlassPlatformSprite, GlassPlatformSprite } from '../platform/glas
 import { createGlassShardsSprite, GlassShardsSprite } from '../platform/glass-platform/glass-shards-sprite';
 import { createStickyPlatformSprite } from '../platform/sticky-platform/sticky-platform-sprite';
 import { createLifeSprite } from '../item/life/life-sprite';
+import { createFireballSprite } from '../item/fireball/fireball-sprite';
+import { createExplosionSprite, ExplosionSprite } from '../explosion/explosion-sprite';
 import { createFloatingTextSprite, FloatingTextSprite } from '../floating-text/floating-text-sprite';
 import { createStarLayers, StarLayers } from '../starfield/star-layers';
 
@@ -20,6 +22,8 @@ export type Sprites = {
     glassShards: GlassShardsSprite,
     stickyPlatform: PlacedSprite,
     life: PlacedSprite,
+    fireball: PlacedSprite,
+    explosion: ExplosionSprite,
     floatingText: FloatingTextSprite,
     starLayers: StarLayers,
 };
@@ -33,6 +37,8 @@ export function createSprites(theme: Theme, board: Size): Sprites {
         glassShards: createGlassShardsSprite(theme),
         stickyPlatform: createStickyPlatformSprite(theme),
         life: createLifeSprite(theme),
+        fireball: createFireballSprite(theme),
+        explosion: createExplosionSprite(theme),
         floatingText: createFloatingTextSprite(theme),
         starLayers: createStarLayers(theme, board),
     };

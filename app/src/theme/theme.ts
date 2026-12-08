@@ -1,16 +1,25 @@
+export type BallColors = {
+    highlight: string,
+    light: string,
+    mid: string,
+    shadow: string,
+    rimLit: string,
+    rimDark: string,
+};
+
+export type FireColors = {
+    red: string,
+    orange: string,
+    yellow: string,
+};
+
 // The colours themselves are in app/resources/styles/theme.css; this only reads the ones the canvas needs.
 export type Theme = {
     // From the bottom of the screen to the top.
     backgroundBands: string[],
     boardShade: string,
-    ball: {
-        highlight: string,
-        light: string,
-        mid: string,
-        shadow: string,
-        rimLit: string,
-        rimDark: string,
-    },
+    ball: BallColors,
+    fireball: BallColors,
     platform: {
         face: string,
         top: string,
@@ -41,6 +50,12 @@ export type Theme = {
         shade: string,
         shine: string,
     },
+    flame: FireColors & {
+        outline: string,
+    },
+    explosion: FireColors & {
+        dark: string,
+    },
     floatingText: {
         face: string,
         outline: string,
@@ -62,17 +77,19 @@ export const BAND_COUNT = 8;
 export function readTheme(root: HTMLElement = document.documentElement): Theme {
     const style = getComputedStyle(root);
     const color = (name: string): string => style.getPropertyValue(`--color-${name}`).trim();
+    const ballColors = (name: string): BallColors => ({
+        highlight: color(`${name}-highlight`),
+        light: color(`${name}-light`),
+        mid: color(`${name}-mid`),
+        shadow: color(`${name}-shadow`),
+        rimLit: color(`${name}-rim-lit`),
+        rimDark: color(`${name}-rim-dark`),
+    });
     return {
         backgroundBands: Array.from({ length: BAND_COUNT }, (_, i) => color(`background-band-${i}`)),
         boardShade: color('board-shade'),
-        ball: {
-            highlight: color('ball-highlight'),
-            light: color('ball-light'),
-            mid: color('ball-mid'),
-            shadow: color('ball-shadow'),
-            rimLit: color('ball-rim-lit'),
-            rimDark: color('ball-rim-dark'),
-        },
+        ball: ballColors('ball'),
+        fireball: ballColors('fireball'),
         platform: {
             face: color('platform-face'),
             top: color('platform-top'),
@@ -102,6 +119,18 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
             face: color('life-face'),
             shade: color('life-shade'),
             shine: color('life-shine'),
+        },
+        flame: {
+            outline: color('flame-outline'),
+            red: color('flame-red'),
+            orange: color('flame-orange'),
+            yellow: color('flame-yellow'),
+        },
+        explosion: {
+            dark: color('explosion-dark'),
+            red: color('explosion-red'),
+            orange: color('explosion-orange'),
+            yellow: color('explosion-yellow'),
         },
         floatingText: {
             face: color('floating-text-face'),

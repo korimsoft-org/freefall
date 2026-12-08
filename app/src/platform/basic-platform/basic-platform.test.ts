@@ -26,6 +26,8 @@ describe('BasicPlatform', () => {
             visitGlassShards: visitedShards => visited.push(['glass shards', visitedShards]),
             visitLife: visitedLife => visited.push(['life', visitedLife]),
             visitFloatingText: visitedText => visited.push(['floating text', visitedText]),
+            visitFireball: visitedFireball => visited.push(['fireball', visitedFireball]),
+            visitExplosion: visitedExplosion => visited.push(['explosion', visitedExplosion]),
         };
 
         platform.accept(visitor);

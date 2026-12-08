@@ -1,4 +1,4 @@
-import type { ItemKind } from '../item/item';
+import { ItemKind } from '../item/item';
 import type { HighScore } from '../high-scores/high-score';
 import { PlatformKind } from '../platform/platform-kind';
 import gameConfigJson from '../../resources/config/game-config.json';
@@ -18,7 +18,15 @@ export type ItemConfig = {
     score: number,
 };
 
-export type ItemsConfig = Record<ItemKind, ItemConfig>;
+export type FireballConfig = ItemConfig & {
+    durationMs: number,
+    explodeSlowdown: number,
+    explosionScore: number,
+};
+
+export type ItemsConfig = Record<ItemKind, ItemConfig> & {
+    [ItemKind.Fireball]: FireballConfig,
+};
 
 export type GlassSpawning = PlatformSpawning & {
     breakSpeed: number,

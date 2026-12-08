@@ -12,6 +12,7 @@ import { FloatingTextSprite } from '../../floating-text/floating-text-sprite';
 import { StarLayers } from '../../starfield/star-layers';
 import { GlassPlatformSprite } from '../../platform/glass-platform/glass-platform-sprite';
 import { GlassShardsSprite } from '../../platform/glass-platform/glass-shards-sprite';
+import { ExplosionSprite } from '../../explosion/explosion-sprite';
 import type { Point, Size } from '../../geometry/geometry';
 import type { Random } from '../../chance/random';
 
@@ -25,7 +26,7 @@ export function aMotion(motion: Partial<MotionConfig>): MotionConfig {
 export const PLATFORM_SPEED_3_PER_TICK_UP = -3;
 
 export function givenABall(ball: { position: Point, radius: number } & Partial<BallConfig>): Ball {
-    return new Ball({ gravity: 0.1, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 }, ...ball });
+    return new Ball({ gravity: 0.1, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 }, explodeSlowdown: 0.3, ...ball });
 }
 
 export const QUARTER_BOUNCE = 0.25;
@@ -42,11 +43,14 @@ export function givenTheme(): Theme {
         backgroundBands: Array.from({ length: BAND_COUNT }, (_, i) => `#00000${i}`),
         boardShade: 'rgba(0, 0, 0, 0.1)',
         ball: { highlight: '#ba1101', light: '#ba1102', mid: '#ba1103', shadow: '#ba1104', rimLit: '#ba1105', rimDark: '#ba1106' },
+        fireball: { highlight: '#f1eb01', light: '#f1eb02', mid: '#f1eb03', shadow: '#f1eb04', rimLit: '#f1eb05', rimDark: '#f1eb06' },
         platform: { face: '#91a701', top: '#91a702', shadow: '#91a703', glint: '#91a704' },
         glass: { face: 'rgba(160, 160, 255, 0.4)', edge: '#91a511', shine: '#91a512', crack: '#91a513' },
         goo: { dark: '#600001', mid: '#600002', light: '#600003', shine: '#600004' },
         star: { far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204' },
         life: { outline: '#11fe01', face: '#11fe02', shade: '#11fe03', shine: '#11fe04' },
+        flame: { outline: '#f1a3e1', red: '#f1a3e2', orange: '#f1a3e3', yellow: '#f1a3e4' },
+        explosion: { dark: '#e8b101', red: '#e8b102', orange: '#e8b103', yellow: '#e8b104' },
         floatingText: { face: '#f107e1', outline: '#f107e2' },
         spike: { base: '#5b1c01', light: '#5b1c02', shade: '#5b1c03', tip: '#5b1c04' },
         touchIcon: { face: '#70c101', shadow: '#70c102' },
@@ -59,6 +63,12 @@ export function givenTheme(): Theme {
         'ball-shadow': theme.ball.shadow,
         'ball-rim-lit': theme.ball.rimLit,
         'ball-rim-dark': theme.ball.rimDark,
+        'fireball-highlight': theme.fireball.highlight,
+        'fireball-light': theme.fireball.light,
+        'fireball-mid': theme.fireball.mid,
+        'fireball-shadow': theme.fireball.shadow,
+        'fireball-rim-lit': theme.fireball.rimLit,
+        'fireball-rim-dark': theme.fireball.rimDark,
         'platform-face': theme.platform.face,
         'platform-top': theme.platform.top,
         'platform-shadow': theme.platform.shadow,
@@ -81,6 +91,14 @@ export function givenTheme(): Theme {
         'life-face': theme.life.face,
         'life-shade': theme.life.shade,
         'life-shine': theme.life.shine,
+        'flame-outline': theme.flame.outline,
+        'flame-red': theme.flame.red,
+        'flame-orange': theme.flame.orange,
+        'flame-yellow': theme.flame.yellow,
+        'explosion-dark': theme.explosion.dark,
+        'explosion-red': theme.explosion.red,
+        'explosion-orange': theme.explosion.orange,
+        'explosion-yellow': theme.explosion.yellow,
         'spike-base': theme.spike.base,
         'spike-light': theme.spike.light,
         'spike-shade': theme.spike.shade,
@@ -101,6 +119,8 @@ export const PLAIN_SPRITE_COLORS = {
     farStar: '#fa0001',
     nearStar: '#ea0001',
     ball: '#ba1101',
+    // One colour per flame of the burning ball.
+    burningBall: ['#f1eb01', '#f1eb02'],
     platform: '#91a701',
     // One colour per crack stage, the intact pane first.
     glassPlatform: ['#91a601', '#91a602', '#91a603', '#91a604'],
@@ -108,6 +128,9 @@ export const PLAIN_SPRITE_COLORS = {
     glassShards: ['#5a4d01', '#5a4d02', '#5a4d03'],
     stickyPlatform: '#60a701',
     life: '#11fe01',
+    fireball: '#f1a3e1',
+    // One colour per chunk variant.
+    explosion: ['#e8b101', '#e8b102', '#e8b103', '#e8b104'],
     floatingText: { face: '#f107e1', outline: '#f107e2' },
 };
 
@@ -116,12 +139,15 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     const star = (spot: Point, color: string) => givenACanvasPainted(300, 500, [{ position: spot, w: 1, h: 1, color }]);
     return {
         backdrop: givenACanvasPainted(300, 500, [{ position: { x: 0, y: 0 }, w: 300, h: 500, color: colors.backdrop }]),
-        ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color: colors.ball }])),
+        ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color: colors.ball }]),
+            colors.burningBall.map(color => givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color }]))),
         platform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.platform }])),
         glassPlatform: new GlassPlatformSprite(colors.glassPlatform.map(color => givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color }]))),
         glassShards: new GlassShardsSprite(colors.glassShards.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),
         stickyPlatform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.stickyPlatform }])),
         life: new PlacedSprite(givenACanvasPainted(18, 16, [{ position: { x: 0, y: 0 }, w: 18, h: 16, color: colors.life }])),
+        fireball: new PlacedSprite(givenACanvasPainted(11, 15, [{ position: { x: 0, y: 0 }, w: 11, h: 15, color: colors.fireball }])),
+        explosion: new ExplosionSprite(colors.explosion.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),
         floatingText: new FloatingTextSprite(colors.floatingText),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };

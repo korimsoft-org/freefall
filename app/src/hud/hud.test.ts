@@ -248,4 +248,59 @@ describe('GameHud', () => {
         expect(freshRow.filter(kind => kind === 'ball')).toHaveLength(3);
         expect(rowContents(hud)).toEqual(freshRow);
     });
+
+    describe('with a power-up line 60 px wide', () => {
+        function givenAHudWithAPowerUpLine(): HudPage & { line: () => HTMLElement | null } {
+            const page: HudPage = givenAHud();
+            page.hud.usePowerUpLine(GAME_LAYOUT.powerUpLine);
+            return { ...page, line: () => page.hud.querySelector<HTMLElement>('.power-up .power-up-left') };
+        }
+
+        it('shows no line while no power-up is on', () => {
+            const { line } = givenAHudWithAPowerUpLine();
+
+            expect(line()).toBeNull();
+        });
+
+        it.each([
+            [1, '60px'],
+            [0.5, '30px'],
+            [0.01, '1px'],
+        ])('shows what is left of the power-up, a share of %p, as a line of %s, rounded up to whole pixels', (share: number, width: string) => {
+            const { hud, line } = givenAHudWithAPowerUpLine();
+
+            hud.showPowerUp(share);
+
+            expect(line()?.style.width).toBe(width);
+        });
+
+        it('takes the line away once nothing is left', () => {
+            const { hud, line } = givenAHudWithAPowerUpLine();
+            hud.showPowerUp(0.5);
+
+            hud.showPowerUp(0);
+
+            expect(line()).toBeNull();
+        });
+
+        it('takes the line away when it rolls out', () => {
+            const { hud, line } = givenAHudWithAPowerUpLine();
+            hud.rollIn();
+            hud.showPowerUp(0.5);
+
+            hud.rollOut();
+            jest.advanceTimersByTime(HUD_ROLL_MS);
+
+            expect(line()).toBeNull();
+        });
+
+        it('shows the line between the score and the lives', () => {
+            const { hud } = givenAHudWithAPowerUpLine();
+            hud.show({ lives: 2, score: 10 });
+
+            hud.showPowerUp(1);
+
+            expect(Array.from(hud.children).map(child => child.className)).toEqual(['score', 'power-up', 'lives']);
+        });
+    });
 });

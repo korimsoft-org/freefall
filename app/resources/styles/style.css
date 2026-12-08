@@ -1,12 +1,13 @@
 @import '@fontsource/press-start-2p/400.css';
 @import './theme.css';
 
-/* layout.ts reads --board-width, --board-height, --board-frame and --hud-life-size, so the canvas is drawn to these sizes. */
+/* layout.ts reads --board-width, --board-height, --board-frame, --hud-life-size and --hud-power-up-width, so the canvas and the HUD are drawn to these sizes. */
 :root {
     --board-width: 300px;
     --board-height: 500px;
     --board-frame: 10px;
     --hud-life-size: 12px;
+    --hud-power-up-width: 60px;
     --font-arcade: 'Press Start 2P', monospace;
     --menu-button-min-width: 120px;
     --menu-button-height: 44px;

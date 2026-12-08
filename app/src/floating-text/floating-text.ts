@@ -1,9 +1,9 @@
 import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
+import { steppedFade } from '../pixel-art/stepped-fade';
 
 export const FLOATING_TEXT_LIFE_TICKS = 24;
 export const FLOATING_TEXT_RISE = 1;
-const FADE_STEPS = 4;
 
 export class FloatingText implements BoardElement {
     readonly text: string;
@@ -17,9 +17,8 @@ export class FloatingText implements BoardElement {
         this.previousPosition = bottomCentre;
     }
 
-    // Fades in a few hard steps rather than smoothly, as 16-bit era hardware would.
     get alpha(): number {
-        return 1 - Math.floor(this.age * FADE_STEPS / FLOATING_TEXT_LIFE_TICKS) / FADE_STEPS;
+        return steppedFade(this.age, FLOATING_TEXT_LIFE_TICKS);
     }
 
     get done(): boolean {

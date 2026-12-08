@@ -14,7 +14,7 @@ export const TEST_CONFIG: GameConfig = {
         { name: 'SKY', score: 1000 },
         { name: 'BIT', score: 500 },
     ],
-    items: { life: { score: 500 } },
+    items: { life: { score: 500 }, fireball: { score: 100, durationMs: 2000, explodeSlowdown: 0.3, explosionScore: 50 } },
     respawn: { passThroughMs: 500 },
     motion: { platformRiseSpeed: 150, gravity: 250, sidewaysTopSpeed: 325, sidewaysAcceleration: 3250, airFriction: 3250, minimalUserControlShare: 0.15 },
     spawning: {

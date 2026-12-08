@@ -8,6 +8,7 @@ export type Solid = {
     topSpeedShare: number,
     cornerKick: number,
     landedHard(): void,
+    explode(): void,
 };
 
 export type Breakable = Solid & {
