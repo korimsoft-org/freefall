@@ -7,6 +7,8 @@ const URLS: SoundEffectUrls = {
     [SoundEffect.HeartPicked]: 'heart.wav',
     [SoundEffect.GlassBroke]: 'glass-break.wav',
     [SoundEffect.Goo]: 'goo.wav',
+    [SoundEffect.FireballPicked]: 'fireball.wav',
+    [SoundEffect.Explosion]: 'explosion.wav',
 };
 
 function backendWith(context?: FakeAudioContext): AudioBackend {
@@ -31,7 +33,7 @@ describe('SoundEffects', () => {
         effects.play(SoundEffect.Bounce);
         effects.play(SoundEffect.LifeLost);
 
-        expect(context.decoded.sort()).toEqual(['bounce.wav', 'glass-break.wav', 'goo.wav', 'heart.wav', 'life-lost.wav']);
+        expect(context.decoded.sort()).toEqual(['bounce.wav', 'explosion.wav', 'fireball.wav', 'glass-break.wav', 'goo.wav', 'heart.wav', 'life-lost.wav']);
         expect(context.started).toEqual([
             { decodedFrom: 'bounce.wav' },
             { decodedFrom: 'bounce.wav' },

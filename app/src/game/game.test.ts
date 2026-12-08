@@ -1,5 +1,5 @@
 import { createGame, Game } from './game';
-import type { PlayConfig } from './game-config';
+import type { FireballConfig, PlayConfig } from './game-config';
 import type { Size } from '../geometry/geometry';
 import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
 import { ItemKind, type Item } from '../item/item';
@@ -10,13 +10,17 @@ import { StickyPlatform } from '../platform/sticky-platform/sticky-platform';
 import type { Platform } from '../platform/platform';
 import { PlatformKind } from '../platform/platform-kind';
 import { GlassShards, SHARD_LIFE_TICKS } from '../platform/glass-platform/glass-shards';
+import { Explosion, EXPLOSION_LIFE_TICKS } from '../explosion/explosion';
+import { PLATFORM_WIDTH } from '../platform/platform';
+import { BALL_RADIUS } from '../ball/ball';
 import { NO_GLASS, NO_STICKY, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
 
 const BOARD: Size = { width: 300, height: 500 };
+const FIREBALL: FireballConfig = { score: 100, durationMs: 100, explodeSlowdown: 0.5, explosionScore: 50 };
 const CONFIG: PlayConfig = {
     lives: { start: 3, max: 4 },
     respawn: { passThroughMs: 100 },
-    items: { life: { score: 500 } },
+    items: { life: { score: 500 }, fireball: FIREBALL },
     motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }),
     spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.5 } }),
 };
@@ -135,7 +139,7 @@ describe('Game', () => {
     });
 
     it('adds no score and shows no text for an item whose score is 0', () => {
-        const game: Game = createGame(BOARD, { ...CONFIG, items: { life: { score: 0 } } });
+        const game: Game = createGame(BOARD, { ...CONFIG, items: { life: { score: 0 }, fireball: FIREBALL } });
         game.gameStarted(() => {});
         givenRandomNumbers(0);
         game.onGeneratorLoopTick();
@@ -280,6 +284,164 @@ describe('Game', () => {
 
             game.onGameLoopTick();
             expect(game.shards).toEqual([]);
+        });
+    });
+
+    describe('with only basic platforms, each carrying a fireball that burns 100 ms, 5 ticks of 20 ms', () => {
+        const ONLY_FIREBALLS: PlayConfig = { ...CONFIG, spawning: givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { fireball: 1 } }) };
+
+        function givenAGameWithAFireball(): { game: Game, platform: Platform, fireball: Item, shares: number[] } {
+            const game: Game = createGame(BOARD, ONLY_FIREBALLS);
+            const shares: number[] = [];
+            game.powerUpChanged = share => shares.push(share);
+            game.platformExplodedListener = jest.fn();
+            game.gameStarted(() => {});
+            shares.length = 0;
+            givenRandomNumbers(0);
+            game.onGeneratorLoopTick();
+            return { game, platform: game.platforms[0], fireball: game.items[0], shares };
+        }
+
+        function givenTheBall8PxAbove(game: Game, platform: Platform): void {
+            platform.position = { x: 100, y: 200 };
+            platform.previousPosition = platform.position;
+            game.ball.position = { x: 100 + PLATFORM_WIDTH / 2, y: 200 - BALL_RADIUS - 8 };
+            game.ball.previousPosition = game.ball.position;
+        }
+
+        function tickTimes(game: Game, times: number): void {
+            for (let tick = 0; tick < times; tick++) {
+                game.onGameLoopTick();
+            }
+        }
+
+        it('puts out the fire when the game starts and reports an empty power-up line', () => {
+            const game: Game = createGame(BOARD, ONLY_FIREBALLS);
+            game.powerUpChanged = jest.fn();
+
+            game.gameStarted(() => {});
+
+            expect(game.ball.fire.active).toBe(false);
+            expect(game.powerUpChanged).toHaveBeenCalledWith(0);
+        });
+
+        it('sets the ball on fire when a fireball is picked up and reports a full power-up line', () => {
+            const { game, fireball, shares } = givenAGameWithAFireball();
+
+            game.onItemPickedUp(fireball);
+
+            expect(game.ball.fire.active).toBe(true);
+            expect(shares).toEqual([1]);
+        });
+
+        it('burns down a fifth of the line each tick, 0.8, 0.6, 0.4, 0.2, and is out with 0 after the 5th', () => {
+            const { game, fireball, shares } = givenAGameWithAFireball();
+            game.onItemPickedUp(fireball);
+
+            tickTimes(game, 5);
+
+            expect(shares.slice(1).map(share => Math.round(share * 10) / 10)).toEqual([0.8, 0.6, 0.4, 0.2, 0]);
+            expect(game.ball.fire.active).toBe(false);
+        });
+
+        it('reports nothing more once the fire is out', () => {
+            const { game, fireball, shares } = givenAGameWithAFireball();
+            game.onItemPickedUp(fireball);
+            tickTimes(game, 5);
+            const reported: number = shares.length;
+
+            tickTimes(game, 3);
+
+            expect(shares).toHaveLength(reported);
+        });
+
+        it('burns the full 5 ticks again when set on fire with 2 ticks left', () => {
+            const { game, fireball, shares } = givenAGameWithAFireball();
+            game.onItemPickedUp(fireball);
+            tickTimes(game, 3);
+
+            game.igniteBall();
+
+            expect(shares.at(-1)).toBe(1);
+            tickTimes(game, 4);
+            expect(game.ball.fire.active).toBe(true);
+        });
+
+        it('puts out the fire when the ball loses a life and reports an empty line', () => {
+            const { game, fireball, shares } = givenAGameWithAFireball();
+            game.onItemPickedUp(fireball);
+
+            game.lifeLost();
+
+            expect(game.ball.fire.active).toBe(false);
+            expect(shares.at(-1)).toBe(0);
+        });
+
+        it('adds the fireball\'s own score of 100 for the pickup and tells its listener the kind', () => {
+            const { game, fireball } = givenAGameWithAFireball();
+            game.itemPickedUpListener = jest.fn();
+
+            game.onItemPickedUp(fireball);
+
+            expect(game.gameStats.score).toBe(100);
+            expect(game.itemPickedUpListener).toHaveBeenCalledWith(ItemKind.Fireball);
+        });
+
+        it('takes an exploded platform and the fireball it carries off the board, puts an explosion there instead, and tells its listener', () => {
+            const { game, platform } = givenAGameWithAFireball();
+
+            platform.explode();
+
+            expect(game.platforms).toEqual([]);
+            expect(game.items).toEqual([]);
+            expect(game.explosions).toHaveLength(1);
+            expect(game.explosions[0]).toBeInstanceOf(Explosion);
+            expect(game.platformExplodedListener).toHaveBeenCalledTimes(1);
+        });
+
+        it('adds the explosion score of 50 and shows "+50" rising from the top middle of the exploded platform, 50 px from its 100 px wide left end', () => {
+            const { game, platform } = givenAGameWithAFireball();
+            const { x, y } = platform.position;
+
+            platform.explode();
+
+            expect(game.gameStats.score).toBe(50);
+            expect(game.texts).toHaveLength(1);
+            expect(game.texts[0]).toMatchObject({ text: '+50', position: { x: x + PLATFORM_WIDTH / 2, y } });
+            expect(game.elements()).toEqual([game.ball, game.explosions[0], game.texts[0]]);
+        });
+
+        it('moves the explosion each tick and takes it off the board once it has faded, after 24 ticks', () => {
+            const { game, platform } = givenAGameWithAFireball();
+            platform.explode();
+
+            tickTimes(game, EXPLOSION_LIFE_TICKS - 1);
+            expect(game.explosions[0].age).toBe(EXPLOSION_LIFE_TICKS - 1);
+
+            game.onGameLoopTick();
+            expect(game.explosions).toEqual([]);
+        });
+
+        it('lets a burning ball falling at 8 px a tick onto a platform at y 200 explode it and go on through, its fall slowed by the 0.5 of the config', () => {
+            const { game, platform, fireball } = givenAGameWithAFireball();
+            game.onItemPickedUp(fireball);
+            givenTheBall8PxAbove(game, platform);
+            game.ball.velocity = { x: 0, y: 8 };
+
+            game.onGameLoopTick();
+
+            expect(game.platforms).toEqual([]);
+            expect(game.ball.velocity.y).toBeCloseTo((8 + 0.1) * 0.5);
+        });
+
+        it('lets a ball that does not burn land on the same platform instead', () => {
+            const { game, platform } = givenAGameWithAFireball();
+            givenTheBall8PxAbove(game, platform);
+            game.ball.velocity = { x: 0, y: 8 };
+
+            game.onGameLoopTick();
+
+            expect(game.platforms).toEqual([platform]);
         });
     });
 });

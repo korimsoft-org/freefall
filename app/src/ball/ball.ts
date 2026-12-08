@@ -5,6 +5,7 @@ import type { Breakable, Collider, Pickup, Solid } from '../collision/collision-
 import type { Contact } from '../collision/contact';
 import { collide, type CollidingCircle } from '../collision/collide';
 import { PassThrough } from './pass-through';
+import { Fire } from './fire';
 import { AIR_GRIP, nextSidewaysSpeed, Steering, type Grip, type SidewaysMotion } from './sideways';
 
 export type BallConfig = {
@@ -12,6 +13,7 @@ export type BallConfig = {
     radius: number,
     gravity: number,
     sideways: SidewaysMotion,
+    explodeSlowdown: number,
 };
 
 const KICK_FADE = .9;
@@ -27,6 +29,7 @@ export class Ball implements BoardElement, CollidingCircle {
     radius: number;
     gravity: number;
     sideways: SidewaysMotion;
+    explodeSlowdown: number;
     steering: Steering = Steering.None;
     velocity: Vector = { x: 0, y: 0 };
     // Separate from velocity.x, so a kick fades at its own pace, whatever the controls do.
@@ -34,15 +37,17 @@ export class Ball implements BoardElement, CollidingCircle {
     ground: Grip = AIR_GRIP;
     groundedMoves = 0;
     passThrough = new PassThrough();
+    fire = new Fire();
     hitsTrap: () => void = () => {};
 
-    constructor({ position, radius, gravity, sideways }: BallConfig) {
+    constructor({ position, radius, gravity, sideways, explodeSlowdown }: BallConfig) {
         this.position = { ...position };
         this.initialPosition = { ...position };
         this.previousPosition = { ...position };
         this.radius = radius;
         this.gravity = gravity;
         this.sideways = sideways;
+        this.explodeSlowdown = explodeSlowdown;
     }
 
     toInitialPosition(): void {
@@ -96,6 +101,10 @@ export class Ball implements BoardElement, CollidingCircle {
     }
 
     onSolid(solid: Solid, contact: Contact): void {
+        if (this.fire.active) {
+            this.burnThrough(solid);
+            return;
+        }
         this.position = contact.position;
         if (contact.side === 'top' || contact.corner) {
             const impactSpeed: number = this.velocity.y - solid.speed;
@@ -115,6 +124,10 @@ export class Ball implements BoardElement, CollidingCircle {
 
     // A hard landing goes through the glass, slowed down, so the ball keeps the position it moved to.
     onBreakable(breakable: Breakable, contact: Contact): void {
+        if (this.fire.active) {
+            this.burnThrough(breakable);
+            return;
+        }
         const landing: boolean = contact.side === 'top' || contact.corner !== undefined;
         if (landing && this.velocity.y - breakable.speed >= breakable.breakSpeed) {
             breakable.shatter();
@@ -141,5 +154,11 @@ export class Ball implements BoardElement, CollidingCircle {
 
     accept(visitor: BoardVisitor): void {
         visitor.visitBall(this);
+    }
+
+    // Like a hard landing on glass, the ball keeps the position it moved to and goes on through, slowed down.
+    private burnThrough(solid: Solid): void {
+        solid.explode();
+        this.velocity.y *= 1 - this.explodeSlowdown;
     }
 }

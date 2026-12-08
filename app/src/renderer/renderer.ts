@@ -1,6 +1,6 @@
 import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from './sprites';
-import type { BallShape, BoardElement, BoardVisitor, FloatingTextShape, GlassPlatformShape, LifeShape, Moving, MovingGlassShards, PlatformShape } from './board-visitor';
+import type { BallShape, BoardElement, BoardVisitor, FireballShape, FloatingTextShape, GlassPlatformShape, LifeShape, Moving, MovingExplosion, MovingGlassShards, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
 import { getPointBetween } from '../geometry/between';
 import type { Point } from '../geometry/geometry';
@@ -57,7 +57,7 @@ export class Renderer implements BoardVisitor {
     }
 
     visitBall(ball: BallShape & Moving): void {
-        this.sprites.ball.draw(this.ctx, { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough });
+        this.sprites.ball.draw(this.ctx, { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough, fire: ball.fire });
     }
 
     visitPlatform(platform: PlatformShape & Moving): void {
@@ -81,6 +81,17 @@ export class Renderer implements BoardVisitor {
 
     visitLife(life: LifeShape & Moving): void {
         this.sprites.life.draw(this.ctx, { position: this.onItsWay(life) });
+    }
+
+    visitFireball(fireball: FireballShape & Moving): void {
+        this.sprites.fireball.draw(this.ctx, { position: this.onItsWay(fireball) });
+    }
+
+    visitExplosion(explosion: MovingExplosion): void {
+        this.sprites.explosion.draw(this.ctx, {
+            chunks: explosion.chunks.map(chunk => ({ position: this.onItsWay(chunk), variant: chunk.variant })),
+            alpha: explosion.alpha,
+        });
     }
 
     visitFloatingText(text: FloatingTextShape & Moving): void {

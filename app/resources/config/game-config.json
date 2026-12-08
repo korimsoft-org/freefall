@@ -12,7 +12,10 @@
         { "name": "SKY", "score": 1000 },
         { "name": "BIT", "score": 500 }
     ],
-    "items": { "life": { "score": 500 } },
+    "items": {
+        "life": { "score": 500 },
+        "fireball": { "score": 100, "durationMs": 2000, "explodeSlowdown": 0.3, "explosionScore": 50 }
+    },
     "respawn": { "passThroughMs": 500 },
     "motion": { "platformRiseSpeed": 150, "gravity": 250, "sidewaysTopSpeed": 325, "sidewaysAcceleration": 3250, "airFriction": 3250, "minimalUserControlShare": 0.15 },
     "spawning": {
@@ -22,7 +25,7 @@
             "bounce": 0.25,
             "topSpeedShare": 1,
             "cornerKick": 25,
-            "items": { "life": 0.02 }
+            "items": { "life": 0.02, "fireball": 0.02 }
         },
         "glass": {
             "chance": 0.05,
@@ -33,7 +36,7 @@
             "breakSpeed": 300,
             "breakSlowdown": 0.3,
             "crackMs": 500,
-            "items": { "life": 0.02 }
+            "items": { "life": 0.02, "fireball": 0.02 }
         },
         "sticky": {
             "chance": 0.05,
@@ -41,7 +44,7 @@
             "bounce": 0,
             "topSpeedShare": 0.4,
             "cornerKick": 5,
-            "items": { "life": 0.02 }
+            "items": { "life": 0.02, "fireball": 0.02 }
         }
     }
 }

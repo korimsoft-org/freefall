@@ -1,5 +1,6 @@
 import { ITEM_FACTORIES } from './item-factories';
 import { Life } from '../item/life/life';
+import { Fireball } from '../item/fireball/fireball';
 import { ItemKind, type Item } from '../item/item';
 import { givenAPlatform, givenRandomNumbers, BasicPlatform } from '../test/fixtures/fixtures';
 
@@ -26,5 +27,18 @@ describe('ITEM_FACTORIES', () => {
         const life: Life = ITEM_FACTORIES[ItemKind.Life](platform) as Life;
 
         expect(life.position.x + 18).toBeLessThanOrEqual(200);
+    });
+});
+
+describe('ITEM_FACTORIES for fireballs', () => {
+    it('makes a fireball on the platform, 0.5 of the way across the 89 px an 11 px flame leaves on a 100 px platform for a place roll of 0.5', () => {
+        givenRandomNumbers(0.5);
+        const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+
+        const item: Item = ITEM_FACTORIES[ItemKind.Fireball](platform);
+
+        expect(item).toBeInstanceOf(Fireball);
+        expect(item.carrier).toBe(platform);
+        expect(item.position).toEqual({ x: 144, y: 185 });
     });
 });

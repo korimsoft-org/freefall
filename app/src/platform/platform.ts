@@ -13,5 +13,6 @@ export type Platform = HasCollisionZone<CollisionRect> & BoardElement & Collider
     height: number,
     overTop: (platform: Platform) => void,
     landed: (platform: Platform) => void,
+    exploded: (platform: Platform) => void,
     move(): void,
 };

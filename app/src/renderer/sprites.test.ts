@@ -9,19 +9,22 @@ afterEach(() => {
 const size = (canvas: HTMLCanvasElement) => [canvas.width, canvas.height];
 
 describe('createSprites', () => {
-    it('makes one canvas for each image, at its size in art pixels: 4 frames of the glass platform and 3 kinds of shard among them', () => {
+    it('makes one canvas for each image, at its size in art pixels: 4 frames of the glass platform, 3 kinds of shard, 2 burning balls and 4 kinds of explosion chunk among them', () => {
         const createElement = jest.spyOn(document, 'createElement');
 
         const sprites = createSprites(givenTheme(), GAME_LAYOUT.board);
 
-        expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(14);
+        expect(createElement.mock.calls.filter(([tag]) => tag === 'canvas')).toHaveLength(21);
         expect(size(sprites.backdrop)).toEqual([300, 500]);
         expect(size(sprites.ball.canvas)).toEqual([20, 20]);
+        expect(sprites.ball.burning.map(size)).toEqual([[20, 20], [20, 20]]);
         expect(size(sprites.platform.canvas)).toEqual([100, 10]);
         expect(size(sprites.stickyPlatform.canvas)).toEqual([100, 10]);
         expect(sprites.glassPlatform.frames.map(size)).toEqual(Array(4).fill([100, 10]));
         expect(sprites.glassShards.variants.map(size)).toEqual([[2, 2], [3, 1], [2, 3]]);
         expect(size(sprites.life.canvas)).toEqual([18, 16]);
+        expect(size(sprites.fireball.canvas)).toEqual([11, 15]);
+        expect(sprites.explosion.variants.map(size)).toEqual([[2, 2], [3, 1], [3, 3], [2, 2]]);
         expect([size(sprites.starLayers.far), size(sprites.starLayers.near)]).toEqual([[300, 500], [300, 500]]);
     });
 

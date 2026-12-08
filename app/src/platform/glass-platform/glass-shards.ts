@@ -1,10 +1,10 @@
 import type { Point, Vector } from '../../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../../renderer/board-visitor';
+import { steppedFade } from '../../pixel-art/stepped-fade';
 import { SHARD_SHAPES } from './glass-shard-shapes';
 
 export const SHARD_COUNT = 10;
 export const SHARD_LIFE_TICKS = 20;
-const FADE_STEPS = 4;
 const SHARD_SPREAD = 3;
 const SHARD_LIFT = 2;
 const SHARD_GRAVITY: Vector = { x: 0, y: 0.4 };
@@ -42,9 +42,8 @@ export class GlassShards implements BoardElement {
         });
     }
 
-    // Fades in a few hard steps rather than smoothly, as 16-bit era hardware would.
     get alpha(): number {
-        return 1 - Math.floor(this.age * FADE_STEPS / SHARD_LIFE_TICKS) / FADE_STEPS;
+        return steppedFade(this.age, SHARD_LIFE_TICKS);
     }
 
     get done(): boolean {

@@ -4,6 +4,7 @@ import type { Collider } from '../collision/collision-visitor';
 
 export const ItemKind = {
     Life: 'life',
+    Fireball: 'fireball',
 } as const;
 
 export type ItemKind = typeof ItemKind[keyof typeof ItemKind];
@@ -16,6 +17,7 @@ export type Carrier = {
 
 export type ItemTarget = {
     gainLife(): void,
+    igniteBall(): void,
 };
 
 export type Item = BoardElement & Collider & {

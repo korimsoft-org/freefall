@@ -109,7 +109,7 @@ describe('GlassPlatform', () => {
 
     it('accepts a visitor as a glass platform', () => {
         const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: 0 });
-        const visitor: BoardVisitor = { visitBall: jest.fn(), visitPlatform: jest.fn(), visitGlassPlatform: jest.fn(), visitStickyPlatform: jest.fn(), visitGlassShards: jest.fn(), visitLife: jest.fn(), visitFloatingText: jest.fn() };
+        const visitor: BoardVisitor = { visitBall: jest.fn(), visitPlatform: jest.fn(), visitGlassPlatform: jest.fn(), visitStickyPlatform: jest.fn(), visitGlassShards: jest.fn(), visitLife: jest.fn(), visitFloatingText: jest.fn(), visitFireball: jest.fn(), visitExplosion: jest.fn() };
 
         platform.accept(visitor);
 
