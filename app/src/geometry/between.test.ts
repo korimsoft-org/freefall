@@ -1,4 +1,4 @@
-import { getPointBetween, getVectorBetween } from './between';
+import { aVector, getPointBetween } from './between';
 import type { Point, Vector } from './geometry';
 
 describe('getPointBetween', () => {
@@ -11,12 +11,12 @@ describe('getPointBetween', () => {
     });
 });
 
-describe('getVectorBetween', () => {
+describe('aVector', () => {
     it.each([
         ['nothing between a point and itself', { x: 10, y: 20 }, { x: 10, y: 20 }, { x: 0, y: 0 }],
         ['right and down', { x: 10, y: 20 }, { x: 30, y: 60 }, { x: 20, y: 40 }],
         ['left and up', { x: 30, y: 60 }, { x: 10, y: 20 }, { x: -20, y: -40 }],
     ])('is %s from %j to %j: %j', (_case: string, from: Point, to: Point, vector: Vector) => {
-        expect(getVectorBetween(from, to)).toEqual(vector);
+        expect(aVector(from, to)).toEqual(vector);
     });
 });
