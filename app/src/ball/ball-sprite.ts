@@ -58,22 +58,19 @@ export class BallSprite extends BoardSprite {
     drawImageAt(ctx, this.burning[flicker % this.burning.length], topLeft);
   }
 
-  // The faintest ghost first, so the nearer ones cover it.
   private drawGhosts(
     ctx: CanvasRenderingContext2D,
     ball: BallShape,
     lastMove: Vector,
   ): void {
-    ghostTrace(ball.position, lastMove)
-      .reverse()
-      .forEach(({centre, alpha}) => {
-        ctx.globalAlpha = alpha;
-        drawImageAt(
-          ctx,
-          this.canvas,
-          offset(centre, aVector(-ball.radius, -ball.radius)),
-        );
-      });
+    ghostTrace(ball.position, lastMove).forEach(({centre, alpha}) => {
+      ctx.globalAlpha = alpha;
+      drawImageAt(
+        ctx,
+        this.canvas,
+        offset(centre, aVector(-ball.radius, -ball.radius)),
+      );
+    });
     ctx.globalAlpha = 1;
   }
 
