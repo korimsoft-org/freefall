@@ -1,6 +1,7 @@
 import type { BallColors, Theme } from '../theme/theme';
 import type { BallShape } from '../renderer/board-visitor';
-import type { Vector } from '../geometry/geometry';
+import type { Point, Vector } from '../geometry/geometry';
+import { offset } from '../geometry/vector';
 import { gridSprite } from '../pixel-art/sprite-canvas';
 import { BoardSprite } from '../pixel-art/board-sprite';
 import { drawImageAt } from '../pixel-art/art-pixels';
@@ -28,13 +29,14 @@ export class BallSprite extends BoardSprite {
         if (ball.passThrough.active && Math.floor(ball.passThrough.age / BALL_BLINK_TICKS) % 2 === 1) {
             return;
         }
+        const topLeft: Point = offset(ball.position, { x: -ball.radius, y: -ball.radius });
         if (!ball.fire.active) {
-            drawImageAt(ctx, this.canvas, { x: ball.position.x - ball.radius, y: ball.position.y - ball.radius });
+            drawImageAt(ctx, this.canvas, topLeft);
             return;
         }
         const flicker: number = Math.floor(ball.fire.age / FIRE_FLICKER_TICKS);
         this.drawTrace(ctx, ball, lastMove, this.trace[flicker % this.trace.length]);
-        drawImageAt(ctx, this.burning[flicker % this.burning.length], { x: ball.position.x - ball.radius, y: ball.position.y - ball.radius });
+        drawImageAt(ctx, this.burning[flicker % this.burning.length], topLeft);
     }
 
     // The far puffs first, so the nearer ones and the ball cover them.
@@ -42,7 +44,7 @@ export class BallSprite extends BoardSprite {
         flameTracePuffCentres(ball.position, ball.radius, lastMove)
             .map((centre, i) => ({ centre, puff: puffs[i] }))
             .reverse()
-            .forEach(({ centre, puff }) => drawImageAt(ctx, puff, { x: centre.x - puff.width / 2, y: centre.y - puff.height / 2 }));
+            .forEach(({ centre, puff }) => drawImageAt(ctx, puff, offset(centre, { x: -puff.width / 2, y: -puff.height / 2 })));
     }
 }
 

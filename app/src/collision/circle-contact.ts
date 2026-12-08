@@ -1,7 +1,8 @@
 import type { Path, Point } from '../geometry/geometry';
 import type { CollisionCircle } from './collision-zones';
 import type { Contact, Side } from './contact';
-import { aVector, getPointBetween } from '../geometry/between';
+import { getPointBetween } from '../geometry/between';
+import { aVector } from '../geometry/vector';
 import { entersCircle } from './path-touch';
 
 // The target may move too, so the ball's path is measured from the target's centre, before and after its move.

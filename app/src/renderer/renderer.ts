@@ -2,7 +2,8 @@ import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from './sprites';
 import type { BallShape, BoardElement, BoardVisitor, FireballShape, FloatingTextShape, GlassPlatformShape, LifeShape, Moving, MovingExplosion, MovingGlassShards, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
-import { aVector, getPointBetween } from '../geometry/between';
+import { getPointBetween } from '../geometry/between';
+import { aVector } from '../geometry/vector';
 import type { Point } from '../geometry/geometry';
 
 export type GameState = {

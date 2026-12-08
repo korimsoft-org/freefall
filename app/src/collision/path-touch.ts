@@ -1,5 +1,5 @@
 import type { Path, Point, Vector } from '../geometry/geometry';
-import { aVector } from '../geometry/between';
+import { aVector } from '../geometry/vector';
 
 export function entersCircle(path: Path, centre: Point, radius: number): number | undefined {
     const start: Vector = aVector(centre, path.from);
