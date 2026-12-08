@@ -4,9 +4,6 @@ import { GamePause, PAUSE_QUIT_EVENT, PAUSE_RESUME_EVENT, PAUSE_SETTINGS_EVENT }
 type PausePage = {
     pause: GamePause,
     buttons: () => string[],
-    resumeButton: () => HTMLElement,
-    settingsButton: () => HTMLElement,
-    quitButton: () => HTMLElement,
     title: () => string,
     score: () => string,
     focused: () => string,
@@ -30,9 +27,6 @@ function givenAPauseScreen(): PausePage {
     return {
         pause,
         buttons: () => within(pause).getAllByRole('button').map(button => button.textContent ?? ''),
-        resumeButton: () => within(pause).getByRole('button', { name: 'Resume' }),
-        settingsButton: () => within(pause).getByRole('button', { name: 'Settings' }),
-        quitButton: () => within(pause).getByRole('button', { name: 'Quit' }),
         title: () => pause.querySelector('.game-screen-title')?.textContent ?? '',
         score: () => pause.querySelector('.pause-score')?.textContent ?? '',
         focused: () => document.activeElement?.textContent ?? '',
@@ -74,32 +68,19 @@ describe('GamePause', () => {
         expect(score()).toBe('250');
     });
 
-    it('sends a resume event when Resume is clicked', () => {
-        const { pause, resumeButton, events } = givenAPauseScreen();
+    it.each([
+        ['Resume', PAUSE_RESUME_EVENT, 'no origin', (): HTMLElement[] => []],
+        ['Settings', PAUSE_SETTINGS_EVENT, 'the button as its origin', (button: HTMLElement): HTMLElement[] => [button]],
+        ['Quit', PAUSE_QUIT_EVENT, 'no origin', (): HTMLElement[] => []],
+    ])('sends from the %s button, when it is clicked, its event %s with %s', (name: string, eventName: string, _origin: string, originsFor: (button: HTMLElement) => HTMLElement[]) => {
+        const { pause, events, origins } = givenAPauseScreen();
         pause.show(0);
+        const button: HTMLElement = within(pause).getByRole('button', { name });
 
-        resumeButton().click();
+        button.click();
 
-        expect(events).toEqual([PAUSE_RESUME_EVENT]);
-    });
-
-    it('sends a settings event from the Settings button when Settings is clicked', () => {
-        const { pause, settingsButton, events, origins } = givenAPauseScreen();
-        pause.show(0);
-
-        settingsButton().click();
-
-        expect(events).toEqual([PAUSE_SETTINGS_EVENT]);
-        expect(origins).toEqual([settingsButton()]);
-    });
-
-    it('sends a quit event when Quit is clicked', () => {
-        const { pause, quitButton, events } = givenAPauseScreen();
-        pause.show(0);
-
-        quitButton().click();
-
-        expect(events).toEqual([PAUSE_QUIT_EVENT]);
+        expect(events).toEqual([eventName]);
+        expect(origins).toEqual(originsFor(button));
     });
 
     it('moves the selection between Resume, Settings and Quit with the up and down arrow keys', () => {

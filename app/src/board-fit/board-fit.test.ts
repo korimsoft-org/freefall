@@ -1,5 +1,5 @@
 import { BOARD_MARGIN, boardFit, fitBoard, keepBoardFitted } from './board-fit';
-import type { BoardFit, FitView } from './board-fit';
+import type { BoardFit, FitView, Room } from './board-fit';
 import { givenTheme, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
 import { GAME_LAYOUT } from '../test/fixtures/layout';
 import type { Theme } from '../theme/theme';
@@ -103,14 +103,16 @@ afterEach(() => {
 });
 
 describe('boardFit', () => {
-    it('keeps an art pixel on whole device pixels, one canvas pixel each, where that leaves the board at least 85% of the size that fits', () => {
-        for (const room of [UPRIGHT_PHONE, SIDEWAYS_PHONE, { screen: { width: 1000, height: 900 }, pixelRatio: 2 }]) {
-            const fit: BoardFit = boardFit(room, GAME_LAYOUT);
-            const covered: number = devicePixelsPerArtPixel(fit.scale, room.pixelRatio);
+    it.each([
+        ['an upright phone', UPRIGHT_PHONE],
+        ['a sideways phone', SIDEWAYS_PHONE],
+        ['a 1000 × 900 screen at 2 device pixels per CSS pixel', { screen: { width: 1000, height: 900 }, pixelRatio: 2 }],
+    ])('keeps an art pixel on whole device pixels, one canvas pixel each, where that leaves the board at least 85%% of the size that fits: on %s', (_screen: string, room: Room) => {
+        const fit: BoardFit = boardFit(room, GAME_LAYOUT);
+        const covered: number = devicePixelsPerArtPixel(fit.scale, room.pixelRatio);
 
-            expect(covered).toBe(Math.round(covered));
-            expect(fit.canvasScale).toBe(1);
-        }
+        expect(covered).toBe(Math.round(covered));
+        expect(fit.canvasScale).toBe(1);
     });
 
     it('fills a 1000 × 700 desktop screen, where 668 / 520 = 1.285 fits and 1 device pixel an art pixel would waste too much, with 2 canvas pixels per art pixel and one device pixel to spare', () => {

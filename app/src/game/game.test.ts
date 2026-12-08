@@ -3,6 +3,7 @@ import type { PlayConfig } from './game-config';
 import type { Size } from '../geometry/geometry';
 import { aMotion, givenRandomNumbers } from '../test/fixtures/fixtures';
 import { ItemKind, type Item } from '../item/item';
+import { LIFE_WIDTH } from '../item/life/life';
 import { FLOATING_TEXT_LIFE_TICKS } from '../floating-text/floating-text';
 import { GlassPlatform } from '../platform/glass-platform/glass-platform';
 import { StickyPlatform } from '../platform/sticky-platform/sticky-platform';
@@ -65,7 +66,7 @@ describe('Game', () => {
         expect(game.ball.passThrough.active).toBe(true);
     });
 
-    it('tells its listener each time the ball hits a trap, also when that costs the last of the 3 lives', () => {
+    it('tells its listener each time the ball hits a trap, also when that costs the last of the 3 lives, and ends the game on the third', () => {
         const game: Game = createGame(BOARD, CONFIG);
         const gameOver: jest.Mock = jest.fn();
         game.lifeLostListener = jest.fn();
@@ -114,7 +115,7 @@ describe('Game', () => {
         game.onItemPickedUp(heart);
 
         expect(game.texts).toHaveLength(1);
-        expect(game.texts[0]).toMatchObject({ text: '+500', position: { x: heart.position.x + 9, y: heart.position.y } });
+        expect(game.texts[0]).toMatchObject({ text: '+500', position: { x: heart.position.x + LIFE_WIDTH / 2, y: heart.position.y } });
         expect(game.elements().at(-1)).toBe(game.texts[0]);
     });
 

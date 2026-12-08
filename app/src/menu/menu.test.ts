@@ -5,8 +5,6 @@ type MenuPage = {
     menu: GameMenu,
     buttons: () => string[],
     startButton: () => HTMLElement,
-    settingsButton: () => HTMLElement,
-    aboutButton: () => HTMLElement,
     gameOverMessage: () => HTMLElement,
     finalScore: () => string,
     sliding: () => boolean,
@@ -20,8 +18,6 @@ function givenAMenu(): MenuPage {
         menu,
         buttons: () => within(menu).getAllByRole('button').map(button => button.textContent ?? ''),
         startButton: () => within(menu).getByRole('button', { name: 'Start' }),
-        settingsButton: () => within(menu).getByRole('button', { name: 'Settings' }),
-        aboutButton: () => within(menu).getByRole('button', { name: 'About' }),
         gameOverMessage: () => menu.querySelector('.game-over') as HTMLElement,
         finalScore: () => menu.querySelector('.final-score')?.textContent ?? '',
         sliding: () => menu.classList.contains('sliding-in'),
@@ -110,44 +106,26 @@ describe('GameMenu', () => {
         expect(started).toHaveBeenCalledTimes(1);
     });
 
-    it('sends a high scores event from the High Scores button when High Scores is clicked', () => {
+    it.each([
+        ['High Scores', MENU_HIGH_SCORES_EVENT],
+        ['Settings', MENU_SETTINGS_EVENT],
+        ['About', MENU_ABOUT_EVENT],
+    ])('sends from the %s button, when it is clicked, its event %s with the button as its detail', (name: string, eventName: string) => {
         const { menu } = givenAMenuWithItsButtons();
-        const highScores: jest.Mock = jest.fn();
-        menu.addEventListener(MENU_HIGH_SCORES_EVENT, highScores);
-        const highScoresButton: HTMLElement = within(menu).getByRole('button', { name: 'High Scores' });
+        const sent: jest.Mock = jest.fn();
+        menu.addEventListener(eventName, sent);
+        const button: HTMLElement = within(menu).getByRole('button', { name });
 
-        highScoresButton.click();
+        button.click();
 
-        expect(highScores).toHaveBeenCalledTimes(1);
-        expect((highScores.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(highScoresButton);
+        expect(sent).toHaveBeenCalledTimes(1);
+        expect((sent.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(button);
     });
 
     it('names Start as the button a screen opened from the game over gives the focus back to', () => {
         const { menu, startButton } = givenAMenuWithItsButtons();
 
         expect(menu.start).toBe(startButton());
-    });
-
-    it('sends a settings event from the Settings button when Settings is clicked', () => {
-        const { menu, settingsButton } = givenAMenuWithItsButtons();
-        const settings: jest.Mock = jest.fn();
-        menu.addEventListener(MENU_SETTINGS_EVENT, settings);
-
-        settingsButton().click();
-
-        expect(settings).toHaveBeenCalledTimes(1);
-        expect((settings.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(settingsButton());
-    });
-
-    it('sends an about event from the About button when About is clicked', () => {
-        const { menu, aboutButton } = givenAMenuWithItsButtons();
-        const about = jest.fn();
-        menu.addEventListener(MENU_ABOUT_EVENT, about);
-
-        aboutButton().click();
-
-        expect(about).toHaveBeenCalledTimes(1);
-        expect((about.mock.calls[0][0] as CustomEvent<HTMLElement>).detail).toBe(aboutButton());
     });
 
     it('hides itself', () => {

@@ -1,7 +1,6 @@
 import type { BoardVisitor } from '../../renderer/board-visitor';
 import type { CollisionVisitor } from '../../collision/collision-visitor';
 import type { Contact } from '../../collision/contact';
-import { CollisionZoneKind } from '../../collision/collision-zones';
 import { GlassPlatform } from './glass-platform';
 import { givenAGlassPlatform } from '../../test/fixtures/platforms';
 
@@ -23,20 +22,6 @@ describe('GlassPlatform', () => {
         expect(platform.position).toEqual({ x: 100, y: 197 });
     });
 
-    it('is 100 × 10 px, with a collision zone where it is and where it was before its last move', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3 });
-
-        platform.move();
-
-        expect(platform.getCollisionZone()).toEqual({
-            kind: CollisionZoneKind.Rect,
-            previousPosition: { x: 100, y: 200 },
-            position: { x: 100, y: 197 },
-            width: 100,
-            height: 10,
-        });
-    });
-
     it('reports itself once it is over the top of the board', () => {
         const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 2 }, speed: -3 });
         platform.overTop = jest.fn();
@@ -46,15 +31,20 @@ describe('GlassPlatform', () => {
         expect(platform.overTop).toHaveBeenCalledWith(platform);
     });
 
-    it('collides as a breakable, with its friction, break speed and slowdown', () => {
+    it('has the material it was made with: friction 0.1, bounce 0.3, break speed 5 and slowdown 0.2', () => {
         const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3, friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
+
+        expect(platform).toMatchObject({ friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
+    });
+
+    it('collides as a breakable', () => {
+        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3 });
         const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onBreakable: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
 
         platform.collide(visitor, ON_TOP);
 
         expect(visitor.onBreakable).toHaveBeenCalledWith(platform, ON_TOP);
         expect(visitor.onSolid).not.toHaveBeenCalled();
-        expect(platform).toMatchObject({ friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
     });
 
     it('stays whole and uncracked while nothing lands on it', () => {

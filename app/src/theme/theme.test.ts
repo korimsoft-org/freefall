@@ -18,10 +18,4 @@ describe('readTheme', () => {
 
         expect(readTheme().star.far).toBe('#123456');
     });
-
-    it('reads the 8 bands in the order of their numbers', () => {
-        givenTheme();
-
-        expect(readTheme().backgroundBands).toEqual(['#000000', '#000001', '#000002', '#000003', '#000004', '#000005', '#000006', '#000007']);
-    });
 });

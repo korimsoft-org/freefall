@@ -7,9 +7,9 @@ type ButtonList = {
 };
 
 function givenButtons(...names: string[]): ButtonList {
-    const container = document.createElement('div');
-    const buttons = names.map(name => {
-        const button = document.createElement('button');
+    const container: HTMLDivElement = document.createElement('div');
+    const buttons: HTMLButtonElement[] = names.map((name: string) => {
+        const button: HTMLButtonElement = document.createElement('button');
         button.textContent = name;
         return button;
     });
@@ -19,47 +19,25 @@ function givenButtons(...names: string[]): ButtonList {
 }
 
 function press(key: string, container: HTMLElement): KeyboardEvent {
-    const event = new KeyboardEvent('keydown', { key, cancelable: true });
+    const event: KeyboardEvent = new KeyboardEvent('keydown', { key, cancelable: true });
     moveFocusOnArrowKeys(event, container);
     return event;
 }
 
 describe('moveFocusOnArrowKeys', () => {
-    it('moves the focus to the next button on ArrowDown', () => {
+    it.each([
+        ['ArrowDown', 'One', 'Two', 'to the next button'],
+        ['ArrowDown', 'Three', 'One', 'from the last button to the first'],
+        ['ArrowUp', 'Two', 'One', 'to the previous button'],
+        ['ArrowUp', 'One', 'Three', 'from the first button to the last'],
+    ])('moves the focus with %s from %s to %s, %s, and keeps the key from scrolling the page', (key: string, from: string, to: string) => {
         const { container, buttons, focused } = givenButtons('One', 'Two', 'Three');
-        buttons[0].focus();
+        buttons.find((button: HTMLButtonElement) => button.textContent === from)?.focus();
 
-        const event = press('ArrowDown', container);
+        const event: KeyboardEvent = press(key, container);
 
-        expect(focused()).toBe('Two');
+        expect(focused()).toBe(to);
         expect(event.defaultPrevented).toBe(true);
-    });
-
-    it('moves the focus from the last button to the first on ArrowDown', () => {
-        const { container, buttons, focused } = givenButtons('One', 'Two', 'Three');
-        buttons[2].focus();
-
-        press('ArrowDown', container);
-
-        expect(focused()).toBe('One');
-    });
-
-    it('moves the focus to the previous button on ArrowUp', () => {
-        const { container, buttons, focused } = givenButtons('One', 'Two', 'Three');
-        buttons[1].focus();
-
-        press('ArrowUp', container);
-
-        expect(focused()).toBe('One');
-    });
-
-    it('moves the focus from the first button to the last on ArrowUp', () => {
-        const { container, buttons, focused } = givenButtons('One', 'Two', 'Three');
-        buttons[0].focus();
-
-        press('ArrowUp', container);
-
-        expect(focused()).toBe('Three');
     });
 
     it('moves the focus to an input as it does to a button', () => {
@@ -88,7 +66,7 @@ describe('moveFocusOnArrowKeys', () => {
         const { container, buttons, focused } = givenButtons('One', 'Two');
         buttons[0].focus();
 
-        const event = press('ArrowLeft', container);
+        const event: KeyboardEvent = press('ArrowLeft', container);
 
         expect(focused()).toBe('One');
         expect(event.defaultPrevented).toBe(false);

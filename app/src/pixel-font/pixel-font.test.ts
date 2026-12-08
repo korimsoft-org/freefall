@@ -6,11 +6,9 @@ function asRows(mask: boolean[][]): string[] {
 }
 
 describe('pixel font', () => {
-    it('has glyphs all 7 rows high, each row as wide as the glyph\'s first', () => {
-        for (const glyph of Object.values(GLYPHS)) {
-            expect(glyph).toHaveLength(GLYPH_HEIGHT);
-            expect(new Set(glyph.map(row => row.length)).size).toBe(1);
-        }
+    it.each(Object.entries(GLYPHS))('has the glyph %j 7 rows high, each row as wide as its first', (_character: string, glyph: string[]) => {
+        expect(glyph).toHaveLength(GLYPH_HEIGHT);
+        expect(new Set(glyph.map((row: string) => row.length)).size).toBe(1);
     });
 
     it('draws a lowercase letter as its capital', () => {

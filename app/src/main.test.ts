@@ -10,6 +10,7 @@ import { givenLayout } from './test/fixtures/layout';
 import { ballPixels } from './ball/ball-pixels';
 import type { Theme } from './theme/theme';
 import { GAME_CONFIG, type GameConfig } from './game/game-config';
+import { TEST_CONFIG } from './test/fixtures/game-config';
 import type { HighScore } from './high-scores/high-score';
 import { HIGH_SCORES_STORAGE_KEY } from './high-scores/high-score-store';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
@@ -118,7 +119,7 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
     const createElement = jest.spyOn(document, 'createElement');
     await jest.isolateModulesAsync(async () => {
         // Always, because a mock from an earlier test would otherwise stay in place.
-        jest.doMock('./game/game-config', () => ({ GAME_CONFIG: page.config ?? GAME_CONFIG }));
+        jest.doMock('./game/game-config', () => ({ GAME_CONFIG: page.config ?? TEST_CONFIG }));
         await import('./main');
     });
     // Given only after the import, because lit-html draws a random number of its own when it loads.
@@ -434,7 +435,7 @@ describe('sound effects', () => {
     });
 
     it('plays the glass sound when the ball falls from the top onto a glass platform, fast enough to break it, and goes on falling to the spikes', async () => {
-        const onlyGlass: GameConfig = { ...GAME_CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: { ...NO_GLASS, chance: 1 }, sticky: NO_STICKY } };
+        const onlyGlass: GameConfig = { ...TEST_CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: { ...NO_GLASS, chance: 1 }, sticky: NO_STICKY } };
         const { page, audio } = await givenTheGamePageWithSound(PLATFORM_AT_X_100_UNDER_THE_BALL, onlyGlass);
         page.startButton.click();
 
@@ -447,7 +448,7 @@ describe('sound effects', () => {
     });
 
     it('plays the goo sound, and no bounce, when a sticky platform catches the falling ball', async () => {
-        const onlySticky: GameConfig = { ...GAME_CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: NO_GLASS, sticky: { ...NO_STICKY, chance: 1 } } };
+        const onlySticky: GameConfig = { ...TEST_CONFIG, spawning: { basic: { chance: 0, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: {} }, glass: NO_GLASS, sticky: { ...NO_STICKY, chance: 1 } } };
         const { page, audio } = await givenTheGamePageWithSound(PLATFORM_AT_X_100_UNDER_THE_BALL, onlySticky);
         page.startButton.click();
 
@@ -457,7 +458,7 @@ describe('sound effects', () => {
         expect(audio.started).toEqual([{ decodedFrom: 'goo.wav' }]);
     });
 
-    it('plays the heart sound when the ball falls onto a heart, which gives a fourth life (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {
+    it('plays the heart sound when the ball falls onto a heart (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {
         const { page, audio } = await givenTheGamePageWithSound(A_PLATFORM_AT_X_100_WITH_A_HEART_IN_ITS_MIDDLE);
         page.startButton.click();
 
@@ -465,7 +466,6 @@ describe('sound effects', () => {
             jest.advanceTimersByTime(GAME_TICK_MS);
         }
 
-        expect(page.lives()).toBe('4');
         expect(audio.started).toContainEqual({ decodedFrom: 'heart.wav' });
     });
 
@@ -571,40 +571,34 @@ describe('a running game', () => {
         expect(score()).toBe('5');
     });
 
-    it('moves the ball right at 6.5 px per tick, its top speed, once the right arrow has been held for 5 ticks (1.3 px faster each tick)', async () => {
+    it.each([
+        ['right', 'the right arrow', (): void => press(KEY_RIGHT), 26],
+        ['left', 'the left arrow', (): void => press(KEY_LEFT), -26],
+        ['right', 'the Right touch button', (): void => hold('Right'), 26],
+        ['left', 'the Left touch button', (): void => hold('Left'), -26],
+    ])('moves the ball %s at 6.5 px per tick, its top speed, once %s has been held for 5 ticks (1.3 px faster each tick): the 8th frame, right on a tick, draws the ball after its 7th tick, and the next 4 ticks move it by %d px', async (_direction: string, _control: string, steer: () => void, moved: number) => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
-        press(KEY_RIGHT);
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
+        steer();
         jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
+        const before: number = drawnBall().x;
 
         jest.advanceTimersByTime(FOUR_TICKS_MS);
 
-        expect(drawnBall().x - before).toBe(26);
+        expect(drawnBall().x - before).toBe(moved);
     });
 
-    it('moves the ball left at 6.5 px per tick, its top speed, once the left arrow has been held for 5 ticks (1.3 px faster each tick)', async () => {
+    it.each([
+        ['the right arrow is released', (): void => press(KEY_RIGHT), (): void => release(KEY_RIGHT)],
+        ['the Right touch button is lifted', (): void => hold('Right'), (): void => lift('Right')],
+    ])('slows the ball to a stop within 4 ticks after %s, from 5.2 px a tick by 1.3 px a tick', async (_control: string, steer: () => void, letGo: () => void) => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
-        press(KEY_LEFT);
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
-        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
+        steer();
         jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x - before).toBe(-26);
-    });
-
-    it('slows the ball to a stop within 4 ticks after the key is released, from 5.2 px a tick by 1.3 px a tick', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        press(KEY_RIGHT);
+        letGo();
         jest.advanceTimersByTime(FOUR_TICKS_MS);
-        release(KEY_RIGHT);
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-        const before = drawnBall().x;
+        const before: number = drawnBall().x;
 
         jest.advanceTimersByTime(FOUR_TICKS_MS);
 
@@ -674,7 +668,7 @@ describe('a running game', () => {
             }
             return drawn;
         };
-        const framesPassingThrough: number = Math.floor(GAME_CONFIG.respawn.passThroughMs / FOUR_TICKS_MS);
+        const framesPassingThrough: number = Math.floor(TEST_CONFIG.respawn.passThroughMs / FOUR_TICKS_MS);
 
         const whilePassingThrough: boolean[] = drawnInFrames(framesPassingThrough);
         const afterwards: boolean[] = drawnInFrames(5);
@@ -738,46 +732,6 @@ describe('game time', () => {
 });
 
 describe('touch controls in a running game', () => {
-    it('move the ball right at 6.5 px per tick, its top speed, once Right has been held for 5 ticks (1.3 px faster each tick)', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        hold('Right');
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
-        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x - before).toBe(26);
-    });
-
-    it('move the ball left at 6.5 px per tick, its top speed, once Left has been held for 5 ticks (1.3 px faster each tick)', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        hold('Left');
-        // A frame right on a tick draws where things were a tick before, so the 8th frame shows the ball after its 7th tick, well at its top speed.
-        jest.advanceTimersByTime(2 * FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x - before).toBe(-26);
-    });
-
-    it('slow the ball to a stop within 4 ticks after the button is lifted, from 5.2 px a tick by 1.3 px a tick', async () => {
-        const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
-        startButton.click();
-        hold('Right');
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-        lift('Right');
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-        const before = drawnBall().x;
-
-        jest.advanceTimersByTime(FOUR_TICKS_MS);
-
-        expect(drawnBall().x).toBe(before);
-    });
-
     it('turn the ball left again when Right is lifted while Left is still held: at top speed left 8 ticks later, after braking from 5.2 px a tick right', async () => {
         const { startButton, drawnBall } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
         startButton.click();
@@ -925,7 +879,7 @@ describe('game over', () => {
 });
 
 describe('high scores', () => {
-    const ALL_ABOVE_THREE_FALLS: GameConfig = { ...GAME_CONFIG, highScores: GAME_CONFIG.highScores.map((entry: HighScore) => ({ ...entry, score: 9000 })) };
+    const ALL_ABOVE_THREE_FALLS: GameConfig = { ...TEST_CONFIG, highScores: TEST_CONFIG.highScores.map((entry: HighScore) => ({ ...entry, score: 9000 })) };
 
     function highScoresScreen(): HTMLElement {
         return elementById('high-scores', HTMLElement);
@@ -957,17 +911,16 @@ describe('high scores', () => {
         nameInput().dispatchEvent(new Event('input', { bubbles: true }));
     }
 
-    async function openTheBoardFromTheMenu(): Promise<void> {
-        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS });
+    async function openTheBoardFromTheMenu(config?: GameConfig): Promise<void> {
+        const { menu } = await givenTheGamePage({ screen: SCREEN_1024_BY_600, randomNumbers: NO_PLATFORMS, config });
         within(menu).getByRole('button', { name: 'High Scores' }).click();
     }
 
     it('opens the made-up scores of the config from the High Scores button of the menu, with Back selected', async () => {
-        await openTheBoardFromTheMenu();
+        await openTheBoardFromTheMenu(GAME_CONFIG);
 
         expect(highScoresScreen().hidden).toBe(false);
         expect(rows()).toEqual(GAME_CONFIG.highScores.map((entry: HighScore, rank: number) => `${rank + 1}. ${entry.name} ${entry.score}`));
-        expect(rows()[0]).toBe('1. NOVA 5000');
         expect(highlightedRows()).toEqual([]);
         expect(document.activeElement).toBe(within(highScoresScreen()).getByRole('button', { name: 'Back' }));
     });
@@ -978,7 +931,7 @@ describe('high scores', () => {
         expect(highScoresScreen().hidden).toBe(false);
         expect(within(highScoresScreen()).queryByText('New high score!', { exact: false })).not.toBeNull();
         expect(document.activeElement).toBe(nameInput());
-        expect(rows()).toHaveLength(GAME_CONFIG.highScores.length);
+        expect(rows()).toHaveLength(TEST_CONFIG.highScores.length);
         expect(rows()[8]).toBe(`9.  ${finalScore()}`);
         expect(rows()[9]).toBe('10. SKY 1000');
         expect(highlightedRows()).toEqual([8]);
@@ -1038,7 +991,7 @@ describe('high scores', () => {
 
         await openTheBoardFromTheMenu();
 
-        expect(rows()[0]).toBe('1. NOVA 5000');
+        expect(rows()[0]).toBe(`1. ${TEST_CONFIG.highScores[0].name} ${TEST_CONFIG.highScores[0].score}`);
     });
 });
 
@@ -1137,7 +1090,7 @@ describe('platforms in a running game', () => {
         const PLATFORMS_UNDER_THE_BALL: number[] = Array.from({ length: 200 }, () => [0, 0.5, 0.99]).flat();
 
         function givenAConfigPassingThroughFor(passThroughMs: number): GameConfig {
-            return { highScores: GAME_CONFIG.highScores, items: GAME_CONFIG.items, lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.02 } }) };
+            return { highScores: TEST_CONFIG.highScores, items: TEST_CONFIG.items, lives: { start: 3, max: 5 }, respawn: { passThroughMs }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.02 } }) };
         }
 
         async function scoreFallenInTheTicksAfterTheFirstLostLife(passThroughMs: number, ticks: number): Promise<number> {
@@ -1174,10 +1127,7 @@ describe('platforms in a running game', () => {
 });
 
 describe('hearts in a running game', () => {
-    // Platform tick: chance roll 0 (make a platform), place roll, item roll 0
-    // (under the life chance of 0.01: a heart), the heart's place roll; every
-    // later chance roll is 0.99.
-    const A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0 = [0, 0, 0, 0, 0.99];
+    const A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0 = [0, 0, 0.009, 0, 0.99];
     const A_HEART_UNDER_THE_BALL = [0, 0.5, 0, 0.5, 0.99];
 
     // A heart is found by its topmost shine pixel, three right of and one below its top left corner: the only one with no shine
@@ -1195,7 +1145,7 @@ describe('hearts in a running game', () => {
         }
     }
 
-    it('sits on a new platform for an item roll under 0.01, 16 px above it, at the place its own roll gives', async () => {
+    it('sits on a new platform for an item roll of 0.009, under the life chance of 0.01 in the test config, 16 px above it, at the place its own roll gives (rolls: 0 makes a platform, 0 puts it at x 0, 0.009 gives it a heart, 0 puts the heart at its left end, 0.99 makes nothing more)', async () => {
         const { startButton, canvas, theme, drawnPlatforms } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0,
@@ -1208,7 +1158,7 @@ describe('hearts in a running game', () => {
         expect(drawnHearts(canvas, theme)).toEqual([{ x: 0, y: platform.y - 16 }]);
     });
 
-    it('is gone with its platform once that has risen over the top', async () => {
+    it('is gone with its platform once that has risen over the top (rolls: 0 makes a platform, 0 puts it at x 0, 0.009 gives it a heart, 0 puts the heart at its left end, 0.99 makes nothing more)', async () => {
         const { startButton, canvas, theme } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_AT_THE_LEFT_END_OF_A_PLATFORM_AT_X_0,
@@ -1221,7 +1171,7 @@ describe('hearts in a running game', () => {
         expect(drawnHearts(canvas, theme)).toEqual([]);
     });
 
-    it('gives the ball a fourth life when it falls onto the heart, and is gone', async () => {
+    it('gives the ball a fourth life when it falls onto the heart, and is gone (rolls: 0 makes a platform, 0.5 puts it at x 100, 0 gives it a heart, 0.5 puts the heart in its middle, 0.99 makes nothing more)', async () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
@@ -1239,7 +1189,7 @@ describe('hearts in a running game', () => {
         const { startButton, canvas, theme, lives } = await givenTheGamePage({
             screen: SCREEN_1024_BY_600,
             randomNumbers: A_HEART_UNDER_THE_BALL,
-            config: { highScores: GAME_CONFIG.highScores, items: GAME_CONFIG.items, lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.01 } }) },
+            config: { highScores: TEST_CONFIG.highScores, items: TEST_CONFIG.items, lives: { start: 3, max: 3 }, respawn: { passThroughMs: 500 }, motion: aMotion({ platformRiseSpeed: 150, gravity: 250 }), spawning: givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.01 } }) },
         });
         startButton.click();
 

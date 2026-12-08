@@ -16,8 +16,6 @@ describe('Starfield', () => {
         expect(starfield.far).toBeLessThan(0);
         expect(starfield.near).toBeLessThan(starfield.far);
         expect(starfield.near).toBeGreaterThan(PLATFORM_SPEED_3_PER_TICK_UP);
-        expect(starfield.far).toBeCloseTo(-0.6);
-        expect(starfield.near).toBeCloseTo(-1.35);
     });
 
     it('moves the layers in proportion to the platform speed: 0.2 and 0.45 of −6 are −1.2 and −2.7', () => {

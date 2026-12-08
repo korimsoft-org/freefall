@@ -6,7 +6,7 @@ import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf } from '../test/fixtur
 const COLORS: FloatingTextColors = { face: '#f107e1', outline: '#f107e2' };
 const F: string = COLORS.face;
 const O: string = COLORS.outline;
-const _ = 'transparent';
+const _: string = 'transparent';
 
 describe('outlinedTextGrid', () => {
     it('paints the text in the face colour inside a 1 px outline that also covers the corners', () => {

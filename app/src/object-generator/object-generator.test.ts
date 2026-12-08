@@ -69,7 +69,7 @@ describe('ObjectGenerator', () => {
         expect(life.carrier).toBe(platforms[0]);
     });
 
-    it('takes its chances from the config it is given: a platform chance of 1 and a life chance of 1 put a life on every platform', () => {
+    it('takes its chances from the config it is given: under a platform chance and a life chance of 1, a platform roll and a life roll of 0.99 make one platform and its life', () => {
         givenRandomNumbers(0.99);
         const { generator, platforms, items } = givenAGenerator(givenOnlyBasicPlatforms({ chance: 1, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 1 } }));
 
