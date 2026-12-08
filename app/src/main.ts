@@ -136,7 +136,7 @@ class Application {
             this.sounds.resume();
             this.sounds.play(SoundEffect.Bounce);
         });
-        this.sounds.load();
+        void this.sounds.load();
 
         this.view.welcome.addEventListener(WELCOME_DONE_EVENT, () => this.view.menu.slideIn());
         this.view.welcome.addEventListener(WELCOME_SKIPPED_EVENT, () => this.view.menu.showButtons());
