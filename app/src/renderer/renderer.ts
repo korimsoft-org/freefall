@@ -2,7 +2,7 @@ import type { Starfield } from '../starfield/starfield';
 import type { Sprites } from './sprites';
 import type { BallShape, BoardElement, BoardVisitor, FireballShape, FloatingTextShape, GlassPlatformShape, LifeShape, Moving, MovingExplosion, MovingGlassShards, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
-import { getPointBetween } from '../geometry/between';
+import { getPointBetween, getVectorBetween } from '../geometry/between';
 import type { Point } from '../geometry/geometry';
 
 export type GameState = {
@@ -60,7 +60,7 @@ export class Renderer implements BoardVisitor {
         this.sprites.ball.draw(
             this.ctx,
             { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough, fire: ball.fire },
-            { x: ball.position.x - ball.previousPosition.x, y: ball.position.y - ball.previousPosition.y },
+            getVectorBetween(ball.previousPosition, ball.position),
         );
     }
 
