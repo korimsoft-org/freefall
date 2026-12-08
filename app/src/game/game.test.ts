@@ -36,6 +36,7 @@ const CONFIG: PlayConfig = {
   respawn: {passThroughMs: 100},
   items: {life: {score: 500}, fireball: FIREBALL},
   platformBreakScore: 200,
+  crackedBreakScore: 50,
   motion: aMotion({platformRiseSpeed: 150, gravity: 250}),
   spawning: givenOnlyBasicPlatforms({
     chance: 1,
@@ -379,9 +380,10 @@ describe('Game', () => {
       );
     });
 
-    it('adds no score but the fall and shows no text for glass that breaks after cracking, 5 ticks of 20 ms', () => {
+    it('adds the cracked break score of 50 on top of the fall and shows "+50" rising from its top middle (where it was a tick ago, as it rises in the tick it is made) for glass that breaks after cracking, 5 ticks of 20 ms', () => {
       const {game, glass} = givenAGameWithGlass();
       const {game: uncrackedGame} = givenAGameWithGlass();
+      const {x} = glass.position;
 
       glass.crack();
       for (let tick = 0; tick < 5; tick++) {
@@ -390,8 +392,14 @@ describe('Game', () => {
       }
 
       expect(game.platforms).toEqual([]);
-      expect(game.gameStats.score).toBe(uncrackedGame.gameStats.score);
-      expect(game.texts).toEqual([]);
+      expect(game.gameStats.score).toBe(
+        uncrackedGame.gameStats.score + ONLY_GLASS.crackedBreakScore,
+      );
+      expect(game.texts).toHaveLength(1);
+      expect(game.texts[0]).toMatchObject({
+        text: `+${ONLY_GLASS.crackedBreakScore}`,
+        previousPosition: aPoint(x + PLATFORM_WIDTH / 2, glass.position.y),
+      });
     });
 
     it('breaks glass 100 ms, 5 ticks of 20 ms, after it starts cracking', () => {

@@ -64,6 +64,7 @@ export type PlayConfig = {
   spawning: SpawningConfig;
   items: ItemsConfig;
   platformBreakScore: number;
+  crackedBreakScore: number;
 };
 
 export type GameConfig = PlayConfig & {

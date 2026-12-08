@@ -43,6 +43,7 @@ export type GameParts = {
   respawn: RespawnConfig;
   items: ItemsConfig;
   platformBreakScore: number;
+  crackedBreakScore: number;
 };
 
 export class Game implements GameState, ItemTarget {
@@ -53,6 +54,7 @@ export class Game implements GameState, ItemTarget {
   livesConfig: LivesConfig;
   itemsConfig: ItemsConfig;
   platformBreakScore: number;
+  breakScores: Record<BreakCause, number>;
   passThroughTicks: number;
   fireTicks: number;
   platforms: Platform[] = [];
@@ -79,6 +81,7 @@ export class Game implements GameState, ItemTarget {
     respawn,
     items,
     platformBreakScore,
+    crackedBreakScore,
   }: GameParts) {
     this.ball = ball;
     this.edges = edges;
@@ -86,6 +89,10 @@ export class Game implements GameState, ItemTarget {
     this.livesConfig = lives;
     this.itemsConfig = items;
     this.platformBreakScore = platformBreakScore;
+    this.breakScores = {
+      [BreakCause.Impact]: platformBreakScore,
+      [BreakCause.Cracked]: crackedBreakScore,
+    };
     this.passThroughTicks = Math.ceil(respawn.passThroughMs / GAME_LOOP_PERIOD);
     this.fireTicks = Math.ceil(items.fireball.durationMs / GAME_LOOP_PERIOD);
     this.objectGenerator = objectGenerator;
@@ -172,9 +179,7 @@ export class Game implements GameState, ItemTarget {
         speed: platform.speed,
       }),
     );
-    if (cause === BreakCause.Impact) {
-      this.gainScore(this.platformBreakScore, topCentreOf(platform));
-    }
+    this.gainScore(this.breakScores[cause], topCentreOf(platform));
     this.platformBrokeListener();
   }
 
@@ -309,6 +314,7 @@ export function createGame(board: Size, config: PlayConfig): Game {
     respawn: config.respawn,
     items: config.items,
     platformBreakScore: config.platformBreakScore,
+    crackedBreakScore: config.crackedBreakScore,
   });
 }
 
