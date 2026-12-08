@@ -84,6 +84,7 @@ export class Renderer implements BoardVisitor {
         radius: ball.radius,
         passThrough: ball.passThrough,
         fire: ball.fire,
+        fast: ball.fast,
       },
       aVector(ball.previousPosition, ball.position),
     );

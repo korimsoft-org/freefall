@@ -46,6 +46,8 @@ export function givenABall(
       minimalUserControlShare: 0.15,
     },
     explodeSlowdown: 0.3,
+    platformSpeed: PLATFORM_SPEED_3_PER_TICK_UP,
+    shatterSpeed: 6,
     ...ball,
   });
 }
