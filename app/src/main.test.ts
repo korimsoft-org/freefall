@@ -1499,6 +1499,7 @@ describe('platforms in a running game', () => {
       return {
         highScores: TEST_CONFIG.highScores,
         items: TEST_CONFIG.items,
+        platformBreakScore: TEST_CONFIG.platformBreakScore,
         lives: {start: 3, max: 5},
         respawn: {passThroughMs},
         motion: aMotion({platformRiseSpeed: 150, gravity: 250}),
@@ -1709,6 +1710,7 @@ describe('hearts in a running game', () => {
       config: {
         highScores: TEST_CONFIG.highScores,
         items: TEST_CONFIG.items,
+        platformBreakScore: TEST_CONFIG.platformBreakScore,
         lives: {start: 3, max: 3},
         respawn: {passThroughMs: 500},
         motion: aMotion({platformRiseSpeed: 150, gravity: 250}),

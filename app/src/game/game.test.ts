@@ -30,12 +30,12 @@ const FIREBALL: FireballConfig = {
   score: 100,
   durationMs: 100,
   explodeSlowdown: 0.5,
-  explosionScore: 50,
 };
 const CONFIG: PlayConfig = {
   lives: {start: 3, max: 4},
   respawn: {passThroughMs: 100},
   items: {life: {score: 500}, fireball: FIREBALL},
+  platformBreakScore: 200,
   motion: aMotion({platformRiseSpeed: 150, gravity: 250}),
   spawning: givenOnlyBasicPlatforms({
     chance: 1,
@@ -344,7 +344,7 @@ describe('Game', () => {
       expect(glass).toBeInstanceOf(GlassPlatform);
     });
 
-    it('takes a broken glass platform and the heart it carries off the board, puts its shards there instead, and tells its listener', () => {
+    it('takes a broken glass platform and the heart it carries off the board, puts its shards and its score there instead, and tells its listener', () => {
       const {game, glass} = givenAGameWithGlass();
 
       glass.shatter();
@@ -353,8 +353,45 @@ describe('Game', () => {
       expect(game.items).toEqual([]);
       expect(game.shards).toHaveLength(1);
       expect(game.shards[0]).toBeInstanceOf(GlassShards);
-      expect(game.elements()).toEqual([game.ball, game.shards[0]]);
+      expect(game.elements()).toEqual([
+        game.ball,
+        game.shards[0],
+        game.texts[0],
+      ]);
       expect(game.platformBrokeListener).toHaveBeenCalledTimes(1);
+    });
+
+    it('adds the platform break score of 200 for glass shattered by a hard landing, shows "+200" rising from its top middle, and tells its stats listener', () => {
+      const {game, glass} = givenAGameWithGlass();
+      game.gameStatsChanged = jest.fn();
+      const {x, y} = glass.position;
+
+      glass.shatter();
+
+      expect(game.gameStats.score).toBe(ONLY_GLASS.platformBreakScore);
+      expect(game.texts).toHaveLength(1);
+      expect(game.texts[0]).toMatchObject({
+        text: `+${ONLY_GLASS.platformBreakScore}`,
+        position: aPoint(x + PLATFORM_WIDTH / 2, y),
+      });
+      expect(game.gameStatsChanged).toHaveBeenCalledWith(
+        expect.objectContaining({score: ONLY_GLASS.platformBreakScore}),
+      );
+    });
+
+    it('adds no score but the fall and shows no text for glass that breaks after cracking, 5 ticks of 20 ms', () => {
+      const {game, glass} = givenAGameWithGlass();
+      const {game: uncrackedGame} = givenAGameWithGlass();
+
+      glass.crack();
+      for (let tick = 0; tick < 5; tick++) {
+        game.onGameLoopTick();
+        uncrackedGame.onGameLoopTick();
+      }
+
+      expect(game.platforms).toEqual([]);
+      expect(game.gameStats.score).toBe(uncrackedGame.gameStats.score);
+      expect(game.texts).toEqual([]);
     });
 
     it('breaks glass 100 ms, 5 ticks of 20 ms, after it starts cracking', () => {
@@ -522,16 +559,16 @@ describe('Game', () => {
       expect(game.platformExplodedListener).toHaveBeenCalledTimes(1);
     });
 
-    it('adds the explosion score of 50 and shows "+50" rising from the top middle of the exploded platform, 50 px from its 100 px wide left end', () => {
+    it('adds the platform break score of 200 and shows "+200" rising from the top middle of the exploded platform, 50 px from its 100 px wide left end', () => {
       const {game, platform} = givenAGameWithAFireball();
       const {x, y} = platform.position;
 
       platform.explode();
 
-      expect(game.gameStats.score).toBe(50);
+      expect(game.gameStats.score).toBe(CONFIG.platformBreakScore);
       expect(game.texts).toHaveLength(1);
       expect(game.texts[0]).toMatchObject({
-        text: '+50',
+        text: `+${CONFIG.platformBreakScore}`,
         position: aPoint(x + PLATFORM_WIDTH / 2, y),
       });
       expect(game.elements()).toEqual([

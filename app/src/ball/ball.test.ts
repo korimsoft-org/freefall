@@ -18,6 +18,7 @@ import type {
   GlassPlatform,
 } from '../platform/glass-platform/glass-platform';
 import type {Platform} from '../platform/platform';
+import {BreakCause} from '../platform/break-cause';
 import type {Point} from '../geometry/geometry';
 import {distanceBetween} from '../geometry/vector';
 import {aSize} from '../geometry/size';
@@ -715,7 +716,7 @@ describe('Ball', () => {
 
       ball.move(onTheBoard(glass));
 
-      expect(glass.broken).toHaveBeenCalledWith(glass);
+      expect(glass.broken).toHaveBeenCalledWith(glass, BreakCause.Impact);
       expect(ball.position.y).toBeCloseTo(93);
       expect(ball.velocity.y).toBeCloseTo(4);
       expect(glass.landed).not.toHaveBeenCalled();

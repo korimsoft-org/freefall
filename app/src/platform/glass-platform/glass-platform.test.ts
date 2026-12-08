@@ -2,6 +2,7 @@ import type {BoardVisitor} from '../../renderer/board-visitor';
 import type {CollisionVisitor} from '../../collision/collision-visitor';
 import {aContact, type Contact} from '../../collision/contact';
 import {GlassPlatform} from './glass-platform';
+import {BreakCause} from '../break-cause';
 import {givenAGlassPlatform} from '../../test/fixtures/platforms';
 import {aPoint} from '../../geometry/point';
 
@@ -89,7 +90,7 @@ describe('GlassPlatform', () => {
     expect(platform.broken).not.toHaveBeenCalled();
   });
 
-  it('breaks 30 moves after it starts cracking, for a crack time of 30 ticks', () => {
+  it('breaks from its cracks 30 moves after it starts cracking, for a crack time of 30 ticks', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
       position: aPoint(100, 400),
       speed: -3,
@@ -102,7 +103,7 @@ describe('GlassPlatform', () => {
     expect(platform.broken).not.toHaveBeenCalled();
 
     platform.move();
-    expect(platform.broken).toHaveBeenCalledWith(platform);
+    expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Cracked);
   });
 
   it('keeps its first crack time when cracked again: still breaking 30 moves after the first crack', () => {
@@ -140,7 +141,7 @@ describe('GlassPlatform', () => {
     expect(stages).toEqual([1, 1, 2, 3]);
   });
 
-  it('breaks at once when shattered, and only once however often it is shattered', () => {
+  it('breaks at once from the impact when shattered, and only once however often it is shattered', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
       position: aPoint(100, 400),
       speed: -3,
@@ -151,7 +152,24 @@ describe('GlassPlatform', () => {
     platform.shatter();
 
     expect(platform.broken).toHaveBeenCalledTimes(1);
-    expect(platform.broken).toHaveBeenCalledWith(platform);
+    expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Impact);
+  });
+
+  it('breaks only once, from the impact, when shattered while cracking, also after its 30 crack ticks are over', () => {
+    const platform: GlassPlatform = givenAGlassPlatform({
+      position: aPoint(100, 400),
+      speed: -3,
+      crackingDurationTicks: 30,
+    });
+    platform.broken = jest.fn();
+
+    platform.crack();
+    moveTimes(platform, 10);
+    platform.shatter();
+    moveTimes(platform, 20);
+
+    expect(platform.broken).toHaveBeenCalledTimes(1);
+    expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Impact);
   });
 
   it('accepts a visitor as a glass platform', () => {

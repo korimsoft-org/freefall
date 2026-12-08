@@ -7,6 +7,7 @@ import type {PlatformKind} from '../platform/platform-kind';
 import {PlatformGenerator} from '../platform/platform-generator';
 import {PlatformFactory} from '../platform/platform-factory';
 import {isBreakable} from '../platform/breakable-platform';
+import {BreakCause} from '../platform/break-cause';
 import {GlassShards} from '../platform/glass-platform/glass-shards';
 import {ObjectGenerator} from '../object-generator/object-generator';
 import type {
@@ -41,6 +42,7 @@ export type GameParts = {
   lives: LivesConfig;
   respawn: RespawnConfig;
   items: ItemsConfig;
+  platformBreakScore: number;
 };
 
 export class Game implements GameState, ItemTarget {
@@ -50,6 +52,7 @@ export class Game implements GameState, ItemTarget {
   objectGenerator: ObjectGenerator;
   livesConfig: LivesConfig;
   itemsConfig: ItemsConfig;
+  platformBreakScore: number;
   passThroughTicks: number;
   fireTicks: number;
   platforms: Platform[] = [];
@@ -75,12 +78,14 @@ export class Game implements GameState, ItemTarget {
     lives,
     respawn,
     items,
+    platformBreakScore,
   }: GameParts) {
     this.ball = ball;
     this.edges = edges;
     this.spikes = spikes;
     this.livesConfig = lives;
     this.itemsConfig = items;
+    this.platformBreakScore = platformBreakScore;
     this.passThroughTicks = Math.ceil(respawn.passThroughMs / GAME_LOOP_PERIOD);
     this.fireTicks = Math.ceil(items.fireball.durationMs / GAME_LOOP_PERIOD);
     this.objectGenerator = objectGenerator;
@@ -142,7 +147,7 @@ export class Game implements GameState, ItemTarget {
     platform.landed = p => this.platformLandedListener(p.kind);
     platform.exploded = p => this.onPlatformExploded(p);
     if (isBreakable(platform)) {
-      platform.broken = p => this.onPlatformBroken(p);
+      platform.broken = (p, cause) => this.onPlatformBroken(p, cause);
     }
     this.platforms.push(platform);
   }
@@ -158,7 +163,7 @@ export class Game implements GameState, ItemTarget {
     this.items = this.items.filter(item => item.carrier !== platform);
   }
 
-  onPlatformBroken(platform: Platform): void {
+  onPlatformBroken(platform: Platform, cause: BreakCause): void {
     this.onPlatformGone(platform);
     this.shards.push(
       new GlassShards({
@@ -167,6 +172,9 @@ export class Game implements GameState, ItemTarget {
         speed: platform.speed,
       }),
     );
+    if (cause === BreakCause.Impact) {
+      this.gainScore(this.platformBreakScore, topCentreOf(platform));
+    }
     this.platformBrokeListener();
   }
 
@@ -179,10 +187,7 @@ export class Game implements GameState, ItemTarget {
         speed: platform.speed,
       }),
     );
-    this.gainScore(
-      this.itemsConfig.fireball.explosionScore,
-      aPoint(platform.position.x + platform.width / 2, platform.position.y),
-    );
+    this.gainScore(this.platformBreakScore, topCentreOf(platform));
     this.platformExplodedListener();
   }
 
@@ -303,5 +308,10 @@ export function createGame(board: Size, config: PlayConfig): Game {
     lives: config.lives,
     respawn: config.respawn,
     items: config.items,
+    platformBreakScore: config.platformBreakScore,
   });
+}
+
+function topCentreOf(platform: Platform): Point {
+  return aPoint(platform.position.x + platform.width / 2, platform.position.y);
 }
