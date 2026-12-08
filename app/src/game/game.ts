@@ -17,6 +17,7 @@ import { FloatingText } from '../floating-text/floating-text';
 import { Explosion } from '../explosion/explosion';
 import { toMotionPerTick, toPlatformFactoryConfiguration, type MotionPerTick } from './motion-per-tick';
 import { aPoint } from '../geometry/point';
+import { aSize } from '../geometry/size';
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
@@ -133,13 +134,13 @@ export class Game implements GameState, ItemTarget {
 
     onPlatformBroken(platform: Platform): void {
         this.onPlatformGone(platform);
-        this.shards.push(new GlassShards(platform));
+        this.shards.push(new GlassShards({ position: platform.position, size: aSize(platform.width, platform.height), speed: platform.speed }));
         this.platformBrokeListener();
     }
 
     onPlatformExploded(platform: Platform): void {
         this.onPlatformGone(platform);
-        this.explosions.push(new Explosion(platform));
+        this.explosions.push(new Explosion({ position: platform.position, size: aSize(platform.width, platform.height), speed: platform.speed }));
         this.gainScore(this.itemsConfig.fireball.explosionScore, aPoint(platform.position.x + platform.width / 2, platform.position.y));
         this.platformExplodedListener();
     }

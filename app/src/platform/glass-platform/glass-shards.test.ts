@@ -3,8 +3,9 @@ import type { Point } from '../../geometry/geometry';
 import { GlassShards, SHARD_COUNT, SHARD_LIFE_TICKS } from './glass-shards';
 import { givenRandomNumbers } from '../../test/fixtures/fixtures';
 import { aPoint } from '../../geometry/point';
+import { aSize } from '../../geometry/size';
 
-const PANE_AT_100_200 = { position: aPoint(100, 200), width: 100, height: 10, speed: -3 };
+const PANE_AT_100_200 = { position: aPoint(100, 200), size: aSize(100, 10), speed: -3 };
 
 function moveTimes(shards: GlassShards, times: number): void {
     for (let move = 0; move < times; move++) {

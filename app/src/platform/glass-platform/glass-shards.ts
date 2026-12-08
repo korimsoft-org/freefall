@@ -1,4 +1,4 @@
-import type { Point, Vector } from '../../geometry/geometry';
+import type { Point, Size, Vector } from '../../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../../renderer/board-visitor';
 import { steppedFade } from '../../pixel-art/stepped-fade';
 import { SHARD_SHAPES } from './glass-shard-shapes';
@@ -13,8 +13,7 @@ const SHARD_GRAVITY: Vector = aVector(0, 0.4);
 
 export type BrokenPane = {
     position: Point,
-    width: number,
-    height: number,
+    size: Size,
     speed: number,
 };
 
@@ -30,11 +29,11 @@ export class GlassShards implements BoardElement {
     age = 0;
 
     constructor(pane: BrokenPane) {
-        const halfWidth: number = pane.width / 2;
+        const halfWidth: number = pane.size.width / 2;
         this.pieces = Array.from({ length: SHARD_COUNT }, (_, i) => {
-            const x: number = pane.position.x + (i + 0.5) * pane.width / SHARD_COUNT;
+            const x: number = pane.position.x + (i + 0.5) * pane.size.width / SHARD_COUNT;
             const outward: number = (x - pane.position.x - halfWidth) / halfWidth;
-            const position: Point = aPoint(x, pane.position.y + pane.height / 2);
+            const position: Point = aPoint(x, pane.position.y + pane.size.height / 2);
             return {
                 position,
                 previousPosition: position,

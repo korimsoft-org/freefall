@@ -3,8 +3,9 @@ import { CHUNK_COUNT, Explosion, EXPLOSION_LIFE_TICKS, type ExplodedBlock } from
 import { CHUNK_SHAPES } from './explosion-chunk-shapes';
 import { givenRandomNumbers } from '../test/fixtures/fixtures';
 import { aPoint } from '../geometry/point';
+import { aSize } from '../geometry/size';
 
-const BLOCK_AT_100_200: ExplodedBlock = { position: aPoint(100, 200), width: 100, height: 10, speed: -3 };
+const BLOCK_AT_100_200: ExplodedBlock = { position: aPoint(100, 200), size: aSize(100, 10), speed: -3 };
 
 afterEach(() => {
     jest.restoreAllMocks();

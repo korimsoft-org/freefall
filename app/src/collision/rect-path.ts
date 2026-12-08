@@ -21,7 +21,10 @@ type Touch = {
 // The path is measured against the rectangle, which moved too: y is the centre's offset from the rectangle top.
 export function rectPath(circle: CollisionCircle, rect: CollisionRect): Contact | undefined {
     const { radius } = circle;
-    const path: Path = aPath(aPoint(circle.path.from.x, circle.path.from.y - rect.previousPosition.y), aPoint(circle.path.to.x, circle.path.to.y - rect.position.y));
+    const path: Path = aPath(
+        aPoint(circle.path.from.x, circle.path.from.y - rect.previousPosition.y),
+        aPoint(circle.path.to.x, circle.path.to.y - rect.position.y),
+    );
     const leftEdge = rect.position.x;
     const rightEdge = leftEdge + rect.width;
     const touches = [

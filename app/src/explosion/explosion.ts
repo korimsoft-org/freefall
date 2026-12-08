@@ -1,4 +1,4 @@
-import type { Point, Vector } from '../geometry/geometry';
+import type { Point, Size, Vector } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import { steppedFade } from '../pixel-art/stepped-fade';
 import { CHUNK_SHAPES } from './explosion-chunk-shapes';
@@ -13,8 +13,7 @@ const CHUNK_GRAVITY: Vector = aVector(0, 0.35);
 
 export type ExplodedBlock = {
     position: Point,
-    width: number,
-    height: number,
+    size: Size,
     speed: number,
 };
 
@@ -30,11 +29,11 @@ export class Explosion implements BoardElement {
     age = 0;
 
     constructor(block: ExplodedBlock) {
-        const halfWidth: number = block.width / 2;
+        const halfWidth: number = block.size.width / 2;
         this.chunks = Array.from({ length: CHUNK_COUNT }, (_, i) => {
-            const x: number = block.position.x + (i + 0.5) * block.width / CHUNK_COUNT;
+            const x: number = block.position.x + (i + 0.5) * block.size.width / CHUNK_COUNT;
             const outward: number = (x - block.position.x - halfWidth) / halfWidth;
-            const position: Point = aPoint(x, block.position.y + block.height / 2);
+            const position: Point = aPoint(x, block.position.y + block.size.height / 2);
             return {
                 position,
                 previousPosition: position,
