@@ -7,6 +7,7 @@ import type { Sprites } from '../../renderer/sprites';
 import type { ColoredRect } from '../../pixel-art/colored-rect';
 import { contextOf, paintRects } from '../../canvas/canvas';
 import { BallSprite } from '../../ball/ball-sprite';
+import { FLAME_TRACE_PUFFS } from '../../ball/flame-trace';
 import { PlacedSprite } from '../../pixel-art/board-sprite';
 import { FloatingTextSprite } from '../../floating-text/floating-text-sprite';
 import { StarLayers } from '../../starfield/star-layers';
@@ -121,6 +122,8 @@ export const PLAIN_SPRITE_COLORS = {
     ball: '#ba1101',
     // One colour per flame of the burning ball.
     burningBall: ['#f1eb01', '#f1eb02'],
+    // One colour per flicker frame of the burning ball's flame trace.
+    flameTrace: ['#f1a701', '#f1a702'],
     platform: '#91a701',
     // One colour per crack stage, the intact pane first.
     glassPlatform: ['#91a601', '#91a602', '#91a603', '#91a604'],
@@ -140,7 +143,9 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     return {
         backdrop: givenACanvasPainted(300, 500, [{ position: { x: 0, y: 0 }, w: 300, h: 500, color: colors.backdrop }]),
         ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color: colors.ball }]),
-            colors.burningBall.map(color => givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color }]))),
+            colors.burningBall.map(color => givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color }])),
+            colors.flameTrace.map(color => FLAME_TRACE_PUFFS.map(({ diameter }) =>
+                givenACanvasPainted(diameter, diameter, [{ position: { x: 0, y: 0 }, w: diameter, h: diameter, color }])))),
         platform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.platform }])),
         glassPlatform: new GlassPlatformSprite(colors.glassPlatform.map(color => givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color }]))),
         glassShards: new GlassShardsSprite(colors.glassShards.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),

@@ -1,10 +1,13 @@
 import type { BallColors, Theme } from '../theme/theme';
 import type { BallShape } from '../renderer/board-visitor';
+import type { Vector } from '../geometry/geometry';
 import { gridSprite } from '../pixel-art/sprite-canvas';
 import { BoardSprite } from '../pixel-art/board-sprite';
 import { drawImageAt } from '../pixel-art/art-pixels';
 import { BALL_RADIUS } from './ball';
 import { ballPixels } from './ball-pixels';
+import { flameTracePuffCentres } from './flame-trace';
+import { flameTraceFrames } from './flame-trace-pixels';
 
 export const BALL_DIAMETER = 2 * BALL_RADIUS;
 export const BALL_BLINK_TICKS = 4;
@@ -12,20 +15,34 @@ export const FIRE_FLICKER_TICKS = 3;
 
 export class BallSprite extends BoardSprite {
     readonly burning: HTMLCanvasElement[];
+    // Per flicker frame, the trace's puffs from the one next to the ball to the far end.
+    readonly trace: HTMLCanvasElement[][];
 
-    constructor(canvas: HTMLCanvasElement, burning: HTMLCanvasElement[]) {
+    constructor(canvas: HTMLCanvasElement, burning: HTMLCanvasElement[], trace: HTMLCanvasElement[][]) {
         super(canvas);
         this.burning = burning;
+        this.trace = trace;
     }
 
-    draw(ctx: CanvasRenderingContext2D, ball: BallShape): void {
+    draw(ctx: CanvasRenderingContext2D, ball: BallShape, lastMove: Vector): void {
         if (ball.passThrough.active && Math.floor(ball.passThrough.age / BALL_BLINK_TICKS) % 2 === 1) {
             return;
         }
-        const image: HTMLCanvasElement = ball.fire.active
-            ? this.burning[Math.floor(ball.fire.age / FIRE_FLICKER_TICKS) % this.burning.length]
-            : this.canvas;
-        drawImageAt(ctx, image, { x: ball.position.x - ball.radius, y: ball.position.y - ball.radius });
+        if (!ball.fire.active) {
+            drawImageAt(ctx, this.canvas, { x: ball.position.x - ball.radius, y: ball.position.y - ball.radius });
+            return;
+        }
+        const flicker: number = Math.floor(ball.fire.age / FIRE_FLICKER_TICKS);
+        this.drawTrace(ctx, ball, lastMove, this.trace[flicker % this.trace.length]);
+        drawImageAt(ctx, this.burning[flicker % this.burning.length], { x: ball.position.x - ball.radius, y: ball.position.y - ball.radius });
+    }
+
+    // The far puffs first, so the nearer ones and the ball cover them.
+    private drawTrace(ctx: CanvasRenderingContext2D, ball: BallShape, lastMove: Vector, puffs: HTMLCanvasElement[]): void {
+        flameTracePuffCentres(ball.position, ball.radius, lastMove)
+            .map((centre, i) => ({ centre, puff: puffs[i] }))
+            .reverse()
+            .forEach(({ centre, puff }) => drawImageAt(ctx, puff, { x: centre.x - puff.width / 2, y: centre.y - puff.height / 2 }));
     }
 }
 
@@ -36,5 +53,6 @@ function flames(fireball: BallColors): BallColors[] {
 
 export function createBallSprite(theme: Theme): BallSprite {
     const burning: HTMLCanvasElement[] = flames(theme.fireball).map(colors => gridSprite(ballPixels(BALL_DIAMETER, colors)));
-    return new BallSprite(gridSprite(ballPixels(BALL_DIAMETER, theme.ball)), burning);
+    const trace: HTMLCanvasElement[][] = flameTraceFrames(theme.flame).map(frame => frame.map(gridSprite));
+    return new BallSprite(gridSprite(ballPixels(BALL_DIAMETER, theme.ball)), burning, trace);
 }

@@ -57,7 +57,11 @@ export class Renderer implements BoardVisitor {
     }
 
     visitBall(ball: BallShape & Moving): void {
-        this.sprites.ball.draw(this.ctx, { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough, fire: ball.fire });
+        this.sprites.ball.draw(
+            this.ctx,
+            { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough, fire: ball.fire },
+            { x: ball.position.x - ball.previousPosition.x, y: ball.position.y - ball.previousPosition.y },
+        );
     }
 
     visitPlatform(platform: PlatformShape & Moving): void {
