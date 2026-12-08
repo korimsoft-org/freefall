@@ -340,6 +340,8 @@ describe('Game', () => {
       },
     };
 
+    const A_SHATTERING_IMPACT: number = 1000;
+
     function givenAGameWithGlass(): {game: Game; glass: GlassPlatform} {
       const game: Game = createGame(BOARD, ONLY_GLASS);
       game.platformBrokeListener = jest.fn();
@@ -358,7 +360,7 @@ describe('Game', () => {
     it('takes a broken glass platform and the heart it carries off the board, puts its shards and its score there instead, and tells its listener', () => {
       const {game, glass} = givenAGameWithGlass();
 
-      glass.shatter();
+      glass.land(A_SHATTERING_IMPACT);
 
       expect(game.platforms).toEqual([]);
       expect(game.items).toEqual([]);
@@ -377,7 +379,7 @@ describe('Game', () => {
       game.gameStatsChanged = jest.fn();
       const {x, y} = glass.position;
 
-      glass.shatter();
+      glass.land(A_SHATTERING_IMPACT);
 
       expect(game.gameStats.score).toBe(ONLY_GLASS.platformBreakScore);
       expect(game.texts).toHaveLength(1);
@@ -390,15 +392,14 @@ describe('Game', () => {
       );
     });
 
-    it('adds the cracked break score of 50 on top of the fall and shows "+50" rising from its top middle (where it was a tick ago, as it rises in the tick it is made) for glass that breaks after cracking, 5 ticks of 20 ms', () => {
+    it('adds the cracked break score of 50 on top of the fall and shows "+50" rising from its top middle for glass that breaks after 5 ticks of contact, 100 ms of 20 ms ticks', () => {
       const {game, glass} = givenAGameWithGlass();
       const {game: uncrackedGame} = givenAGameWithGlass();
-      const {x} = glass.position;
 
-      glass.crack();
       for (let tick = 0; tick < 5; tick++) {
         game.onGameLoopTick();
         uncrackedGame.onGameLoopTick();
+        glass.land(0);
       }
 
       expect(game.platforms).toEqual([]);
@@ -408,27 +409,33 @@ describe('Game', () => {
       expect(game.texts).toHaveLength(1);
       expect(game.texts[0]).toMatchObject({
         text: `+${ONLY_GLASS.crackedBreakScore}`,
-        previousPosition: aPoint(x + PLATFORM_WIDTH / 2, glass.position.y),
+        position: aPoint(
+          glass.position.x + PLATFORM_WIDTH / 2,
+          glass.position.y,
+        ),
       });
     });
 
-    it('breaks glass 100 ms, 5 ticks of 20 ms, after it starts cracking', () => {
+    it('breaks glass after 5 ticks of contact, 100 ms of 20 ms ticks, and keeps it while nothing touches it', () => {
       const {game, glass} = givenAGameWithGlass();
 
-      glass.crack();
       for (let tick = 0; tick < 4; tick++) {
+        glass.land(0);
+        game.onGameLoopTick();
+      }
+      for (let tick = 0; tick < 20; tick++) {
         game.onGameLoopTick();
       }
       expect(game.platforms).toEqual([glass]);
 
-      game.onGameLoopTick();
+      glass.land(0);
       expect(game.platforms).toEqual([]);
       expect(game.platformBrokeListener).toHaveBeenCalledTimes(1);
     });
 
     it('moves the shards each tick and takes them off the board once they have faded, after 20 ticks', () => {
       const {game, glass} = givenAGameWithGlass();
-      glass.shatter();
+      glass.land(A_SHATTERING_IMPACT);
 
       for (let tick = 0; tick < SHARD_LIFE_TICKS - 1; tick++) {
         game.onGameLoopTick();
