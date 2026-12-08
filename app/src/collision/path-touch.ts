@@ -1,8 +1,9 @@
-import type { Path, Point } from '../geometry/geometry';
+import type { Path, Point, Vector } from '../geometry/geometry';
+import { aVector } from '../geometry/between';
 
 export function entersCircle(path: Path, centre: Point, radius: number): number | undefined {
-    const start = { x: path.from.x - centre.x, y: path.from.y - centre.y };
-    const step = { x: path.to.x - path.from.x, y: path.to.y - path.from.y };
+    const start: Vector = aVector(centre, path.from);
+    const step: Vector = aVector(path.from, path.to);
     const startOutside = start.x ** 2 + start.y ** 2 - radius ** 2;
     const a = step.x ** 2 + step.y ** 2;
     const b = 2 * (start.x * step.x + start.y * step.y);
