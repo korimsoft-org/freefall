@@ -62,9 +62,9 @@ describe('lengthOf', () => {
 
 describe('distanceBetween', () => {
     it.each([
-        ['nothing between a point and itself', { x: 10, y: 20 }, { x: 10, y: 20 }, 0],
-        ['3 right and 4 down', { x: 10, y: 20 }, { x: 13, y: 24 }, 5],
-        ['the same backwards', { x: 13, y: 24 }, { x: 10, y: 20 }, 5],
+        ['nothing between a point and itself', aPoint(10, 20), aPoint(10, 20), 0],
+        ['3 right and 4 down', aPoint(10, 20), aPoint(13, 24), 5],
+        ['the same backwards', aPoint(13, 24), aPoint(10, 20), 5],
     ])('is %s from %j to %j: %d', (_case: string, from: Point, to: Point, distance: number) => {
         expect(distanceBetween(from, to)).toBe(distance);
     });

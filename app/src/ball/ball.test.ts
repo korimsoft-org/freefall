@@ -302,7 +302,7 @@ describe('Ball', () => {
 
         ball.move(onTheBoard(platform));
 
-        expect(distanceBetween(ball.position, { x: 100, y: 100 })).toBeCloseTo(10);
+        expect(distanceBetween(ball.position, aPoint(100, 100))).toBeCloseTo(10);
         expect(ball.position.y).toBeLessThan(100);
         expect(ball.velocity.y).toBeCloseTo(-13 * 0.25);
     });
