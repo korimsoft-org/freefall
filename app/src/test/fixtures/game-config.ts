@@ -21,9 +21,10 @@ export const TEST_CONFIG: GameConfig = {
       score: 100,
       durationMs: 2000,
       explodeSlowdown: 0.3,
-      explosionScore: 50,
     },
   },
+  platformBreakScore: 200,
+  crackedBreakScore: 50,
   respawn: {passThroughMs: 500},
   motion: {
     platformRiseSpeed: 150,

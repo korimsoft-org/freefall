@@ -21,7 +21,6 @@ export type ItemConfig = {
 export type FireballConfig = ItemConfig & {
   durationMs: number;
   explodeSlowdown: number;
-  explosionScore: number;
 };
 
 export type ItemsConfig = Record<ItemKind, ItemConfig> & {
@@ -64,6 +63,8 @@ export type PlayConfig = {
   motion: MotionConfig;
   spawning: SpawningConfig;
   items: ItemsConfig;
+  platformBreakScore: number;
+  crackedBreakScore: number;
 };
 
 export type GameConfig = PlayConfig & {

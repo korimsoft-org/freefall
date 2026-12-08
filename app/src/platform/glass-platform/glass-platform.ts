@@ -5,6 +5,7 @@ import type {Contact} from '../../collision/contact';
 import type {Platform} from '../platform';
 import {PlatformKind} from '../platform-kind';
 import type {BreakablePlatform} from '../breakable-platform';
+import {BreakCause} from '../break-cause';
 import {AbstractPlatform} from '../abstract-platform';
 import {GLASS_CRACKS} from './glass-cracks';
 import type {SolidMaterial} from '../solid-material';
@@ -25,7 +26,7 @@ export class GlassPlatform
   private readonly crackingDurationTicks: number;
   private crackedTicks?: number;
   private shattered = false;
-  broken: (platform: Platform) => void = () => {};
+  broken: (platform: Platform, cause: BreakCause) => void = () => {};
 
   constructor(position: Point, speed: number, material: GlassMaterial) {
     super(position, speed, material);
@@ -53,11 +54,15 @@ export class GlassPlatform
   }
 
   shatter(): void {
+    this.breakApart(BreakCause.Impact);
+  }
+
+  private breakApart(cause: BreakCause): void {
     if (this.shattered) {
       return;
     }
     this.shattered = true;
-    this.broken(this);
+    this.broken(this, cause);
   }
 
   move(): void {
@@ -65,7 +70,7 @@ export class GlassPlatform
     if (this.crackedTicks !== undefined) {
       this.crackedTicks++;
       if (this.crackedTicks >= this.crackingDurationTicks) {
-        this.shatter();
+        this.breakApart(BreakCause.Cracked);
         return;
       }
     }
