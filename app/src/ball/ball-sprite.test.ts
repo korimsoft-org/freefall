@@ -7,11 +7,13 @@ import type { Theme } from '../theme/theme';
 import type { Vector } from '../geometry/geometry';
 import { FLAME_TRACE_PUFFS } from './flame-trace';
 import { flameTraceFrames } from './flame-trace-pixels';
+import { aVector } from '../geometry/vector';
+import { aPoint } from '../geometry/point';
 
 const NOT_PASSING_THROUGH: BallPassThroughShape = { active: false, age: 0 };
 const NOT_BURNING: BallFireShape = { active: false, age: 0 };
 const BURNING: BallFireShape = { active: true, age: 0 };
-const STILL: Vector = { x: 0, y: 0 };
+const STILL: Vector = aVector(0, 0);
 
 describe('createBallSprite', () => {
     it('paints the ball pixel by pixel from the shaded ball, transparent around it', () => {
@@ -50,9 +52,9 @@ describe('BallSprite flame trace', () => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: NOT_PASSING_THROUGH, fire: NOT_BURNING }, { x: 0, y: 4 });
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: NOT_PASSING_THROUGH, fire: NOT_BURNING }, aVector(0, 4));
 
-        expect(pixelAt(board, { x: 150, y: 8 })).toBe('transparent');
+        expect(pixelAt(board, aPoint(150, 8))).toBe('transparent');
     });
 
     it('trails its far puff 10 + 12 above a burning ball at (150, 30) that moves 4 down a tick, at (150, 8), past the ball\'s top edge at 20', () => {
@@ -60,18 +62,18 @@ describe('BallSprite flame trace', () => {
         const board: HTMLCanvasElement = givenABoardCanvas();
         const puff: HTMLCanvasElement = sprite.trace[0][lastPuff];
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: NOT_PASSING_THROUGH, fire: BURNING }, { x: 0, y: 4 });
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: NOT_PASSING_THROUGH, fire: BURNING }, aVector(0, 4));
 
-        expect(pixelsUnder(board, puff, { x: 150 - puff.width / 2, y: 8 - puff.height / 2 })).toEqual(pixelsOf(puff));
+        expect(pixelsUnder(board, puff, aPoint(150 - puff.width / 2, 8 - puff.height / 2))).toEqual(pixelsOf(puff));
     });
 
     it('trails no flame behind a burning ball that stands still at (150, 30): the board right above its sprite, at art pixel (150, 19), stays empty', () => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: NOT_PASSING_THROUGH, fire: BURNING }, STILL);
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: NOT_PASSING_THROUGH, fire: BURNING }, STILL);
 
-        expect(pixelAt(board, { x: 150, y: 19 })).toBe('transparent');
+        expect(pixelAt(board, aPoint(150, 19))).toBe('transparent');
     });
 
     it(`draws the second flicker frame's puffs at fire age ${FIRE_FLICKER_TICKS}, for a ball at (150, 30) moving 4 down a tick`, () => {
@@ -79,18 +81,18 @@ describe('BallSprite flame trace', () => {
         const board: HTMLCanvasElement = givenABoardCanvas();
         const puff: HTMLCanvasElement = sprite.trace[1][lastPuff];
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: NOT_PASSING_THROUGH, fire: { active: true, age: FIRE_FLICKER_TICKS } }, { x: 0, y: 4 });
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: NOT_PASSING_THROUGH, fire: { active: true, age: FIRE_FLICKER_TICKS } }, aVector(0, 4));
 
-        expect(pixelsUnder(board, puff, { x: 150 - puff.width / 2, y: 8 - puff.height / 2 })).toEqual(pixelsOf(puff));
+        expect(pixelsUnder(board, puff, aPoint(150 - puff.width / 2, 8 - puff.height / 2))).toEqual(pixelsOf(puff));
     });
 
     it(`hides the trace with the ball while it blinks at pass-through age ${BALL_BLINK_TICKS}, moving 4 down a tick from (150, 30)`, () => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: { active: true, age: BALL_BLINK_TICKS }, fire: BURNING }, { x: 0, y: 4 });
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: { active: true, age: BALL_BLINK_TICKS }, fire: BURNING }, aVector(0, 4));
 
-        expect(pixelAt(board, { x: 150, y: 8 })).toBe('transparent');
+        expect(pixelAt(board, aPoint(150, 8))).toBe('transparent');
     });
 });
 
@@ -99,9 +101,9 @@ describe('BallSprite', () => {
         const sprite = createBallSprite(givenTheme());
         const board = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 151.4, y: 30.6 }, radius: 10, passThrough: NOT_PASSING_THROUGH, fire: NOT_BURNING }, STILL);
+        sprite.draw(contextOf(board), { position: aPoint(151.4, 30.6), radius: 10, passThrough: NOT_PASSING_THROUGH, fire: NOT_BURNING }, STILL);
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 141, y: 21 })).toEqual(pixelsOf(sprite.canvas));
+        expect(pixelsUnder(board, sprite.canvas, aPoint(141, 21))).toEqual(pixelsOf(sprite.canvas));
     });
 
     it.each([
@@ -113,11 +115,11 @@ describe('BallSprite', () => {
     ])('blinks while passing through platforms: %s (age %d) → %s, at (150, 30), so its corner is at art pixel (140, 20)', (_case, age, drawn) => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
-        const empty: string[][] = pixelsUnder(board, sprite.canvas, { x: 140, y: 20 });
+        const empty: string[][] = pixelsUnder(board, sprite.canvas, aPoint(140, 20));
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: { active: true, age }, fire: NOT_BURNING }, STILL);
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: { active: true, age }, fire: NOT_BURNING }, STILL);
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 140, y: 20 })).toEqual(drawn ? pixelsOf(sprite.canvas) : empty);
+        expect(pixelsUnder(board, sprite.canvas, aPoint(140, 20))).toEqual(drawn ? pixelsOf(sprite.canvas) : empty);
     });
 
     it.each([
@@ -128,9 +130,9 @@ describe('BallSprite', () => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: { active: false, age }, fire: NOT_BURNING }, STILL);
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: { active: false, age }, fire: NOT_BURNING }, STILL);
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 140, y: 20 })).toEqual(pixelsOf(sprite.canvas));
+        expect(pixelsUnder(board, sprite.canvas, aPoint(140, 20))).toEqual(pixelsOf(sprite.canvas));
     });
 
     it.each([
@@ -142,18 +144,18 @@ describe('BallSprite', () => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: NOT_PASSING_THROUGH, fire: { active: true, age } }, STILL);
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: NOT_PASSING_THROUGH, fire: { active: true, age } }, STILL);
 
-        expect(pixelsUnder(board, sprite.burning[flame], { x: 140, y: 20 })).toEqual(pixelsOf(sprite.burning[flame]));
+        expect(pixelsUnder(board, sprite.burning[flame], aPoint(140, 20))).toEqual(pixelsOf(sprite.burning[flame]));
     });
 
     it('still blinks while burning and passing through: hidden at pass-through age ' + BALL_BLINK_TICKS, () => {
         const sprite: BallSprite = createBallSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
-        const empty: string[][] = pixelsUnder(board, sprite.canvas, { x: 140, y: 20 });
+        const empty: string[][] = pixelsUnder(board, sprite.canvas, aPoint(140, 20));
 
-        sprite.draw(contextOf(board), { position: { x: 150, y: 30 }, radius: 10, passThrough: { active: true, age: BALL_BLINK_TICKS }, fire: { active: true, age: 0 } }, STILL);
+        sprite.draw(contextOf(board), { position: aPoint(150, 30), radius: 10, passThrough: { active: true, age: BALL_BLINK_TICKS }, fire: { active: true, age: 0 } }, STILL);
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 140, y: 20 })).toEqual(empty);
+        expect(pixelsUnder(board, sprite.canvas, aPoint(140, 20))).toEqual(empty);
     });
 });

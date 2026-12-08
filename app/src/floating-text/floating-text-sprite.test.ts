@@ -2,6 +2,7 @@ import { createFloatingTextSprite, FloatingTextSprite, outlinedTextGrid, type Fl
 import { contextOf } from '../canvas/canvas';
 import type { Theme } from '../theme/theme';
 import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
+import { aPoint } from '../geometry/point';
 
 const COLORS: FloatingTextColors = { face: '#f107e1', outline: '#f107e2' };
 const F: string = COLORS.face;
@@ -34,7 +35,7 @@ describe('FloatingTextSprite', () => {
     it('draws the text centred over its position and resting on it: "." (3 × 3 with outline) at (10.4, 20.6) covers (9..11, 18..20)', () => {
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        new FloatingTextSprite(COLORS).draw(contextOf(board), { text: '.', position: { x: 10.4, y: 20.6 }, alpha: 1 });
+        new FloatingTextSprite(COLORS).draw(contextOf(board), { text: '.', position: aPoint(10.4, 20.6), alpha: 1 });
 
         expect(pixelsOf(board).slice(17, 22).map(row => row.slice(8, 13))).toEqual([
             [_, _, _, _, _],
@@ -49,9 +50,9 @@ describe('FloatingTextSprite', () => {
         const board: HTMLCanvasElement = givenABoardCanvas();
         const ctx: CanvasRenderingContext2D = contextOf(board);
 
-        new FloatingTextSprite({ face: '#ff0000', outline: '#ff0000' }).draw(ctx, { text: '.', position: { x: 10, y: 20 }, alpha: 0.5 });
+        new FloatingTextSprite({ face: '#ff0000', outline: '#ff0000' }).draw(ctx, { text: '.', position: aPoint(10, 20), alpha: 0.5 });
 
-        expect(pixelAt(board, { x: 10, y: 19 })).toBe('rgba(255, 0, 0, 0.5)');
+        expect(pixelAt(board, aPoint(10, 19))).toBe('rgba(255, 0, 0, 0.5)');
         expect(ctx.globalAlpha).toBe(1);
     });
 });

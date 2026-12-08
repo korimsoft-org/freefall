@@ -4,6 +4,7 @@ import { flamePixels } from './flame-pixels';
 import { contextOf } from '../../canvas/canvas';
 import { givenABoardCanvas, givenTheme, pixelsOf, pixelsUnder } from '../../test/fixtures/fixtures';
 import type { Theme } from '../../theme/theme';
+import { aPoint } from '../../geometry/point';
 
 describe('createFireballSprite', () => {
     it('paints the flame pixel by pixel, transparent around it', () => {
@@ -21,8 +22,8 @@ describe('the fireball sprite', () => {
         const sprite: PlacedSprite = createFireballSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 141.4, y: 20.6 } });
+        sprite.draw(contextOf(board), { position: aPoint(141.4, 20.6) });
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 141, y: 21 })).toEqual(pixelsOf(sprite.canvas));
+        expect(pixelsUnder(board, sprite.canvas, aPoint(141, 21))).toEqual(pixelsOf(sprite.canvas));
     });
 });

@@ -14,8 +14,11 @@ import { Explosion, EXPLOSION_LIFE_TICKS } from '../explosion/explosion';
 import { PLATFORM_WIDTH } from '../platform/platform';
 import { BALL_RADIUS } from '../ball/ball';
 import { NO_GLASS, NO_STICKY, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
+import { aSize } from '../geometry/size';
+import { aPoint } from '../geometry/point';
+import { aVector } from '../geometry/vector';
 
-const BOARD: Size = { width: 300, height: 500 };
+const BOARD: Size = aSize(300, 500);
 const FIREBALL: FireballConfig = { score: 100, durationMs: 100, explodeSlowdown: 0.5, explosionScore: 50 };
 const CONFIG: PlayConfig = {
     lives: { start: 3, max: 4 },
@@ -119,7 +122,7 @@ describe('Game', () => {
         game.onItemPickedUp(heart);
 
         expect(game.texts).toHaveLength(1);
-        expect(game.texts[0]).toMatchObject({ text: '+500', position: { x: heart.position.x + LIFE_WIDTH / 2, y: heart.position.y } });
+        expect(game.texts[0]).toMatchObject({ text: '+500', position: aPoint(heart.position.x + LIFE_WIDTH / 2, heart.position.y) });
         expect(game.elements().at(-1)).toBe(game.texts[0]);
     });
 
@@ -303,9 +306,9 @@ describe('Game', () => {
         }
 
         function givenTheBall8PxAbove(game: Game, platform: Platform): void {
-            platform.position = { x: 100, y: 200 };
+            platform.position = aPoint(100, 200);
             platform.previousPosition = platform.position;
-            game.ball.position = { x: 100 + PLATFORM_WIDTH / 2, y: 200 - BALL_RADIUS - 8 };
+            game.ball.position = aPoint(100 + PLATFORM_WIDTH / 2, 200 - BALL_RADIUS - 8);
             game.ball.previousPosition = game.ball.position;
         }
 
@@ -407,7 +410,7 @@ describe('Game', () => {
 
             expect(game.gameStats.score).toBe(50);
             expect(game.texts).toHaveLength(1);
-            expect(game.texts[0]).toMatchObject({ text: '+50', position: { x: x + PLATFORM_WIDTH / 2, y } });
+            expect(game.texts[0]).toMatchObject({ text: '+50', position: aPoint(x + PLATFORM_WIDTH / 2, y) });
             expect(game.elements()).toEqual([game.ball, game.explosions[0], game.texts[0]]);
         });
 
@@ -426,7 +429,7 @@ describe('Game', () => {
             const { game, platform, fireball } = givenAGameWithAFireball();
             game.onItemPickedUp(fireball);
             givenTheBall8PxAbove(game, platform);
-            game.ball.velocity = { x: 0, y: 8 };
+            game.ball.velocity = aVector(0, 8);
 
             game.onGameLoopTick();
 
@@ -437,7 +440,7 @@ describe('Game', () => {
         it('lets a ball that does not burn land on the same platform instead', () => {
             const { game, platform } = givenAGameWithAFireball();
             givenTheBall8PxAbove(game, platform);
-            game.ball.velocity = { x: 0, y: 8 };
+            game.ball.velocity = aVector(0, 8);
 
             game.onGameLoopTick();
 

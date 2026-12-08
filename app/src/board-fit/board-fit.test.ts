@@ -3,6 +3,8 @@ import type { BoardFit, FitView, Room } from './board-fit';
 import { givenTheme, pixelAt, pixelsOf } from '../test/fixtures/fixtures';
 import { GAME_LAYOUT } from '../test/fixtures/layout';
 import type { Theme } from '../theme/theme';
+import { aSize } from '../geometry/size';
+import { aPoint } from '../geometry/point';
 
 const PHONE_WIDTH = 390;
 const PHONE_HEIGHT = 844;
@@ -11,13 +13,13 @@ const BUTTON_MARGIN = 16;
 const BUTTON_RIGHT = BUTTON_MARGIN + BUTTON_SIZE;
 
 const UPRIGHT_PHONE = {
-    screen: { width: PHONE_WIDTH, height: PHONE_HEIGHT },
+    screen: aSize(PHONE_WIDTH, PHONE_HEIGHT),
     pixelRatio: 3,
     button: { right: BUTTON_RIGHT, top: PHONE_HEIGHT - BUTTON_MARGIN - BUTTON_SIZE },
 };
 
 const SIDEWAYS_PHONE = {
-    screen: { width: PHONE_HEIGHT, height: PHONE_WIDTH },
+    screen: aSize(PHONE_HEIGHT, PHONE_WIDTH),
     pixelRatio: 3,
     button: { right: BUTTON_RIGHT, top: PHONE_WIDTH - BUTTON_MARGIN - BUTTON_SIZE },
 };
@@ -26,11 +28,11 @@ const SHORT_PHONE_HEIGHT = 640;
 
 const SHORT_PHONE = {
     ...UPRIGHT_PHONE,
-    screen: { width: PHONE_WIDTH, height: SHORT_PHONE_HEIGHT },
+    screen: aSize(PHONE_WIDTH, SHORT_PHONE_HEIGHT),
     button: { right: BUTTON_RIGHT, top: SHORT_PHONE_HEIGHT - BUTTON_MARGIN - BUTTON_SIZE },
 };
 
-const DESKTOP = { screen: { width: 1000, height: 700 }, pixelRatio: 1 };
+const DESKTOP = { screen: aSize(1000, 700), pixelRatio: 1 };
 
 function frameEdges(fit: { scale: number, top: number, left: number }): { top: number, bottom: number, left: number, right: number } {
     const frame = GAME_LAYOUT.boardFrame * fit.scale;
@@ -106,7 +108,7 @@ describe('boardFit', () => {
     it.each([
         ['an upright phone', UPRIGHT_PHONE],
         ['a sideways phone', SIDEWAYS_PHONE],
-        ['a 1000 × 900 screen at 2 device pixels per CSS pixel', { screen: { width: 1000, height: 900 }, pixelRatio: 2 }],
+        ['a 1000 × 900 screen at 2 device pixels per CSS pixel', { screen: aSize(1000, 900), pixelRatio: 2 }],
     ])('keeps an art pixel on whole device pixels, one canvas pixel each, where that leaves the board at least 85%% of the size that fits: on %s', (_screen: string, room: Room) => {
         const fit: BoardFit = boardFit(room, GAME_LAYOUT);
         const covered: number = devicePixelsPerArtPixel(fit.scale, room.pixelRatio);
@@ -130,13 +132,13 @@ describe('boardFit', () => {
     });
 
     it('draws an art pixel in at least one device pixel, even on a screen too small for the whole board', () => {
-        const { scale } = boardFit({ screen: { width: 100, height: 100 }, pixelRatio: 1 }, GAME_LAYOUT);
+        const { scale } = boardFit({ screen: aSize(100, 100), pixelRatio: 1 }, GAME_LAYOUT);
 
         expect(devicePixelsPerArtPixel(scale, 1)).toBe(1);
     });
 
     it('places the board on whole device pixels, centred to within half a device pixel', () => {
-        const room = { screen: { width: 1001, height: 703 }, pixelRatio: 2 };
+        const room = { screen: aSize(1001, 703), pixelRatio: 2 };
 
         const { scale, top, left } = boardFit(room, GAME_LAYOUT);
 
@@ -170,7 +172,7 @@ describe('boardFit', () => {
     });
 
     it('keeps the board\'s frame at least 16 px from the edges of a screen without touch controls', () => {
-        const room = { screen: { width: 340, height: 900 }, pixelRatio: 2 };
+        const room = { screen: aSize(340, 900), pixelRatio: 2 };
 
         const { top, bottom, left, right } = frameEdges(boardFit(room, GAME_LAYOUT));
 
@@ -237,7 +239,7 @@ describe('fitBoard', () => {
 
     it('covers the screen with the page\'s backdrop, in art pixels as big as the board\'s', () => {
         // 1000 × 900 at 2 device pixels a CSS pixel: an art pixel of 3 device pixels is 1.5 CSS pixels
-        const { view, backdrop, theme } = givenAPage({ screen: { width: 1000, height: 900 }, pixelRatio: 2 });
+        const { view, backdrop, theme } = givenAPage({ screen: aSize(1000, 900), pixelRatio: 2 });
 
         fitBoard(view, theme, GAME_LAYOUT);
 
@@ -253,8 +255,8 @@ describe('fitBoard', () => {
 
         // 8 bands of 1092 / 8 = 136.5 canvas rows; the middle row of each is out of reach of the dithered seams
         const bandMiddles = theme.backgroundBands.map((_, i) => Math.floor((i + 0.5) * backdrop.height / 8));
-        expect(bandMiddles.map(y => pixelAt(backdrop, { x: 0, y }))).toEqual([...theme.backgroundBands].reverse());
-        expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
+        expect(bandMiddles.map(y => pixelAt(backdrop, aPoint(0, y)))).toEqual([...theme.backgroundBands].reverse());
+        expect(pixelAt(backdrop, aPoint(backdrop.width - 1, backdrop.height - 1))).toBe(theme.backgroundBands[0]);
     });
 
     it('fits the board and paints the backdrop again when the screen changes size, as when the phone is turned', () => {
@@ -268,6 +270,6 @@ describe('fitBoard', () => {
         expect(parseFloat(top())).toBeCloseTo(boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).top);
         expect(backdrop.width).toBe(Math.ceil(PHONE_HEIGHT / boardFit(SIDEWAYS_PHONE, GAME_LAYOUT).scale));
         // a canvas is cleared when its size changes, so this pixel shows it was painted again
-        expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
+        expect(pixelAt(backdrop, aPoint(backdrop.width - 1, backdrop.height - 1))).toBe(theme.backgroundBands[0]);
     });
 });

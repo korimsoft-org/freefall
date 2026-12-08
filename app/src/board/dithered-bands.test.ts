@@ -1,5 +1,6 @@
 import { ditheredBands } from './dithered-bands';
 import { givenTheme, rectsColorAt } from '../test/fixtures/fixtures';
+import { aPoint } from '../geometry/point';
 
 describe('ditheredBands', () => {
     it('covers every pixel, with the lightest band at the top and the darkest at the bottom', () => {
@@ -8,11 +9,11 @@ describe('ditheredBands', () => {
 
         for (let y = 0; y < 250; y++) {
             for (let x = 0; x < 150; x++) {
-                expect(rectsColorAt(rects, { x, y })).toBeDefined();
+                expect(rectsColorAt(rects, aPoint(x, y))).toBeDefined();
             }
         }
-        expect(rectsColorAt(rects, { x: 10, y: 0 })).toBe(theme.backgroundBands[7]);
-        expect(rectsColorAt(rects, { x: 10, y: 249 })).toBe(theme.backgroundBands[0]);
+        expect(rectsColorAt(rects, aPoint(10, 0))).toBe(theme.backgroundBands[7]);
+        expect(rectsColorAt(rects, aPoint(10, 249))).toBe(theme.backgroundBands[0]);
     });
 
     it('blends two bands where they meet in rows that alternate their colours like a checkerboard', () => {
@@ -22,7 +23,7 @@ describe('ditheredBands', () => {
         const upper = theme.backgroundBands[7];
         const lower = theme.backgroundBands[6];
 
-        const row = (y: number) => [0, 1, 2, 3].map(x => rectsColorAt(rects, { x, y }));
+        const row = (y: number) => [0, 1, 2, 3].map(x => rectsColorAt(rects, aPoint(x, y)));
         expect(row(25)).toEqual([upper, upper, upper, upper]);
         expect(row(26)).toEqual([upper, lower, upper, lower]);
         expect(row(27)).toEqual([lower, upper, lower, upper]);

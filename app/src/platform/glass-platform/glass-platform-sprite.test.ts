@@ -2,6 +2,7 @@ import { createGlassPlatformSprite, GlassPlatformSprite } from './glass-platform
 import { contextOf } from '../../canvas/canvas';
 import type { Theme } from '../../theme/theme';
 import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf, pixelsUnder } from '../../test/fixtures/fixtures';
+import { aPoint } from '../../geometry/point';
 
 function colorCount(canvas: HTMLCanvasElement, color: string): number {
     return pixelsOf(canvas).flat().filter(pixel => pixel === color).length;
@@ -33,9 +34,9 @@ describe('createGlassPlatformSprite', () => {
         expect(cracks[1]).toBeGreaterThan(cracks[0]);
         expect(cracks[2]).toBeGreaterThan(cracks[1]);
         expect(cracks[3]).toBeGreaterThan(cracks[2]);
-        expect(pixelAt(frames[1], { x: 50, y: 5 })).toBe(theme.glass.crack);
-        expect(pixelAt(frames[2], { x: 8, y: 2 })).toBe(theme.glass.face);
-        expect(pixelAt(frames[3], { x: 8, y: 2 })).toBe(theme.glass.crack);
+        expect(pixelAt(frames[1], aPoint(50, 5))).toBe(theme.glass.crack);
+        expect(pixelAt(frames[2], aPoint(8, 2))).toBe(theme.glass.face);
+        expect(pixelAt(frames[3], aPoint(8, 2))).toBe(theme.glass.crack);
     });
 });
 
@@ -44,9 +45,9 @@ describe('GlassPlatformSprite', () => {
         const sprite: GlassPlatformSprite = createGlassPlatformSprite(givenTheme());
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 100.4, y: 199.6 }, crackStage: 2 });
+        sprite.draw(contextOf(board), { position: aPoint(100.4, 199.6), crackStage: 2 });
 
-        expect(pixelsUnder(board, sprite.frames[2], { x: 100, y: 200 })).toEqual(pixelsOf(sprite.frames[2]));
-        expect([pixelAt(board, { x: 99, y: 200 }), pixelAt(board, { x: 200, y: 200 })]).toEqual(['transparent', 'transparent']);
+        expect(pixelsUnder(board, sprite.frames[2], aPoint(100, 200))).toEqual(pixelsOf(sprite.frames[2]));
+        expect([pixelAt(board, aPoint(99, 200)), pixelAt(board, aPoint(200, 200))]).toEqual(['transparent', 'transparent']);
     });
 });

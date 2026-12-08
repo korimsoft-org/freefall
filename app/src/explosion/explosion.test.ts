@@ -2,8 +2,9 @@ import type { BoardVisitor } from '../renderer/board-visitor';
 import { CHUNK_COUNT, Explosion, EXPLOSION_LIFE_TICKS, type ExplodedBlock } from './explosion';
 import { CHUNK_SHAPES } from './explosion-chunk-shapes';
 import { givenRandomNumbers } from '../test/fixtures/fixtures';
+import { aPoint } from '../geometry/point';
 
-const BLOCK_AT_100_200: ExplodedBlock = { position: { x: 100, y: 200 }, width: 100, height: 10, speed: -3 };
+const BLOCK_AT_100_200: ExplodedBlock = { position: aPoint(100, 200), width: 100, height: 10, speed: -3 };
 
 afterEach(() => {
     jest.restoreAllMocks();
@@ -16,7 +17,7 @@ describe('Explosion', () => {
         const explosion: Explosion = new Explosion(BLOCK_AT_100_200);
 
         expect(explosion.chunks).toHaveLength(CHUNK_COUNT);
-        expect(explosion.chunks.map(chunk => chunk.position)).toEqual(Array.from({ length: 16 }, (_, i) => ({ x: 100 + (i + 0.5) * 6.25, y: 205 })));
+        expect(explosion.chunks.map(chunk => chunk.position)).toEqual(Array.from({ length: 16 }, (_, i) => (aPoint(100 + (i + 0.5) * 6.25, 205))));
     });
 
     it('gives the chunks each variant in turn', () => {

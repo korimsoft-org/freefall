@@ -16,6 +16,7 @@ import { GlassShardsSprite } from '../../platform/glass-platform/glass-shards-sp
 import { ExplosionSprite } from '../../explosion/explosion-sprite';
 import type { Point, Size } from '../../geometry/geometry';
 import type { Random } from '../../chance/random';
+import { aPoint } from '../../geometry/point';
 
 export type { BasicPlatform, Size };
 
@@ -141,18 +142,18 @@ export function givenPlainSprites(stars: { far: Point, near: Point }): Sprites {
     const colors = PLAIN_SPRITE_COLORS;
     const star = (spot: Point, color: string) => givenACanvasPainted(300, 500, [{ position: spot, w: 1, h: 1, color }]);
     return {
-        backdrop: givenACanvasPainted(300, 500, [{ position: { x: 0, y: 0 }, w: 300, h: 500, color: colors.backdrop }]),
-        ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color: colors.ball }]),
-            colors.burningBall.map(color => givenACanvasPainted(20, 20, [{ position: { x: 0, y: 0 }, w: 20, h: 20, color }])),
+        backdrop: givenACanvasPainted(300, 500, [{ position: aPoint(0, 0), w: 300, h: 500, color: colors.backdrop }]),
+        ball: new BallSprite(givenACanvasPainted(20, 20, [{ position: aPoint(0, 0), w: 20, h: 20, color: colors.ball }]),
+            colors.burningBall.map(color => givenACanvasPainted(20, 20, [{ position: aPoint(0, 0), w: 20, h: 20, color }])),
             colors.flameTrace.map(color => FLAME_TRACE_PUFFS.map(({ diameter }) =>
-                givenACanvasPainted(diameter, diameter, [{ position: { x: 0, y: 0 }, w: diameter, h: diameter, color }])))),
-        platform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.platform }])),
-        glassPlatform: new GlassPlatformSprite(colors.glassPlatform.map(color => givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color }]))),
-        glassShards: new GlassShardsSprite(colors.glassShards.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),
-        stickyPlatform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: { x: 0, y: 0 }, w: 100, h: 10, color: colors.stickyPlatform }])),
-        life: new PlacedSprite(givenACanvasPainted(18, 16, [{ position: { x: 0, y: 0 }, w: 18, h: 16, color: colors.life }])),
-        fireball: new PlacedSprite(givenACanvasPainted(11, 15, [{ position: { x: 0, y: 0 }, w: 11, h: 15, color: colors.fireball }])),
-        explosion: new ExplosionSprite(colors.explosion.map(color => givenACanvasPainted(2, 2, [{ position: { x: 0, y: 0 }, w: 2, h: 2, color }]))),
+                givenACanvasPainted(diameter, diameter, [{ position: aPoint(0, 0), w: diameter, h: diameter, color }])))),
+        platform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: aPoint(0, 0), w: 100, h: 10, color: colors.platform }])),
+        glassPlatform: new GlassPlatformSprite(colors.glassPlatform.map(color => givenACanvasPainted(100, 10, [{ position: aPoint(0, 0), w: 100, h: 10, color }]))),
+        glassShards: new GlassShardsSprite(colors.glassShards.map(color => givenACanvasPainted(2, 2, [{ position: aPoint(0, 0), w: 2, h: 2, color }]))),
+        stickyPlatform: new PlacedSprite(givenACanvasPainted(100, 10, [{ position: aPoint(0, 0), w: 100, h: 10, color: colors.stickyPlatform }])),
+        life: new PlacedSprite(givenACanvasPainted(18, 16, [{ position: aPoint(0, 0), w: 18, h: 16, color: colors.life }])),
+        fireball: new PlacedSprite(givenACanvasPainted(11, 15, [{ position: aPoint(0, 0), w: 11, h: 15, color: colors.fireball }])),
+        explosion: new ExplosionSprite(colors.explosion.map(color => givenACanvasPainted(2, 2, [{ position: aPoint(0, 0), w: 2, h: 2, color }]))),
         floatingText: new FloatingTextSprite(colors.floatingText),
         starLayers: new StarLayers(star(stars.far, colors.farStar), star(stars.near, colors.nearStar)),
     };
@@ -196,7 +197,7 @@ export function pixelsUnder(canvas: HTMLCanvasElement, sprite: HTMLCanvasElement
 
 // The colour a pixel gets when one colour is painted over another.
 export function paintedOver(under: string, over: string): string {
-    return pixelAt(givenACanvasPainted(1, 1, [{ position: { x: 0, y: 0 }, w: 1, h: 1, color: under }, { position: { x: 0, y: 0 }, w: 1, h: 1, color: over }]), { x: 0, y: 0 });
+    return pixelAt(givenACanvasPainted(1, 1, [{ position: aPoint(0, 0), w: 1, h: 1, color: under }, { position: aPoint(0, 0), w: 1, h: 1, color: over }]), aPoint(0, 0));
 }
 
 function colorOf(data: Uint8ClampedArray, i: number): string {

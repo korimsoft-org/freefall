@@ -1,5 +1,6 @@
 import { aVector, distanceBetween, lengthOf, offset, scale } from './vector';
 import type { Point, Vector } from './geometry';
+import { aPoint } from './point';
 
 type AcceptedBy<F extends (...args: never[]) => unknown, Args> = Args extends Parameters<F> ? 'accepted' : 'rejected';
 
@@ -31,9 +32,9 @@ describe('aVector', () => {
 
 describe('offset', () => {
     it.each([
-        ['stays put by a zero vector', { x: 10, y: 20 }, { x: 0, y: 0 }, { x: 10, y: 20 }],
-        ['moves right and down', { x: 10, y: 20 }, { x: 20, y: 40 }, { x: 30, y: 60 }],
-        ['moves left and up', { x: 100, y: 50 }, { x: -6, y: -6 }, { x: 94, y: 44 }],
+        ['stays put by a zero vector', aPoint(10, 20), aVector(0, 0), aPoint(10, 20)],
+        ['moves right and down', aPoint(10, 20), aVector(20, 40), aPoint(30, 60)],
+        ['moves left and up', aPoint(100, 50), aVector(-6, -6), aPoint(94, 44)],
     ])('%s: %j by %j is %j', (_case: string, point: Point, vector: Vector, moved: Point) => {
         expect(offset(point, vector)).toEqual(moved);
     });
@@ -41,9 +42,9 @@ describe('offset', () => {
 
 describe('scale', () => {
     it.each([
-        ['stretches', { x: 3, y: -4 }, 2, { x: 6, y: -8 }],
-        ['shrinks', { x: 3, y: -4 }, 0.5, { x: 1.5, y: -2 }],
-        ['turns around', { x: 3, y: -4 }, -1, { x: -3, y: 4 }],
+        ['stretches', aVector(3, -4), 2, aVector(6, -8)],
+        ['shrinks', aVector(3, -4), 0.5, aVector(1.5, -2)],
+        ['turns around', aVector(3, -4), -1, aVector(-3, 4)],
     ])('%s %j by %d to %j', (_case: string, vector: Vector, factor: number, scaled: Vector) => {
         expect(scale(vector, factor)).toEqual(scaled);
     });
@@ -51,9 +52,9 @@ describe('scale', () => {
 
 describe('lengthOf', () => {
     it.each([
-        [{ x: 0, y: 0 }, 0],
-        [{ x: 3, y: -4 }, 5],
-        [{ x: -6, y: 8 }, 10],
+        [aVector(0, 0), 0],
+        [aVector(3, -4), 5],
+        [aVector(-6, 8), 10],
     ])('is the length of %j: %d', (vector: Vector, length: number) => {
         expect(lengthOf(vector)).toBe(length);
     });

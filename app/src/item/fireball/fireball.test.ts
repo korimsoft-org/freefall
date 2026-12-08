@@ -2,9 +2,10 @@ import { Fireball, FIREBALL_HEIGHT, FIREBALL_WIDTH } from './fireball';
 import type { BoardVisitor } from '../../renderer/board-visitor';
 import { ItemKind, type ItemTarget } from '../item';
 import { givenAPlatform } from '../../test/fixtures/fixtures';
+import { aPoint } from '../../geometry/point';
 
 function givenAFireball(): Fireball {
-    return new Fireball(givenAPlatform({ position: { x: 100, y: 200 }, speed: 0 }), 30);
+    return new Fireball(givenAPlatform({ position: aPoint(100, 200), speed: 0 }), 30);
 }
 
 describe('Fireball', () => {
@@ -13,7 +14,7 @@ describe('Fireball', () => {
     });
 
     it('sits on top of its platform: 15 px above y 200 and 30 px right of x 100', () => {
-        expect(givenAFireball().position).toEqual({ x: 130, y: 185 });
+        expect(givenAFireball().position).toEqual(aPoint(130, 185));
     });
 
     it('is of the fireball kind', () => {

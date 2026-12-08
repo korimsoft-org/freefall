@@ -1,6 +1,7 @@
 import { createSprites } from './sprites';
 import { givenTheme } from '../test/fixtures/fixtures';
 import { GAME_LAYOUT } from '../test/fixtures/layout';
+import { aSize } from '../geometry/size';
 
 afterEach(() => {
     jest.restoreAllMocks();
@@ -30,7 +31,7 @@ describe('createSprites', () => {
     });
 
     it('makes the backdrop and the star layers one pixel per art pixel of the board it is given', () => {
-        const sprites = createSprites(givenTheme(), { width: 320, height: 480 });
+        const sprites = createSprites(givenTheme(), aSize(320, 480));
 
         expect(size(sprites.backdrop)).toEqual([320, 480]);
         expect([size(sprites.starLayers.far), size(sprites.starLayers.near)]).toEqual([[320, 480], [320, 480]]);

@@ -1,10 +1,10 @@
-import type { HighScore } from './high-score';
+import { aHighScore, type HighScore } from './high-score';
 import { HighScoreTable } from './high-score-table';
 
 const ROWS: HighScore[] = [
-    { name: 'A', score: 300 },
-    { name: 'B', score: 200 },
-    { name: 'C', score: 100 },
+    aHighScore('A', 300),
+    aHighScore('B', 200),
+    aHighScore('C', 100),
 ];
 
 describe('HighScoreTable', () => {
@@ -28,19 +28,19 @@ describe('HighScoreTable', () => {
 
     describe('addEntryToHighScores', () => {
         it('inserts the entry at its rank and drops the lowest, keeping the length of the board', () => {
-            const table: HighScoreTable = new HighScoreTable(ROWS).addEntryToHighScores(1, { name: 'NEW', score: 250 });
+            const table: HighScoreTable = new HighScoreTable(ROWS).addEntryToHighScores(1, aHighScore('NEW', 250));
 
             expect(table.entries).toEqual([
-                { name: 'A', score: 300 },
-                { name: 'NEW', score: 250 },
-                { name: 'B', score: 200 },
+                aHighScore('A', 300),
+                aHighScore('NEW', 250),
+                aHighScore('B', 200),
             ]);
         });
 
         it('leaves the board it was called on as it was', () => {
             const table: HighScoreTable = new HighScoreTable(ROWS);
 
-            table.addEntryToHighScores(0, { name: 'NEW', score: 999 });
+            table.addEntryToHighScores(0, aHighScore('NEW', 999));
 
             expect(table.entries.map((entry: HighScore) => entry.name)).toEqual(['A', 'B', 'C']);
         });

@@ -1,10 +1,10 @@
-import type { HighScore } from './high-score';
+import { aHighScore, type HighScore } from './high-score';
 import { HIGH_SCORES_STORAGE_KEY, loadHighScores, saveHighScores } from './high-score-store';
 import { HighScoreTable } from './high-score-table';
 
 const DEFAULTS: HighScore[] = [
-    { name: 'A', score: 200 },
-    { name: 'B', score: 100 },
+    aHighScore('A', 200),
+    aHighScore('B', 100),
 ];
 
 beforeEach(() => {
@@ -21,37 +21,37 @@ describe('loadHighScores', () => {
     });
 
     it('gives the board that was saved', () => {
-        const saved: HighScore[] = [{ name: 'NEW', score: 300 }, { name: 'A', score: 200 }];
+        const saved: HighScore[] = [aHighScore('NEW', 300), aHighScore('A', 200)];
         saveHighScores(new HighScoreTable(saved));
 
         expect(loadHighScores(DEFAULTS).entries).toEqual(saved);
     });
 
     it('sorts a saved board that is out of order, highest score first', () => {
-        saveHighScores(new HighScoreTable([{ name: 'LOW', score: 150 }, { name: 'HIGH', score: 250 }]));
+        saveHighScores(new HighScoreTable([aHighScore('LOW', 150), aHighScore('HIGH', 250)]));
 
-        expect(loadHighScores(DEFAULTS).entries).toEqual([{ name: 'HIGH', score: 250 }, { name: 'LOW', score: 150 }]);
+        expect(loadHighScores(DEFAULTS).entries).toEqual([aHighScore('HIGH', 250), aHighScore('LOW', 150)]);
     });
 
     it('keeps the best of a saved board longer than the defaults, cut to their length', () => {
-        saveHighScores(new HighScoreTable([{ name: 'X', score: 50 }, { name: 'Y', score: 400 }, { name: 'Z', score: 300 }]));
+        saveHighScores(new HighScoreTable([aHighScore('X', 50), aHighScore('Y', 400), aHighScore('Z', 300)]));
 
-        expect(loadHighScores(DEFAULTS).entries).toEqual([{ name: 'Y', score: 400 }, { name: 'Z', score: 300 }]);
+        expect(loadHighScores(DEFAULTS).entries).toEqual([aHighScore('Y', 400), aHighScore('Z', 300)]);
     });
 
     it('fills a saved board shorter than the defaults with the defaults of the places it lacks, sorted in', () => {
-        const defaults: HighScore[] = [...DEFAULTS, { name: 'C', score: 50 }];
-        saveHighScores(new HighScoreTable([{ name: 'Y', score: 400 }, { name: 'Z', score: 30 }]));
+        const defaults: HighScore[] = [...DEFAULTS, aHighScore('C', 50)];
+        saveHighScores(new HighScoreTable([aHighScore('Y', 400), aHighScore('Z', 30)]));
 
         expect(loadHighScores(defaults).entries).toEqual([
-            { name: 'Y', score: 400 },
-            { name: 'C', score: 50 },
-            { name: 'Z', score: 30 },
+            aHighScore('Y', 400),
+            aHighScore('C', 50),
+            aHighScore('Z', 30),
         ]);
     });
 
     it('keeps the saved order of equal scores, so the older entry stays above', () => {
-        saveHighScores(new HighScoreTable([{ name: 'OLD', score: 200 }, { name: 'NEW', score: 200 }]));
+        saveHighScores(new HighScoreTable([aHighScore('OLD', 200), aHighScore('NEW', 200)]));
 
         expect(loadHighScores(DEFAULTS).entries.map((entry: HighScore) => entry.name)).toEqual(['OLD', 'NEW']);
     });

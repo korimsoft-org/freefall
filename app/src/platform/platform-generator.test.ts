@@ -5,8 +5,10 @@ import { BasicPlatform } from './basic-platform/basic-platform';
 import type { PlatformChances } from './platform-factory';
 import { givenRolls } from '../test/fixtures/fixtures';
 import { givenAPlatformFactory } from '../test/fixtures/platforms';
+import { aSize } from '../geometry/size';
+import { aPoint } from '../geometry/point';
 
-const BOARD_300_BY_500 = { width: 300, height: 500 };
+const BOARD_300_BY_500 = aSize(300, 500);
 const ONLY_BASIC: PlatformChances = { [PlatformKind.Basic]: 1 };
 
 describe('PlatformGenerator', () => {
@@ -16,7 +18,7 @@ describe('PlatformGenerator', () => {
         const platform: Platform | undefined = generator.nextPlatform();
 
         expect(platform).toBeInstanceOf(BasicPlatform);
-        expect(platform?.position).toEqual({ x: 50, y: 500 });
+        expect(platform?.position).toEqual(aPoint(50, 500));
     });
 
     it('makes nothing when the factory makes nothing for the kind roll: 0.5, past a basic chance of 0.5', () => {
