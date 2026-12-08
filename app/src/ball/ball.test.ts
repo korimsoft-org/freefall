@@ -764,23 +764,61 @@ describe('Ball', () => {
       expect(glass.broken).toHaveBeenCalled();
     });
 
-    it('lands and bounces on the glass when it lands slower, at 4.9 px a move (4.8 plus 0.1 of gravity), back by its bounce of 0.25, and starts it cracking', () => {
-      const glass: GlassPlatform = givenGlassAt100({bounce: 0.25});
+    it('lands and bounces on the glass when it lands slower, at 2 px a move (1.9 plus 0.1 of gravity), back by its bounce of 0.25, and takes 2 / 5 of its hit points and one contact of 30', () => {
+      const glass: GlassPlatform = givenGlassAt100({
+        bounce: 0.25,
+        crackingDurationTicks: 30,
+      });
       const ball: Ball = givenABall({
-        position: aPoint(150, 88),
+        position: aPoint(150, 89),
         radius: 10,
         gravity: 0.1,
       });
-      ball.velocity.y = 4.8;
+      ball.velocity.y = 1.9;
       glass.landed = jest.fn();
 
       ball.move(onTheBoard(glass));
 
       expect(glass.broken).not.toHaveBeenCalled();
-      expect(glass.crackStage).toBe(1);
+      expect(glass.hitPoints).toBeCloseTo(1 - 2 / 5 - 1 / 30);
       expect(ball.position.y).toBe(90);
-      expect(ball.velocity.y).toBeCloseTo(-4.9 * 0.25);
+      expect(ball.velocity.y).toBeCloseTo(-2 * 0.25);
       expect(glass.landed).toHaveBeenCalledTimes(1);
+    });
+
+    it('shatters cracked glass from a landing slower than 5 px a move: 3 px a move takes 0.6, more than the 0.5 left after 15 contacts of 30', () => {
+      const glass: GlassPlatform = givenGlassAt100({crackingDurationTicks: 30});
+      for (let contact = 0; contact < 15; contact++) {
+        glass.land(0);
+      }
+      const ball: Ball = givenABall({
+        position: aPoint(150, 88),
+        radius: 10,
+        gravity: 0.1,
+      });
+      ball.velocity.y = 2.9;
+
+      ball.move(onTheBoard(glass));
+
+      expect(glass.broken).toHaveBeenCalledWith(glass, BreakCause.Impact);
+      expect(ball.position.y).toBeCloseTo(91);
+      expect(ball.velocity.y).toBeCloseTo(3 * 0.8);
+    });
+
+    it('wears the glass out when it rests on it: breaks it from its cracks within 30 moves, for a crack time of 30 ticks', () => {
+      const glass: GlassPlatform = givenGlassAt100({
+        bounce: 0,
+        crackingDurationTicks: 30,
+      });
+      const ball: Ball = givenABall({
+        position: aPoint(150, 90),
+        radius: 10,
+        gravity: 0.1,
+      });
+
+      moveTimes(ball, 30, glass);
+
+      expect(glass.broken).toHaveBeenCalledWith(glass, BreakCause.Cracked);
     });
 
     it('takes the friction of the glass it lands on, like a solid: 1.3 + 0.5 px a move of braking for a friction of 0.5', () => {
@@ -817,7 +855,7 @@ describe('Ball', () => {
 
       expect(ball.position.x).toBe(100 - 10);
       expect(glass.broken).not.toHaveBeenCalled();
-      expect(glass.crackStage).toBe(0);
+      expect(glass.hitPoints).toBe(1);
     });
   });
 
@@ -895,7 +933,7 @@ describe('Ball', () => {
 
       expect(glass.exploded).toHaveBeenCalledWith(glass);
       expect(glass.broken).not.toHaveBeenCalled();
-      expect(glass.crackStage).toBe(0);
+      expect(glass.hitPoints).toBe(1);
       expect(ball.velocity.y).toBeCloseTo(2 * 0.7);
     });
 

@@ -14,6 +14,12 @@ function moveTimes(platform: GlassPlatform, times: number): void {
   }
 }
 
+function landTimes(platform: GlassPlatform, times: number): void {
+  for (let landing = 0; landing < times; landing++) {
+    platform.land(0);
+  }
+}
+
 describe('GlassPlatform', () => {
   it('moves by its speed and remembers where it was', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
@@ -86,11 +92,54 @@ describe('GlassPlatform', () => {
 
     moveTimes(platform, 100);
 
+    expect(platform.hitPoints).toBe(1);
     expect(platform.crackStage).toBe(0);
     expect(platform.broken).not.toHaveBeenCalled();
   });
 
-  it('breaks from its cracks 30 moves after it starts cracking, for a crack time of 30 ticks', () => {
+  it('shatters from the impact of a landing at its break speed of 5 px a move, and tells the ball so', () => {
+    const platform: GlassPlatform = givenAGlassPlatform({
+      position: aPoint(100, 400),
+      speed: -3,
+      breakSpeed: 5,
+    });
+    platform.broken = jest.fn();
+
+    const shattered: boolean = platform.land(5);
+
+    expect(shattered).toBe(true);
+    expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Impact);
+  });
+
+  it('loses half its hit points and 1/30 more for the contact from a landing at 2.5 px a move, half its break speed of 5, and stays whole', () => {
+    const platform: GlassPlatform = givenAGlassPlatform({
+      position: aPoint(100, 400),
+      speed: -3,
+      breakSpeed: 5,
+      crackingDurationTicks: 30,
+    });
+    platform.broken = jest.fn();
+
+    const shattered: boolean = platform.land(2.5);
+
+    expect(shattered).toBe(false);
+    expect(platform.hitPoints).toBeCloseTo(1 - 0.5 - 1 / 30);
+    expect(platform.broken).not.toHaveBeenCalled();
+  });
+
+  it('takes no impact damage from a ball rising away from it, only the contact', () => {
+    const platform: GlassPlatform = givenAGlassPlatform({
+      position: aPoint(100, 400),
+      speed: -3,
+      crackingDurationTicks: 30,
+    });
+
+    platform.land(-2);
+
+    expect(platform.hitPoints).toBeCloseTo(1 - 1 / 30);
+  });
+
+  it('breaks from its cracks after 30 contacts without impact, for a crack time of 30 ticks', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
       position: aPoint(100, 400),
       speed: -3,
@@ -98,15 +147,15 @@ describe('GlassPlatform', () => {
     });
     platform.broken = jest.fn();
 
-    platform.crack();
-    moveTimes(platform, 29);
+    landTimes(platform, 29);
     expect(platform.broken).not.toHaveBeenCalled();
 
-    platform.move();
+    const shattered: boolean = platform.land(0);
+    expect(shattered).toBe(false);
     expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Cracked);
   });
 
-  it('keeps its first crack time when cracked again: still breaking 30 moves after the first crack', () => {
+  it('cracks no further while nothing touches it: 10 contacts of 30, then 100 moves, and it is still whole at stage 2', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
       position: aPoint(100, 400),
       speed: -3,
@@ -114,59 +163,60 @@ describe('GlassPlatform', () => {
     });
     platform.broken = jest.fn();
 
-    platform.crack();
-    moveTimes(platform, 20);
-    platform.crack();
-    moveTimes(platform, 10);
+    landTimes(platform, 10);
+    moveTimes(platform, 100);
 
-    expect(platform.broken).toHaveBeenCalledTimes(1);
+    expect(platform.crackStage).toBe(2);
+    expect(platform.broken).not.toHaveBeenCalled();
   });
 
-  it('shows its cracks in 3 stages over the 30 ticks: stage 1 from the crack, 2 after 10 moves, 3 after 20', () => {
+  it('shows its cracks in 3 stages over its hit points: stage 1 from the first contact, 2 after a third of them is gone, 3 after two thirds', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
       position: aPoint(100, 400),
       speed: -3,
       crackingDurationTicks: 30,
     });
 
-    platform.crack();
+    platform.land(0);
     const stages: number[] = [platform.crackStage];
-    moveTimes(platform, 9);
+    landTimes(platform, 8);
     stages.push(platform.crackStage);
-    platform.move();
+    platform.land(0);
     stages.push(platform.crackStage);
-    moveTimes(platform, 10);
+    landTimes(platform, 10);
     stages.push(platform.crackStage);
 
     expect(stages).toEqual([1, 1, 2, 3]);
   });
 
-  it('breaks at once from the impact when shattered, and only once however often it is shattered', () => {
+  it('shatters from a landing slower than its break speed once cracked: 3 px a move takes 0.6, more than the 0.5 left after 15 contacts of 30', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
       position: aPoint(100, 400),
       speed: -3,
-    });
-    platform.broken = jest.fn();
-
-    platform.shatter();
-    platform.shatter();
-
-    expect(platform.broken).toHaveBeenCalledTimes(1);
-    expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Impact);
-  });
-
-  it('breaks only once, from the impact, when shattered while cracking, also after its 30 crack ticks are over', () => {
-    const platform: GlassPlatform = givenAGlassPlatform({
-      position: aPoint(100, 400),
-      speed: -3,
+      breakSpeed: 5,
       crackingDurationTicks: 30,
     });
     platform.broken = jest.fn();
 
-    platform.crack();
-    moveTimes(platform, 10);
-    platform.shatter();
-    moveTimes(platform, 20);
+    landTimes(platform, 15);
+    const shattered: boolean = platform.land(3);
+
+    expect(shattered).toBe(true);
+    expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Impact);
+  });
+
+  it('breaks only once however often it is landed on after', () => {
+    const platform: GlassPlatform = givenAGlassPlatform({
+      position: aPoint(100, 400),
+      speed: -3,
+      breakSpeed: 5,
+      crackingDurationTicks: 30,
+    });
+    platform.broken = jest.fn();
+
+    platform.land(5);
+    platform.land(5);
+    landTimes(platform, 30);
 
     expect(platform.broken).toHaveBeenCalledTimes(1);
     expect(platform.broken).toHaveBeenCalledWith(platform, BreakCause.Impact);

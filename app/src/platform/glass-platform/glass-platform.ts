@@ -24,7 +24,8 @@ export class GlassPlatform
   readonly breakSpeed: number;
   readonly breakSlowdown: number;
   private readonly crackingDurationTicks: number;
-  private crackedTicks?: number;
+  private impactDamage = 0;
+  private contacts = 0;
   private shattered = false;
   broken: (platform: Platform, cause: BreakCause) => void = () => {};
 
@@ -35,26 +36,35 @@ export class GlassPlatform
     this.crackingDurationTicks = material.crackingDurationTicks;
   }
 
+  get hitPoints(): number {
+    return 1 - this.damage;
+  }
+
   get crackStage(): number {
-    if (this.crackedTicks === undefined) {
+    if (this.damage === 0) {
       return 0;
     }
     const stages: number = GLASS_CRACKS.length;
-    return (
-      1 +
-      Math.min(
-        stages - 1,
-        Math.floor((this.crackedTicks * stages) / this.crackingDurationTicks),
-      )
-    );
+    return 1 + Math.min(stages - 1, Math.floor(this.damage * stages));
   }
 
-  crack(): void {
-    this.crackedTicks ??= 0;
+  // Contacts are counted rather than summed as shares, so crackingDurationTicks of them make exactly 1.
+  private get damage(): number {
+    return this.impactDamage + this.contacts / this.crackingDurationTicks;
   }
 
-  shatter(): void {
-    this.breakApart(BreakCause.Impact);
+  land(impactSpeed: number): boolean {
+    const impactDamage: number = Math.max(impactSpeed, 0) / this.breakSpeed;
+    if (impactDamage >= this.hitPoints) {
+      this.breakApart(BreakCause.Impact);
+      return true;
+    }
+    this.impactDamage += impactDamage;
+    this.contacts++;
+    if (this.hitPoints <= 0) {
+      this.breakApart(BreakCause.Cracked);
+    }
+    return false;
   }
 
   private breakApart(cause: BreakCause): void {
@@ -67,13 +77,6 @@ export class GlassPlatform
 
   move(): void {
     this.rise();
-    if (this.crackedTicks !== undefined) {
-      this.crackedTicks++;
-      if (this.crackedTicks >= this.crackingDurationTicks) {
-        this.breakApart(BreakCause.Cracked);
-        return;
-      }
-    }
     this.leaveOverTop();
   }
 

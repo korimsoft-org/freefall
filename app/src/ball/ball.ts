@@ -177,18 +177,11 @@ export class Ball implements BoardElement, CollidingCircle {
     }
     const landing: boolean =
       contact.side === 'top' || contact.corner !== undefined;
-    if (
-      landing &&
-      shatters(this.velocity.y, breakable.speed, breakable.breakSpeed)
-    ) {
-      breakable.shatter();
+    if (landing && breakable.land(this.velocity.y - breakable.speed)) {
       this.velocity.y *= 1 - breakable.breakSlowdown;
       return;
     }
     this.onSolid(breakable, contact);
-    if (landing) {
-      breakable.crack();
-    }
   }
 
   // Only the bottom spikes stop the ball; it is put back at the start when it loses a life anyway.

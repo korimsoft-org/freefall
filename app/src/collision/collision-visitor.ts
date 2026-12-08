@@ -12,10 +12,8 @@ export type Solid = {
 };
 
 export type Breakable = Solid & {
-  breakSpeed: number;
   breakSlowdown: number;
-  crack(): void;
-  shatter(): void;
+  land(impactSpeed: number): boolean;
 };
 
 export type Pickup = {pickUp(): void};
