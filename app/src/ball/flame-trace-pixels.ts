@@ -1,11 +1,14 @@
 import type { FireColors } from '../theme/theme';
 import type { PixelGrid } from '../pixel-art/pixel-art';
+import type { Point } from '../geometry/geometry';
+import { distanceBetween } from '../geometry/vector';
 import { FLAME_TRACE_PUFFS } from './flame-trace';
 
 export function puffPixels(diameter: number, color: string): PixelGrid {
     const r: number = diameter / 2;
+    const centre: Point = { x: r, y: r };
     return Array.from({ length: diameter }, (_, y) => Array.from({ length: diameter }, (_, x) =>
-        Math.hypot(x + 0.5 - r, y + 0.5 - r) > r ? null : color));
+        distanceBetween({ x: x + 0.5, y: y + 0.5 }, centre) > r ? null : color));
 }
 
 // The second frame swaps yellow and orange, so the trace flickers like the burning ball.

@@ -1,4 +1,4 @@
-import { aVector, lengthOf, offset, scale } from './vector';
+import { aVector, distanceBetween, lengthOf, offset, scale } from './vector';
 import type { Point, Vector } from './geometry';
 
 type AcceptedBy<F extends (...args: never[]) => unknown, Args> = Args extends Parameters<F> ? 'accepted' : 'rejected';
@@ -56,5 +56,15 @@ describe('lengthOf', () => {
         [{ x: -6, y: 8 }, 10],
     ])('is the length of %j: %d', (vector: Vector, length: number) => {
         expect(lengthOf(vector)).toBe(length);
+    });
+});
+
+describe('distanceBetween', () => {
+    it.each([
+        ['nothing between a point and itself', { x: 10, y: 20 }, { x: 10, y: 20 }, 0],
+        ['3 right and 4 down', { x: 10, y: 20 }, { x: 13, y: 24 }, 5],
+        ['the same backwards', { x: 13, y: 24 }, { x: 10, y: 20 }, 5],
+    ])('is %s from %j to %j: %d', (_case: string, from: Point, to: Point, distance: number) => {
+        expect(distanceBetween(from, to)).toBe(distance);
     });
 });
