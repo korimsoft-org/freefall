@@ -6,6 +6,7 @@ import type { Contact } from '../collision/contact';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform } from './platform';
 import type { PlatformKind } from './platform-kind';
 import type { SolidMaterial } from './solid-material';
+import { aPoint } from '../geometry/point';
 
 export abstract class AbstractPlatform implements Platform {
     abstract readonly kind: PlatformKind;
@@ -24,8 +25,8 @@ export abstract class AbstractPlatform implements Platform {
     private hasExploded = false;
 
     constructor(position: Point, speed: number, material: SolidMaterial) {
-        this.position = { ...position };
-        this.previousPosition = { ...position };
+        this.position = aPoint(position.x, position.y);
+        this.previousPosition = aPoint(position.x, position.y);
         this.speed = speed;
         this.friction = material.friction;
         this.bounce = material.bounce;
@@ -67,7 +68,7 @@ export abstract class AbstractPlatform implements Platform {
 
     protected rise(): void {
         this.previousPosition = this.position;
-        this.position = { x: this.position.x, y: this.position.y + this.speed };
+        this.position = aPoint(this.position.x, this.position.y + this.speed);
     }
 
     protected leaveOverTop(): void {

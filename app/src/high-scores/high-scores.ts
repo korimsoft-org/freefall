@@ -4,7 +4,7 @@ import { createRef, ref, type Ref } from 'lit-html/directives/ref.js';
 import { live } from 'lit-html/directives/live.js';
 import { defineOnce } from '../custom-element/custom-element';
 import { ZOOM_SCREEN_CLASS, ZoomScreen } from '../zoom-screen/zoom-screen';
-import type { HighScore } from './high-score';
+import { aHighScore, type HighScore } from './high-score';
 import { HighScoreTable } from './high-score-table';
 
 export const HIGH_SCORES_SAVED_EVENT = 'high-scores-saved';
@@ -74,7 +74,7 @@ class GameHighScoresElement extends HTMLElement {
 
     private render(): void {
         const rows: readonly HighScore[] = (this.entry
-            ? this.entry.table.addEntryToHighScores(this.entry.rank, { name: '', score: this.entry.score })
+            ? this.entry.table.addEntryToHighScores(this.entry.rank, aHighScore('', this.entry.score))
             : this.table).entries;
         const rankLength: number = getLongestTextLength(rows.map((_: HighScore, rank: number) => rankLabel(rank)));
         const scoreLength: number = getLongestTextLength(rows.map((row: HighScore) => String(row.score)));
@@ -104,7 +104,7 @@ class GameHighScoresElement extends HTMLElement {
             return;
         }
         const name: string = toNickname(this.nameInput.value?.value ?? '');
-        this.table = this.entry.table.addEntryToHighScores(this.entry.rank, { name, score: this.entry.score });
+        this.table = this.entry.table.addEntryToHighScores(this.entry.rank, aHighScore(name, this.entry.score));
         this.entry = undefined;
         this.render();
         this.button.value?.focus();

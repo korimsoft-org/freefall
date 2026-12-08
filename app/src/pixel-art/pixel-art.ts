@@ -1,10 +1,11 @@
 import type { Path } from '../geometry/geometry';
 import type { ColoredRect } from './colored-rect';
+import { aPoint } from '../geometry/point';
 
 export type PixelGrid = (string | null)[][];
 
 export function pixel(x: number, y: number, color: string): ColoredRect {
-    return { position: { x, y }, w: 1, h: 1, color };
+    return { position: aPoint(x, y), w: 1, h: 1, color };
 }
 
 export function gridRects(grid: PixelGrid): ColoredRect[] {

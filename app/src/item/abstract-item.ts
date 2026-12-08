@@ -4,6 +4,7 @@ import { CollisionZoneKind, type CollisionRect } from '../collision/collision-zo
 import type { CollisionVisitor } from '../collision/collision-visitor';
 import type { Contact } from '../collision/contact';
 import type { Carrier, Item, ItemKind, ItemTarget } from './item';
+import { aPoint } from '../geometry/point';
 
 export abstract class AbstractItem implements Item {
     abstract readonly kind: ItemKind;
@@ -51,6 +52,6 @@ export abstract class AbstractItem implements Item {
     abstract accept(visitor: BoardVisitor): void;
 
     private onTopOf(carrierPosition: Point): Point {
-        return { x: carrierPosition.x + this.offsetX, y: carrierPosition.y - this.height };
+        return aPoint(carrierPosition.x + this.offsetX, carrierPosition.y - this.height);
     }
 }

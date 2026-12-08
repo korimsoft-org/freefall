@@ -1,6 +1,7 @@
 import type { CollisionCircle, CollisionRect } from './collision-zones';
-import type { Contact } from './contact';
+import { aContact, type Contact } from './contact';
 import { cornerContact } from './corner-contact';
+import { aPoint } from '../geometry/point';
 
 export function rectOverlap(circle: CollisionCircle, rect: CollisionRect): Contact | undefined {
     return onTop(circle, rect)
@@ -13,7 +14,7 @@ function onTop({ path: { to: centre }, radius }: CollisionCircle, rect: Collisio
     const { x, y } = rect.position;
     const over = x < centre.x && centre.x < x + rect.width;
     const touches = y <= centre.y + radius && centre.y <= y;
-    return over && touches ? { side: 'top', position: { x: centre.x, y: y - radius } } : undefined;
+    return over && touches ? aContact('top', aPoint(centre.x, y - radius)) : undefined;
 }
 
 // A ball whose centre is past an edge still hits the top corner while its outline reaches it.
@@ -28,7 +29,7 @@ function onCorner({ path: { to: centre }, radius }: CollisionCircle, rect: Colli
     } else {
         return undefined;
     }
-    const corner = { x: side === 'left' ? x : rightEdge, y };
+    const corner = aPoint(side === 'left' ? x : rightEdge, y);
     const dx = Math.abs(centre.x - corner.x);
     const touches = dx < radius
         && centre.y <= y
@@ -42,7 +43,7 @@ function againstSide(side: 'left' | 'right', circle: CollisionCircle, rect: Coll
     const edge: number = side === 'left' ? rect.position.x : rect.position.x + rect.width;
     const covers: boolean = Math.abs(centre.x - edge) < radius;
     return velocity.x * towardsRect > 0 && covers && overlapsVertically(circle, rect)
-        ? { side, position: { x: edge - towardsRect * radius, y: centre.y } }
+        ? aContact(side, aPoint(edge - towardsRect * radius, centre.y))
         : undefined;
 }
 

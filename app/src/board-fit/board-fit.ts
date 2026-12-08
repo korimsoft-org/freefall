@@ -3,6 +3,7 @@ import type { Theme } from '../theme/theme';
 import { ditheredBands } from '../board/dithered-bands';
 import { contextOf, paintRects } from '../canvas/canvas';
 import type { Layout } from '../layout/layout';
+import { aSize } from '../geometry/size';
 
 export const BOARD_MARGIN = 16;
 // Whole device pixels per art pixel are kept while they leave the board at least this share of the size that would fit.
@@ -62,7 +63,7 @@ function artScale(largestScale: number, pixelRatio: number, framedBoard: Size): 
 }
 
 function framed({ board, boardFrame }: Layout): Size {
-    return { width: board.width + 2 * boardFrame, height: board.height + 2 * boardFrame };
+    return aSize(board.width + 2 * boardFrame, board.height + 2 * boardFrame);
 }
 
 function largestFit(room: Room, framedBoard: Size): { scale: number, roomHeight: number } {
@@ -124,7 +125,7 @@ function isHorizontalLayout(scaleAboveButtons: number, scaleBetweenButtons: numb
 }
 
 function measureRoom(view: FitView): Room {
-    const screen = { width: window.innerWidth, height: window.innerHeight };
+    const screen = aSize(window.innerWidth, window.innerHeight);
     const pixelRatio = window.devicePixelRatio || 1;
     const button = view.controls.querySelector('.touch-control');
     if (isButtonHiddenOrMissing(button)) {

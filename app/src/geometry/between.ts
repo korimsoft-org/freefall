@@ -1,5 +1,6 @@
 import type { Point } from './geometry';
+import { aVector, offset, scale } from './vector';
 
 export function getPointBetween(start: Point, end: Point, share: number): Point {
-    return { x: start.x + (end.x - start.x) * share, y: start.y + (end.y - start.y) * share };
+    return offset(start, scale(aVector(start, end), share));
 }

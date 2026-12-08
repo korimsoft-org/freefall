@@ -1,4 +1,5 @@
 import type { Size } from '../geometry/geometry';
+import { aSize } from '../geometry/size';
 
 // The sizes themselves are in app/resources/styles/style.css; this only reads the ones the code needs, in CSS pixels.
 export type Layout = {
@@ -18,7 +19,7 @@ export function readLayout(root: HTMLElement = document.documentElement): Layout
         return value;
     };
     return {
-        board: { width: size('board-width'), height: size('board-height') },
+        board: aSize(size('board-width'), size('board-height')),
         boardFrame: size('board-frame'),
         lifeBall: size('hud-life-size'),
         powerUpLine: size('hud-power-up-width'),
