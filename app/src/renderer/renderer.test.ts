@@ -16,8 +16,9 @@ import type { BasicPlatform } from '../platform/basic-platform/basic-platform';
 import type { Rect } from '../geometry/geometry';
 
 const ON_A_TICK: ClockSharesBetweenFrames = { stars: 0, game: 0 };
+const AT_THE_NEXT_TICK: ClockSharesBetweenFrames = { stars: 0, game: 1 };
 
-const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS, stickyPlatform: STICKY_PLATFORM, floatingText: FLOATING_TEXT, fireball: FIREBALL, explosion: CHUNK_VARIANTS, burningBall: BURNING_BALL } = PLAIN_SPRITE_COLORS;
+const { backdrop: BACKDROP, farStar: FAR_STAR, nearStar: NEAR_STAR, ball: BALL, platform: PLATFORM, life: LIFE, glassPlatform: GLASS_FRAMES, glassShards: SHARD_VARIANTS, stickyPlatform: STICKY_PLATFORM, floatingText: FLOATING_TEXT, fireball: FIREBALL, explosion: CHUNK_VARIANTS, burningBall: BURNING_BALL, flameTrace: FLAME_TRACE } = PLAIN_SPRITE_COLORS;
 
 type Drawing = {
     board: HTMLCanvasElement,
@@ -176,6 +177,25 @@ describe('Renderer', () => {
         renderer.draw(ON_A_TICK);
 
         expect(colorsIn(board, { position: { x: 140, y: 20 }, w: 20, h: 20 })).toEqual(new Set([BURNING_BALL[0]]));
+    });
+
+    it('trails the flame behind a burning ball that moved from (150, 30) to (150, 34), drawn at (150, 34): its far puff, 10 + 12 above, shows at art pixel (150, 12)', () => {
+        const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+        ball.fire.start(10);
+        ball.position = { x: 150, y: 34 };
+
+        renderer.draw(AT_THE_NEXT_TICK);
+
+        expect(pixelAt(board, { x: 150, y: 12 })).toBe(FLAME_TRACE[0]);
+    });
+
+    it('trails no flame behind a ball that does not burn, moved from (150, 30) to (150, 34), drawn at (150, 34): the backdrop at art pixel (150, 12)', () => {
+        const { board, renderer, ball } = givenARenderer({ stars: { far: { x: 0, y: 0 }, near: { x: 1, y: 0 } }, platforms: [] });
+        ball.position = { x: 150, y: 34 };
+
+        renderer.draw(AT_THE_NEXT_TICK);
+
+        expect(pixelAt(board, { x: 150, y: 12 })).toBe(BACKDROP);
     });
 
     it('draws each star layer twice, one copy right below the other, at the layer\'s scroll offset', () => {

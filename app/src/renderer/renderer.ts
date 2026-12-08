@@ -3,6 +3,7 @@ import type { Sprites } from './sprites';
 import type { BallShape, BoardElement, BoardVisitor, FireballShape, FloatingTextShape, GlassPlatformShape, LifeShape, Moving, MovingExplosion, MovingGlassShards, PlatformShape } from './board-visitor';
 import { contextOf } from '../canvas/canvas';
 import { getPointBetween } from '../geometry/between';
+import { aVector } from '../geometry/vector';
 import type { Point } from '../geometry/geometry';
 
 export type GameState = {
@@ -57,7 +58,11 @@ export class Renderer implements BoardVisitor {
     }
 
     visitBall(ball: BallShape & Moving): void {
-        this.sprites.ball.draw(this.ctx, { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough, fire: ball.fire });
+        this.sprites.ball.draw(
+            this.ctx,
+            { position: this.onItsWay(ball), radius: ball.radius, passThrough: ball.passThrough, fire: ball.fire },
+            aVector(ball.previousPosition, ball.position),
+        );
     }
 
     visitPlatform(platform: PlatformShape & Moving): void {
