@@ -1,6 +1,6 @@
 export type SolidMaterial = {
-    friction: number,
-    bounce: number,
-    topSpeedShare: number,
-    cornerKick: number,
+  friction: number;
+  bounce: number;
+  topSpeedShare: number;
+  cornerKick: number;
 };

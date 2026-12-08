@@ -1,8 +1,8 @@
 // The same numbers on every page load, unlike Math.random.
 export function seededRandom(seed: number): () => number {
-    let state = seed;
-    return () => {
-        state = (state * 16807) % 2147483647;
-        return state / 2147483647;
-    };
+  let state = seed;
+  return () => {
+    state = (state * 16807) % 2147483647;
+    return state / 2147483647;
+  };
 }
