@@ -14,7 +14,7 @@
     ],
     "items": {
         "life": { "score": 500 },
-        "fireball": { "score": 100, "durationMs": 2000, "explodeSlowdown": 0.3 }
+        "fireball": { "score": 100, "durationMs": 2500, "explodeSlowdown": 0.5 }
     },
     "platformBreakScore": 200,
     "crackedBreakScore": 50,
