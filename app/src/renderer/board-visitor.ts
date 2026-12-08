@@ -7,6 +7,7 @@ export type BallShape = {
   radius: number;
   passThrough: BallPassThroughShape;
   fire: BallFireShape;
+  fast: boolean;
 };
 export type PlatformShape = {position: Point};
 export type GlassPlatformShape = {position: Point; crackStage: number};

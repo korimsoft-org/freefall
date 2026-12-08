@@ -57,6 +57,16 @@ function givenAStartedGame(): Game {
 describe('Game', () => {
   afterEach(() => jest.restoreAllMocks());
 
+  it("makes the ball fast at the glass's break speed of the config, measured against the platforms: 250 px/s is 5 px a tick, so falling 2 px a tick onto platforms rising 3, but not 1.9", () => {
+    const game: Game = createGame(BOARD, CONFIG);
+
+    game.ball.velocity.y = 1.9;
+    const slow: boolean = game.ball.fast;
+    game.ball.velocity.y = 2;
+
+    expect([slow, game.ball.fast]).toEqual([false, true]);
+  });
+
   it('starts with the lives of the config', () => {
     const game: Game = givenAStartedGame();
 

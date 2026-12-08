@@ -689,6 +689,28 @@ describe('Ball', () => {
     expect(fellThrough).toEqual([]);
   });
 
+  describe('fast, as soon as a glass platform rising 3 px a move would shatter under it at 6 px a move', () => {
+    it.each([
+      ['standing still', 0, false],
+      ['falling 2.9 px a move, 5.9 against the platforms', 2.9, false],
+      ['falling 3 px a move, 6 against the platforms', 3, true],
+      ['rising 7 px a move', -7, false],
+    ])(
+      'is fast %s: %s',
+      (_description: string, fallSpeed: number, fast: boolean) => {
+        const ball: Ball = givenABall({
+          position: aPoint(150, 30),
+          radius: 10,
+          platformSpeed: -3,
+          shatterSpeed: 6,
+        });
+        ball.velocity.y = fallSpeed;
+
+        expect(ball.fast).toBe(fast);
+      },
+    );
+  });
+
   describe('on glass that breaks at 5 px a move, slowing the ball by 0.2', () => {
     function givenGlassAt100(
       material: Partial<GlassMaterial> = {},

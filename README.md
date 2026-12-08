@@ -23,7 +23,7 @@ The menu works with the keyboard too: Start is selected whenever the menu appear
 
 Steer the falling ball with the left and right arrow keys. It speeds up while a key is held and slides briefly to a stop after it is let go. On a phone or tablet (a device whose main pointer is a finger), two buttons in the bottom corners of the screen do the same while held. When both are held, lifting one sends the ball the way of the one still held.
 
-About one platform in ten is glass. Land on it hard, falling from high enough, and it shatters for 200 points: the ball falls through, a little slower. Land on it softly and it starts to crack, and breaks under the ball after 0.5 s, for 50 points. Its shards fly apart and fade, with a shattering sound.
+About one platform in ten is glass. Land on it hard, falling from high enough, and it shatters for 200 points: the ball falls through, a little slower. Fading copies of the ball trail behind it while it falls fast enough to shatter glass, so you can see when a landing would break it. Land on it softly and it starts to crack, and breaks under the ball after 0.5 s, for 50 points. Its shards fly apart and fade, with a shattering sound.
 
 About one platform in ten is sticky, covered in green goo. The ball lands on it with a squelch and does not bounce at all, and the goo holds it back: on it the ball rolls at no more than 40 % of its top speed, slowing down to that even with the arrow held, and its corners barely push the ball away.
 

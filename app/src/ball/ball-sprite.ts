@@ -9,6 +9,7 @@ import {BALL_RADIUS} from './ball';
 import {ballPixels} from './ball-pixels';
 import {flameTracePuffCentres} from './flame-trace';
 import {flameTraceFrames} from './flame-trace-pixels';
+import {ghostTrace} from './ghost-trace';
 
 export const BALL_DIAMETER = 2 * BALL_RADIUS;
 export const BALL_BLINK_TICKS = 4;
@@ -41,6 +42,9 @@ export class BallSprite extends BoardSprite {
       aVector(-ball.radius, -ball.radius),
     );
     if (!ball.fire.active) {
+      if (ball.fast) {
+        this.drawGhosts(ctx, ball, lastMove);
+      }
       drawImageAt(ctx, this.canvas, topLeft);
       return;
     }
@@ -52,6 +56,22 @@ export class BallSprite extends BoardSprite {
       this.trace[flicker % this.trace.length],
     );
     drawImageAt(ctx, this.burning[flicker % this.burning.length], topLeft);
+  }
+
+  private drawGhosts(
+    ctx: CanvasRenderingContext2D,
+    ball: BallShape,
+    lastMove: Vector,
+  ): void {
+    ghostTrace(ball.position, lastMove).forEach(({centre, alpha}) => {
+      ctx.globalAlpha = alpha;
+      drawImageAt(
+        ctx,
+        this.canvas,
+        offset(centre, aVector(-ball.radius, -ball.radius)),
+      );
+    });
+    ctx.globalAlpha = 1;
   }
 
   // The far puffs first, so the nearer ones and the ball cover them.

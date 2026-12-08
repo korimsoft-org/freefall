@@ -14,6 +14,7 @@ import type {Contact} from '../collision/contact';
 import {collide, type CollidingCircle} from '../collision/collide';
 import {PassThrough} from './pass-through';
 import {Fire} from './fire';
+import {shatters} from './shattering-fall';
 import {
   AIR_GRIP,
   nextSidewaysSpeed,
@@ -31,6 +32,8 @@ export type BallConfig = {
   gravity: number;
   sideways: SidewaysMotion;
   explodeSlowdown: number;
+  platformSpeed: number;
+  shatterSpeed: number;
 };
 
 const KICK_FADE = 0.9;
@@ -47,6 +50,8 @@ export class Ball implements BoardElement, CollidingCircle {
   gravity: number;
   sideways: SidewaysMotion;
   explodeSlowdown: number;
+  platformSpeed: number;
+  shatterSpeed: number;
   steering: Steering = Steering.None;
   velocity: Vector = aVector(0, 0);
   // Separate from velocity.x, so a kick fades at its own pace, whatever the controls do.
@@ -63,6 +68,8 @@ export class Ball implements BoardElement, CollidingCircle {
     gravity,
     sideways,
     explodeSlowdown,
+    platformSpeed,
+    shatterSpeed,
   }: BallConfig) {
     this.position = aPoint(position.x, position.y);
     this.initialPosition = aPoint(position.x, position.y);
@@ -71,6 +78,12 @@ export class Ball implements BoardElement, CollidingCircle {
     this.gravity = gravity;
     this.sideways = sideways;
     this.explodeSlowdown = explodeSlowdown;
+    this.platformSpeed = platformSpeed;
+    this.shatterSpeed = shatterSpeed;
+  }
+
+  get fast(): boolean {
+    return shatters(this.velocity.y, this.platformSpeed, this.shatterSpeed);
   }
 
   toInitialPosition(): void {
@@ -164,7 +177,10 @@ export class Ball implements BoardElement, CollidingCircle {
     }
     const landing: boolean =
       contact.side === 'top' || contact.corner !== undefined;
-    if (landing && this.velocity.y - breakable.speed >= breakable.breakSpeed) {
+    if (
+      landing &&
+      shatters(this.velocity.y, breakable.speed, breakable.breakSpeed)
+    ) {
       breakable.shatter();
       this.velocity.y *= 1 - breakable.breakSlowdown;
       return;

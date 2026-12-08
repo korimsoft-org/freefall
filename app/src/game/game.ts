@@ -5,7 +5,10 @@ import type {BoardElement} from '../renderer/board-visitor';
 import type {Platform} from '../platform/platform';
 import type {PlatformKind} from '../platform/platform-kind';
 import {PlatformGenerator} from '../platform/platform-generator';
-import {PlatformFactory} from '../platform/platform-factory';
+import {
+  PlatformFactory,
+  type PlatformFactoryConfiguration,
+} from '../platform/platform-factory';
 import {isBreakable} from '../platform/breakable-platform';
 import {BreakCause} from '../platform/break-cause';
 import {GlassShards} from '../platform/glass-platform/glass-shards';
@@ -285,13 +288,13 @@ export function createGame(board: Size, config: PlayConfig): Game {
     config.motion,
     GAME_LOOP_PERIOD,
   );
-  const platformFactory: PlatformFactory = new PlatformFactory(
+  const platforms: PlatformFactoryConfiguration =
     toPlatformFactoryConfiguration(
       config.spawning,
       motion.platformSpeed,
       GAME_LOOP_PERIOD,
-    ),
-  );
+    );
+  const platformFactory: PlatformFactory = new PlatformFactory(platforms);
   const objectGenerator: ObjectGenerator = new ObjectGenerator(
     config.spawning,
     new PlatformGenerator(board, platformFactory, Math.random),
@@ -302,6 +305,8 @@ export function createGame(board: Size, config: PlayConfig): Game {
     gravity: motion.gravity,
     sideways: motion.sideways,
     explodeSlowdown: config.items.fireball.explodeSlowdown,
+    platformSpeed: motion.platformSpeed,
+    shatterSpeed: platforms.glass.breakSpeed,
   });
   const edges: BoardEdges = new BoardEdges(board);
   const spikes: SpikeTrap = new SpikeTrap(board);
