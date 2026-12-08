@@ -37,7 +37,7 @@
             "cornerKick": 25,
             "breakSpeed": 300,
             "breakSlowdown": 0.3,
-            "crackMs": 500,
+            "crackMs": 400,
             "items": { "life": 0.02, "fireball": 0.02 }
         },
         "sticky": {

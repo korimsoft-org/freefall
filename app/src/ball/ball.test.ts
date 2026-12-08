@@ -1,4 +1,4 @@
-import {Ball, HARD_BOUNCE_SPEED} from './ball';
+import {Ball, HARD_BOUNCE_SPEED, SETTLE_SPEED} from './ball';
 import type {BoardVisitor} from '../renderer/board-visitor';
 import type {Collider, Pickup} from '../collision/collision-visitor';
 import {BoardEdges} from '../board/board-edges';
@@ -330,11 +330,11 @@ describe('Ball', () => {
     },
   );
 
-  it('falls 0.1 × n(n + 1) / 2 px in n moves from rest at a gravity of 0.1, so 9.1 px in 13 moves, above a platform rising 3 px a move, lands on it in the 14th at 1.4 px a move and bounces up with the platform speed and a quarter of its own: 3 + 1.4 × 0.25 px, less 0.1 of gravity', () => {
+  it('falls 0.1 × n(n + 1) / 2 px in n moves from rest at a gravity of 0.1, so 9.1 px in 13 moves, above a platform rising 3 px a move, lands on it in the 14th at 1.4 px a move and bounces up with the platform speed and its own times a bounce of 1: 3 + 1.4 px, less 0.1 of gravity', () => {
     const platform: BasicPlatform = givenAPlatform({
       position: aPoint(100, 100),
       speed: -3,
-      bounce: 0.25,
+      bounce: 1,
     });
     const ball: Ball = givenABall({
       position: aPoint(150, 80),
@@ -348,7 +348,25 @@ describe('Ball', () => {
     expect(ball.position.y).toBe(90);
 
     ball.move(onTheBoard());
-    expect(ball.position.y).toBeCloseTo(90 - (3 + 1.4 * 0.25 - 0.1));
+    expect(ball.position.y).toBeCloseTo(90 - (3 + 1.4 - 0.1));
+  });
+
+  it(`settles on the platform when it would bounce back slower than ${SETTLE_SPEED} px a move: landing at 1.4 px a move with a bounce of 0.25 is 0.35 px a move, so it rises with the platform, 3 px a move less 0.1 of gravity`, () => {
+    const platform: BasicPlatform = givenAPlatform({
+      position: aPoint(100, 100),
+      speed: -3,
+      bounce: 0.25,
+    });
+    const ball: Ball = givenABall({
+      position: aPoint(150, 80),
+      radius: 10,
+      gravity: 0.1,
+    });
+
+    moveTimes(ball, 14, platform);
+    ball.move(onTheBoard());
+
+    expect(ball.position.y).toBeCloseTo(90 - (3 - 0.1));
   });
 
   it.each([
@@ -764,9 +782,9 @@ describe('Ball', () => {
       expect(glass.broken).toHaveBeenCalled();
     });
 
-    it('lands and bounces on the glass when it lands slower, at 2 px a move (1.9 plus 0.1 of gravity), back by its bounce of 0.25, and takes 2 / 5 of its hit points and one contact of 30', () => {
+    it('lands and bounces on the glass when it lands slower, at 2 px a move (1.9 plus 0.1 of gravity), back by its bounce of 0.5, and takes 2 / 5 of its hit points and one contact of 30', () => {
       const glass: GlassPlatform = givenGlassAt100({
-        bounce: 0.25,
+        bounce: 0.5,
         crackingDurationTicks: 30,
       });
       const ball: Ball = givenABall({
@@ -782,7 +800,7 @@ describe('Ball', () => {
       expect(glass.broken).not.toHaveBeenCalled();
       expect(glass.hitPoints).toBeCloseTo(1 - 2 / 5 - 1 / 30);
       expect(ball.position.y).toBe(90);
-      expect(ball.velocity.y).toBeCloseTo(-2 * 0.25);
+      expect(ball.velocity.y).toBeCloseTo(-2 * 0.5);
       expect(glass.landed).toHaveBeenCalledTimes(1);
     });
 
@@ -803,6 +821,20 @@ describe('Ball', () => {
       expect(glass.broken).toHaveBeenCalledWith(glass, BreakCause.Impact);
       expect(ball.position.y).toBeCloseTo(91);
       expect(ball.velocity.y).toBeCloseTo(3 * 0.8);
+    });
+
+    it(`does no impact damage to the glass when it lands slower than ${HARD_BOUNCE_SPEED} px a move: 1.5 px a move (1.4 plus 0.1 of gravity) takes only one contact of 30`, () => {
+      const glass: GlassPlatform = givenGlassAt100({crackingDurationTicks: 30});
+      const ball: Ball = givenABall({
+        position: aPoint(150, 89),
+        radius: 10,
+        gravity: 0.1,
+      });
+      ball.velocity.y = 1.4;
+
+      ball.move(onTheBoard(glass));
+
+      expect(glass.hitPoints).toBeCloseTo(1 - 1 / 30);
     });
 
     it('wears the glass out when it rests on it: breaks it from its cracks within 30 moves, for a crack time of 30 ticks', () => {

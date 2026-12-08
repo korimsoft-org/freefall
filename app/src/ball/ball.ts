@@ -40,6 +40,8 @@ const KICK_FADE = 0.9;
 // Resting on a rising platform, the ball rebounds slightly and touches it again only every move or two.
 const GROUND_MOVES = 3;
 export const HARD_BOUNCE_SPEED = 2;
+// Without it, a ball on a rising platform hops on it forever instead of resting there.
+export const SETTLE_SPEED = 1;
 export const BALL_RADIUS = 10;
 
 export class Ball implements BoardElement, CollidingCircle {
@@ -152,7 +154,9 @@ export class Ball implements BoardElement, CollidingCircle {
     this.position = contact.position;
     if (contact.side === 'top' || contact.corner) {
       const impactSpeed: number = this.velocity.y - solid.speed;
-      this.velocity.y = solid.speed - Math.abs(this.velocity.y * solid.bounce);
+      const bounceBack: number = Math.abs(this.velocity.y * solid.bounce);
+      this.velocity.y =
+        solid.speed - (bounceBack < SETTLE_SPEED ? 0 : bounceBack);
       if (impactSpeed >= HARD_BOUNCE_SPEED) {
         solid.landedHard();
       }
@@ -177,7 +181,11 @@ export class Ball implements BoardElement, CollidingCircle {
     }
     const landing: boolean =
       contact.side === 'top' || contact.corner !== undefined;
-    if (landing && breakable.land(this.velocity.y - breakable.speed)) {
+    const impactSpeed: number = this.velocity.y - breakable.speed;
+    // A soft landing wears the glass down like resting on it, so a ball sitting on it breaks it from its cracks.
+    const hardImpactSpeed: number =
+      impactSpeed >= HARD_BOUNCE_SPEED ? impactSpeed : 0;
+    if (landing && breakable.land(hardImpactSpeed)) {
       this.velocity.y *= 1 - breakable.breakSlowdown;
       return;
     }
