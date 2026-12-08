@@ -57,9 +57,9 @@ describe('GameWelcome', () => {
     });
 
     it.each([
-        ['the 186 pixels wide logo 2 screen pixels per logo pixel, 372 of a 465 px wide board, at 1 device pixel per CSS pixel', 465, 1, '80%'],
-        ['the logo in whole device pixels on a screen with 3 of them per CSS pixel: a 400 px wide board is 400 × 3 = 1200 device px, 5 × 186 = 930, popped to 1041.6, fit, which is 310 CSS px, 77.5% of the board', 400, 3, '77.5%'],
-    ])('draws %s (board width %d, pixel ratio %d → width %s)', (_case: string, boardWidth: number, pixelRatio: number, width: string) => {
+        ['draws the 186 pixels wide logo at 2 screen pixels per logo pixel, 372 px, 80% of a 465 px wide board, at 1 device pixel per CSS pixel', 465, 1, '80%'],
+        ['draws the logo in whole device pixels at 3 device pixels per CSS pixel: a 400 px wide board is 400 × 3 = 1200 device px, 5 × 186 = 930, popped to 1041.6, fit, which is 310 CSS px, 77.5% of the board', 400, 3, '77.5%'],
+    ])('%s', (_description: string, boardWidth: number, pixelRatio: number, width: string) => {
         const { welcome, logo } = givenAWelcome({ pixelRatio });
 
         welcome.play(boardWidth);

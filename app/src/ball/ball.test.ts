@@ -76,9 +76,9 @@ describe('Ball', () => {
     });
 
     it.each([
-        ['by the friction of the platform it rests on as well as the air friction: 1.3 + 0.5 px a move on a platform of friction 0.5', 0.5, 3.2],
-        ['only by the air friction, 1.3 px a move, on a platform of friction 0', 0, 3.7],
-    ])('brakes %s: for a friction of %d, from 5 to %d px a move', (_case: string, friction: number, speed: number) => {
+        ['brakes from 5 to 3.2 px a move on a platform of friction 0.5, by its friction and the air friction together, 0.5 + 1.3 px a move', 0.5, 3.2],
+        ['brakes from 5 to 3.7 px a move on a platform of friction 0, only by the air friction, 1.3 px a move', 0, 3.7],
+    ])('%s', (_description: string, friction: number, speed: number) => {
         const platform: BasicPlatform = givenAPlatform({ position: { x: 100, y: 100 }, speed: 0, friction });
         const ball: Ball = givenABall({ position: { x: 150, y: 89.5 }, radius: 10, sideways: { topSpeed: 6.5, acceleration: 1.3, airFriction: 1.3, minimalUserControlShare: 0.15 } });
         ball.velocity.y = 1;

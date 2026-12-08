@@ -18,22 +18,22 @@ describe('rectPath, for a 100 × 10 px rectangle at (100, 100) and a circle of r
         expect(contact?.position.x).toBeCloseTo(140 + 20 * (10 / 20.5));
     });
 
-    it('is none while the circle stays above the rectangle', () => {
+    it('returns no contact (undefined) while the circle stays above the rectangle', () => {
         expect(rectPath(circleFrom({ x: 150, y: 70 }, { x: 150, y: 85 }), RECT)).toBeUndefined();
     });
 
-    it('is none for a circle resting right on the rectangle top at (197, 90), that rolls past the right corner to (203.5, 90.1), clear of it', () => {
+    it('returns no contact (undefined) for a circle resting right on the rectangle top at (197, 90), that rolls past the right corner to (203.5, 90.1), clear of it', () => {
         expect(rectPath(circleFrom({ x: 197, y: 90 }, { x: 203.5, y: 90.1 }), RECT)).toBeUndefined();
     });
 
-    it('is none for a circle that started with its bottom edge already below the rectangle top', () => {
+    it('returns no contact (undefined) for a circle that started with its bottom edge already below the rectangle top', () => {
         expect(rectPath(circleFrom({ x: 150, y: 95 }, { x: 150, y: 115 }), RECT)).toBeUndefined();
     });
 
     it.each([
         ['left', 85],
         ['right', 215],
-    ])('is none for a circle falling more than a radius beside the rectangle, on its %s at x %d', (_side: string, x: number) => {
+    ])('returns no contact (undefined) for a circle falling more than a radius beside the rectangle, on its %s at x %d', (_side: string, x: number) => {
         expect(rectPath(circleFrom({ x, y: 80 }, { x, y: 110 }), RECT)).toBeUndefined();
     });
 
@@ -49,7 +49,7 @@ describe('rectPath, for a 100 × 10 px rectangle at (100, 100) and a circle of r
         expect(contact?.position.y).toBeCloseTo(100 - Math.sqrt(75));
     });
 
-    it('is none for a circle moving away from the corner it touches, from (94, 92), 6 px left of and 8 px above the left corner', () => {
+    it('returns no contact (undefined) for a circle moving away from the corner it touches, from (94, 92), 6 px left of and 8 px above the left corner', () => {
         expect(rectPath(circleFrom({ x: 94, y: 92 }, { x: 93.5, y: 92.2 }), RECT)).toBeUndefined();
     });
 

@@ -16,16 +16,16 @@ describe('edgesContact, for edges at 0, 8, 300 and 492 and a circle of radius 10
     });
 
     it.each([
-        ['top left', { x: 10, y: 18 }],
-        ['bottom right', { x: 290, y: 482 }],
-    ])('is none for a circle exactly touching the %s edges from inside, at %j', (_corner: string, at: Point) => {
+        ['returns no contact (undefined) for a circle at (10, 18), which touches the left and the top edge from inside without crossing them', { x: 10, y: 18 }],
+        ['returns no contact (undefined) for a circle at (290, 482), which touches the right and the bottom edge from inside without crossing them', { x: 290, y: 482 }],
+    ])('%s', (_description: string, at: Point) => {
         expect(edgesContact(givenACollisionCircle({ at, radius: 10 }), ZONE)).toBeUndefined();
     });
 
     it.each([
-        ['top', { x: 150, y: -1000 }],
-        ['bottom', { x: 150, y: 1000 }],
-    ])('is none past an open %s side, at %j', (_side: string, at: Point) => {
+        ['returns no contact (undefined) for a circle at (150, -1000), far above the board, when the top edge is at -Infinity', { x: 150, y: -1000 }],
+        ['returns no contact (undefined) for a circle at (150, 1000), far below the board, when the bottom edge is at Infinity', { x: 150, y: 1000 }],
+    ])('%s', (_description: string, at: Point) => {
         const walls: CollisionEdges = { kind: CollisionZoneKind.Edges, left: 0, top: -Infinity, right: 300, bottom: Infinity };
 
         expect(edgesContact(givenACollisionCircle({ at, radius: 10 }), walls)).toBeUndefined();
