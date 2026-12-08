@@ -1,16 +1,24 @@
-import type { ColoredRect } from '../pixel-art/colored-rect';
+import type {ColoredRect} from '../pixel-art/colored-rect';
 
 export function contextOf(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
-    const ctx = canvas.getContext('2d');
-    if (ctx === null) {
-        throw new Error('The canvas has no 2D context');
-    }
-    return ctx;
+  const ctx = canvas.getContext('2d');
+  if (ctx === null) {
+    throw new Error('The canvas has no 2D context');
+  }
+  return ctx;
 }
 
-export function paintRects(ctx: CanvasRenderingContext2D, rects: ColoredRect[]): void {
-    for (const { position: { x, y }, w, h, color } of rects) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x, y, w, h);
-    }
+export function paintRects(
+  ctx: CanvasRenderingContext2D,
+  rects: ColoredRect[],
+): void {
+  for (const {
+    position: {x, y},
+    w,
+    h,
+    color,
+  } of rects) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y, w, h);
+  }
 }

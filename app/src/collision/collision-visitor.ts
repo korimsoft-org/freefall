@@ -1,33 +1,33 @@
-import type { CollisionZone, HasCollisionZone } from './collision-zones';
-import type { Contact } from './contact';
+import type {CollisionZone, HasCollisionZone} from './collision-zones';
+import type {Contact} from './contact';
 
 export type Solid = {
-    speed: number,
-    friction: number,
-    bounce: number,
-    topSpeedShare: number,
-    cornerKick: number,
-    landedHard(): void,
-    explode(): void,
+  speed: number;
+  friction: number;
+  bounce: number;
+  topSpeedShare: number;
+  cornerKick: number;
+  landedHard(): void;
+  explode(): void;
 };
 
 export type Breakable = Solid & {
-    breakSpeed: number,
-    breakSlowdown: number,
-    crack(): void,
-    shatter(): void,
+  breakSpeed: number;
+  breakSlowdown: number;
+  crack(): void;
+  shatter(): void;
 };
 
-export type Pickup = { pickUp(): void };
+export type Pickup = {pickUp(): void};
 
 export type CollisionVisitor = {
-    onWall(contact: Contact): void,
-    onSolid(solid: Solid, contact: Contact): void,
-    onBreakable(breakable: Breakable, contact: Contact): void,
-    onTrap(contact: Contact): void,
-    onPickup(pickup: Pickup, contact: Contact): void,
+  onWall(contact: Contact): void;
+  onSolid(solid: Solid, contact: Contact): void;
+  onBreakable(breakable: Breakable, contact: Contact): void;
+  onTrap(contact: Contact): void;
+  onPickup(pickup: Pickup, contact: Contact): void;
 };
 
 export type Collider = HasCollisionZone<CollisionZone> & {
-    collide(visitor: CollisionVisitor, contact: Contact): void,
+  collide(visitor: CollisionVisitor, contact: Contact): void;
 };

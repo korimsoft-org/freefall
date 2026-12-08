@@ -1,35 +1,50 @@
-import { createBasicPlatformSprite } from './basic-platform-sprite';
-import { contextOf } from '../../canvas/canvas';
-import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf, pixelsUnder } from '../../test/fixtures/fixtures';
-import { aPoint } from '../../geometry/point';
+import {createBasicPlatformSprite} from './basic-platform-sprite';
+import {contextOf} from '../../canvas/canvas';
+import {
+  givenABoardCanvas,
+  givenTheme,
+  pixelAt,
+  pixelsOf,
+  pixelsUnder,
+} from '../../test/fixtures/fixtures';
+import {aPoint} from '../../geometry/point';
 
 describe('createBasicPlatformSprite', () => {
-    it('paints the platform as a block lit at its top left edge and dark at its bottom right edge, with a glint', () => {
-        const { platform: colors } = givenTheme();
+  it('paints the platform as a block lit at its top left edge and dark at its bottom right edge, with a glint', () => {
+    const {platform: colors} = givenTheme();
 
-        const sprite = createBasicPlatformSprite(givenTheme());
+    const sprite = createBasicPlatformSprite(givenTheme());
 
-        const pixels = pixelsOf(sprite.canvas);
-        expect(pixels[0].slice(0, 99)).toEqual(Array(99).fill(colors.top));
-        expect(pixels.slice(0, 9).map(row => row[0])).toEqual(Array(9).fill(colors.top));
-        expect(pixels[9]).toEqual(Array(100).fill(colors.shadow));
-        expect(pixels.map(row => row[99])).toEqual(Array(10).fill(colors.shadow));
-        expect(pixels[1].slice(1, 17)).toEqual(Array(16).fill(colors.glint));
-        expect(pixels[1][17]).toBe(colors.face);
-        expect(pixels[8].slice(1, 99)).toEqual(Array(98).fill(colors.face));
-    });
+    const pixels = pixelsOf(sprite.canvas);
+    expect(pixels[0].slice(0, 99)).toEqual(Array(99).fill(colors.top));
+    expect(pixels.slice(0, 9).map(row => row[0])).toEqual(
+      Array(9).fill(colors.top),
+    );
+    expect(pixels[9]).toEqual(Array(100).fill(colors.shadow));
+    expect(pixels.map(row => row[99])).toEqual(Array(10).fill(colors.shadow));
+    expect(pixels[1].slice(1, 17)).toEqual(Array(16).fill(colors.glint));
+    expect(pixels[1][17]).toBe(colors.face);
+    expect(pixels[8].slice(1, 99)).toEqual(Array(98).fill(colors.face));
+  });
 });
 
 describe('the basic platform sprite', () => {
-    it('draws the platform with its top left corner at its position, rounded to whole art pixels: (51.4, 498.6) to (51, 499), which makes its top row the last row of the board', () => {
-        const sprite = createBasicPlatformSprite(givenTheme());
-        const board = givenABoardCanvas();
+  it('draws the platform with its top left corner at its position, rounded to whole art pixels: (51.4, 498.6) to (51, 499), which makes its top row the last row of the board', () => {
+    const sprite = createBasicPlatformSprite(givenTheme());
+    const board = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: aPoint(100, 200) });
-        sprite.draw(contextOf(board), { position: aPoint(51.4, 498.6) });
+    sprite.draw(contextOf(board), {position: aPoint(100, 200)});
+    sprite.draw(contextOf(board), {position: aPoint(51.4, 498.6)});
 
-        expect(pixelsUnder(board, sprite.canvas, aPoint(100, 200))).toEqual(pixelsOf(sprite.canvas));
-        expect(pixelsOf(board)[499].slice(51, 151)).toEqual(pixelsOf(sprite.canvas)[0]);
-        expect([pixelAt(board, aPoint(50, 499)), pixelAt(board, aPoint(151, 499))]).toEqual(['transparent', 'transparent']);
-    });
+    expect(pixelsUnder(board, sprite.canvas, aPoint(100, 200))).toEqual(
+      pixelsOf(sprite.canvas),
+    );
+    expect(pixelsOf(board)[499].slice(51, 151)).toEqual(
+      pixelsOf(sprite.canvas)[0],
+    );
+    expect([
+      pixelAt(board, aPoint(50, 499)),
+      pixelAt(board, aPoint(151, 499)),
+    ]).toEqual(['transparent', 'transparent']);
+  });
 });

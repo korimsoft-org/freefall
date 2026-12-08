@@ -1,32 +1,32 @@
-import { startFrameLoop } from './frame-loop';
+import {startFrameLoop} from './frame-loop';
 
 beforeEach(() => {
-    jest.useFakeTimers();
+  jest.useFakeTimers();
 });
 
 afterEach(() => {
-    jest.clearAllTimers();
-    jest.useRealTimers();
+  jest.clearAllTimers();
+  jest.useRealTimers();
 });
 
 describe('startFrameLoop', () => {
-    it('waits for the first animation frame', () => {
-        const elapsed: number[] = [];
+  it('waits for the first animation frame', () => {
+    const elapsed: number[] = [];
 
-        startFrameLoop(ms => elapsed.push(ms));
+    startFrameLoop(ms => elapsed.push(ms));
 
-        expect(elapsed).toEqual([]);
-    });
+    expect(elapsed).toEqual([]);
+  });
 
-    it('passes the time since the frame before, 16 ms with Jest\'s frames, and for the first frame the time since the loop started', () => {
-        jest.advanceTimersByTime(10);
-        const elapsed: number[] = [];
-        startFrameLoop(ms => elapsed.push(ms));
+  it("passes the time since the frame before, 16 ms with Jest's frames, and for the first frame the time since the loop started", () => {
+    jest.advanceTimersByTime(10);
+    const elapsed: number[] = [];
+    startFrameLoop(ms => elapsed.push(ms));
 
-        jest.advanceTimersToNextFrame();
-        jest.advanceTimersToNextFrame();
-        jest.advanceTimersToNextFrame();
+    jest.advanceTimersToNextFrame();
+    jest.advanceTimersToNextFrame();
+    jest.advanceTimersToNextFrame();
 
-        expect(elapsed).toEqual([6, 16, 16]);
-    });
+    expect(elapsed).toEqual([6, 16, 16]);
+  });
 });
