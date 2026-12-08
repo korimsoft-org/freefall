@@ -1,13 +1,31 @@
 import { aVector, offset } from './vector';
 import type { Point, Vector } from './geometry';
 
+type AcceptedBy<F extends (...args: never[]) => unknown, Args> = Args extends Parameters<F> ? 'accepted' : 'rejected';
+
 describe('aVector', () => {
+    it.each([
+        ['zero', 0, 0, { x: 0, y: 0 }],
+        ['right and down', 20, 40, { x: 20, y: 40 }],
+        ['left and up', -6, -6, { x: -6, y: -6 }],
+    ])('is %s from the components %d and %d: %j', (_case: string, x: number, y: number, vector: Vector) => {
+        expect(aVector(x, y)).toEqual(vector);
+    });
+
     it.each([
         ['nothing between a point and itself', { x: 10, y: 20 }, { x: 10, y: 20 }, { x: 0, y: 0 }],
         ['right and down', { x: 10, y: 20 }, { x: 30, y: 60 }, { x: 20, y: 40 }],
         ['left and up', { x: 30, y: 60 }, { x: 10, y: 20 }, { x: -20, y: -40 }],
     ])('is %s from %j to %j: %j', (_case: string, from: Point, to: Point, vector: Vector) => {
         expect(aVector(from, to)).toEqual(vector);
+    });
+
+    it('accepts two components or two points and rejects a mix of them at compile time', () => {
+        const components: AcceptedBy<typeof aVector, [number, number]> = 'accepted';
+        const ends: AcceptedBy<typeof aVector, [Point, Point]> = 'accepted';
+        const componentThenPoint: AcceptedBy<typeof aVector, [number, Point]> = 'rejected';
+        const pointThenComponent: AcceptedBy<typeof aVector, [Point, number]> = 'rejected';
+        expect([components, ends, componentThenPoint, pointThenComponent]).toEqual(['accepted', 'accepted', 'rejected', 'rejected']);
     });
 });
 

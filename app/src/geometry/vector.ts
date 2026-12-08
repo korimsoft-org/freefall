@@ -1,7 +1,19 @@
 import type { Point, Vector } from './geometry';
 
-export function aVector(start: Point, end: Point): Vector {
+type VectorComponents = [x: number, y: number];
+type VectorEnds = [start: Point, end: Point];
+
+export function aVector(...args: VectorComponents | VectorEnds): Vector {
+    if (isComponents(args)) {
+        const [x, y]: VectorComponents = args;
+        return { x, y };
+    }
+    const [start, end]: VectorEnds = args;
     return { x: end.x - start.x, y: end.y - start.y };
+}
+
+function isComponents(args: VectorComponents | VectorEnds): args is VectorComponents {
+    return typeof args[0] === 'number';
 }
 
 export function offset(point: Point, vector: Vector): Point {
