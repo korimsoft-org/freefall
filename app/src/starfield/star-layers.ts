@@ -7,6 +7,7 @@ import { sprite } from '../pixel-art/sprite-canvas';
 import { artPixels } from '../pixel-art/art-pixels';
 import type { StarLayersOffsets } from './starfield';
 import { seededRandom } from './seeded-random';
+import { aPoint } from '../geometry/point';
 
 // One star for so many art pixels of each layer.
 const FAR_STAR_AREA = 600;
@@ -68,5 +69,5 @@ function starLayer(boardArt: Size, seed: number, area: number, star: (spot: Poin
 }
 
 function randomSpot(random: () => number, boardArt: Size): Point {
-    return { x: Math.floor(random() * boardArt.width), y: Math.floor(random() * boardArt.height) };
+    return aPoint(Math.floor(random() * boardArt.width), Math.floor(random() * boardArt.height));
 }

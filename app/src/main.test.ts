@@ -12,6 +12,7 @@ import type { Theme } from './theme/theme';
 import { GAME_CONFIG, type GameConfig } from './game/game-config';
 import { TEST_CONFIG } from './test/fixtures/game-config';
 import type { HighScore } from './high-scores/high-score';
+import type { Point } from './geometry/geometry';
 import { HIGH_SCORES_STORAGE_KEY } from './high-scores/high-score-store';
 import { HUD_ROLL_MS, LIFE_BLINK_MS } from './hud/hud';
 import { WELCOME_TOTAL_MS } from './welcome/welcome';
@@ -19,6 +20,7 @@ import { ZOOM_SCREEN_MS } from './zoom-screen/zoom-screen';
 import { CURSOR_HIDDEN_CLASS } from './mouse-cursor/mouse-cursor';
 import { type FakeAudioContext, givenWebAudio, soundsLoaded } from './test/fixtures/audio';
 import { NO_GLASS, NO_STICKY, givenOnlyBasicPlatforms } from './test/fixtures/platforms';
+import { aPoint } from './geometry/point';
 
 const BOARD_ART_HEIGHT = 500;
 const SCREEN_1024_BY_600 = { width: 1024, height: 600, pixelRatio: 1 };
@@ -53,36 +55,36 @@ type GamePage = {
     lives: () => string,
     score: () => string,
     // Where the ball's centre and the platforms' top left corners are on the board, in board units.
-    drawnBall: () => { x: number, y: number },
-    drawnPlatforms: () => { x: number, y: number }[],
+    drawnBall: () => Point,
+    drawnPlatforms: () => Point[],
     // The art-pixel rows the far and the near star layers are drawn at.
     drawnStars: () => { far: number, near: number },
     canvasesMade: () => number,
 };
 
 // The ball is found by the first pixel of its highlight, which nothing else on the board has.
-function ballOn(board: string[][], theme: Theme): { x: number, y: number } {
+function ballOn(board: string[][], theme: Theme): Point {
     const firstHighlight = (pixels: (string | null)[][]) => {
         const y = pixels.findIndex(row => row.includes(theme.ball.highlight));
-        return { x: pixels[y]?.indexOf(theme.ball.highlight) ?? NaN, y };
+        return aPoint(pixels[y]?.indexOf(theme.ball.highlight) ?? NaN, y);
     };
     const inSprite = firstHighlight(ballPixels(20, theme.ball));
     const onBoard = firstHighlight(board);
     // the sprite's corner is one radius up and left of the ball's centre
-    return { x: onBoard.x - inSprite.x + 10, y: onBoard.y - inSprite.y + 10 };
+    return aPoint(onBoard.x - inSprite.x + 10, onBoard.y - inSprite.y + 10);
 }
 
 // A platform's top left corner is lit, and so are the pixels right of it and below it, but not the ones left of it and above it.
-function platformsOn(board: string[][], theme: Theme): { x: number, y: number }[] {
+function platformsOn(board: string[][], theme: Theme): Point[] {
     const lit = (x: number, y: number) => board[y]?.[x] === theme.platform.top;
     return board.flatMap((row, y) => row.flatMap((_, x) =>
-        lit(x, y) && !lit(x - 1, y) && !lit(x, y - 1) ? [{ x, y }] : []));
+        lit(x, y) && !lit(x - 1, y) && !lit(x, y - 1) ? [aPoint(x, y)] : []));
 }
 
 // The row a star layer is drawn at, from 0 up to 499 art pixels above the board's top, with its copy below it:
 // the one at which the most of the layer's stars of a colour only it has show on the board.
 function layerRowOn(board: string[][], layer: HTMLCanvasElement, color: string): number {
-    const stars = pixelsOf(layer).flatMap((row, y) => row.flatMap((c, x) => c === color ? [{ x, y }] : []));
+    const stars = pixelsOf(layer).flatMap((row, y) => row.flatMap((c, x) => c === color ? [aPoint(x, y)] : []));
     const shown = (row: number) => stars.filter(({ x, y }) =>
         board[y + row]?.[x] === color || board[y + row + BOARD_ART_HEIGHT]?.[x] === color).length;
     const rows = Array.from({ length: BOARD_ART_HEIGHT }, (_, i) => -i);
@@ -236,7 +238,7 @@ describe('game page before the start', () => {
         const backdrop = elementById('backdrop', HTMLCanvasElement);
 
         expect(parseFloat(backdrop.style.width)).toBeGreaterThanOrEqual(1024);
-        expect(pixelAt(backdrop, { x: backdrop.width - 1, y: backdrop.height - 1 })).toBe(theme.backgroundBands[0]);
+        expect(pixelAt(backdrop, aPoint(backdrop.width - 1, backdrop.height - 1))).toBe(theme.backgroundBands[0]);
     });
 
     it('shows the menu over the board, without the Game Over message', async () => {
@@ -375,7 +377,7 @@ describe('the settings screen', () => {
         const settings: HTMLElement = elementById('settings', HTMLElement);
         within(pause).getByRole('button', { name: 'Settings' }).click();
         nextFrame();
-        const before: { x: number, y: number } = drawnBall();
+        const before: Point = drawnBall();
 
         document.activeElement?.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
         jest.advanceTimersByTime(ZOOM_SCREEN_MS + FOUR_TICKS_MS);
@@ -538,7 +540,7 @@ describe('starting a game', () => {
         startButton.click();
         nextFrame();
 
-        expect(drawnBall()).toEqual({ x: 150, y: 30 });
+        expect(drawnBall()).toEqual(aPoint(150, 30));
     });
 });
 
@@ -651,7 +653,7 @@ describe('a running game', () => {
         jest.advanceTimersByTime(GAME_TICK_MS);
         expect(lives()).toBe('2');
         nextFrame();
-        expect(drawnBall()).toEqual({ x: 150, y: 30 });
+        expect(drawnBall()).toEqual(aPoint(150, 30));
     });
 
     it('blinks the leftmost life ball when a life is lost and then takes it away', async () => {
@@ -735,11 +737,11 @@ describe('game time', () => {
         startButton.click();
         // made at y = 500 on the 10th tick, at 488 after the 14th and 485 after the 15th, which the frame right on it draws at 488
         jest.advanceTimersByTime(15 * GAME_TICK_MS);
-        expect(drawnPlatforms()).toEqual([{ x: 50, y: 488 }]);
+        expect(drawnPlatforms()).toEqual([aPoint(50, 488)]);
 
         nextFrame();
 
-        expect(drawnPlatforms()).toEqual([{ x: 50, y: 487 }]);
+        expect(drawnPlatforms()).toEqual([aPoint(50, 487)]);
     });
 });
 
@@ -886,7 +888,7 @@ describe('game over', () => {
         nextFrame();
 
         expect(canvasesMade()).toBe(canvasesBefore);
-        expect(drawnBall()).toEqual({ x: 150, y: 30 });
+        expect(drawnBall()).toEqual(aPoint(150, 30));
     });
 });
 
@@ -1023,7 +1025,7 @@ describe('platforms in a running game', () => {
         expect(drawnPlatforms()).toEqual([]);
 
         jest.advanceTimersByTime(GAME_TICK_MS);
-        expect(drawnPlatforms().at(-1)).toEqual({ x: 50, y: 497 });
+        expect(drawnPlatforms().at(-1)).toEqual(aPoint(50, 497));
     });
 
     it('rises 3 px per game tick', async () => {
@@ -1185,11 +1187,11 @@ describe('hearts in a running game', () => {
 
     // A heart is found by its topmost shine pixel, three right of and one below its top left corner: the only one with no shine
     // left of it, above it or up and right of it. Nothing else on the board has the shine's colour.
-    function drawnHearts(canvas: HTMLCanvasElement, theme: Theme): { x: number, y: number }[] {
+    function drawnHearts(canvas: HTMLCanvasElement, theme: Theme): Point[] {
         const board: string[][] = pixelsOf(canvas);
         const shine = (x: number, y: number): boolean => board[y]?.[x] === theme.life.shine;
         return board.flatMap((row, y) => row.flatMap((_, x) =>
-            shine(x, y) && !shine(x - 1, y) && !shine(x, y - 1) && !shine(x + 1, y - 1) ? [{ x: x - 3, y: y - 1 }] : []));
+            shine(x, y) && !shine(x - 1, y) && !shine(x, y - 1) && !shine(x + 1, y - 1) ? [aPoint(x - 3, y - 1)] : []));
     }
 
     function waitUntil(done: () => boolean): void {
@@ -1207,8 +1209,8 @@ describe('hearts in a running game', () => {
 
         jest.advanceTimersByTime(FOUR_TICKS_MS * 5);
 
-        const platform: { x: number, y: number } = drawnPlatforms()[0];
-        expect(drawnHearts(canvas, theme)).toEqual([{ x: 0, y: platform.y - 16 }]);
+        const platform: Point = drawnPlatforms()[0];
+        expect(drawnHearts(canvas, theme)).toEqual([aPoint(0, platform.y - 16)]);
     });
 
     it('is gone with its platform once that has risen over the top (rolls: 0 makes a platform, 0 puts it at x 0, 0.009 gives it a heart, 0 puts the heart at its left end, 0.99 makes nothing more)', async () => {

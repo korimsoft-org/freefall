@@ -1,6 +1,7 @@
 import type { ColoredRect } from '../pixel-art/colored-rect';
 import type { Theme } from '../theme/theme';
 import { pixel } from '../pixel-art/pixel-art';
+import { aPoint } from '../geometry/point';
 
 // About one seam row per 6 rows of band, so the dither grows with the bands.
 const BAND_ROWS_PER_SEAM_ROW = 6;
@@ -18,7 +19,7 @@ export function ditheredBands(width: number, height: number, theme: Theme): Colo
     for (let i = 0; i < count; i++) {
         const y = Math.floor(i * bandHeight);
         const nextY = i === count - 1 ? height : Math.floor((i + 1) * bandHeight);
-        rects.push({ position: { x: 0, y }, w: width, h: nextY - y, color: fromTop(i) });
+        rects.push({ position: aPoint(0, y), w: width, h: nextY - y, color: fromTop(i) });
     }
     for (let i = 1; i < count; i++) {
         const edge = Math.floor(i * bandHeight);

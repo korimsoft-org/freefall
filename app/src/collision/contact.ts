@@ -7,3 +7,7 @@ export type Contact = {
     position: Point,
     corner?: Point,
 };
+
+export function aContact(side: Side, position: Point, corner?: Point): Contact {
+    return corner === undefined ? { side, position } : { side, position, corner };
+}

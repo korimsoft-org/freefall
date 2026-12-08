@@ -10,8 +10,10 @@ import type { SpawningConfig } from '../game/game-config';
 import { toPlatformFactoryConfiguration } from '../game/motion-per-tick';
 import { givenRandomNumbers, PLATFORM_SPEED_3_PER_TICK_UP } from '../test/fixtures/fixtures';
 import { NO_GLASS, NO_STICKY, givenOnlyBasicPlatforms } from '../test/fixtures/platforms';
+import { aSize } from '../geometry/size';
+import { aPoint } from '../geometry/point';
 
-const BOARD_300_BY_500 = { width: 300, height: 500 };
+const BOARD_300_BY_500 = aSize(300, 500);
 const TICK_LENGTH_MS = 20;
 const HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE: SpawningConfig = givenOnlyBasicPlatforms({ chance: 0.5, friction: 0, bounce: 0.25, topSpeedShare: 1, cornerKick: 25, items: { life: 0.01 } });
 
@@ -53,7 +55,7 @@ describe('ObjectGenerator', () => {
         generator.tick();
 
         expect(platforms).toHaveLength(1);
-        expect(platforms[0].position).toEqual({ x: 50, y: 500 });
+        expect(platforms[0].position).toEqual(aPoint(50, 500));
         expect(items).toEqual([]);
     });
 

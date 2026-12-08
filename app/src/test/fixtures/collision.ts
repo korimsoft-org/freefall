@@ -1,12 +1,14 @@
 import { CollisionZoneKind, type CollisionCircle, type CollisionRect } from '../../collision/collision-zones';
 import type { Point } from '../../geometry/geometry';
+import { aPath } from '../../geometry/path';
+import { aVector } from '../../geometry/vector';
 
 export function givenACollisionCircle(circle: { at: Point, from?: Point, radius: number, velocityX?: number }): CollisionCircle {
     return {
         kind: CollisionZoneKind.Circle,
-        path: { from: circle.from ?? circle.at, to: circle.at },
+        path: aPath(circle.from ?? circle.at, circle.at),
         radius: circle.radius,
-        velocity: { x: circle.velocityX ?? 0, y: 0 },
+        velocity: aVector(circle.velocityX ?? 0, 0),
     };
 }
 

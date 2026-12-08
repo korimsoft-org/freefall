@@ -1,10 +1,11 @@
 import type { BoardVisitor } from '../../renderer/board-visitor';
 import type { CollisionVisitor } from '../../collision/collision-visitor';
-import type { Contact } from '../../collision/contact';
+import { aContact, type Contact } from '../../collision/contact';
 import { GlassPlatform } from './glass-platform';
 import { givenAGlassPlatform } from '../../test/fixtures/platforms';
+import { aPoint } from '../../geometry/point';
 
-const ON_TOP: Contact = { side: 'top', position: { x: 150, y: 190 } };
+const ON_TOP: Contact = aContact('top', aPoint(150, 190));
 
 function moveTimes(platform: GlassPlatform, times: number): void {
     for (let move = 0; move < times; move++) {
@@ -14,16 +15,16 @@ function moveTimes(platform: GlassPlatform, times: number): void {
 
 describe('GlassPlatform', () => {
     it('moves by its speed and remembers where it was', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 200), speed: -3 });
 
         platform.move();
 
-        expect(platform.previousPosition).toEqual({ x: 100, y: 200 });
-        expect(platform.position).toEqual({ x: 100, y: 197 });
+        expect(platform.previousPosition).toEqual(aPoint(100, 200));
+        expect(platform.position).toEqual(aPoint(100, 197));
     });
 
     it('reports itself once it is over the top of the board', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 2 }, speed: -3 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 2), speed: -3 });
         platform.overTop = jest.fn();
 
         platform.move();
@@ -32,13 +33,13 @@ describe('GlassPlatform', () => {
     });
 
     it('has the material it was made with: friction 0.1, bounce 0.3, break speed 5 and slowdown 0.2', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3, friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 200), speed: -3, friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
 
         expect(platform).toMatchObject({ friction: 0.1, bounce: 0.3, breakSpeed: 5, breakSlowdown: 0.2 });
     });
 
     it('collides as a breakable', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: -3 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 200), speed: -3 });
         const visitor: CollisionVisitor = { onWall: jest.fn(), onSolid: jest.fn(), onBreakable: jest.fn(), onTrap: jest.fn(), onPickup: jest.fn() };
 
         platform.collide(visitor, ON_TOP);
@@ -48,7 +49,7 @@ describe('GlassPlatform', () => {
     });
 
     it('stays whole and uncracked while nothing lands on it', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 400), speed: -3, crackingDurationTicks: 30 });
         platform.broken = jest.fn();
 
         moveTimes(platform, 100);
@@ -58,7 +59,7 @@ describe('GlassPlatform', () => {
     });
 
     it('breaks 30 moves after it starts cracking, for a crack time of 30 ticks', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 400), speed: -3, crackingDurationTicks: 30 });
         platform.broken = jest.fn();
 
         platform.crack();
@@ -70,7 +71,7 @@ describe('GlassPlatform', () => {
     });
 
     it('keeps its first crack time when cracked again: still breaking 30 moves after the first crack', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 400), speed: -3, crackingDurationTicks: 30 });
         platform.broken = jest.fn();
 
         platform.crack();
@@ -82,7 +83,7 @@ describe('GlassPlatform', () => {
     });
 
     it('shows its cracks in 3 stages over the 30 ticks: stage 1 from the crack, 2 after 10 moves, 3 after 20', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3, crackingDurationTicks: 30 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 400), speed: -3, crackingDurationTicks: 30 });
 
         platform.crack();
         const stages: number[] = [platform.crackStage];
@@ -97,7 +98,7 @@ describe('GlassPlatform', () => {
     });
 
     it('breaks at once when shattered, and only once however often it is shattered', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 400 }, speed: -3 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 400), speed: -3 });
         platform.broken = jest.fn();
 
         platform.shatter();
@@ -108,7 +109,7 @@ describe('GlassPlatform', () => {
     });
 
     it('accepts a visitor as a glass platform', () => {
-        const platform: GlassPlatform = givenAGlassPlatform({ position: { x: 100, y: 200 }, speed: 0 });
+        const platform: GlassPlatform = givenAGlassPlatform({ position: aPoint(100, 200), speed: 0 });
         const visitor: BoardVisitor = { visitBall: jest.fn(), visitPlatform: jest.fn(), visitGlassPlatform: jest.fn(), visitStickyPlatform: jest.fn(), visitGlassShards: jest.fn(), visitLife: jest.fn(), visitFloatingText: jest.fn(), visitFireball: jest.fn(), visitExplosion: jest.fn() };
 
         platform.accept(visitor);

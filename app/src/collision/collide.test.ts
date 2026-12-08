@@ -4,6 +4,7 @@ import type { Collider } from './collision-visitor';
 import { givenA100By10Rect, givenACollisionCircle } from '../test/fixtures/collision';
 import { givenABall } from '../test/fixtures/fixtures';
 import type { Ball } from '../ball/ball';
+import { aPoint } from '../geometry/point';
 
 const WALLS: CollisionZone = { kind: CollisionZoneKind.Edges, left: 0, top: -Infinity, right: 300, bottom: Infinity };
 
@@ -20,18 +21,18 @@ function givenACollider(zone: CollisionZone, hits: string[]): Collider {
 describe('collide', () => {
     it('hands each contact to the collider that was hit, which picks the response', () => {
         const hits: string[] = [];
-        const ball: Ball = givenABall({ position: { x: 5, y: 100 }, radius: 10 });
+        const ball: Ball = givenABall({ position: aPoint(5, 100), radius: 10 });
 
         collide(ball, [givenACollider(WALLS, hits)]);
 
         expect(hits).toEqual(['left']);
-        expect(ball.position).toEqual({ x: 10, y: 100 });
+        expect(ball.position).toEqual(aPoint(10, 100));
     });
 
     it('checks each collider against where the responses before it left the ball: at x −5 on the rectangle\'s left corner, pushed back to x 10 on its top', () => {
         const hits: string[] = [];
-        const ball: Ball = givenABall({ position: { x: -5, y: 95 }, radius: 10 });
-        const rect: CollisionRect = givenA100By10Rect({ at: { x: 0, y: 100 } });
+        const ball: Ball = givenABall({ position: aPoint(-5, 95), radius: 10 });
+        const rect: CollisionRect = givenA100By10Rect({ at: aPoint(0, 100) });
 
         collide(ball, [givenACollider(WALLS, hits), givenACollider(rect, hits)]);
 
@@ -40,8 +41,8 @@ describe('collide', () => {
 
     it('hands a contact with a circular collider to that collider', () => {
         const hits: string[] = [];
-        const ball: Ball = givenABall({ position: { x: 150, y: 100 }, radius: 10 });
-        const powerUp: CollisionCircle = givenACollisionCircle({ at: { x: 150, y: 112 }, radius: 6 });
+        const ball: Ball = givenABall({ position: aPoint(150, 100), radius: 10 });
+        const powerUp: CollisionCircle = givenACollisionCircle({ at: aPoint(150, 112), radius: 6 });
 
         collide(ball, [givenACollider(powerUp, hits)]);
 
@@ -51,7 +52,7 @@ describe('collide', () => {
     it('calls no collider the ball does not touch', () => {
         const hits: string[] = [];
 
-        collide(givenABall({ position: { x: 150, y: 100 }, radius: 10 }), [givenACollider(WALLS, hits)]);
+        collide(givenABall({ position: aPoint(150, 100), radius: 10 }), [givenACollider(WALLS, hits)]);
 
         expect(hits).toEqual([]);
     });

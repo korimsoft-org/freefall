@@ -4,6 +4,7 @@ import type { PixelGrid } from '../pixel-art/pixel-art';
 import { gridSprite } from '../pixel-art/sprite-canvas';
 import { drawImageAt } from '../pixel-art/art-pixels';
 import { textMask, type TextMask } from '../pixel-font/pixel-font';
+import { aPoint } from '../geometry/point';
 
 export type FloatingTextColors = Theme['floatingText'];
 
@@ -60,7 +61,7 @@ export class FloatingTextSprite {
     draw(ctx: CanvasRenderingContext2D, { text, position, alpha }: FloatingTextShape): void {
         const image: HTMLCanvasElement = this.imageOf(text);
         ctx.globalAlpha = alpha;
-        drawImageAt(ctx, image, { x: position.x - image.width / 2, y: position.y - image.height });
+        drawImageAt(ctx, image, aPoint(position.x - image.width / 2, position.y - image.height));
         ctx.globalAlpha = 1;
     }
 }

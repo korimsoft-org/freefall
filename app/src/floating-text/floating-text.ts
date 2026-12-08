@@ -1,6 +1,7 @@
 import type { Point } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import { steppedFade } from '../pixel-art/stepped-fade';
+import { aPoint } from '../geometry/point';
 
 export const FLOATING_TEXT_LIFE_TICKS = 24;
 export const FLOATING_TEXT_RISE = 1;
@@ -28,7 +29,7 @@ export class FloatingText implements BoardElement {
     move(): void {
         this.age++;
         this.previousPosition = this.position;
-        this.position = { x: this.position.x, y: this.position.y - FLOATING_TEXT_RISE };
+        this.position = aPoint(this.position.x, this.position.y - FLOATING_TEXT_RISE);
     }
 
     accept(visitor: BoardVisitor): void {

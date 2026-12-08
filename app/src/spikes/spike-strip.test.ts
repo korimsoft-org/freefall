@@ -1,5 +1,6 @@
 import { spikeStrip } from './spike-strip';
 import { givenTheme, rectsColorAt } from '../test/fixtures/fixtures';
+import { aPoint } from '../geometry/point';
 
 describe('spikeStrip', () => {
     it('is a saw of spikes 12 pixels wide and 8 tall pointing down from a base row, lit on the left and shaded on the right', () => {
@@ -7,7 +8,7 @@ describe('spikeStrip', () => {
         const { base: b, light: l, shade: s, tip: t } = theme.spike;
         const rects = spikeStrip(24, theme);
 
-        const rows = Array.from({ length: 8 }, (_, y) => Array.from({ length: 24 }, (_, x) => rectsColorAt(rects, { x, y })));
+        const rows = Array.from({ length: 8 }, (_, y) => Array.from({ length: 24 }, (_, x) => rectsColorAt(rects, aPoint(x, y))));
 
         const _ = undefined;
         expect(rows).toEqual([

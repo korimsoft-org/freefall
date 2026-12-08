@@ -1,5 +1,6 @@
 import { contextOf, paintRects } from './canvas';
 import { pixelsOf } from '../test/fixtures/fixtures';
+import { aPoint } from '../geometry/point';
 
 afterEach(() => {
     jest.restoreAllMocks();
@@ -28,8 +29,8 @@ describe('paintRects', () => {
         canvas.height = 3;
 
         paintRects(contextOf(canvas), [
-            { position: { x: 0, y: 0 }, w: 4, h: 2, color: '#111111' },
-            { position: { x: 1, y: 1 }, w: 1, h: 1, color: '#222222' },
+            { position: aPoint(0, 0), w: 4, h: 2, color: '#111111' },
+            { position: aPoint(1, 1), w: 1, h: 1, color: '#222222' },
         ]);
 
         const [a, b, _] = ['#111111', '#222222', 'transparent'];

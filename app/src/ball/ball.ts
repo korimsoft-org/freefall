@@ -7,6 +7,9 @@ import { collide, type CollidingCircle } from '../collision/collide';
 import { PassThrough } from './pass-through';
 import { Fire } from './fire';
 import { AIR_GRIP, nextSidewaysSpeed, Steering, type Grip, type SidewaysMotion } from './sideways';
+import { aVector } from '../geometry/vector';
+import { aPoint } from '../geometry/point';
+import { aPath } from '../geometry/path';
 
 export type BallConfig = {
     position: Point,
@@ -31,7 +34,7 @@ export class Ball implements BoardElement, CollidingCircle {
     sideways: SidewaysMotion;
     explodeSlowdown: number;
     steering: Steering = Steering.None;
-    velocity: Vector = { x: 0, y: 0 };
+    velocity: Vector = aVector(0, 0);
     // Separate from velocity.x, so a kick fades at its own pace, whatever the controls do.
     kickX = 0;
     ground: Grip = AIR_GRIP;
@@ -41,9 +44,9 @@ export class Ball implements BoardElement, CollidingCircle {
     hitsTrap: () => void = () => {};
 
     constructor({ position, radius, gravity, sideways, explodeSlowdown }: BallConfig) {
-        this.position = { ...position };
-        this.initialPosition = { ...position };
-        this.previousPosition = { ...position };
+        this.position = aPoint(position.x, position.y);
+        this.initialPosition = aPoint(position.x, position.y);
+        this.previousPosition = aPoint(position.x, position.y);
         this.radius = radius;
         this.gravity = gravity;
         this.sideways = sideways;
@@ -51,10 +54,10 @@ export class Ball implements BoardElement, CollidingCircle {
     }
 
     toInitialPosition(): void {
-        this.position = { ...this.initialPosition };
-        this.previousPosition = { ...this.initialPosition };
+        this.position = aPoint(this.initialPosition.x, this.initialPosition.y);
+        this.previousPosition = aPoint(this.initialPosition.x, this.initialPosition.y);
         this.steering = Steering.None;
-        this.velocity = { x: 0, y: 0 };
+        this.velocity = aVector(0, 0);
         this.kickX = 0;
         this.groundedMoves = 0;
     }
@@ -77,10 +80,7 @@ export class Ball implements BoardElement, CollidingCircle {
         const grip: Grip = this.groundedMoves > 0 ? this.ground : AIR_GRIP;
         this.velocity.x = nextSidewaysSpeed(this.velocity.x, this.steering, grip, this.sideways);
         this.groundedMoves = Math.max(this.groundedMoves - 1, 0);
-        this.position = {
-            x: this.position.x + this.velocity.x + this.kickX,
-            y: this.position.y + this.velocity.y,
-        };
+        this.position = aPoint(this.position.x + this.velocity.x + this.kickX, this.position.y + this.velocity.y);
         this.kickX *= KICK_FADE;
         collide(this, colliders);
     }
@@ -88,9 +88,9 @@ export class Ball implements BoardElement, CollidingCircle {
     getCollisionZone(): CollisionCircle {
         return {
             kind: CollisionZoneKind.Circle,
-            path: { from: this.previousPosition, to: this.position },
+            path: aPath(this.previousPosition, this.position),
             radius: this.radius,
-            velocity: { x: this.velocity.x + this.kickX, y: this.velocity.y },
+            velocity: aVector(this.velocity.x + this.kickX, this.velocity.y),
         };
     }
 

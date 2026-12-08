@@ -1,6 +1,7 @@
 import { createStickyPlatformSprite, GOO_DEPTH, GOO_DRIPS, GOO_SHINES } from './sticky-platform-sprite';
 import { contextOf } from '../../canvas/canvas';
 import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf, pixelsUnder } from '../../test/fixtures/fixtures';
+import { aPoint } from '../../geometry/point';
 
 describe('createStickyPlatformSprite', () => {
     const theme = givenTheme();
@@ -37,9 +38,9 @@ describe('the sticky platform sprite', () => {
         const sprite = createStickyPlatformSprite(givenTheme());
         const board = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 51.4, y: 200.6 } });
+        sprite.draw(contextOf(board), { position: aPoint(51.4, 200.6) });
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 51, y: 201 })).toEqual(pixelsOf(sprite.canvas));
-        expect([pixelAt(board, { x: 50, y: 201 }), pixelAt(board, { x: 151, y: 201 })]).toEqual(['transparent', 'transparent']);
+        expect(pixelsUnder(board, sprite.canvas, aPoint(51, 201))).toEqual(pixelsOf(sprite.canvas));
+        expect([pixelAt(board, aPoint(50, 201)), pixelAt(board, aPoint(151, 201))]).toEqual(['transparent', 'transparent']);
     });
 });

@@ -1,9 +1,11 @@
 import type { Path } from '../geometry/geometry';
 import type { CollisionCircle, CollisionRect } from './collision-zones';
-import type { Contact } from './contact';
+import { aContact, type Contact } from './contact';
 import { cornerContact } from './corner-contact';
 import { getPointBetween } from '../geometry/between';
 import { entersCircle } from './path-touch';
+import { aPath } from '../geometry/path';
+import { aPoint } from '../geometry/point';
 
 type CornerSpot = {
     x: number,
@@ -19,10 +21,10 @@ type Touch = {
 // The path is measured against the rectangle, which moved too: y is the centre's offset from the rectangle top.
 export function rectPath(circle: CollisionCircle, rect: CollisionRect): Contact | undefined {
     const { radius } = circle;
-    const path: Path = {
-        from: { x: circle.path.from.x, y: circle.path.from.y - rect.previousPosition.y },
-        to: { x: circle.path.to.x, y: circle.path.to.y - rect.position.y },
-    };
+    const path: Path = aPath(
+        aPoint(circle.path.from.x, circle.path.from.y - rect.previousPosition.y),
+        aPoint(circle.path.to.x, circle.path.to.y - rect.position.y),
+    );
     const leftEdge = rect.position.x;
     const rightEdge = leftEdge + rect.width;
     const touches = [
@@ -37,10 +39,10 @@ export function rectPath(circle: CollisionCircle, rect: CollisionRect): Contact 
     const point = getPointBetween(path.from, path.to, first.at);
     const top = rect.position.y;
     if (first.corner) {
-        const centre = { x: point.x, y: top + point.y };
-        return cornerContact(first.corner.side, { x: first.corner.x, y: top }, centre, radius);
+        const centre = aPoint(point.x, top + point.y);
+        return cornerContact(first.corner.side, aPoint(first.corner.x, top), centre, radius);
     }
-    return { side: 'top', position: { x: point.x, y: top - radius } };
+    return aContact('top', aPoint(point.x, top - radius));
 }
 
 function topTouch(path: Path, radius: number, leftEdge: number, rightEdge: number): Touch | undefined {
@@ -55,7 +57,7 @@ function topTouch(path: Path, radius: number, leftEdge: number, rightEdge: numbe
 }
 
 function cornerTouch(path: Path, radius: number, corner: CornerSpot): Touch | undefined {
-    const at = entersCircle(path, { x: corner.x, y: 0 }, radius);
+    const at = entersCircle(path, aPoint(corner.x, 0), radius);
     if (at === undefined) {
         return undefined;
     }

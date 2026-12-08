@@ -5,6 +5,7 @@ import { defineOnce } from '../custom-element/custom-element';
 import { rectsSvg } from '../pixel-art/pixel-art';
 import { SPIKE_ART_HEIGHT, spikeStrip } from './spike-strip';
 import type { Theme } from '../theme/theme';
+import { aPoint } from '../geometry/point';
 
 // In board units; the ball loses a life where it touches the spikes' tips.
 export const SPIKE_HEIGHT = SPIKE_ART_HEIGHT;
@@ -33,7 +34,7 @@ class GameSpikesElement extends HTMLElement {
         const pointingDown = spikeStrip(width, setup.theme);
         const pointingUp = pointingDown.map(rect => ({
             ...rect,
-            position: { x: rect.position.x, y: SPIKE_ART_HEIGHT - rect.position.y - rect.h },
+            position: aPoint(rect.position.x, SPIKE_ART_HEIGHT - rect.position.y - rect.h),
         }));
         this.top = rectsSvg(width, SPIKE_ART_HEIGHT, pointingDown);
         this.bottom = rectsSvg(width, SPIKE_ART_HEIGHT, pointingUp);

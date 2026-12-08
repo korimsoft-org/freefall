@@ -2,6 +2,8 @@ import type { BallColors, Theme } from '../theme/theme';
 import type { Point } from '../geometry/geometry';
 import { pixelGridToSvg, type PixelGrid } from '../pixel-art/pixel-art';
 import { distanceBetween } from '../geometry/vector';
+import { aPoint } from '../geometry/point';
+import { pixelCentre } from '../pixel-art/pixel-centre';
 
 // How far the light sits from the sprite's corner, as a share of the radius, and how far its glow reaches.
 const LIGHT_POSITION = 0.65;
@@ -10,16 +12,16 @@ const LIGHT_REACH = 1.6;
 // Each pixel of a circle gets a shade from how far it is from a light at the upper left.
 export function ballPixels(diameter: number, ball: BallColors): PixelGrid {
     const r = diameter / 2;
-    const centre: Point = { x: r, y: r };
-    const light: Point = { x: r * LIGHT_POSITION, y: r * LIGHT_POSITION };
+    const centre: Point = aPoint(r, r);
+    const light: Point = aPoint(r * LIGHT_POSITION, r * LIGHT_POSITION);
     return Array.from({ length: diameter }, (_, y) => Array.from({ length: diameter }, (_, x) => {
-        const pixelCentre: Point = { x: x + 0.5, y: y + 0.5 };
-        const distance: number = distanceBetween(pixelCentre, centre);
+        const centreOfPixel: Point = pixelCentre(x, y);
+        const distance: number = distanceBetween(centreOfPixel, centre);
         if (distance > r) {
             return null;
         }
         // 0 next to the light, 1 at the far side
-        const t = distanceBetween(pixelCentre, light) / (r * LIGHT_REACH);
+        const t = distanceBetween(centreOfPixel, light) / (r * LIGHT_REACH);
         if (distance > r - 1) {
             return t > 0.7 ? ball.rimDark : ball.rimLit;
         }

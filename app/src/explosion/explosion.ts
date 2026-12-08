@@ -1,18 +1,19 @@
-import type { Point, Vector } from '../geometry/geometry';
+import type { Point, Size, Vector } from '../geometry/geometry';
 import type { BoardElement, BoardVisitor } from '../renderer/board-visitor';
 import { steppedFade } from '../pixel-art/stepped-fade';
 import { CHUNK_SHAPES } from './explosion-chunk-shapes';
+import { aVector, offset } from '../geometry/vector';
+import { aPoint } from '../geometry/point';
 
 export const CHUNK_COUNT = 16;
 export const EXPLOSION_LIFE_TICKS = 24;
 const CHUNK_SPREAD = 5;
 const CHUNK_LIFT = 4;
-const CHUNK_GRAVITY: Vector = { x: 0, y: 0.35 };
+const CHUNK_GRAVITY: Vector = aVector(0, 0.35);
 
 export type ExplodedBlock = {
     position: Point,
-    width: number,
-    height: number,
+    size: Size,
     speed: number,
 };
 
@@ -28,15 +29,15 @@ export class Explosion implements BoardElement {
     age = 0;
 
     constructor(block: ExplodedBlock) {
-        const halfWidth: number = block.width / 2;
+        const halfWidth: number = block.size.width / 2;
         this.chunks = Array.from({ length: CHUNK_COUNT }, (_, i) => {
-            const x: number = block.position.x + (i + 0.5) * block.width / CHUNK_COUNT;
+            const x: number = block.position.x + (i + 0.5) * block.size.width / CHUNK_COUNT;
             const outward: number = (x - block.position.x - halfWidth) / halfWidth;
-            const position: Point = { x, y: block.position.y + block.height / 2 };
+            const position: Point = aPoint(x, block.position.y + block.size.height / 2);
             return {
                 position,
                 previousPosition: position,
-                velocity: { x: outward * CHUNK_SPREAD * (0.5 + Math.random()), y: block.speed - CHUNK_LIFT * (0.5 + Math.random()) },
+                velocity: aVector(outward * CHUNK_SPREAD * (0.5 + Math.random()), block.speed - CHUNK_LIFT * (0.5 + Math.random())),
                 variant: i % CHUNK_SHAPES.length,
             };
         });
@@ -54,8 +55,8 @@ export class Explosion implements BoardElement {
         this.age++;
         for (const chunk of this.chunks) {
             chunk.previousPosition = chunk.position;
-            chunk.velocity = { x: chunk.velocity.x + CHUNK_GRAVITY.x, y: chunk.velocity.y + CHUNK_GRAVITY.y };
-            chunk.position = { x: chunk.position.x + chunk.velocity.x, y: chunk.position.y + chunk.velocity.y };
+            chunk.velocity = aVector(chunk.velocity.x + CHUNK_GRAVITY.x, chunk.velocity.y + CHUNK_GRAVITY.y);
+            chunk.position = offset(chunk.position, chunk.velocity);
         }
     }
 

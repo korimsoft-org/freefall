@@ -1,29 +1,31 @@
 import type { Path } from '../../geometry/geometry';
+import { aPath } from '../../geometry/path';
+import { aPoint } from '../../geometry/point';
 
 // Cracks in the 100 × 10 art pixel pane, spreading from where the ball landed in the middle; each stage adds to the ones before it.
 export const GLASS_CRACKS: Path[][] = [
     [
-        { from: { x: 50, y: 5 }, to: { x: 44, y: 2 } },
-        { from: { x: 50, y: 5 }, to: { x: 57, y: 8 } },
-        { from: { x: 50, y: 5 }, to: { x: 55, y: 1 } },
+        aPath(aPoint(50, 5), aPoint(44, 2)),
+        aPath(aPoint(50, 5), aPoint(57, 8)),
+        aPath(aPoint(50, 5), aPoint(55, 1)),
     ],
     [
-        { from: { x: 44, y: 2 }, to: { x: 36, y: 6 } },
-        { from: { x: 36, y: 6 }, to: { x: 30, y: 3 } },
-        { from: { x: 57, y: 8 }, to: { x: 66, y: 3 } },
-        { from: { x: 50, y: 5 }, to: { x: 46, y: 8 } },
+        aPath(aPoint(44, 2), aPoint(36, 6)),
+        aPath(aPoint(36, 6), aPoint(30, 3)),
+        aPath(aPoint(57, 8), aPoint(66, 3)),
+        aPath(aPoint(50, 5), aPoint(46, 8)),
     ],
     [
-        { from: { x: 30, y: 3 }, to: { x: 18, y: 7 } },
-        { from: { x: 18, y: 7 }, to: { x: 8, y: 2 } },
-        { from: { x: 66, y: 3 }, to: { x: 80, y: 7 } },
-        { from: { x: 80, y: 7 }, to: { x: 92, y: 4 } },
-        { from: { x: 36, y: 6 }, to: { x: 40, y: 8 } },
+        aPath(aPoint(30, 3), aPoint(18, 7)),
+        aPath(aPoint(18, 7), aPoint(8, 2)),
+        aPath(aPoint(66, 3), aPoint(80, 7)),
+        aPath(aPoint(80, 7), aPoint(92, 4)),
+        aPath(aPoint(36, 6), aPoint(40, 8)),
     ],
 ];
 
 export const GLASS_SHINES: Path[] = [
-    { from: { x: 9, y: 8 }, to: { x: 15, y: 2 } },
-    { from: { x: 13, y: 8 }, to: { x: 16, y: 5 } },
-    { from: { x: 82, y: 8 }, to: { x: 88, y: 2 } },
+    aPath(aPoint(9, 8), aPoint(15, 2)),
+    aPath(aPoint(13, 8), aPoint(16, 5)),
+    aPath(aPoint(82, 8), aPoint(88, 2)),
 ];

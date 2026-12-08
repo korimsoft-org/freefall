@@ -2,8 +2,10 @@ import type { BoardVisitor } from '../../renderer/board-visitor';
 import type { Point } from '../../geometry/geometry';
 import { GlassShards, SHARD_COUNT, SHARD_LIFE_TICKS } from './glass-shards';
 import { givenRandomNumbers } from '../../test/fixtures/fixtures';
+import { aPoint } from '../../geometry/point';
+import { aSize } from '../../geometry/size';
 
-const PANE_AT_100_200 = { position: { x: 100, y: 200 }, width: 100, height: 10, speed: -3 };
+const PANE_AT_100_200 = { position: aPoint(100, 200), size: aSize(100, 10), speed: -3 };
 
 function moveTimes(shards: GlassShards, times: number): void {
     for (let move = 0; move < times; move++) {
@@ -22,13 +24,13 @@ describe('GlassShards', () => {
         const shards: GlassShards = new GlassShards(PANE_AT_100_200);
 
         expect(shards.pieces).toHaveLength(SHARD_COUNT);
-        expect(shards.pieces.map(piece => piece.position)).toEqual(Array.from({ length: 10 }, (_, i) => ({ x: 105 + 10 * i, y: 205 })));
+        expect(shards.pieces.map(piece => piece.position)).toEqual(Array.from({ length: 10 }, (_, i) => (aPoint(105 + 10 * i, 205))));
     });
 
     it('starts each piece where it was made, and remembers where it was before each move', () => {
         givenRandomNumbers(0.5);
         const shards: GlassShards = new GlassShards(PANE_AT_100_200);
-        expect(shards.pieces[0].previousPosition).toEqual({ x: 105, y: 205 });
+        expect(shards.pieces[0].previousPosition).toEqual(aPoint(105, 205));
 
         const before: Point = shards.pieces[0].position;
         shards.move();

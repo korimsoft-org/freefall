@@ -7,6 +7,7 @@ import { sprite } from '../../pixel-art/sprite-canvas';
 import { drawImageAt } from '../../pixel-art/art-pixels';
 import { PLATFORM_HEIGHT, PLATFORM_WIDTH } from '../platform';
 import { GLASS_CRACKS, GLASS_SHINES } from './glass-cracks';
+import { aPoint } from '../../geometry/point';
 
 export class GlassPlatformSprite {
     // One frame per crack stage, the intact pane first.
@@ -26,11 +27,11 @@ export function createGlassPlatformSprite(theme: Theme): GlassPlatformSprite {
     const h: number = PLATFORM_HEIGHT;
     const { face, edge, shine, crack } = theme.glass;
     const pane: ColoredRect[] = [
-        { position: { x: 0, y: 0 }, w, h, color: face },
-        { position: { x: 0, y: 0 }, w, h: 1, color: edge },
-        { position: { x: 0, y: h - 1 }, w, h: 1, color: edge },
-        { position: { x: 0, y: 0 }, w: 1, h, color: edge },
-        { position: { x: w - 1, y: 0 }, w: 1, h, color: edge },
+        { position: aPoint(0, 0), w, h, color: face },
+        { position: aPoint(0, 0), w, h: 1, color: edge },
+        { position: aPoint(0, h - 1), w, h: 1, color: edge },
+        { position: aPoint(0, 0), w: 1, h, color: edge },
+        { position: aPoint(w - 1, 0), w: 1, h, color: edge },
         ...GLASS_SHINES.flatMap(path => ddaLine(path, shine)),
     ];
     const frames: HTMLCanvasElement[] = Array.from({ length: GLASS_CRACKS.length + 1 }, (_, stage) => {

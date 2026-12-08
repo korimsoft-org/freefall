@@ -1,18 +1,19 @@
 import type { GameConfig } from '../../game/game-config';
+import { aHighScore } from '../../high-scores/high-score';
 
 export const TEST_CONFIG: GameConfig = {
     lives: { start: 3, max: 5 },
     highScores: [
-        { name: 'NOVA', score: 5000 },
-        { name: 'PIXEL', score: 4500 },
-        { name: 'COMET', score: 4000 },
-        { name: 'ORBIT', score: 3500 },
-        { name: 'ZAP', score: 3000 },
-        { name: 'BLIP', score: 2500 },
-        { name: 'DROP', score: 2000 },
-        { name: 'FLOAT', score: 1500 },
-        { name: 'SKY', score: 1000 },
-        { name: 'BIT', score: 500 },
+        aHighScore('NOVA', 5000),
+        aHighScore('PIXEL', 4500),
+        aHighScore('COMET', 4000),
+        aHighScore('ORBIT', 3500),
+        aHighScore('ZAP', 3000),
+        aHighScore('BLIP', 2500),
+        aHighScore('DROP', 2000),
+        aHighScore('FLOAT', 1500),
+        aHighScore('SKY', 1000),
+        aHighScore('BIT', 500),
     ],
     items: { life: { score: 500 }, fireball: { score: 100, durationMs: 2000, explodeSlowdown: 0.3, explosionScore: 50 } },
     respawn: { passThroughMs: 500 },

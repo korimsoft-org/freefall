@@ -16,6 +16,8 @@ import { SpikeTrap } from '../spikes/spike-trap';
 import { FloatingText } from '../floating-text/floating-text';
 import { Explosion } from '../explosion/explosion';
 import { toMotionPerTick, toPlatformFactoryConfiguration, type MotionPerTick } from './motion-per-tick';
+import { aPoint } from '../geometry/point';
+import { aSize } from '../geometry/size';
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
@@ -132,14 +134,14 @@ export class Game implements GameState, ItemTarget {
 
     onPlatformBroken(platform: Platform): void {
         this.onPlatformGone(platform);
-        this.shards.push(new GlassShards(platform));
+        this.shards.push(new GlassShards({ position: platform.position, size: aSize(platform.width, platform.height), speed: platform.speed }));
         this.platformBrokeListener();
     }
 
     onPlatformExploded(platform: Platform): void {
         this.onPlatformGone(platform);
-        this.explosions.push(new Explosion(platform));
-        this.gainScore(this.itemsConfig.fireball.explosionScore, { x: platform.position.x + platform.width / 2, y: platform.position.y });
+        this.explosions.push(new Explosion({ position: platform.position, size: aSize(platform.width, platform.height), speed: platform.speed }));
+        this.gainScore(this.itemsConfig.fireball.explosionScore, aPoint(platform.position.x + platform.width / 2, platform.position.y));
         this.platformExplodedListener();
     }
 
@@ -151,7 +153,7 @@ export class Game implements GameState, ItemTarget {
     onItemPickedUp(item: Item): void {
         this.items = this.items.filter(other => other !== item);
         item.applyTo(this);
-        this.gainScore(this.itemsConfig[item.kind].score, { x: item.position.x + item.width / 2, y: item.position.y });
+        this.gainScore(this.itemsConfig[item.kind].score, aPoint(item.position.x + item.width / 2, item.position.y));
         this.itemPickedUpListener(item.kind);
     }
 
@@ -226,7 +228,7 @@ export function createGame(board: Size, config: PlayConfig): Game {
     const platformFactory: PlatformFactory = new PlatformFactory(toPlatformFactoryConfiguration(config.spawning, motion.platformSpeed, GAME_LOOP_PERIOD));
     const objectGenerator: ObjectGenerator = new ObjectGenerator(config.spawning, new PlatformGenerator(board, platformFactory, Math.random));
     const ball: Ball = new Ball({
-        position: { x: Math.floor(board.width / 2), y: 3 * BALL_RADIUS },
+        position: aPoint(Math.floor(board.width / 2), 3 * BALL_RADIUS),
         radius: BALL_RADIUS,
         gravity: motion.gravity,
         sideways: motion.sideways,

@@ -1,6 +1,7 @@
 import type { Layout } from '../../layout/layout';
+import { aSize } from '../../geometry/size';
 
-export const GAME_LAYOUT: Layout = { board: { width: 300, height: 500 }, boardFrame: 10, lifeBall: 12, powerUpLine: 60 };
+export const GAME_LAYOUT: Layout = { board: aSize(300, 500), boardFrame: 10, lifeBall: 12, powerUpLine: 60 };
 
 // jsdom does not load style.css, so the root gets the game's own sizes.
 export function givenLayout(): Layout {

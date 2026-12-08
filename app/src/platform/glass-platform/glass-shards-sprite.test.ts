@@ -2,6 +2,7 @@ import { createGlassShardsSprite, GlassShardsSprite } from './glass-shards-sprit
 import { contextOf } from '../../canvas/canvas';
 import type { Theme } from '../../theme/theme';
 import { givenABoardCanvas, givenACanvasPainted, givenTheme, pixelAt, pixelsOf } from '../../test/fixtures/fixtures';
+import { aPoint } from '../../geometry/point';
 
 describe('createGlassShardsSprite', () => {
     it('paints 3 tiny shards in the glass edge colour, each lit in one corner by the shine colour', () => {
@@ -21,24 +22,24 @@ describe('GlassShardsSprite', () => {
     const RED = '#ff0000';
 
     function givenOneRedVariant(): GlassShardsSprite {
-        return new GlassShardsSprite([givenACanvasPainted(1, 1, [{ position: { x: 0, y: 0 }, w: 1, h: 1, color: RED }])]);
+        return new GlassShardsSprite([givenACanvasPainted(1, 1, [{ position: aPoint(0, 0), w: 1, h: 1, color: RED }])]);
     }
 
     it('draws each piece at its position, rounded to whole art pixels: (10.4, 20.6) to (10, 21)', () => {
         const board: HTMLCanvasElement = givenABoardCanvas();
 
-        givenOneRedVariant().draw(contextOf(board), { pieces: [{ position: { x: 10.4, y: 20.6 }, variant: 0 }, { position: { x: 50, y: 60 }, variant: 0 }], alpha: 1 });
+        givenOneRedVariant().draw(contextOf(board), { pieces: [{ position: aPoint(10.4, 20.6), variant: 0 }, { position: aPoint(50, 60), variant: 0 }], alpha: 1 });
 
-        expect([pixelAt(board, { x: 10, y: 21 }), pixelAt(board, { x: 50, y: 60 })]).toEqual([RED, RED]);
+        expect([pixelAt(board, aPoint(10, 21)), pixelAt(board, aPoint(50, 60))]).toEqual([RED, RED]);
     });
 
     it('draws the pieces at the shards\' alpha, half see-through for 0.5, and leaves the alpha at 1 for what is drawn next', () => {
         const board: HTMLCanvasElement = givenABoardCanvas();
         const ctx: CanvasRenderingContext2D = contextOf(board);
 
-        givenOneRedVariant().draw(ctx, { pieces: [{ position: { x: 10, y: 20 }, variant: 0 }], alpha: 0.5 });
+        givenOneRedVariant().draw(ctx, { pieces: [{ position: aPoint(10, 20), variant: 0 }], alpha: 0.5 });
 
-        expect(pixelAt(board, { x: 10, y: 20 })).toBe('rgba(255, 0, 0, 0.5)');
+        expect(pixelAt(board, aPoint(10, 20))).toBe('rgba(255, 0, 0, 0.5)');
         expect(ctx.globalAlpha).toBe(1);
     });
 });

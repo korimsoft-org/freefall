@@ -1,6 +1,7 @@
 import { createBasicPlatformSprite } from './basic-platform-sprite';
 import { contextOf } from '../../canvas/canvas';
 import { givenABoardCanvas, givenTheme, pixelAt, pixelsOf, pixelsUnder } from '../../test/fixtures/fixtures';
+import { aPoint } from '../../geometry/point';
 
 describe('createBasicPlatformSprite', () => {
     it('paints the platform as a block lit at its top left edge and dark at its bottom right edge, with a glint', () => {
@@ -24,11 +25,11 @@ describe('the basic platform sprite', () => {
         const sprite = createBasicPlatformSprite(givenTheme());
         const board = givenABoardCanvas();
 
-        sprite.draw(contextOf(board), { position: { x: 100, y: 200 } });
-        sprite.draw(contextOf(board), { position: { x: 51.4, y: 498.6 } });
+        sprite.draw(contextOf(board), { position: aPoint(100, 200) });
+        sprite.draw(contextOf(board), { position: aPoint(51.4, 498.6) });
 
-        expect(pixelsUnder(board, sprite.canvas, { x: 100, y: 200 })).toEqual(pixelsOf(sprite.canvas));
+        expect(pixelsUnder(board, sprite.canvas, aPoint(100, 200))).toEqual(pixelsOf(sprite.canvas));
         expect(pixelsOf(board)[499].slice(51, 151)).toEqual(pixelsOf(sprite.canvas)[0]);
-        expect([pixelAt(board, { x: 50, y: 499 }), pixelAt(board, { x: 151, y: 499 })]).toEqual(['transparent', 'transparent']);
+        expect([pixelAt(board, aPoint(50, 499)), pixelAt(board, aPoint(151, 499))]).toEqual(['transparent', 'transparent']);
     });
 });

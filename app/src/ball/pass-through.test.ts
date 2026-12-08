@@ -1,10 +1,11 @@
 import { PassThrough } from './pass-through';
 import { givenA100By10Rect, givenACollisionCircle } from '../test/fixtures/collision';
 import type { CollisionCircle, CollisionRect, HasCollisionZone } from '../collision/collision-zones';
+import { aPoint } from '../geometry/point';
 
-const PLATFORM: HasCollisionZone<CollisionRect> = { getCollisionZone: () => givenA100By10Rect({ at: { x: 100, y: 100 } }) };
-const BALL_INSIDE_THE_PLATFORM: CollisionCircle = givenACollisionCircle({ at: { x: 150, y: 105 }, radius: 10 });
-const BALL_CLEAR_OF_THE_PLATFORM: CollisionCircle = givenACollisionCircle({ at: { x: 150, y: 150 }, radius: 10 });
+const PLATFORM: HasCollisionZone<CollisionRect> = { getCollisionZone: () => givenA100By10Rect({ at: aPoint(100, 100) }) };
+const BALL_INSIDE_THE_PLATFORM: CollisionCircle = givenACollisionCircle({ at: aPoint(150, 105), radius: 10 });
+const BALL_CLEAR_OF_THE_PLATFORM: CollisionCircle = givenACollisionCircle({ at: aPoint(150, 150), radius: 10 });
 
 function ticks(passThrough: PassThrough, count: number, ball: CollisionCircle = BALL_CLEAR_OF_THE_PLATFORM): void {
     for (let tick = 0; tick < count; tick++) {

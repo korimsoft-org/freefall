@@ -1,13 +1,13 @@
 import { within } from '@testing-library/dom';
 import { ZOOM_SCREEN_MS } from '../zoom-screen/zoom-screen';
-import type { HighScore } from './high-score';
+import { aHighScore, type HighScore } from './high-score';
 import { HighScoreTable } from './high-score-table';
 import { GameHighScores, HIGH_SCORES_SAVED_EVENT } from './high-scores';
 
 const TABLE: HighScoreTable = new HighScoreTable([
-    { name: 'A', score: 300 },
-    { name: 'B', score: 200 },
-    { name: 'C', score: 100 },
+    aHighScore('A', 300),
+    aHighScore('B', 200),
+    aHighScore('C', 100),
 ]);
 
 type HighScoresPage = {
@@ -145,9 +145,9 @@ describe('GameHighScores', () => {
             expect(highlightedRows()).toEqual([1]);
             expect(document.activeElement).toBe(button('Back'));
             expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries).toEqual([
-                { name: 'A', score: 300 },
-                { name: 'ZED', score: 250 },
-                { name: 'B', score: 200 },
+                aHighScore('A', 300),
+                aHighScore('ZED', 250),
+                aHighScore('B', 200),
             ]);
         });
 
@@ -159,7 +159,7 @@ describe('GameHighScores', () => {
             pressOn(nameInput(), 'Escape');
             jest.advanceTimersByTime(ZOOM_SCREEN_MS);
 
-            expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries[1]).toEqual({ name: '???', score: 250 });
+            expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries[1]).toEqual(aHighScore('???', 250));
             expect(highScores.hidden).toBe(true);
             expect(document.activeElement).toBe(origin);
         });
@@ -172,7 +172,7 @@ describe('GameHighScores', () => {
 
             pressOn(document.body, 'Escape');
 
-            expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries[1]).toEqual({ name: '???', score: 250 });
+            expect((saved.mock.calls[0][0] as CustomEvent<HighScoreTable>).detail.entries[1]).toEqual(aHighScore('???', 250));
         });
 
         it('keeps the caret after the last allowed character before it when a dropped one is typed in the middle', () => {
@@ -211,7 +211,7 @@ describe('GameHighScores', () => {
 
     it.each([
         ['ranks up to 3. and scores of up to 3 digits', TABLE, '2', '3'],
-        ['ranks up to 10. and a score of 6 digits', new HighScoreTable([{ name: 'A', score: 123456 }, ...Array.from({ length: 9 }, (): HighScore => ({ name: 'B', score: 1 }))]), '3', '6'],
+        ['ranks up to 10. and a score of 6 digits', new HighScoreTable([aHighScore('A', 123456), ...Array.from({ length: 9 }, (): HighScore => (aHighScore('B', 1)))]), '3', '6'],
     ])('sizes its columns to the longest rank and score, for %s', (_, table, rankLength, scoreLength) => {
         const { highScores, origin } = givenHighScores();
 
