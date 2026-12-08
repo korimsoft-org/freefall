@@ -9,6 +9,7 @@ import type { StickyPlatform } from '../platform/sticky-platform/sticky-platform
 import type { GlassMaterial, GlassPlatform } from '../platform/glass-platform/glass-platform';
 import type { Platform } from '../platform/platform';
 import type { Point } from '../geometry/geometry';
+import { distanceBetween } from '../geometry/vector';
 
 const BOARD_300_BY_500 = { width: 300, height: 500 };
 
@@ -199,7 +200,7 @@ describe('Ball', () => {
 
         ball.move(onTheBoard(platform));
         const afterHit: Point = { x: ball.position.x, y: ball.position.y };
-        expect(Math.hypot(afterHit.x - corner, afterHit.y - 100)).toBeCloseTo(10);
+        expect(distanceBetween(afterHit, { x: corner, y: 100 })).toBeCloseTo(10);
         expect(outwards * (afterHit.x - from)).toBeGreaterThan(0);
 
         ball.move(onTheBoard(platform));
@@ -299,7 +300,7 @@ describe('Ball', () => {
 
         ball.move(onTheBoard(platform));
 
-        expect(Math.hypot(ball.position.x - 100, ball.position.y - 100)).toBeCloseTo(10);
+        expect(distanceBetween(ball.position, { x: 100, y: 100 })).toBeCloseTo(10);
         expect(ball.position.y).toBeLessThan(100);
         expect(ball.velocity.y).toBeCloseTo(-13 * 0.25);
     });

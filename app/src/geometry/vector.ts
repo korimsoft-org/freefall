@@ -27,3 +27,7 @@ export function scale(vector: Vector, factor: number): Vector {
 export function lengthOf(vector: Vector): number {
     return Math.hypot(vector.x, vector.y);
 }
+
+export function distanceBetween(from: Point, to: Point): number {
+    return lengthOf(aVector(from, to));
+}

@@ -1,5 +1,6 @@
 import { rectOverlap } from './rect-overlap';
 import { givenA100By10Rect, givenACollisionCircle } from '../test/fixtures/collision';
+import { distanceBetween } from '../geometry/vector';
 
 const RECT = givenA100By10Rect({ at: { x: 100, y: 100 } });
 const GOING_RIGHT = 5;
@@ -48,7 +49,7 @@ describe('rectOverlap, for a 100 × 10 px rectangle at (100, 100) and a circle o
         it('puts the circle one radius from the corner', () => {
             const contact = rectOverlap(givenACollisionCircle({ at: { x: 98, y: 91 }, radius: 10 }), RECT);
 
-            expect(Math.hypot(contact!.position.x - 100, contact!.position.y - 100)).toBeCloseTo(10);
+            expect(distanceBetween(contact!.position, { x: 100, y: 100 })).toBeCloseTo(10);
             expect(contact!.position.x).toBeLessThan(98);
         });
     });
