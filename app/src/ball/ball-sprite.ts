@@ -82,16 +82,14 @@ function flames(fireball: BallColors): BallColors[] {
   ];
 }
 
+function ballCanvas(colors: BallColors): HTMLCanvasElement {
+  return gridSprite(ballPixels(BALL_DIAMETER, colors));
+}
+
 export function createBallSprite(theme: Theme): BallSprite {
-  const burning: HTMLCanvasElement[] = flames(theme.fireball).map(colors =>
-    gridSprite(ballPixels(BALL_DIAMETER, colors)),
-  );
+  const burning: HTMLCanvasElement[] = flames(theme.fireball).map(ballCanvas);
   const trace: HTMLCanvasElement[][] = flameTraceFrames(theme.flame).map(
     frame => frame.map(gridSprite),
   );
-  return new BallSprite(
-    gridSprite(ballPixels(BALL_DIAMETER, theme.ball)),
-    burning,
-    trace,
-  );
+  return new BallSprite(ballCanvas(theme.ball), burning, trace);
 }
