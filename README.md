@@ -49,7 +49,7 @@ pnpm typecheck
 pnpm lint
 ```
 
-`pnpm lint` checks the code against Google's TypeScript style (`gts`); `pnpm lint --fix` formats it.
+`pnpm lint` checks the code against Google's TypeScript style, with ESLint and Prettier set up like Google's `gts`; `pnpm format` formats it.
 
 The game and its tests are written in TypeScript; the tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The build bundles, with Vite, what `app/index.html` loads: `app/src/main.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `test/fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
 
