@@ -1,8 +1,9 @@
 import type {Config} from 'jest';
 
-const config: Config = {
+export const appTests: Config = {
+  displayName: 'app',
   testEnvironment: '<rootDir>/jest-environment.ts',
-  roots: ['<rootDir>/app/src'],
+  roots: ['<rootDir>/app/src', '<rootDir>/pictures/sprite-page'],
   globals: {
     __FREEFALL_GIT__: {tag: null, branch: 'test-branch', baseTag: 'v1'},
   },
@@ -20,5 +21,18 @@ const config: Config = {
   },
   transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/lit-html@|lit-html/)'],
 };
+
+// The scripts Node runs name the files they import with their .ts ending, which only tsconfig.node.json allows.
+const scriptTests: Config = {
+  displayName: 'scripts',
+  testEnvironment: 'node',
+  roots: ['<rootDir>/pictures', '<rootDir>/browser-game'],
+  testPathIgnorePatterns: ['/node_modules/', '/pictures/sprite-page/'],
+  transform: {
+    '^.+\\.ts$': ['ts-jest', {tsconfig: '<rootDir>/tsconfig.node.json'}],
+  },
+};
+
+const config: Config = {projects: [appTests, scriptTests]};
 
 export default config;

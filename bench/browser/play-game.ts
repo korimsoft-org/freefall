@@ -1,7 +1,6 @@
 import type {Locator, Page} from 'playwright-core';
+import {STEER_KEYS, STEER_MS} from '../../browser-game/steering.ts';
 
-export const STEER_MS = 800;
-export const STEER_KEYS: (string | null)[] = ['ArrowLeft', 'ArrowRight', null];
 export const START_TIMEOUT_MS = 15000;
 
 export type Played<T> = T & {restarts: number};

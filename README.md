@@ -51,7 +51,7 @@ pnpm lint
 
 `pnpm lint` checks the code against Google's TypeScript style, with ESLint and Prettier set up like Google's `gts`; `pnpm format` formats it.
 
-The game and its tests are written in TypeScript; the tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The build bundles, with Vite, what `app/index.html` loads: `app/src/main.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `test/fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
+The game and its tests are written in TypeScript; the tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The tests of the scripts Node runs (`pictures/`, `browser-game/`) are a second Jest project, type checked like those scripts. The build bundles, with Vite, what `app/index.html` loads: `app/src/main.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `test/fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
 
 ## Benchmarking
 
@@ -84,6 +84,29 @@ It prints one line per game, then its checks, and fails when, after 3 warm-up ga
 - the heap grows by more than 50 KB per game (the slope of a straight line through the samples). This only catches large leaks: a whole finished game held on to costs about 3 KB.
 
 The listener and DOM node counts compare the lowest of the first 3 games after warm-up with the lowest of the last 3, so a sample taken while a screen animates does not count. It takes about a minute and a half, uses the same Chromium as the benchmark (`FREEFALL_CHROMIUM`) and does not run in CI.
+
+## Pictures
+
+```
+pnpm shot --topic glass --set spawning.glass.chance=0.5 --steer
+pnpm sprite glassPlatform --topic glass
+```
+
+These two commands are the way to show how a change looks: no one-off preview script or test. The pictures go to `/shared/freefall/<topic>/`; the topic is a kebab-case name, such as the branch name. Set `FREEFALL_PICTURES` to save them under another folder than `/shared/freefall`.
+
+`pnpm shot --topic <topic>` builds the game, plays it in headless Chromium and saves screenshots of the page as `game-1.png`, `game-2.png` … It prints their paths. Its options:
+
+- `--frames <n>` (default 4) pictures, `--every <seconds>` (default 1.5) of game time apart, the first that long after Start. A picture is taken whatever the game shows, game over too; the game is not started again.
+- `--before-start` also saves `<name>-menu.png` before Start is clicked.
+- `--set <path>=<value>`, as often as needed, builds the game with a value of `app/resources/config/game-config.json` changed, at any depth: `--set spawning.basic.items.fireball=0.4`, `--set highScores.0.name='"ZAP"'`. The value is JSON, so a string is written in quotes, and it must have the type of the value it replaces. The file itself is not changed.
+- `--steer` steers the ball with the benchmark's pattern (left, right, none, 800 ms each); without it the ball is not steered.
+- `--seed <n>` plays another game. Math.random is seeded and the page's clock runs only when the command moves it on, so the same options give the same pictures, byte for byte, however busy the machine is.
+- `--name <prefix>` names the pictures `<prefix>-1.png` … (default `game`); a run replaces only the pictures of its own name, so several variants can share a topic.
+- `--preview <name>` also shows that build at `http://localhost:1337/<name>/` with `gibbonbox-preview`, for playing the changed game. Each preview name keeps its own build in `pictures/.dist/preview/<name>`, so a later run does not change it; take it away with `gibbonbox-preview remove <name>`.
+
+`pnpm sprite <name> --topic <topic>` saves one sprite of `createSprites` (`app/src/renderer/sprites.ts`), drawn with the colours of `theme.css`, as `<name>.png`, enlarged ×8 with hard pixel edges (`--scale <n>`) on the board's background. A sprite with several images shows them all in a row, such as the glass platform's crack stages; the sprites as big as the board (`backdrop`, `starLayers`) are drawn ×1 by default. `floatingText` draws `--text <text>` (default `+500`). A wrong name prints the list of sprites.
+
+Both use the benchmark's Chromium (`FREEFALL_CHROMIUM`) and leave no file behind but the pictures and the builds in `pictures/.dist/`, which git ignores. They never run in the tests or in CI.
 
 ## Releasing
 

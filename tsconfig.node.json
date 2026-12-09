@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true,
     "types": ["jest", "vite/client", "node"]
   },
-  "include": ["*.ts", "bench"]
+  "include": ["*.ts", "bench", "browser-game", "pictures/*.ts"]
 }

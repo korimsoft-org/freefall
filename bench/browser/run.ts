@@ -1,17 +1,13 @@
 import type {PreviewServer} from 'vite';
 import {chromium, type Browser, type Page} from 'playwright-core';
 import {PASSES, type PageMeasurement, type Pass} from './passes.ts';
-import {pageProbe} from './page-probe.ts';
+import {LONG_FRAME_MS, pageProbe} from './page-probe.ts';
 import {playGame, type Played} from './play-game.ts';
 import {measurePage} from './measure-page.ts';
 import {Better, reportMetrics, type Metric} from '../metric.ts';
 import {readScenarios} from '../scenarios.ts';
-import {
-  chromiumPath,
-  LONG_FRAME_MS,
-  SEED,
-  VIEWPORT,
-} from './browser-settings.ts';
+import {chromiumPath, VIEWPORT} from '../../browser-game/chromium.ts';
+import {SEED, seedPageRandom} from '../../browser-game/seeded-random.ts';
 import {servedScenario} from './serve-scenario.ts';
 
 const seconds: number = Number(process.env.FREEFALL_BENCH_SECONDS ?? 15);
@@ -26,10 +22,8 @@ async function runPass(
   });
   try {
     const page: Page = await browser.newPage({viewport: VIEWPORT});
-    await page.addInitScript(pageProbe, {
-      seed: SEED,
-      longFrameMs: LONG_FRAME_MS,
-    });
+    await page.addInitScript(seedPageRandom, SEED);
+    await page.addInitScript(pageProbe, LONG_FRAME_MS);
     await page.goto(url);
     return await playGame(page, seconds, play => measurePage(page, play));
   } finally {

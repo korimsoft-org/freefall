@@ -1,10 +1,6 @@
 import type {Locator, Page} from 'playwright-core';
-import {
-  skipEnteringHighScore,
-  START_TIMEOUT_MS,
-  STEER_KEYS,
-  STEER_MS,
-} from '../play-game.ts';
+import {skipEnteringHighScore, START_TIMEOUT_MS} from '../play-game.ts';
+import {STEER_KEYS, STEER_MS} from '../../../browser-game/steering.ts';
 
 const PAUSE_KEY = 'Escape';
 

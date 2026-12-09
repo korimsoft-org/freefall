@@ -15,7 +15,9 @@
     "bench": "node bench/run.ts",
     "bench:browser": "node bench/browser/run.ts",
     "bench:compare": "node bench/compare.ts",
-    "test:leak": "node bench/browser/leak/run.ts"
+    "test:leak": "node bench/browser/leak/run.ts",
+    "shot": "node pictures/shot.ts",
+    "sprite": "node pictures/sprite.ts"
   },
   "author": "Korimsoft",
   "license": "GPL-3.0-only",

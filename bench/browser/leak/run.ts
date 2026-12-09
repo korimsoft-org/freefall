@@ -5,15 +5,11 @@ import {
   type CDPSession,
   type Page,
 } from 'playwright-core';
-import {
-  chromiumPath,
-  LONG_FRAME_MS,
-  SEED,
-  VIEWPORT,
-} from '../browser-settings.ts';
+import {chromiumPath, VIEWPORT} from '../../../browser-game/chromium.ts';
+import {SEED, seedPageRandom} from '../../../browser-game/seeded-random.ts';
 import {servedScenario} from '../serve-scenario.ts';
 import {BenchBuild} from '../bench-build.ts';
-import {pageProbe} from '../page-probe.ts';
+import {LONG_FRAME_MS, pageProbe} from '../page-probe.ts';
 import {playGames} from './play-games.ts';
 import {sampleMemory, type MemorySample} from './sample-memory.ts';
 import {
@@ -48,10 +44,8 @@ async function sampleGames(url: string): Promise<Played> {
   });
   try {
     const page: Page = await browser.newPage({viewport: VIEWPORT});
-    await page.addInitScript(pageProbe, {
-      seed: SEED,
-      longFrameMs: LONG_FRAME_MS,
-    });
+    await page.addInitScript(seedPageRandom, SEED);
+    await page.addInitScript(pageProbe, LONG_FRAME_MS);
     await page.goto(url);
     const browserClasses: string[] = await globalClasses(page);
     const cdp: CDPSession = await page.context().newCDPSession(page);

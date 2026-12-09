@@ -9,5 +9,5 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["app/src"]
+  "include": ["app/src", "pictures/sprite-page"]
 }

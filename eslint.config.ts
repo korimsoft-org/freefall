@@ -8,6 +8,7 @@ export default defineConfig(
     'coverage',
     'bench/.dist',
     'bench/.results',
+    'pictures/.dist',
     '.worktrees',
     '.claude',
   ]),
