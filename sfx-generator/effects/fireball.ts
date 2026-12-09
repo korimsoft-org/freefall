@@ -1,4 +1,5 @@
 import {toPcm16} from '../utils/pcm.ts';
+import {attack, powerDecay} from '../utils/envelope.ts';
 import {SAMPLE_RATE} from '../utils/sample-rate.ts';
 import {
   type Random,
@@ -23,7 +24,7 @@ export function fireball(): Buffer {
   for (let i = 0; i < length; i++) {
     const t: number = i / length;
     phase += (220 + 900 * t * t) / SAMPLE_RATE;
-    const envelope: number = Math.min(1, i / ATTACK_SAMPLES) * (1 - t) ** 0.6;
+    const envelope: number = attack(i, ATTACK_SAMPLES) * powerDecay(t, 0.6);
     const tone: number =
       0.35 * squareWave(phase, 0.5) + 0.15 * squareWave(phase * 1.5, 0.5);
     if (i % NOISE_HOLD_SAMPLES === 0) {

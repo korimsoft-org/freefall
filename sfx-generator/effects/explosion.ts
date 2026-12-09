@@ -1,4 +1,5 @@
 import {toPcm16} from '../utils/pcm.ts';
+import {attack, powerDecay} from '../utils/envelope.ts';
 import {SAMPLE_RATE} from '../utils/sample-rate.ts';
 import {
   type Random,
@@ -25,7 +26,7 @@ export function explosion(): Buffer {
       held = signedNoise(random);
     }
     phase += (110 * (1 - 0.6 * t)) / SAMPLE_RATE;
-    const envelope: number = Math.min(1, i / ATTACK_SAMPLES) * (1 - t) ** 2.2;
+    const envelope: number = attack(i, ATTACK_SAMPLES) * powerDecay(t, 2.2);
     samples.push(
       envelope * (0.7 * held + 0.35 * squareWave(phase, 0.5)) * VOLUME,
     );

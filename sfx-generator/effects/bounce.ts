@@ -1,3 +1,4 @@
+import {attack, exponentialDecay, powerDecay} from '../utils/envelope.ts';
 import {toPcm16} from '../utils/pcm.ts';
 import {SAMPLE_RATE} from '../utils/sample-rate.ts';
 import {squareWave} from '../waveforms/square-wave.ts';
@@ -26,9 +27,9 @@ export function bounce(): Buffer {
     const t: number = s / SAMPLE_RATE;
     const bend: number = 1 - PITCH_DROP * (s / length);
     const envelope: number =
-      Math.min(1, s / ATTACK_SAMPLES) *
-      Math.exp(-t / DECAY_SECONDS) *
-      (1 - s / length);
+      attack(s, ATTACK_SAMPLES) *
+      exponentialDecay(t, DECAY_SECONDS) *
+      powerDecay(s / length, 1);
     let sample = 0;
     OVERTONES.forEach((overtone, i) => {
       phases[i] = (phases[i] + (overtone.frequency * bend) / SAMPLE_RATE) % 1;

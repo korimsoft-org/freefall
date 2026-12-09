@@ -1,4 +1,5 @@
 import {toPcm16} from '../utils/pcm.ts';
+import {attack, powerDecay} from '../utils/envelope.ts';
 import {SAMPLE_RATE} from '../utils/sample-rate.ts';
 import {squareWave} from '../waveforms/square-wave.ts';
 import {toWav} from '../utils/wav.ts';
@@ -23,7 +24,7 @@ export function lifeLost(): Buffer {
       const t: number = s / length;
       const frequency: number = slide.from * Math.pow(slide.to / slide.from, t);
       phase = (phase + frequency / SAMPLE_RATE) % 1;
-      const envelope: number = Math.min(1, s / ATTACK_SAMPLES) * (1 - t) ** 1.5;
+      const envelope: number = attack(s, ATTACK_SAMPLES) * powerDecay(t, 1.5);
       samples.push(squareWave(phase, slide.duty) * envelope * VOLUME);
     }
   }

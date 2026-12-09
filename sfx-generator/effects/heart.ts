@@ -1,4 +1,5 @@
 import {toPcm16} from '../utils/pcm.ts';
+import {powerDecay} from '../utils/envelope.ts';
 import {SAMPLE_RATE} from '../utils/sample-rate.ts';
 import {squareWave} from '../waveforms/square-wave.ts';
 import {toWav} from '../utils/wav.ts';
@@ -28,7 +29,7 @@ export function heart(): Buffer {
         ? 1 + VIBRATO_DEPTH * Math.sin(2 * Math.PI * VIBRATO_HZ * t)
         : 1;
       phase = (phase + (note.frequency * vibrato) / SAMPLE_RATE) % 1;
-      const envelope: number = last ? (1 - s / length) ** 1.2 : 1;
+      const envelope: number = last ? powerDecay(s / length, 1.2) : 1;
       samples.push(squareWave(phase, DUTY) * envelope * VOLUME);
     }
   });

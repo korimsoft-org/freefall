@@ -1,3 +1,4 @@
+import {attack, exponentialDecay, swell} from '../utils/envelope.ts';
 import {normalizeToPeak} from '../utils/pcm.ts';
 import {SAMPLE_RATE} from '../utils/sample-rate.ts';
 import {
@@ -14,6 +15,9 @@ const PEAK = 14000;
 const BUBBLE_STARTS: readonly number[] = [0.07, 0.13, 0.19];
 const BUBBLE_SECONDS = 0.03;
 const TONE_DRIVE = 2.5;
+const ATTACK_SAMPLES: number = 0.004 * SAMPLE_RATE;
+const DECAY_SECONDS = 0.09;
+const BUBBLE_FADE_SECONDS = 0.15;
 
 export function goo(): Buffer {
   const random: Random = seededRandom(SEED);
@@ -23,7 +27,8 @@ export function goo(): Buffer {
   let phase = 0;
   for (let i = 0; i < length; i++) {
     const t: number = i / SAMPLE_RATE;
-    const envelope: number = Math.min(t / 0.004, 1) * Math.exp(-t / 0.09);
+    const envelope: number =
+      attack(i, ATTACK_SAMPLES) * exponentialDecay(t, DECAY_SECONDS);
     const cutoff: number = 300 + 1600 * Math.exp(-t / 0.05);
     const a: number = 1 - Math.exp((-2 * Math.PI * cutoff) / SAMPLE_RATE);
     lowPass += a * (signedNoise(random) - lowPass);
@@ -42,8 +47,8 @@ function bubbles(t: number): number {
     const bubbleTime: number = t - start;
     if (bubbleTime >= 0 && bubbleTime < BUBBLE_SECONDS) {
       const envelope: number =
-        Math.sin((Math.PI * bubbleTime) / BUBBLE_SECONDS) *
-        Math.exp(-(start - BUBBLE_STARTS[0]) / 0.15);
+        swell(bubbleTime / BUBBLE_SECONDS) *
+        exponentialDecay(start - BUBBLE_STARTS[0], BUBBLE_FADE_SECONDS);
       sample +=
         0.35 *
         envelope *
