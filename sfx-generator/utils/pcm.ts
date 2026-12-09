@@ -1,10 +1,8 @@
+import {clamp} from './clamp.ts';
+
 const FULL_SCALE = 32767;
 
 type Rounding = (value: number) => number;
-
-export function clamp(value: number): number {
-  return Math.max(-1, Math.min(1, value));
-}
 
 export function toPcm16(
   samples: ArrayLike<number>,
