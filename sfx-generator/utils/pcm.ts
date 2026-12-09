@@ -1,8 +1,8 @@
-export const FULL_SCALE = 32767;
+const FULL_SCALE = 32767;
 
-export type Rounding = (value: number) => number;
+type Rounding = (value: number) => number;
 
-export function clamp(value: number): number {
+function clamp(value: number): number {
   return Math.max(-1, Math.min(1, value));
 }
 

@@ -1,7 +1,7 @@
-import {toPcm16} from './pcm.ts';
-import {SAMPLE_RATE} from './sample-rate.ts';
-import {squareWave} from './square-wave.ts';
-import {toWav} from './wav.ts';
+import {toPcm16} from '../utils/pcm.ts';
+import {SAMPLE_RATE} from '../utils/sample-rate.ts';
+import {squareWave} from '../waveforms/square-wave.ts';
+import {toWav} from '../utils/wav.ts';
 
 type Overtone = {frequency: number; duty: number; level: number};
 

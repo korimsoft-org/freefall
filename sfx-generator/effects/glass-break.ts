@@ -1,7 +1,8 @@
-import {toPcm16} from './pcm.ts';
-import {SAMPLE_RATE} from './sample-rate.ts';
-import {type Random, seededRandom} from './seeded-random.ts';
-import {toWav} from './wav.ts';
+import {toPcm16} from '../utils/pcm.ts';
+import {SAMPLE_RATE} from '../utils/sample-rate.ts';
+import {type Random, seededRandom} from '../utils/seeded-random.ts';
+import {toWav} from '../utils/wav.ts';
+import {sineSquare} from '../waveforms/sine-square.ts';
 
 type Tinkle = {start: number; frequency: number};
 
@@ -53,8 +54,9 @@ function addTinkle(samples: Float32Array, tinkle: Tinkle): void {
   const from: number = Math.round(tinkle.start * SAMPLE_RATE);
   for (let i = from; i < samples.length; i++) {
     const t: number = (i - from) / SAMPLE_RATE;
-    const square: number =
-      Math.sin(2 * Math.PI * tinkle.frequency * t) >= 0 ? 1 : -1;
-    samples[i] += square * TINKLE_LEVEL * Math.exp(-t * TINKLE_DECAY);
+    samples[i] +=
+      sineSquare(tinkle.frequency, t) *
+      TINKLE_LEVEL *
+      Math.exp(-t * TINKLE_DECAY);
   }
 }

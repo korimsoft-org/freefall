@@ -1,8 +1,12 @@
-import {toPcm16} from './pcm.ts';
-import {SAMPLE_RATE} from './sample-rate.ts';
-import {type Random, seededRandom, signedNoise} from './seeded-random.ts';
-import {squareWave} from './square-wave.ts';
-import {toWav} from './wav.ts';
+import {toPcm16} from '../utils/pcm.ts';
+import {SAMPLE_RATE} from '../utils/sample-rate.ts';
+import {
+  type Random,
+  seededRandom,
+  signedNoise,
+} from '../utils/seeded-random.ts';
+import {squareWave} from '../waveforms/square-wave.ts';
+import {toWav} from '../utils/wav.ts';
 
 const SECONDS = 0.45;
 const SEED = 7;

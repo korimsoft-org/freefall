@@ -55,7 +55,7 @@ The game and its tests are written in TypeScript; the game's tests are Jest test
 
 ## Sound effects
 
-The sound effects in `app/resources/sounds/` are made by code: each WAV file has its generator in `sound-generator/` (`sound-generator/goo.ts` makes `goo.wav`). To change a sound, change its generator and write the files again:
+The sound effects in `app/resources/sounds/` are made by code: each WAV file has its generator in `sfx-generator/effects/` (`sfx-generator/effects/goo.ts` makes `goo.wav`), built on the waveforms in `sfx-generator/waveforms/` and the helpers in `sfx-generator/utils/`. To change a sound, change its generator and write the files again:
 
 ```
 pnpm generate-sfx            # every sound
