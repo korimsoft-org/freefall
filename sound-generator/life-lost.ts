@@ -1,0 +1,31 @@
+import {toPcm16} from './pcm.ts';
+import {SAMPLE_RATE} from './sample-rate.ts';
+import {squareWave} from './square-wave.ts';
+import {toWav} from './wav.ts';
+
+type Slide = {from: number; to: number; seconds: number; duty: number};
+
+const SLIDES: readonly Slide[] = [
+  {from: 784, to: 740, seconds: 0.12, duty: 0.25},
+  {from: 587, to: 554, seconds: 0.12, duty: 0.25},
+  {from: 440, to: 415, seconds: 0.12, duty: 0.25},
+  {from: 330, to: 165, seconds: 0.3, duty: 0.5},
+];
+const ATTACK_SAMPLES = 40;
+const VOLUME = 0.35;
+
+export function lifeLost(): Buffer {
+  const samples: number[] = [];
+  let phase = 0;
+  for (const slide of SLIDES) {
+    const length: number = Math.round(slide.seconds * SAMPLE_RATE);
+    for (let s = 0; s < length; s++) {
+      const t: number = s / length;
+      const frequency: number = slide.from * Math.pow(slide.to / slide.from, t);
+      phase = (phase + frequency / SAMPLE_RATE) % 1;
+      const envelope: number = Math.min(1, s / ATTACK_SAMPLES) * (1 - t) ** 1.5;
+      samples.push(squareWave(phase, slide.duty) * envelope * VOLUME);
+    }
+  }
+  return toWav(toPcm16(samples, Math.round));
+}

@@ -51,7 +51,18 @@ pnpm lint
 
 `pnpm lint` checks the code against Google's TypeScript style, with ESLint and Prettier set up like Google's `gts`; `pnpm format` formats it.
 
-The game and its tests are written in TypeScript; the tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The build bundles, with Vite, what `app/index.html` loads: `app/src/main.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `test/fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
+The game and its tests are written in TypeScript; the game's tests are Jest tests next to the code they test (`app/src/ball/ball.test.ts` tests `app/src/ball/ball.ts`). The build bundles, with Vite, what `app/index.html` loads: `app/src/main.ts` with the code it imports, and the stylesheet. The `*.test.ts` files and `test/fixtures/fixtures.ts` are not part of the game's imports, so players never get them.
+
+## Sound effects
+
+The sound effects in `app/resources/sounds/` are made by code: each WAV file has its generator in `sound-generator/` (`sound-generator/goo.ts` makes `goo.wav`). To change a sound, change its generator and write the files again:
+
+```
+pnpm generate-sfx            # every sound
+pnpm generate-sfx bounce goo # only these
+```
+
+`pnpm test` fails when a WAV file is not what its generator makes, so a generator and its sound cannot drift apart. The generators' tests run with Node's own test runner (`pnpm test:sfx`, part of `pnpm test`).
 
 ## Benchmarking
 
