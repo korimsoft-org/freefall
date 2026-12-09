@@ -10,7 +10,7 @@ describe('sineSquare', () => {
     );
   });
 
-  it('starts high', () => {
-    assert.equal(sineSquare(100, 0), 1);
+  it('starts at 0, where the sine is 0', () => {
+    assert.equal(sineSquare(100, 0), 0);
   });
 });
