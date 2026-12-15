@@ -1,7 +1,7 @@
 import type {CollisionCircle, CollisionRect} from './collision-zones';
 import {aContact, type Contact} from './contact';
 import {cornerContact} from './corner-contact';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 export function rectOverlap(
   circle: CollisionCircle,

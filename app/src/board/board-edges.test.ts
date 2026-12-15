@@ -3,7 +3,7 @@ import type {CollisionVisitor} from '../collision/collision-visitor';
 import {CollisionZoneKind} from '../collision/collision-zones';
 import {aSize} from '../geometry/size';
 import {aContact} from '../collision/contact';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('BoardEdges', () => {
   it('keeps the ball between the left and right side of the board, and nowhere else', () => {

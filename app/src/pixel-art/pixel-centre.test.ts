@@ -1,5 +1,5 @@
 import {pixelCentre} from './pixel-centre';
-import type {Point} from '../geometry/geometry';
+import type {Point} from 'korimsoft-korimath';
 
 describe('pixelCentre', () => {
   it.each([

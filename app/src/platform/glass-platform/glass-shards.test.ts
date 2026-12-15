@@ -1,8 +1,8 @@
 import type {BoardVisitor} from '../../renderer/board-visitor';
-import type {Point} from '../../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {GlassShards, SHARD_COUNT, SHARD_LIFE_TICKS} from './glass-shards';
 import {givenRandomNumbers} from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
 import {aSize} from '../../geometry/size';
 
 const PANE_AT_100_200 = {

@@ -7,7 +7,7 @@ import {PlatformKind} from './platform-kind';
 import {BasicPlatform} from './basic-platform/basic-platform';
 import {GlassPlatform} from './glass-platform/glass-platform';
 import {StickyPlatform} from './sticky-platform/sticky-platform';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const BASIC_0_4_GLASS_0_05_STICKY_0_05: PlatformFactoryConfiguration = {
   chances: {

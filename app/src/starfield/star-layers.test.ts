@@ -10,7 +10,7 @@ import {
   PLATFORM_SPEED_3_PER_TICK_UP,
 } from '../test/fixtures/fixtures';
 import {aSize} from '../geometry/size';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const BOARD_ART = aSize(300, 500);
 const FAR_STAR = '#fa0001';

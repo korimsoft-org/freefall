@@ -1,7 +1,7 @@
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import type {CollisionVisitor} from '../../collision/collision-visitor';
 import {givenAPlatform} from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 import {aContact} from '../../collision/contact';
 
 describe('BasicPlatform', () => {

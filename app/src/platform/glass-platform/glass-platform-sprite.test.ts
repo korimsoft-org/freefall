@@ -11,7 +11,7 @@ import {
   pixelsOf,
   pixelsUnder,
 } from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 function colorCount(canvas: HTMLCanvasElement, color: string): number {
   return pixelsOf(canvas)

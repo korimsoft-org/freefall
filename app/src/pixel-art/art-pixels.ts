@@ -1,4 +1,4 @@
-import type {Point} from '../geometry/geometry';
+import type {Point} from 'korimsoft-korimath';
 
 export function artPixels(units: number): number {
   return Math.round(units);

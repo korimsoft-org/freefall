@@ -196,8 +196,8 @@ importers:
         specifier: ^5.3.0
         version: 5.3.0
       korimsoft-korimath:
-        specifier: ^0.2.0
-        version: 0.2.0
+        specifier: ^0.3.0
+        version: 0.3.0
       lit-html:
         specifier: ^3.3.3
         version: 3.3.3(patch_hash=03f426a73a1542f66e3051070662e1d33e4f752c5cfb95b118d7183a1c20d92d)
@@ -1953,8 +1953,8 @@ packages:
   keyv@5.6.0:
     resolution: {integrity: sha512-CYDD3SOtsHtyXeEORYRx2qBtpDJFjRTGXUtmNEMGyzYOKj1TE3tycdlho7kA1Ufx9OYWZzg52QFBGALTirzDSw==}
 
-  korimsoft-korimath@0.2.0:
-    resolution: {integrity: sha512-5+IKlzU2R58pIHPxHJfF8XhRYe78Le9vwYHZR73SQal8bnKI2G/6h18L5/T4aZg4gF7e0RHhEa+5IYOUQg/Gjg==}
+  korimsoft-korimath@0.3.0:
+    resolution: {integrity: sha512-eT1SEydtQJAlTe42Rv1RFG3YwnQCRIvo69y7nIuFWPt47QZgxgi716dwQg+wTXNhNh5x0BSmEWOtwlvZoTsEnw==}
 
   leven@3.1.0:
     resolution: {integrity: sha512-qsda+H8jTaUaN/x5vzW2rzc+8Rw4TAQ/4KjB46IwK5VH+IlVeeeje/EoZRpiXvIqjFgK84QffqPztGI3VBLG1A==}
@@ -4422,7 +4422,7 @@ snapshots:
     dependencies:
       '@keyv/serialize': 1.1.1
 
-  korimsoft-korimath@0.2.0: {}
+  korimsoft-korimath@0.3.0: {}
 
   leven@3.1.0: {}
 

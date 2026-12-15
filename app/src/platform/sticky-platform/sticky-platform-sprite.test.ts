@@ -12,7 +12,7 @@ import {
   pixelsOf,
   pixelsUnder,
 } from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('createStickyPlatformSprite', () => {
   const theme = givenTheme();

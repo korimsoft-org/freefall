@@ -1,6 +1,6 @@
-import type {Point, Vector} from '../geometry/geometry';
+import {lengthOf, offset, scale} from 'korimsoft-korimath';
+import type {Point, Vector} from 'korimsoft-korimath';
 import type {FireColors} from '../theme/theme';
-import {lengthOf, offset, scale} from '../geometry/vector';
 
 export type FlameTracePuff = {diameter: number; heat: keyof FireColors};
 

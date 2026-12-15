@@ -1,4 +1,5 @@
-import type {Path, Point, Vector} from '../geometry/geometry';
+import type {Point, Vector} from 'korimsoft-korimath';
+import type {Path} from '../geometry/geometry';
 
 export enum CollisionZoneKind {
   Circle = 'circle',

@@ -1,5 +1,5 @@
 import {gridRects, pixelGridToSvg, ddaLine, pixel, rectsSvg} from './pixel-art';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 import {aPath} from '../geometry/path';
 
 describe('rectsSvg', () => {

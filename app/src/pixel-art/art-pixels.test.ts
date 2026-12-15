@@ -6,7 +6,7 @@ import {
   pixelsOf,
   pixelsUnder,
 } from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('drawImageAt', () => {
   it('draws the image with its top left corner at (3.6, 4.4), rounded to the whole art pixel (4, 4)', () => {

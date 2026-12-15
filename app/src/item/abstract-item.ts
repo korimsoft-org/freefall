@@ -1,4 +1,6 @@
-import type {Point, Size} from '../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
+import type {Size} from '../geometry/geometry';
 import type {BoardVisitor} from '../renderer/board-visitor';
 import {
   CollisionZoneKind,
@@ -7,7 +9,6 @@ import {
 import type {CollisionVisitor} from '../collision/collision-visitor';
 import type {Contact} from '../collision/contact';
 import type {Carrier, Item, ItemKind, ItemTarget} from './item';
-import {aPoint} from '../geometry/point';
 
 export abstract class AbstractItem implements Item {
   abstract readonly kind: ItemKind;

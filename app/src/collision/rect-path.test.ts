@@ -3,8 +3,8 @@ import {
   givenA100By10Rect,
   givenACollisionCircle,
 } from '../test/fixtures/collision';
-import type {Point} from '../geometry/geometry';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 
 const RECT = givenA100By10Rect({at: aPoint(100, 100)});
 

@@ -4,7 +4,7 @@ import type {PixelGrid} from '../pixel-art/pixel-art';
 import {gridSprite} from '../pixel-art/sprite-canvas';
 import {drawImageAt} from '../pixel-art/art-pixels';
 import {textMask, type TextMask} from '../pixel-font/pixel-font';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 export type FloatingTextColors = Theme['floatingText'];
 

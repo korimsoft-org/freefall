@@ -1,8 +1,8 @@
 import {circleContact} from './circle-contact';
 import type {CollisionCircle} from './collision-zones';
 import {givenACollisionCircle} from '../test/fixtures/collision';
-import {aPoint} from '../geometry/point';
-import type {Point} from '../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {aContact, type Side} from './contact';
 
 const TARGET: CollisionCircle = givenACollisionCircle({

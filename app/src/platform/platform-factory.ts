@@ -1,4 +1,4 @@
-import type {Point} from '../geometry/geometry';
+import type {Point} from 'korimsoft-korimath';
 import type {Platform} from './platform';
 import {PlatformKind} from './platform-kind';
 import {BasicPlatform} from './basic-platform/basic-platform';

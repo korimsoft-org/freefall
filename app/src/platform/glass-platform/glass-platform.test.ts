@@ -4,7 +4,7 @@ import {aContact, type Contact} from '../../collision/contact';
 import {GlassPlatform} from './glass-platform';
 import {BreakCause} from '../break-cause';
 import {givenAGlassPlatform} from '../../test/fixtures/platforms';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const ON_TOP: Contact = aContact('top', aPoint(150, 190));
 

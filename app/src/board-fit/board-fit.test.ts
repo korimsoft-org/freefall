@@ -4,7 +4,7 @@ import {givenTheme, pixelAt, pixelsOf} from '../test/fixtures/fixtures';
 import {GAME_LAYOUT} from '../test/fixtures/layout';
 import type {Theme} from '../theme/theme';
 import {aSize} from '../geometry/size';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const PHONE_WIDTH = 390;
 const PHONE_HEIGHT = 844;

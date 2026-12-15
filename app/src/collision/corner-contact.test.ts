@@ -1,5 +1,5 @@
 import {cornerContact} from './corner-contact';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 import {aContact} from './contact';
 
 describe('cornerContact, for a corner at (100, 100) and a radius of 10', () => {

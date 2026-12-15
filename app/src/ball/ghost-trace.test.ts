@@ -1,6 +1,5 @@
 import {GHOST_COPIES, ghostTrace, type Ghost} from './ghost-trace';
-import {aPoint} from '../geometry/point';
-import {aVector} from '../geometry/vector';
+import {aPoint, aVector} from 'korimsoft-korimath';
 
 describe('ghostTrace', () => {
   it('leaves no ghost behind a ball at (150, 30) that did not move', () => {

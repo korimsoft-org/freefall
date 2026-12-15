@@ -1,6 +1,6 @@
 import type {CollisionCircle, CollisionEdges} from './collision-zones';
 import {aContact, type Contact} from './contact';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 export function edgesContact(
   circle: CollisionCircle,

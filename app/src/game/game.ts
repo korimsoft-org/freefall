@@ -1,5 +1,7 @@
 import {Ball, BALL_RADIUS} from '../ball/ball';
-import type {Point, Size} from '../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
+import type {Size} from '../geometry/geometry';
 import type {GameState} from '../renderer/renderer';
 import type {BoardElement} from '../renderer/board-visitor';
 import type {Platform} from '../platform/platform';
@@ -29,7 +31,6 @@ import {
   toPlatformFactoryConfiguration,
   type MotionPerTick,
 } from './motion-per-tick';
-import {aPoint} from '../geometry/point';
 import {aSize} from '../geometry/size';
 
 export const GAME_LOOP_PERIOD = 20;

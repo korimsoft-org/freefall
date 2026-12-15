@@ -1,6 +1,6 @@
 import {spikeStrip} from './spike-strip';
 import {givenTheme, rectsColorAt} from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('spikeStrip', () => {
   it('is a saw of spikes 12 pixels wide and 8 tall pointing down from a base row, lit on the left and shaded on the right', () => {

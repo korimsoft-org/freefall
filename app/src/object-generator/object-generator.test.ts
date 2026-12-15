@@ -18,7 +18,7 @@ import {
   givenOnlyBasicPlatforms,
 } from '../test/fixtures/platforms';
 import {aSize} from '../geometry/size';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const BOARD_300_BY_500 = aSize(300, 500);
 const TICK_LENGTH_MS = 20;

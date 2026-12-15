@@ -1,6 +1,6 @@
 import {ditheredBands} from './dithered-bands';
 import {givenTheme, rectsColorAt} from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('ditheredBands', () => {
   it('covers every pixel, with the lightest band at the top and the darkest at the bottom', () => {

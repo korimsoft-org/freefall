@@ -2,7 +2,7 @@ import {Life, LIFE_HEIGHT, LIFE_WIDTH} from './life';
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import {ItemKind, type ItemTarget} from '../item';
 import {givenAPlatform, BasicPlatform} from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 function givenALifeOn(platform: BasicPlatform, offsetX: number): Life {
   return new Life(platform, offsetX);

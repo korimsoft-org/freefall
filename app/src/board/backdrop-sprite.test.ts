@@ -1,7 +1,7 @@
 import {createBackdrop} from './backdrop-sprite';
 import {givenTheme, paintedOver, pixelAt} from '../test/fixtures/fixtures';
 import {aSize} from '../geometry/size';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('createBackdrop', () => {
   it('is one pixel per art pixel of the board it is given', () => {

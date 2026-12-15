@@ -1,4 +1,4 @@
-import type {Point} from '../geometry/geometry';
+import type {Point} from 'korimsoft-korimath';
 import {drawImageAt} from './art-pixels';
 
 export class BoardSprite {

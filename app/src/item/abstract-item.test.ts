@@ -3,7 +3,7 @@ import type {CollisionVisitor} from '../collision/collision-visitor';
 import {aContact, type Contact} from '../collision/contact';
 import type {Item} from './item';
 import {givenAPlatform, BasicPlatform} from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 function givenALifeOn(platform: BasicPlatform, offsetX: number): Life {
   return new Life(platform, offsetX);

@@ -1,4 +1,5 @@
-import type {Point, Vector} from '../geometry/geometry';
+import {aPoint, aVector} from 'korimsoft-korimath';
+import type {Point, Vector} from 'korimsoft-korimath';
 import type {BoardElement, BoardVisitor} from '../renderer/board-visitor';
 import {
   CollisionZoneKind,
@@ -22,8 +23,6 @@ import {
   type Grip,
   type SidewaysMotion,
 } from './sideways';
-import {aVector} from '../geometry/vector';
-import {aPoint} from '../geometry/point';
 import {aPath} from '../geometry/path';
 
 export type BallConfig = {

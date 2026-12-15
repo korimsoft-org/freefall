@@ -14,9 +14,10 @@ import {StarLayers} from '../../starfield/star-layers';
 import {GlassPlatformSprite} from '../../platform/glass-platform/glass-platform-sprite';
 import {GlassShardsSprite} from '../../platform/glass-platform/glass-shards-sprite';
 import {ExplosionSprite} from '../../explosion/explosion-sprite';
-import type {Point, Size} from '../../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
+import type {Size} from '../../geometry/geometry';
 import type {Random} from '../../chance/random';
-import {aPoint} from '../../geometry/point';
 
 export type {BasicPlatform, Size};
 

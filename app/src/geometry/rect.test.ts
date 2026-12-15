@@ -1,5 +1,6 @@
 import {aRect, clampToRect} from './rect';
-import type {Point, Rect} from './geometry';
+import type {Point} from 'korimsoft-korimath';
+import type {Rect} from './geometry';
 
 describe('aRect', () => {
   it.each([

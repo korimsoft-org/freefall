@@ -13,8 +13,9 @@ import {
 import {contextOf} from '../canvas/canvas';
 import type {Ball} from '../ball/ball';
 import type {BasicPlatform} from '../platform/basic-platform/basic-platform';
-import type {Point, Rect} from '../geometry/geometry';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
+import type {Rect} from '../geometry/geometry';
 import {aRect} from '../geometry/rect';
 
 const ON_A_TICK: ClockSharesBetweenFrames = {stars: 0, game: 0};

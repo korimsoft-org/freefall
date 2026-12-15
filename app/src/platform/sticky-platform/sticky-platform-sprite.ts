@@ -1,11 +1,11 @@
 import type {Theme} from '../../theme/theme';
-import type {Point} from '../../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import type {ColoredRect} from '../../pixel-art/colored-rect';
 import {paintRects} from '../../canvas/canvas';
 import {sprite} from '../../pixel-art/sprite-canvas';
 import {PlacedSprite} from '../../pixel-art/board-sprite';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH} from '../platform';
-import {aPoint} from '../../geometry/point';
 
 export const GOO_DEPTH = 3;
 const DRIP_WIDTH = 2;
