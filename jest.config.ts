@@ -14,11 +14,13 @@ const config: Config = {
   },
   transform: {
     '^.+\\.ts$': 'ts-jest',
-    // lit-html is published only as ES modules, which Jest cannot load without turning them into CommonJS.
+    // lit-html and korimath are published only as ES modules, which Jest cannot load without turning them into CommonJS.
     '^.+\\.js$': ['ts-jest', {tsconfig: {allowJs: true}}],
     '^.+\\.wav$': '<rootDir>/jest-file-name-transform.ts',
   },
-  transformIgnorePatterns: ['/node_modules/(?!\\.pnpm/lit-html@|lit-html/)'],
+  transformIgnorePatterns: [
+    '/node_modules/(?!\\.pnpm/(lit-html|korimsoft-korimath)@|(lit-html|korimsoft-korimath)/)',
+  ],
 };
 
 export default config;

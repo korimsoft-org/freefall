@@ -1,4 +1,4 @@
-import {clamp} from '../math/clamp';
+import {clamp} from 'korimsoft-korimath';
 
 export type SidewaysMotion = {
   topSpeed: number;

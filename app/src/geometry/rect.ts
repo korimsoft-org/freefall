@@ -1,5 +1,5 @@
 import type {Point, Rect} from './geometry';
-import {clamp} from '../math/clamp';
+import {clamp} from 'korimsoft-korimath';
 import {aPoint} from './point';
 
 export function aRect(position: Point, w: number, h: number): Rect {
