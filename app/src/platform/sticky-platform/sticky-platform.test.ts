@@ -4,7 +4,7 @@ import {aContact, type Contact} from '../../collision/contact';
 import {PlatformKind} from '../platform-kind';
 import {givenAStickyPlatform} from '../../test/fixtures/platforms';
 import {StickyPlatform} from './sticky-platform';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('StickyPlatform', () => {
   it('is of the sticky kind, with the material it was made with: friction 0.6, bounce 0, top speed share 0.4 and corner kick 0.1', () => {

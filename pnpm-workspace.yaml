@@ -2,6 +2,9 @@ allowBuilds:
   '@parcel/watcher': false
   esbuild: false
 
+minimumReleaseAgeExclude:
+  - korimsoft-korimath@0.3.0
+
 overrides:
   minimatch: ^11.0.1
   glob: ^14.0.6

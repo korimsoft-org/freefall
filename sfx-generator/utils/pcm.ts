@@ -1,4 +1,4 @@
-import {clamp} from './clamp.ts';
+import {clamp} from 'korimsoft-korimath';
 
 const FULL_SCALE = 32767;
 
@@ -9,7 +9,7 @@ export function toPcm16(
   rounding: Rounding,
 ): Int16Array {
   return Int16Array.from(samples, sample =>
-    rounding(clamp(sample) * FULL_SCALE),
+    rounding(clamp(sample, -1, 1) * FULL_SCALE),
   );
 }
 

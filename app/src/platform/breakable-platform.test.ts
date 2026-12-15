@@ -1,7 +1,7 @@
 import {isBreakable} from './breakable-platform';
 import {givenAPlatform} from '../test/fixtures/fixtures';
 import {givenAGlassPlatform} from '../test/fixtures/platforms';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('isBreakable', () => {
   it('tells a glass platform, which breaks, from a basic one, which does not', () => {

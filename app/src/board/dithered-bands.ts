@@ -1,7 +1,7 @@
 import type {ColoredRect} from '../pixel-art/colored-rect';
 import type {Theme} from '../theme/theme';
 import {pixel} from '../pixel-art/pixel-art';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 // About one seam row per 6 rows of band, so the dither grows with the bands.
 const BAND_ROWS_PER_SEAM_ROW = 6;

@@ -3,9 +3,9 @@ import {
   type CollisionCircle,
   type CollisionRect,
 } from '../../collision/collision-zones';
-import type {Point} from '../../geometry/geometry';
+import {aVector} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {aPath} from '../../geometry/path';
-import {aVector} from '../../geometry/vector';
 
 export function givenACollisionCircle(circle: {
   at: Point;

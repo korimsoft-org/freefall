@@ -22,8 +22,7 @@ import {
   givenOnlyBasicPlatforms,
 } from '../test/fixtures/platforms';
 import {aSize} from '../geometry/size';
-import {aPoint} from '../geometry/point';
-import {aVector} from '../geometry/vector';
+import {aPoint, aVector} from 'korimsoft-korimath';
 
 const BOARD: Size = aSize(300, 500);
 const FIREBALL: FireballConfig = {

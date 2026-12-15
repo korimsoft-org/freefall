@@ -1,4 +1,5 @@
-import type {Point} from '../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {contextOf} from '../canvas/canvas';
 import {BoardSprite, PlacedSprite} from './board-sprite';
 import {
@@ -7,7 +8,6 @@ import {
   pixelsOf,
   pixelsUnder,
 } from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
 
 class SpriteAt extends BoardSprite {
   draw(ctx: CanvasRenderingContext2D, topLeft: Point): void {

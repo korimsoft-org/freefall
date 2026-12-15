@@ -12,7 +12,8 @@ import type {Theme} from './theme/theme';
 import {GAME_CONFIG, type GameConfig} from './game/game-config';
 import {TEST_CONFIG} from './test/fixtures/game-config';
 import type {HighScore} from './high-scores/high-score';
-import type {Point} from './geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {HIGH_SCORES_STORAGE_KEY} from './high-scores/high-score-store';
 import {HUD_ROLL_MS, LIFE_BLINK_MS} from './hud/hud';
 import {WELCOME_TOTAL_MS} from './welcome/welcome';
@@ -28,7 +29,6 @@ import {
   NO_STICKY,
   givenOnlyBasicPlatforms,
 } from './test/fixtures/platforms';
-import {aPoint} from './geometry/point';
 
 const BOARD_ART_HEIGHT = 500;
 const SCREEN_1024_BY_600 = {width: 1024, height: 600, pixelRatio: 1};

@@ -5,7 +5,7 @@ import {defineOnce} from '../custom-element/custom-element';
 import {rectsSvg} from '../pixel-art/pixel-art';
 import {SPIKE_ART_HEIGHT, spikeStrip} from './spike-strip';
 import type {Theme} from '../theme/theme';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 // In board units; the ball loses a life where it touches the spikes' tips.
 export const SPIKE_HEIGHT = SPIKE_ART_HEIGHT;

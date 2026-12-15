@@ -12,7 +12,7 @@ import {
 } from '../test/fixtures/collision';
 import {givenABall} from '../test/fixtures/fixtures';
 import type {Ball} from '../ball/ball';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const WALLS: CollisionZone = {
   kind: CollisionZoneKind.Edges,

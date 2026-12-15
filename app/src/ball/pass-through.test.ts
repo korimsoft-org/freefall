@@ -8,7 +8,7 @@ import type {
   CollisionRect,
   HasCollisionZone,
 } from '../collision/collision-zones';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const PLATFORM: HasCollisionZone<CollisionRect> = {
   getCollisionZone: () => givenA100By10Rect({at: aPoint(100, 100)}),

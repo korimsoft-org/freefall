@@ -1,4 +1,6 @@
-import type {Point, Size} from '../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
+import type {Size} from '../geometry/geometry';
 import type {ColoredRect} from '../pixel-art/colored-rect';
 import type {Theme} from '../theme/theme';
 import {paintRects} from '../canvas/canvas';
@@ -7,7 +9,6 @@ import {sprite} from '../pixel-art/sprite-canvas';
 import {artPixels} from '../pixel-art/art-pixels';
 import type {StarLayersOffsets} from './starfield';
 import {seededRandom} from './seeded-random';
-import {aPoint} from '../geometry/point';
 
 // One star for so many art pixels of each layer.
 const FAR_STAR_AREA = 600;

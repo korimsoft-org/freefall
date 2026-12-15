@@ -1,5 +1,5 @@
-import type {Point, Vector} from '../geometry/geometry';
-import {offset, scale} from '../geometry/vector';
+import {offset, scale} from 'korimsoft-korimath';
+import type {Point, Vector} from 'korimsoft-korimath';
 import {steppedFade} from '../pixel-art/stepped-fade';
 
 export type Ghost = {centre: Point; alpha: number};

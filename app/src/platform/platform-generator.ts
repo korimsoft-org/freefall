@@ -2,7 +2,7 @@ import type {Size} from '../geometry/geometry';
 import {PLATFORM_WIDTH, type Platform} from './platform';
 import type {PlatformFactory} from './platform-factory';
 import type {Random} from '../chance/random';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const MINIMUM_PLATFORM_DISTANCE = 30;
 

@@ -19,11 +19,10 @@ import type {
   BallPassThroughShape,
 } from '../renderer/board-visitor';
 import type {Theme} from '../theme/theme';
-import type {Vector} from '../geometry/geometry';
+import {aPoint, aVector} from 'korimsoft-korimath';
+import type {Vector} from 'korimsoft-korimath';
 import {FLAME_TRACE_PUFFS} from './flame-trace';
 import {flameTraceFrames} from './flame-trace-pixels';
-import {aVector} from '../geometry/vector';
-import {aPoint} from '../geometry/point';
 
 const NOT_PASSING_THROUGH: BallPassThroughShape = {active: false, age: 0};
 const NOT_BURNING: BallFireShape = {active: false, age: 0};

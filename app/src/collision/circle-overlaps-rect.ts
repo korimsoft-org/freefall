@@ -1,6 +1,6 @@
-import type {Point} from '../geometry/geometry';
+import {aVector, distanceBetween, offset} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import type {CollisionCircle, CollisionRect} from './collision-zones';
-import {distanceBetween, offset, aVector} from '../geometry/vector';
 import {clampToRect} from '../geometry/rect';
 
 export function circleOverlapsRect(

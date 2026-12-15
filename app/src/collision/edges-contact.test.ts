@@ -1,8 +1,8 @@
 import {edgesContact} from './edges-contact';
 import {CollisionZoneKind, type CollisionEdges} from './collision-zones';
 import {givenACollisionCircle} from '../test/fixtures/collision';
-import type {Point} from '../geometry/geometry';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {aContact, type Side} from './contact';
 
 const ZONE: CollisionEdges = {

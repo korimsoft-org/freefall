@@ -4,7 +4,7 @@ import {
   givenACollisionCircle,
 } from '../test/fixtures/collision';
 import type {CollisionCircle, CollisionRect} from './collision-zones';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const RECT: CollisionRect = givenA100By10Rect({at: aPoint(100, 100)});
 

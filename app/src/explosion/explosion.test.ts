@@ -7,7 +7,7 @@ import {
 } from './explosion';
 import {CHUNK_SHAPES} from './explosion-chunk-shapes';
 import {givenRandomNumbers} from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 import {aSize} from '../geometry/size';
 
 const BLOCK_AT_100_200: ExplodedBlock = {

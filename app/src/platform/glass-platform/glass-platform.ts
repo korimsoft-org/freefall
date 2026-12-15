@@ -1,4 +1,4 @@
-import type {Point} from '../../geometry/geometry';
+import type {Point} from 'korimsoft-korimath';
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import type {CollisionVisitor} from '../../collision/collision-visitor';
 import type {Contact} from '../../collision/contact';

@@ -1,5 +1,5 @@
 import {aContact, type Contact, type Side} from './contact';
-import type {Point} from '../geometry/geometry';
+import type {Point} from 'korimsoft-korimath';
 
 describe('aContact', () => {
   it.each<[string, Side, Point, Point | undefined, Contact]>([

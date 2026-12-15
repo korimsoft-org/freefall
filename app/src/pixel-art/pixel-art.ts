@@ -1,6 +1,6 @@
 import type {Path} from '../geometry/geometry';
 import type {ColoredRect} from './colored-rect';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 export type PixelGrid = (string | null)[][];
 

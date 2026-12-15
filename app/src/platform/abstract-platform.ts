@@ -1,4 +1,5 @@
-import type {Point} from '../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import type {BoardVisitor} from '../renderer/board-visitor';
 import {
   CollisionZoneKind,
@@ -9,7 +10,6 @@ import type {Contact} from '../collision/contact';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform} from './platform';
 import type {PlatformKind} from './platform-kind';
 import type {SolidMaterial} from './solid-material';
-import {aPoint} from '../geometry/point';
 
 export abstract class AbstractPlatform implements Platform {
   abstract readonly kind: PlatformKind;

@@ -1,5 +1,6 @@
-import type {Path, Point, Vector} from '../geometry/geometry';
-import {aVector} from '../geometry/vector';
+import {aVector} from 'korimsoft-korimath';
+import type {Point, Vector} from 'korimsoft-korimath';
+import type {Path} from '../geometry/geometry';
 
 export function entersCircle(
   path: Path,

@@ -1,6 +1,6 @@
 import type {BoardVisitor} from '../renderer/board-visitor';
 import {FloatingText, FLOATING_TEXT_LIFE_TICKS} from './floating-text';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('FloatingText', () => {
   it('starts where it was made, rises 1 px each move and remembers where it was before', () => {

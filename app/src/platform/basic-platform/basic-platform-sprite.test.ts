@@ -7,7 +7,7 @@ import {
   pixelsOf,
   pixelsUnder,
 } from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('createBasicPlatformSprite', () => {
   it('paints the platform as a block lit at its top left edge and dark at its bottom right edge, with a glint', () => {

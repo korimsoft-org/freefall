@@ -1,5 +1,6 @@
 import {aPath} from './path';
-import type {Path, Point} from './geometry';
+import type {Point} from 'korimsoft-korimath';
+import type {Path} from './geometry';
 
 describe('aPath', () => {
   it.each([

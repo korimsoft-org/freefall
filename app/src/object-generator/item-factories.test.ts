@@ -7,7 +7,7 @@ import {
   givenRandomNumbers,
   BasicPlatform,
 } from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 afterEach(() => {
   jest.restoreAllMocks();

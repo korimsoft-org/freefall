@@ -3,7 +3,7 @@ import type {CollisionVisitor} from '../collision/collision-visitor';
 import {CollisionZoneKind} from '../collision/collision-zones';
 import {aSize} from '../geometry/size';
 import {aContact} from '../collision/contact';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('SpikeTrap', () => {
   it("reaches from the top and bottom of the board to the spikes' tips, 8 px in", () => {

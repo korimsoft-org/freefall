@@ -1,7 +1,7 @@
 import {CollisionZoneKind} from '../collision/collision-zones';
 import {givenAPlatform} from '../test/fixtures/fixtures';
 import {BasicPlatform} from './basic-platform/basic-platform';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('AbstractPlatform', () => {
   it('rises by its speed and remembers where it was before its last move', () => {

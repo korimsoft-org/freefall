@@ -1,4 +1,4 @@
-import type {Point} from '../geometry/geometry';
+import type {Point} from 'korimsoft-korimath';
 
 export type BallPassThroughShape = {active: boolean; age: number};
 export type BallFireShape = {active: boolean; age: number};

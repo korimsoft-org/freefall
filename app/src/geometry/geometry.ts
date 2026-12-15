@@ -1,7 +1,4 @@
-export type Point = {
-  x: number;
-  y: number;
-};
+import type {Point} from 'korimsoft-korimath';
 
 export type Path = {
   from: Point;
@@ -17,9 +14,4 @@ export type Rect = {
 export type Size = {
   width: number;
   height: number;
-};
-
-export type Vector = {
-  x: number;
-  y: number;
 };

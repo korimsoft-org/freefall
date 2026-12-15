@@ -19,10 +19,9 @@ import type {
 } from '../platform/glass-platform/glass-platform';
 import type {Platform} from '../platform/platform';
 import {BreakCause} from '../platform/break-cause';
-import type {Point} from '../geometry/geometry';
-import {distanceBetween} from '../geometry/vector';
+import {aPoint, distanceBetween} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {aSize} from '../geometry/size';
-import {aPoint} from '../geometry/point';
 
 const BOARD_300_BY_500 = aSize(300, 500);
 

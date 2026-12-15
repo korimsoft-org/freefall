@@ -12,7 +12,7 @@ import {
   pixelAt,
   pixelsOf,
 } from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 const COLORS: FloatingTextColors = {face: '#f107e1', outline: '#f107e2'};
 const F: string = COLORS.face;

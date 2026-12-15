@@ -1,9 +1,8 @@
 import type {FireColors} from '../theme/theme';
 import type {PixelGrid} from '../pixel-art/pixel-art';
-import type {Point} from '../geometry/geometry';
-import {distanceBetween} from '../geometry/vector';
+import {aPoint, distanceBetween} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {FLAME_TRACE_PUFFS} from './flame-trace';
-import {aPoint} from '../geometry/point';
 import {pixelCentre} from '../pixel-art/pixel-centre';
 
 export function puffPixels(diameter: number, color: string): PixelGrid {

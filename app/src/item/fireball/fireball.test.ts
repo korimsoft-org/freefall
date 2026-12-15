@@ -2,7 +2,7 @@ import {Fireball, FIREBALL_HEIGHT, FIREBALL_WIDTH} from './fireball';
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import {ItemKind, type ItemTarget} from '../item';
 import {givenAPlatform} from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 function givenAFireball(): Fireball {
   return new Fireball(

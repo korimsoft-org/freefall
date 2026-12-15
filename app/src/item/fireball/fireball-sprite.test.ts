@@ -9,7 +9,7 @@ import {
   pixelsUnder,
 } from '../../test/fixtures/fixtures';
 import type {Theme} from '../../theme/theme';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('createFireballSprite', () => {
   it('paints the flame pixel by pixel, transparent around it', () => {

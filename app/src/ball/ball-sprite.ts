@@ -1,7 +1,7 @@
 import type {BallColors, Theme} from '../theme/theme';
 import type {BallShape} from '../renderer/board-visitor';
-import type {Point, Vector} from '../geometry/geometry';
-import {aVector, offset} from '../geometry/vector';
+import {aVector, offset} from 'korimsoft-korimath';
+import type {Point, Vector} from 'korimsoft-korimath';
 import {gridSprite} from '../pixel-art/sprite-canvas';
 import {BoardSprite} from '../pixel-art/board-sprite';
 import {drawImageAt} from '../pixel-art/art-pixels';

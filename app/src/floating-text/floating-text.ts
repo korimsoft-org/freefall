@@ -1,7 +1,7 @@
-import type {Point} from '../geometry/geometry';
+import {aPoint} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import type {BoardElement, BoardVisitor} from '../renderer/board-visitor';
 import {steppedFade} from '../pixel-art/stepped-fade';
-import {aPoint} from '../geometry/point';
 
 export const FLOATING_TEXT_LIFE_TICKS = 24;
 export const FLOATING_TEXT_RISE = 1;

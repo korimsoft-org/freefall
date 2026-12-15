@@ -8,7 +8,7 @@ import {
   pixelAt,
   pixelsOf,
 } from '../test/fixtures/fixtures';
-import {aPoint} from '../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('createExplosionSprite', () => {
   it('paints 4 small fiery chunks in the explosion colours', () => {

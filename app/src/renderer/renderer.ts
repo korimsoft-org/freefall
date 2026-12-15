@@ -14,9 +14,8 @@ import type {
   PlatformShape,
 } from './board-visitor';
 import {contextOf} from '../canvas/canvas';
-import {getPointBetween} from '../geometry/between';
-import {aVector} from '../geometry/vector';
-import type {Point} from '../geometry/geometry';
+import {aVector, getPointBetween} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 
 export type GameState = {
   elements(): BoardElement[];

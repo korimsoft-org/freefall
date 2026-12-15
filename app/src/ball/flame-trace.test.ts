@@ -1,11 +1,10 @@
-import type {Point} from '../geometry/geometry';
+import {aPoint, aVector} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {
   FLAME_TRACE_PUFFS,
   FLAME_TRACE_TICKS,
   flameTracePuffCentres,
 } from './flame-trace';
-import {aPoint} from '../geometry/point';
-import {aVector} from '../geometry/vector';
 
 describe('flameTracePuffCentres', () => {
   it('puts no puff behind a ball at (150, 30) that did not move', () => {

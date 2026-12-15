@@ -1,9 +1,9 @@
-import type {Point, Size, Vector} from '../geometry/geometry';
+import {aPoint, aVector, offset} from 'korimsoft-korimath';
+import type {Point, Vector} from 'korimsoft-korimath';
+import type {Size} from '../geometry/geometry';
 import type {BoardElement, BoardVisitor} from '../renderer/board-visitor';
 import {steppedFade} from '../pixel-art/stepped-fade';
 import {CHUNK_SHAPES} from './explosion-chunk-shapes';
-import {aVector, offset} from '../geometry/vector';
-import {aPoint} from '../geometry/point';
 
 export const CHUNK_COUNT = 16;
 export const EXPLOSION_LIFE_TICKS = 24;

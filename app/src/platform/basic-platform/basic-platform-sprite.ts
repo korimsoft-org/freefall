@@ -3,7 +3,7 @@ import {paintRects} from '../../canvas/canvas';
 import {sprite} from '../../pixel-art/sprite-canvas';
 import {PlacedSprite} from '../../pixel-art/board-sprite';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH} from '../platform';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 export function createBasicPlatformSprite(theme: Theme): PlacedSprite {
   const w = PLATFORM_WIDTH;

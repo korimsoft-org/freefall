@@ -1,11 +1,17 @@
-import type {Path, Point} from '../geometry/geometry';
+import {
+  aPoint,
+  aVector,
+  getPointBetween,
+  lengthOf,
+  offset,
+  scale,
+} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
+import type {Path} from '../geometry/geometry';
 import type {CollisionCircle} from './collision-zones';
 import {aContact, type Contact, type Side} from './contact';
-import {getPointBetween} from '../geometry/between';
-import {aVector, lengthOf, offset, scale} from '../geometry/vector';
 import {entersCircle} from './path-touch';
 import {aPath} from '../geometry/path';
-import {aPoint} from '../geometry/point';
 
 // The target may move too, so the ball's path is measured from the target's centre, before and after its move.
 export function circleContact(

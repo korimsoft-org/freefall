@@ -7,7 +7,7 @@ import {sprite} from '../../pixel-art/sprite-canvas';
 import {drawImageAt} from '../../pixel-art/art-pixels';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH} from '../platform';
 import {GLASS_CRACKS, GLASS_SHINES} from './glass-cracks';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 export class GlassPlatformSprite {
   // One frame per crack stage, the intact pane first.

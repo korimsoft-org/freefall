@@ -11,7 +11,7 @@ import {
   pixelAt,
   pixelsOf,
 } from '../../test/fixtures/fixtures';
-import {aPoint} from '../../geometry/point';
+import {aPoint} from 'korimsoft-korimath';
 
 describe('createGlassShardsSprite', () => {
   it('paints 3 tiny shards in the glass edge colour, each lit in one corner by the shine colour', () => {

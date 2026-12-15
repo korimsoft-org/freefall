@@ -2,10 +2,9 @@ import type {Path} from '../geometry/geometry';
 import type {CollisionCircle, CollisionRect} from './collision-zones';
 import {aContact, type Contact} from './contact';
 import {cornerContact} from './corner-contact';
-import {getPointBetween} from '../geometry/between';
+import {aPoint, getPointBetween} from 'korimsoft-korimath';
 import {entersCircle} from './path-touch';
 import {aPath} from '../geometry/path';
-import {aPoint} from '../geometry/point';
 
 type CornerSpot = {
   x: number;

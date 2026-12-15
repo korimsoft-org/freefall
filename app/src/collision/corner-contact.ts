@@ -1,7 +1,6 @@
-import type {Point} from '../geometry/geometry';
+import {aPoint, distanceBetween} from 'korimsoft-korimath';
+import type {Point} from 'korimsoft-korimath';
 import {aContact, type Contact} from './contact';
-import {distanceBetween} from '../geometry/vector';
-import {aPoint} from '../geometry/point';
 
 export function cornerContact(
   side: 'left' | 'right',
