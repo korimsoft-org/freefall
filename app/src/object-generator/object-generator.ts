@@ -37,4 +37,8 @@ export class ObjectGenerator {
       this.itemGenerated(ITEM_FACTORIES[itemKind](platform, this.random()));
     }
   }
+
+  platformGone(platform: Platform): void {
+    this.platforms.platformGone(platform);
+  }
 }

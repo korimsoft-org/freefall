@@ -177,6 +177,7 @@ export class Game implements GameState, ItemTarget {
     }
     this.platforms = this.platforms.filter(p => p !== platform);
     this.items = this.items.filter(item => item.carrier !== platform);
+    this.objectGenerator.platformGone(platform);
   }
 
   onPlatformBroken(platform: Platform, cause: BreakCause): void {
