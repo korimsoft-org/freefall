@@ -4,16 +4,23 @@ import type {SpawningConfig} from '../game/game-config';
 import type {Item, ItemKind} from '../item/item';
 import {ITEM_FACTORIES} from './item-factories';
 import {kindForRoll} from '../chance/kind-for-roll';
+import type {Random} from '../chance/random';
 
 export class ObjectGenerator {
   private readonly spawning: SpawningConfig;
   private readonly platforms: PlatformGenerator;
+  private readonly random: Random;
   platformGenerated: (platform: Platform) => void = () => {};
   itemGenerated: (item: Item) => void = () => {};
 
-  constructor(spawning: SpawningConfig, platforms: PlatformGenerator) {
+  constructor(
+    spawning: SpawningConfig,
+    platforms: PlatformGenerator,
+    random: Random,
+  ) {
     this.spawning = spawning;
     this.platforms = platforms;
+    this.random = random;
   }
 
   tick(): void {
@@ -23,11 +30,11 @@ export class ObjectGenerator {
     }
     this.platformGenerated(platform);
     const itemKind: ItemKind | undefined = kindForRoll(
-      Math.random(),
+      this.random(),
       this.spawning[platform.kind].items,
     );
     if (itemKind) {
-      this.itemGenerated(ITEM_FACTORIES[itemKind](platform));
+      this.itemGenerated(ITEM_FACTORIES[itemKind](platform, this.random()));
     }
   }
 }

@@ -22,6 +22,7 @@ import {BreakCause} from '../platform/break-cause';
 import {aPoint, distanceBetween} from 'korimsoft-korimath';
 import type {Point} from 'korimsoft-korimath';
 import {aSize} from '../geometry/size';
+import {givenABoardVisitor} from '../test/fixtures/visitors';
 
 const BOARD_300_BY_500 = aSize(300, 500);
 
@@ -1012,28 +1013,11 @@ describe('Ball', () => {
 
   it('accepts a visitor as a ball', () => {
     const ball: Ball = givenABall({position: aPoint(150, 30), radius: 10});
-    const visited: unknown[] = [];
-    const visitor: BoardVisitor = {
-      visitBall: visitedBall => visited.push(['ball', visitedBall]),
-      visitPlatform: visitedPlatform =>
-        visited.push(['platform', visitedPlatform]),
-      visitGlassPlatform: visitedPlatform =>
-        visited.push(['glass platform', visitedPlatform]),
-      visitStickyPlatform: visitedPlatform =>
-        visited.push(['sticky platform', visitedPlatform]),
-      visitGlassShards: visitedShards =>
-        visited.push(['glass shards', visitedShards]),
-      visitLife: visitedLife => visited.push(['life', visitedLife]),
-      visitFloatingText: visitedText =>
-        visited.push(['floating text', visitedText]),
-      visitFireball: visitedFireball =>
-        visited.push(['fireball', visitedFireball]),
-      visitExplosion: visitedExplosion =>
-        visited.push(['explosion', visitedExplosion]),
-    };
+    const visitor: BoardVisitor = givenABoardVisitor();
 
     ball.accept(visitor);
 
-    expect(visited).toEqual([['ball', ball]]);
+    expect(visitor.visitBall).toHaveBeenCalledWith(ball);
+    expect(visitor.visitPlatform).not.toHaveBeenCalled();
   });
 });

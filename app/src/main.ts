@@ -209,7 +209,11 @@ class Application {
 
     this.view.canvas.focus();
 
-    const game: Game = createGame(this.view.layout.board, GAME_CONFIG);
+    const game: Game = createGame(
+      this.view.layout.board,
+      GAME_CONFIG,
+      Math.random,
+    );
 
     window.onkeydown = e => {
       if (e.key === PAUSE_KEY) {

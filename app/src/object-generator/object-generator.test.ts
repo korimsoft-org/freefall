@@ -9,9 +9,10 @@ import {Life} from '../item/life/life';
 import type {SpawningConfig} from '../game/game-config';
 import {toPlatformFactoryConfiguration} from '../game/motion-per-tick';
 import {
-  givenRandomNumbers,
+  givenRolls,
   PLATFORM_SPEED_3_PER_TICK_UP,
 } from '../test/fixtures/fixtures';
+import type {Random} from '../chance/random';
 import {
   NO_GLASS,
   NO_STICKY,
@@ -38,7 +39,7 @@ type Generated = {
   items: Item[];
 };
 
-function givenAGenerator(spawning: SpawningConfig): Generated {
+function givenAGenerator(spawning: SpawningConfig, random: Random): Generated {
   const factory: PlatformFactory = new PlatformFactory(
     toPlatformFactoryConfiguration(
       spawning,
@@ -48,7 +49,8 @@ function givenAGenerator(spawning: SpawningConfig): Generated {
   );
   const generator: ObjectGenerator = new ObjectGenerator(
     spawning,
-    new PlatformGenerator(BOARD_300_BY_500, factory, Math.random),
+    new PlatformGenerator(BOARD_300_BY_500, factory, random),
+    random,
   );
   const platforms: Platform[] = [];
   const items: Item[] = [];
@@ -57,15 +59,11 @@ function givenAGenerator(spawning: SpawningConfig): Generated {
   return {generator, platforms, items};
 }
 
-afterEach(() => {
-  jest.restoreAllMocks();
-});
-
 describe('ObjectGenerator', () => {
   it('makes nothing when the platform roll is 0.5 or more, for a platform chance of 0.5', () => {
-    givenRandomNumbers(0.5);
-    const {generator, platforms, items} = givenAGenerator(
+    const {generator, platforms, items}: Generated = givenAGenerator(
       HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE,
+      givenRolls(0.5),
     );
 
     generator.tick();
@@ -75,9 +73,9 @@ describe('ObjectGenerator', () => {
   });
 
   it('makes a platform with no item for a platform roll of 0.49 and an item roll of 0.01, not under the life chance of 0.01', () => {
-    givenRandomNumbers(0.49, 0.25, 0.01);
-    const {generator, platforms, items} = givenAGenerator(
+    const {generator, platforms, items}: Generated = givenAGenerator(
       HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE,
+      givenRolls(0.49, 0.25, 0.01),
     );
 
     generator.tick();
@@ -87,10 +85,10 @@ describe('ObjectGenerator', () => {
     expect(items).toEqual([]);
   });
 
-  it('puts a life on the new platform for an item roll of 0.009, under the life chance of 0.01', () => {
-    givenRandomNumbers(0.49, 0.25, 0.009, 0);
-    const {generator, platforms, items} = givenAGenerator(
+  it('puts a life on the new platform for an item roll of 0.009, under the life chance of 0.01, at its left end for a place roll of 0 after it', () => {
+    const {generator, platforms, items}: Generated = givenAGenerator(
       HALF_PLATFORMS_ONE_IN_100_WITH_A_LIFE,
+      givenRolls(0.49, 0.25, 0.009, 0),
     );
 
     generator.tick();
@@ -99,11 +97,11 @@ describe('ObjectGenerator', () => {
     const life: Item = items[0];
     expect(life).toBeInstanceOf(Life);
     expect(life.carrier).toBe(platforms[0]);
+    expect(life.position.x).toBe(platforms[0].position.x);
   });
 
   it('takes its chances from the config it is given: under a platform chance and a life chance of 1, a platform roll and a life roll of 0.99 make one platform and its life', () => {
-    givenRandomNumbers(0.99);
-    const {generator, platforms, items} = givenAGenerator(
+    const {generator, platforms, items}: Generated = givenAGenerator(
       givenOnlyBasicPlatforms({
         chance: 1,
         friction: 0,
@@ -112,6 +110,7 @@ describe('ObjectGenerator', () => {
         cornerKick: 25,
         items: {life: 1},
       }),
+      givenRolls(0.99),
     );
 
     generator.tick();
@@ -121,8 +120,7 @@ describe('ObjectGenerator', () => {
   });
 
   it('makes nothing while the last platform is still too close to the bottom, whatever the rolls', () => {
-    givenRandomNumbers(0);
-    const {generator, platforms, items} = givenAGenerator(
+    const {generator, platforms, items}: Generated = givenAGenerator(
       givenOnlyBasicPlatforms({
         chance: 1,
         friction: 0,
@@ -131,6 +129,7 @@ describe('ObjectGenerator', () => {
         cornerKick: 25,
         items: {life: 1},
       }),
+      givenRolls(0),
     );
     generator.tick();
 
@@ -155,8 +154,10 @@ describe('ObjectGenerator', () => {
     };
 
     it('makes a basic platform for a roll of 0.44, under 0.45', () => {
-      givenRandomNumbers(0.44, 0.5);
-      const {generator, platforms} = givenAGenerator(BASIC_THEN_GLASS);
+      const {generator, platforms}: Generated = givenAGenerator(
+        BASIC_THEN_GLASS,
+        givenRolls(0.44, 0.5),
+      );
 
       generator.tick();
 
@@ -164,8 +165,10 @@ describe('ObjectGenerator', () => {
     });
 
     it('makes a glass platform for a roll of 0.46, between 0.45 and 0.45 + 0.05, with the items of glass: a life for a life chance of 1', () => {
-      givenRandomNumbers(0.46, 0.5);
-      const {generator, platforms, items} = givenAGenerator(BASIC_THEN_GLASS);
+      const {generator, platforms, items}: Generated = givenAGenerator(
+        BASIC_THEN_GLASS,
+        givenRolls(0.46, 0.5),
+      );
 
       generator.tick();
 
@@ -174,8 +177,10 @@ describe('ObjectGenerator', () => {
     });
 
     it('makes nothing for a roll of 0.5, past both', () => {
-      givenRandomNumbers(0.5);
-      const {generator, platforms} = givenAGenerator(BASIC_THEN_GLASS);
+      const {generator, platforms}: Generated = givenAGenerator(
+        BASIC_THEN_GLASS,
+        givenRolls(0.5),
+      );
 
       generator.tick();
 

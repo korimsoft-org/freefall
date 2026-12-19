@@ -3,6 +3,7 @@ import type {BoardVisitor} from '../../renderer/board-visitor';
 import {ItemKind, type ItemTarget} from '../item';
 import {givenAPlatform} from '../../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
+import {givenABoardVisitor} from '../../test/fixtures/visitors';
 
 function givenAFireball(): Fireball {
   return new Fireball(
@@ -35,17 +36,7 @@ describe('Fireball', () => {
 
   it('accepts a visitor as a fireball', () => {
     const fireball: Fireball = givenAFireball();
-    const visitor: BoardVisitor = {
-      visitBall: jest.fn(),
-      visitPlatform: jest.fn(),
-      visitGlassPlatform: jest.fn(),
-      visitStickyPlatform: jest.fn(),
-      visitGlassShards: jest.fn(),
-      visitLife: jest.fn(),
-      visitFloatingText: jest.fn(),
-      visitFireball: jest.fn(),
-      visitExplosion: jest.fn(),
-    };
+    const visitor: BoardVisitor = givenABoardVisitor();
 
     fireball.accept(visitor);
 

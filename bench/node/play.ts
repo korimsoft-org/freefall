@@ -22,10 +22,9 @@ export type Play = {
   tick: () => void;
 };
 
-// Math.random is seeded, so every run makes the same platforms in the same places.
+// The rolls are seeded, so every run makes the same platforms in the same places.
 export function startPlay(scenario: Scenario): Play {
-  Math.random = seededRandom(SEED);
-  const game: Game = createGame(BOARD, scenario.config);
+  const game: Game = createGame(BOARD, scenario.config, seededRandom(SEED));
   game.gameStarted(() => {});
   let ticks = 0;
   const tick = (): void => {

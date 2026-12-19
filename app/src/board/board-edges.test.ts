@@ -4,6 +4,7 @@ import {CollisionZoneKind} from '../collision/collision-zones';
 import {aSize} from '../geometry/size';
 import {aContact} from '../collision/contact';
 import {aPoint} from 'korimsoft-korimath';
+import {givenACollisionVisitor} from '../test/fixtures/visitors';
 
 describe('BoardEdges', () => {
   it('keeps the ball between the left and right side of the board, and nowhere else', () => {
@@ -17,13 +18,7 @@ describe('BoardEdges', () => {
   });
 
   it('collides as a wall', () => {
-    const visitor: CollisionVisitor = {
-      onWall: jest.fn(),
-      onSolid: jest.fn(),
-      onBreakable: jest.fn(),
-      onTrap: jest.fn(),
-      onPickup: jest.fn(),
-    };
+    const visitor: CollisionVisitor = givenACollisionVisitor();
     const contact = aContact('left' as const, aPoint(10, 100));
 
     new BoardEdges(aSize(300, 500)).collide(visitor, contact);

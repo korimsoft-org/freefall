@@ -2,15 +2,19 @@ import {ItemKind, type Carrier, type Item} from '../item/item';
 import {Life, LIFE_WIDTH} from '../item/life/life';
 import {Fireball, FIREBALL_WIDTH} from '../item/fireball/fireball';
 
-export type ItemFactory = (carrier: Carrier) => Item;
+export type ItemFactory = (carrier: Carrier, placeRoll: number) => Item;
 
-function randomOffset(carrier: Carrier, itemWidth: number): number {
-  return Math.floor(Math.random() * (carrier.width - itemWidth));
+function offsetForRoll(
+  carrier: Carrier,
+  itemWidth: number,
+  placeRoll: number,
+): number {
+  return Math.floor(placeRoll * (carrier.width - itemWidth));
 }
 
 export const ITEM_FACTORIES: Record<ItemKind, ItemFactory> = {
-  [ItemKind.Life]: carrier =>
-    new Life(carrier, randomOffset(carrier, LIFE_WIDTH)),
-  [ItemKind.Fireball]: carrier =>
-    new Fireball(carrier, randomOffset(carrier, FIREBALL_WIDTH)),
+  [ItemKind.Life]: (carrier, placeRoll) =>
+    new Life(carrier, offsetForRoll(carrier, LIFE_WIDTH, placeRoll)),
+  [ItemKind.Fireball]: (carrier, placeRoll) =>
+    new Fireball(carrier, offsetForRoll(carrier, FIREBALL_WIDTH, placeRoll)),
 };
