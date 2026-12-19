@@ -36,7 +36,7 @@ describe('createGlassShardsSprite', () => {
 });
 
 describe('GlassShardsSprite', () => {
-  const RED = '#ff0000';
+  const RED: string = '#ff0000';
 
   function givenOneRedVariant(): GlassShardsSprite {
     return new GlassShardsSprite([

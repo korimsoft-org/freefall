@@ -4,7 +4,7 @@ import type {Point} from 'korimsoft-korimath';
 import type {ColoredRect} from '../../pixel-art/colored-rect';
 import {paintRects} from '../../canvas/canvas';
 import {sprite} from '../../pixel-art/sprite-canvas';
-import {PlacedSprite} from '../../pixel-art/board-sprite';
+import {PlatformSprite} from '../platform-sprite';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH} from '../platform';
 
 export const GOO_DEPTH = 3;
@@ -27,11 +27,11 @@ export const GOO_SHINES: Point[] = [
   aPoint(82, 1),
 ];
 
-export function createStickyPlatformSprite(theme: Theme): PlacedSprite {
+export function createStickyPlatformSprite(theme: Theme): PlatformSprite {
   const w: number = PLATFORM_WIDTH;
   const h: number = PLATFORM_HEIGHT;
-  const {face, top, shadow} = theme.platform;
-  const {dark, mid, light, shine} = theme.goo;
+  const {face, top, shadow}: Theme['platform'] = theme.platform;
+  const {dark, mid, light, shine}: Theme['goo'] = theme.goo;
   const body: ColoredRect[] = [
     {position: aPoint(0, 0), w, h, color: face},
     {position: aPoint(0, 0), w: 1, h, color: top},
@@ -55,7 +55,7 @@ export function createStickyPlatformSprite(theme: Theme): PlacedSprite {
     h: 1,
     color: shine,
   }));
-  return new PlacedSprite(
+  return new PlatformSprite(
     sprite(w, h, ctx =>
       paintRects(ctx, [...body, ...goo, ...drips, ...shines]),
     ),

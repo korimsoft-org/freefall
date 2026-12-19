@@ -49,9 +49,9 @@ const NO_PLATFORMS = [0.99];
 // in n ticks: 446.5 px after 94 ticks (y = 476.5), 456 px after 95 (past 482).
 const TICKS_TO_FALL_TO_THE_BOTTOM = 95;
 const ONE_FALL_TO_THE_BOTTOM_MS = TICKS_TO_FALL_TO_THE_BOTTOM * GAME_TICK_MS;
-// A platform is made at y = 500 and rises 3 px per tick: after 167 ticks it is
-// at 500 − 3 · 167 = −1, over the top.
-const TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP = 167;
+// A platform 10 px tall is made at y = 500 and rises 3 px per tick: after 170
+// ticks it is at 500 − 3 · 170 = −10, wholly over the top.
+const TICKS_FOR_A_PLATFORM_TO_RISE_OVER_THE_TOP = 170;
 
 type GamePage = {
   theme: Theme;

@@ -14,11 +14,7 @@ import {
 } from '../../platform/platform-factory';
 import {StickyPlatform} from '../../platform/sticky-platform/sticky-platform';
 import type {SolidMaterial} from '../../platform/solid-material';
-import {
-  HALF_PIXEL_CORNER_KICK,
-  PLATFORM_SPEED_3_PER_TICK_UP,
-  QUARTER_BOUNCE,
-} from './fixtures';
+import {HALF_PIXEL_CORNER_KICK, QUARTER_BOUNCE} from './fixtures';
 
 export const NO_GLASS: GlassSpawning = {
   chance: 0,
@@ -87,10 +83,11 @@ export function givenAGlassPlatform(
 
 export function givenAPlatformFactory(
   chances: PlatformChances,
+  speedPerTick: number,
 ): PlatformFactory {
   return new PlatformFactory({
     chances,
-    speedPerTick: PLATFORM_SPEED_3_PER_TICK_UP,
+    speedPerTick,
     basic: BASIC,
     glass: GLASS,
     sticky: STICKY,

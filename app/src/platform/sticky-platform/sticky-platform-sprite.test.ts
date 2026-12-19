@@ -4,6 +4,8 @@ import {
   GOO_DRIPS,
   GOO_SHINES,
 } from './sticky-platform-sprite';
+import type {PlatformSprite} from '../platform-sprite';
+import type {Theme} from '../../theme/theme';
 import {contextOf} from '../../canvas/canvas';
 import {
   givenABoardCanvas,
@@ -15,9 +17,9 @@ import {
 import {aPoint} from 'korimsoft-korimath';
 
 describe('createStickyPlatformSprite', () => {
-  const theme = givenTheme();
+  const theme: Theme = givenTheme();
   const pixels: string[][] = pixelsOf(createStickyPlatformSprite(theme).canvas);
-  const {goo, platform} = theme;
+  const {goo, platform}: Theme = theme;
 
   it('covers the top of the platform with goo: a light top row, mid goo below it and a dark rim under it', () => {
     expect(pixels[0].slice(1, 99).filter(color => color !== goo.shine)).toEqual(
@@ -57,8 +59,8 @@ describe('createStickyPlatformSprite', () => {
 
 describe('the sticky platform sprite', () => {
   it('draws the platform with its top left corner at its position, rounded to whole art pixels: (51.4, 200.6) to (51, 201)', () => {
-    const sprite = createStickyPlatformSprite(givenTheme());
-    const board = givenABoardCanvas();
+    const sprite: PlatformSprite = createStickyPlatformSprite(givenTheme());
+    const board: HTMLCanvasElement = givenABoardCanvas();
 
     sprite.draw(contextOf(board), {position: aPoint(51.4, 200.6)});
 

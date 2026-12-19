@@ -13,6 +13,7 @@ import {
   GlassShardsSprite,
 } from '../platform/glass-platform/glass-shards-sprite';
 import {createStickyPlatformSprite} from '../platform/sticky-platform/sticky-platform-sprite';
+import type {PlatformSprite} from '../platform/platform-sprite';
 import {createLifeSprite} from '../item/life/life-sprite';
 import {createFireballSprite} from '../item/fireball/fireball-sprite';
 import {
@@ -29,10 +30,10 @@ import {createStarLayers, StarLayers} from '../starfield/star-layers';
 export type Sprites = {
   backdrop: HTMLCanvasElement;
   ball: BallSprite;
-  platform: PlacedSprite;
+  platform: PlatformSprite;
   glassPlatform: GlassPlatformSprite;
   glassShards: GlassShardsSprite;
-  stickyPlatform: PlacedSprite;
+  stickyPlatform: PlatformSprite;
   life: PlacedSprite;
   fireball: PlacedSprite;
   explosion: ExplosionSprite;

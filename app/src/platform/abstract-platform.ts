@@ -10,6 +10,7 @@ import type {Contact} from '../collision/contact';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH, type Platform} from './platform';
 import type {PlatformKind} from './platform-kind';
 import type {SolidMaterial} from './solid-material';
+import {shareOffTheTop} from './off-the-top';
 
 export abstract class AbstractPlatform implements Platform {
   abstract readonly kind: PlatformKind;
@@ -75,7 +76,7 @@ export abstract class AbstractPlatform implements Platform {
   }
 
   protected leaveOverTop(): void {
-    if (this.position.y < 0) {
+    if (shareOffTheTop(this.position.y, this.height) === 1) {
       this.overTop(this);
     }
   }
