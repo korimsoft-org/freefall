@@ -12,7 +12,6 @@ import {GLASS_CRACKS, GLASS_SHINES} from './glass-cracks';
 import {aPoint} from 'korimsoft-korimath';
 
 export class GlassPlatformSprite {
-  // One frame per crack stage, the intact pane first.
   readonly frames: HTMLCanvasElement[];
   private readonly dissolving: HTMLCanvasElement[][];
 

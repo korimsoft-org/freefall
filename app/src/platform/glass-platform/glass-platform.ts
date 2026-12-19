@@ -75,11 +75,6 @@ export class GlassPlatform
     this.broken(this, cause);
   }
 
-  move(): void {
-    this.rise();
-    this.leaveOverTop();
-  }
-
   collide(visitor: CollisionVisitor, contact: Contact): void {
     visitor.onBreakable(this, contact);
   }

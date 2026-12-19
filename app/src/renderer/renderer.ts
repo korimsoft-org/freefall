@@ -4,13 +4,13 @@ import type {
   BallShape,
   BoardElement,
   BoardVisitor,
+  DebrisShape,
   FireballShape,
   FloatingTextShape,
   GlassPlatformShape,
   LifeShape,
   Moving,
-  MovingExplosion,
-  MovingGlassShards,
+  MovingDebris,
   PlatformShape,
 } from './board-visitor';
 import {contextOf} from '../canvas/canvas';
@@ -106,14 +106,8 @@ export class Renderer implements BoardVisitor {
     });
   }
 
-  visitGlassShards(shards: MovingGlassShards): void {
-    this.sprites.glassShards.draw(this.ctx, {
-      pieces: shards.pieces.map(piece => ({
-        position: this.onItsWay(piece),
-        variant: piece.variant,
-      })),
-      alpha: shards.alpha,
-    });
+  visitGlassShards(shards: MovingDebris): void {
+    this.sprites.glassShards.draw(this.ctx, this.debrisOnItsWay(shards));
   }
 
   visitLife(life: LifeShape & Moving): void {
@@ -124,14 +118,8 @@ export class Renderer implements BoardVisitor {
     this.sprites.fireball.draw(this.ctx, {position: this.onItsWay(fireball)});
   }
 
-  visitExplosion(explosion: MovingExplosion): void {
-    this.sprites.explosion.draw(this.ctx, {
-      chunks: explosion.chunks.map(chunk => ({
-        position: this.onItsWay(chunk),
-        variant: chunk.variant,
-      })),
-      alpha: explosion.alpha,
-    });
+  visitExplosion(explosion: MovingDebris): void {
+    this.sprites.explosion.draw(this.ctx, this.debrisOnItsWay(explosion));
   }
 
   visitFloatingText(text: FloatingTextShape & Moving): void {
@@ -148,5 +136,15 @@ export class Renderer implements BoardVisitor {
       moving.position,
       this.gameShare,
     );
+  }
+
+  private debrisOnItsWay(debris: MovingDebris): DebrisShape {
+    return {
+      pieces: debris.pieces.map(piece => ({
+        position: this.onItsWay(piece),
+        variant: piece.variant,
+      })),
+      alpha: debris.alpha,
+    };
   }
 }

@@ -13,8 +13,7 @@ import {FloatingTextSprite} from '../../floating-text/floating-text-sprite';
 import {StarLayers} from '../../starfield/star-layers';
 import {GlassPlatformSprite} from '../../platform/glass-platform/glass-platform-sprite';
 import {PlatformSprite} from '../../platform/platform-sprite';
-import {GlassShardsSprite} from '../../platform/glass-platform/glass-shards-sprite';
-import {ExplosionSprite} from '../../explosion/explosion-sprite';
+import {DebrisSprite} from '../../debris/debris-sprite';
 import {aPoint} from 'korimsoft-korimath';
 import type {Point} from 'korimsoft-korimath';
 import type {Size} from '../../geometry/geometry';
@@ -252,7 +251,7 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
         ]),
       ),
     ),
-    glassShards: new GlassShardsSprite(
+    glassShards: new DebrisSprite(
       colors.glassShards.map(color =>
         givenACanvasPainted(2, 2, [
           {position: aPoint(0, 0), w: 2, h: 2, color},
@@ -274,7 +273,7 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
         {position: aPoint(0, 0), w: 11, h: 15, color: colors.fireball},
       ]),
     ),
-    explosion: new ExplosionSprite(
+    explosion: new DebrisSprite(
       colors.explosion.map(color =>
         givenACanvasPainted(2, 2, [
           {position: aPoint(0, 0), w: 2, h: 2, color},

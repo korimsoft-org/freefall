@@ -8,18 +8,13 @@ import {
   createGlassPlatformSprite,
   GlassPlatformSprite,
 } from '../platform/glass-platform/glass-platform-sprite';
-import {
-  createGlassShardsSprite,
-  GlassShardsSprite,
-} from '../platform/glass-platform/glass-shards-sprite';
+import {createGlassShardsSprite} from '../platform/glass-platform/glass-shards-sprite';
 import {createStickyPlatformSprite} from '../platform/sticky-platform/sticky-platform-sprite';
 import type {PlatformSprite} from '../platform/platform-sprite';
 import {createLifeSprite} from '../item/life/life-sprite';
 import {createFireballSprite} from '../item/fireball/fireball-sprite';
-import {
-  createExplosionSprite,
-  ExplosionSprite,
-} from '../explosion/explosion-sprite';
+import {createExplosionSprite} from '../explosion/explosion-sprite';
+import type {DebrisSprite} from '../debris/debris-sprite';
 import {
   createFloatingTextSprite,
   FloatingTextSprite,
@@ -32,11 +27,11 @@ export type Sprites = {
   ball: BallSprite;
   platform: PlatformSprite;
   glassPlatform: GlassPlatformSprite;
-  glassShards: GlassShardsSprite;
+  glassShards: DebrisSprite;
   stickyPlatform: PlatformSprite;
   life: PlacedSprite;
   fireball: PlacedSprite;
-  explosion: ExplosionSprite;
+  explosion: DebrisSprite;
   floatingText: FloatingTextSprite;
   starLayers: StarLayers;
 };

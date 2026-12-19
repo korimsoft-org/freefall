@@ -2,7 +2,7 @@ import type {Path} from '../../geometry/geometry';
 import {aPath} from '../../geometry/path';
 import {aPoint} from 'korimsoft-korimath';
 
-// Cracks in the 100 × 10 art pixel pane, spreading from where the ball landed in the middle; each stage adds to the ones before it.
+// The cracks spread from where the ball landed in the middle; each stage adds to the ones before it.
 export const GLASS_CRACKS: Path[][] = [
   [
     aPath(aPoint(50, 5), aPoint(44, 2)),

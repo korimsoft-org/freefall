@@ -1,5 +1,9 @@
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import type {CollisionVisitor} from '../../collision/collision-visitor';
+import {
+  givenABoardVisitor,
+  givenACollisionVisitor,
+} from '../../test/fixtures/visitors';
 import {givenAPlatform} from '../../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
 import {aContact, type Contact} from '../../collision/contact';
@@ -11,13 +15,7 @@ describe('BasicPlatform', () => {
       position: aPoint(100, 200),
       speed: -3,
     });
-    const visitor: CollisionVisitor = {
-      onWall: jest.fn(),
-      onSolid: jest.fn(),
-      onBreakable: jest.fn(),
-      onTrap: jest.fn(),
-      onPickup: jest.fn(),
-    };
+    const visitor: CollisionVisitor = givenACollisionVisitor();
     const contact: Contact = aContact('top', aPoint(150, 190));
 
     platform.collide(visitor, contact);
@@ -32,28 +30,12 @@ describe('BasicPlatform', () => {
       position: aPoint(100, 200),
       speed: 0,
     });
-    const visited: unknown[] = [];
-    const visitor: BoardVisitor = {
-      visitBall: visitedBall => visited.push(['ball', visitedBall]),
-      visitPlatform: visitedPlatform =>
-        visited.push(['platform', visitedPlatform]),
-      visitGlassPlatform: visitedPlatform =>
-        visited.push(['glass platform', visitedPlatform]),
-      visitStickyPlatform: visitedPlatform =>
-        visited.push(['sticky platform', visitedPlatform]),
-      visitGlassShards: visitedShards =>
-        visited.push(['glass shards', visitedShards]),
-      visitLife: visitedLife => visited.push(['life', visitedLife]),
-      visitFloatingText: visitedText =>
-        visited.push(['floating text', visitedText]),
-      visitFireball: visitedFireball =>
-        visited.push(['fireball', visitedFireball]),
-      visitExplosion: visitedExplosion =>
-        visited.push(['explosion', visitedExplosion]),
-    };
+    const visitor: BoardVisitor = givenABoardVisitor();
 
     platform.accept(visitor);
 
-    expect(visited).toEqual([['platform', platform]]);
+    expect(visitor.visitPlatform).toHaveBeenCalledWith(platform);
+    expect(visitor.visitStickyPlatform).not.toHaveBeenCalled();
+    expect(visitor.visitGlassPlatform).not.toHaveBeenCalled();
   });
 });

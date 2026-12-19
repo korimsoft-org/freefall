@@ -70,12 +70,12 @@ export abstract class AbstractPlatform implements Platform {
 
   abstract accept(visitor: BoardVisitor): void;
 
-  protected rise(): void {
+  private rise(): void {
     this.previousPosition = this.position;
     this.position = aPoint(this.position.x, this.position.y + this.speed);
   }
 
-  protected leaveOverTop(): void {
+  private leaveOverTop(): void {
     if (shareOffTheTop(this.position.y, this.height) === 1) {
       this.overTop(this);
     }
