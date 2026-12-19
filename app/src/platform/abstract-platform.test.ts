@@ -17,9 +17,9 @@ describe('AbstractPlatform', () => {
     expect(platform.position.y).toBe(197);
   });
 
-  it('reports itself once it is over the top of the board', () => {
+  it('reports itself once it is wholly over the top of the board: 10 px tall, at -10 after a move of 3 from -7', () => {
     const platform: BasicPlatform = givenAPlatform({
-      position: aPoint(100, 2),
+      position: aPoint(100, -7),
       speed: -3,
     });
     platform.overTop = jest.fn();
@@ -29,9 +29,9 @@ describe('AbstractPlatform', () => {
     expect(platform.overTop).toHaveBeenCalledWith(platform);
   });
 
-  it('is not over the top while it is still at 0', () => {
+  it('stays on the board while a row of its 10 is still on it: at -9 after a move of 3 from -6', () => {
     const platform: BasicPlatform = givenAPlatform({
-      position: aPoint(100, 3),
+      position: aPoint(100, -6),
       speed: -3,
     });
     platform.overTop = jest.fn();

@@ -10,14 +10,14 @@ afterEach(() => {
 const size = (canvas: HTMLCanvasElement) => [canvas.width, canvas.height];
 
 describe('createSprites', () => {
-  it('makes one canvas for each image, at its size in art pixels: 4 frames of the glass platform, 3 kinds of shard, 2 burning balls, 2 flicker frames of 4 flame-trace puffs and 4 kinds of explosion chunk among them', () => {
+  it('makes one canvas for each image, at its size in art pixels: 4 frames of the glass platform, 16 dissolve frames of each of the 6 platform pictures, 3 kinds of shard, 2 burning balls, 2 flicker frames of 4 flame-trace puffs and 4 kinds of explosion chunk among them', () => {
     const createElement = jest.spyOn(document, 'createElement');
 
     const sprites = createSprites(givenTheme(), GAME_LAYOUT.board);
 
     expect(
       createElement.mock.calls.filter(([tag]) => tag === 'canvas'),
-    ).toHaveLength(29);
+    ).toHaveLength(125);
     expect(size(sprites.backdrop)).toEqual([300, 500]);
     expect(size(sprites.ball.canvas)).toEqual([20, 20]);
     expect(sprites.ball.burning.map(size)).toEqual([

@@ -2,6 +2,7 @@ import {
   createGlassPlatformSprite,
   GlassPlatformSprite,
 } from './glass-platform-sprite';
+import {GLASS_CRACKS} from './glass-cracks';
 import {contextOf} from '../../canvas/canvas';
 import type {Theme} from '../../theme/theme';
 import {
@@ -49,10 +50,10 @@ describe('createGlassPlatformSprite', () => {
     const cracks: number[] = frames.map(frame =>
       colorCount(frame, theme.glass.crack),
     );
-    expect(frames).toHaveLength(4);
-    expect(cracks[1]).toBeGreaterThan(cracks[0]);
-    expect(cracks[2]).toBeGreaterThan(cracks[1]);
-    expect(cracks[3]).toBeGreaterThan(cracks[2]);
+    expect(frames).toHaveLength(GLASS_CRACKS.length + 1);
+    expect(
+      cracks.slice(1).map((count, stage) => count > cracks[stage]),
+    ).toEqual(Array(GLASS_CRACKS.length).fill(true));
     expect(pixelAt(frames[1], aPoint(50, 5))).toBe(theme.glass.crack);
     expect(pixelAt(frames[2], aPoint(8, 2))).toBe(theme.glass.face);
     expect(pixelAt(frames[3], aPoint(8, 2))).toBe(theme.glass.crack);
@@ -76,5 +77,26 @@ describe('GlassPlatformSprite', () => {
       pixelAt(board, aPoint(99, 200)),
       pixelAt(board, aPoint(200, 200)),
     ]).toEqual(['transparent', 'transparent']);
+  });
+
+  it("dissolves the frame of the platform's crack stage as it leaves the top: 10 px tall at -5, its 5 lower rows with every other pixel gone", () => {
+    const sprite: GlassPlatformSprite = createGlassPlatformSprite(givenTheme());
+    const board: HTMLCanvasElement = givenABoardCanvas();
+
+    sprite.draw(contextOf(board), {position: aPoint(0, -5), crackStage: 2});
+
+    expect(
+      pixelsOf(board)
+        .slice(0, 5)
+        .map(row => row.slice(0, 100)),
+    ).toEqual(
+      pixelsOf(sprite.frames[2])
+        .slice(5)
+        .map((row, rowOnBoard) =>
+          row.map((color, x) =>
+            (x + rowOnBoard + 5) % 2 === 1 ? color : 'transparent',
+          ),
+        ),
+    );
   });
 });

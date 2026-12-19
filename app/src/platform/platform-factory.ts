@@ -28,7 +28,13 @@ export class PlatformFactory {
   }
 
   getPlatform(roll: number, position: Point): Platform | undefined {
-    const {chances, speedPerTick, basic, glass, sticky} = this.configuration;
+    const {
+      chances,
+      speedPerTick,
+      basic,
+      glass,
+      sticky,
+    }: PlatformFactoryConfiguration = this.configuration;
     const kind: PlatformKind | undefined = kindForRoll(roll, chances);
     switch (kind) {
       case PlatformKind.Basic:

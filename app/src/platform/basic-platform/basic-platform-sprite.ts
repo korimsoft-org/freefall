@@ -1,15 +1,15 @@
 import type {Theme} from '../../theme/theme';
 import {paintRects} from '../../canvas/canvas';
 import {sprite} from '../../pixel-art/sprite-canvas';
-import {PlacedSprite} from '../../pixel-art/board-sprite';
+import {PlatformSprite} from '../platform-sprite';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH} from '../platform';
 import {aPoint} from 'korimsoft-korimath';
 
-export function createBasicPlatformSprite(theme: Theme): PlacedSprite {
-  const w = PLATFORM_WIDTH;
-  const h = PLATFORM_HEIGHT;
-  const {face, top, shadow, glint} = theme.platform;
-  return new PlacedSprite(
+export function createBasicPlatformSprite(theme: Theme): PlatformSprite {
+  const w: number = PLATFORM_WIDTH;
+  const h: number = PLATFORM_HEIGHT;
+  const {face, top, shadow, glint}: Theme['platform'] = theme.platform;
+  return new PlatformSprite(
     sprite(w, h, ctx =>
       paintRects(ctx, [
         {position: aPoint(0, 0), w, h, color: face},

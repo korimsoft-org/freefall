@@ -33,9 +33,9 @@ describe('GlassPlatform', () => {
     expect(platform.position).toEqual(aPoint(100, 197));
   });
 
-  it('reports itself once it is over the top of the board', () => {
+  it('reports itself once it is wholly over the top of the board: 10 px tall, at -10 after a move of 3 from -7', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
-      position: aPoint(100, 2),
+      position: aPoint(100, -7),
       speed: -3,
     });
     platform.overTop = jest.fn();

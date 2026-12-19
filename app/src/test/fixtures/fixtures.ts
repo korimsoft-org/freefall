@@ -12,6 +12,7 @@ import {PlacedSprite} from '../../pixel-art/board-sprite';
 import {FloatingTextSprite} from '../../floating-text/floating-text-sprite';
 import {StarLayers} from '../../starfield/star-layers';
 import {GlassPlatformSprite} from '../../platform/glass-platform/glass-platform-sprite';
+import {PlatformSprite} from '../../platform/platform-sprite';
 import {GlassShardsSprite} from '../../platform/glass-platform/glass-shards-sprite';
 import {ExplosionSprite} from '../../explosion/explosion-sprite';
 import {aPoint} from 'korimsoft-korimath';
@@ -239,7 +240,7 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
         ),
       ),
     ),
-    platform: new PlacedSprite(
+    platform: new PlatformSprite(
       givenACanvasPainted(100, 10, [
         {position: aPoint(0, 0), w: 100, h: 10, color: colors.platform},
       ]),
@@ -258,7 +259,7 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
         ]),
       ),
     ),
-    stickyPlatform: new PlacedSprite(
+    stickyPlatform: new PlatformSprite(
       givenACanvasPainted(100, 10, [
         {position: aPoint(0, 0), w: 100, h: 10, color: colors.stickyPlatform},
       ]),
