@@ -1,70 +1,26 @@
-import {aPoint, aVector, offset} from 'korimsoft-korimath';
-import type {Point, Vector} from 'korimsoft-korimath';
-import type {Size} from '../../geometry/geometry';
-import type {BoardElement, BoardVisitor} from '../../renderer/board-visitor';
-import {steppedFade} from '../../pixel-art/stepped-fade';
+import type {BoardVisitor} from '../../renderer/board-visitor';
+import type {Random} from '../../chance/random';
+import {
+  Debris,
+  type DebrisMotion,
+  type DebrisSource,
+} from '../../debris/debris';
 import {SHARD_SHAPES} from './glass-shard-shapes';
 
 export const SHARD_COUNT = 10;
 export const SHARD_LIFE_TICKS = 20;
-const SHARD_SPREAD = 3;
-const SHARD_LIFT = 2;
-const SHARD_GRAVITY: Vector = aVector(0, 0.4);
-
-export type BrokenPane = {
-  position: Point;
-  size: Size;
-  speed: number;
+const SHARD_MOTION: DebrisMotion = {
+  pieceCount: SHARD_COUNT,
+  variantCount: SHARD_SHAPES.length,
+  lifeTicks: SHARD_LIFE_TICKS,
+  spread: {lower: 1.5, upper: 4.5},
+  lift: {lower: 0, upper: 2},
+  gravity: 0.4,
 };
 
-export type Shard = {
-  position: Point;
-  previousPosition: Point;
-  velocity: Vector;
-  variant: number;
-};
-
-export class GlassShards implements BoardElement {
-  readonly pieces: Shard[];
-  age = 0;
-
-  constructor(pane: BrokenPane) {
-    const halfWidth: number = pane.size.width / 2;
-    this.pieces = Array.from({length: SHARD_COUNT}, (_, i) => {
-      const x: number =
-        pane.position.x + ((i + 0.5) * pane.size.width) / SHARD_COUNT;
-      const outward: number = (x - pane.position.x - halfWidth) / halfWidth;
-      const position: Point = aPoint(x, pane.position.y + pane.size.height / 2);
-      return {
-        position,
-        previousPosition: position,
-        velocity: aVector(
-          outward * SHARD_SPREAD * (0.5 + Math.random()),
-          pane.speed - SHARD_LIFT * Math.random(),
-        ),
-        variant: i % SHARD_SHAPES.length,
-      };
-    });
-  }
-
-  get alpha(): number {
-    return steppedFade(this.age, SHARD_LIFE_TICKS);
-  }
-
-  get done(): boolean {
-    return this.age >= SHARD_LIFE_TICKS;
-  }
-
-  move(): void {
-    this.age++;
-    for (const piece of this.pieces) {
-      piece.previousPosition = piece.position;
-      piece.velocity = aVector(
-        piece.velocity.x + SHARD_GRAVITY.x,
-        piece.velocity.y + SHARD_GRAVITY.y,
-      );
-      piece.position = offset(piece.position, piece.velocity);
-    }
+export class GlassShards extends Debris {
+  constructor(pane: DebrisSource, random: Random) {
+    super(pane, SHARD_MOTION, random);
   }
 
   accept(visitor: BoardVisitor): void {

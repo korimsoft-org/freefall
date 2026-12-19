@@ -5,6 +5,7 @@ import type {ColoredRect} from '../../pixel-art/colored-rect';
 import {paintRects} from '../../canvas/canvas';
 import {sprite} from '../../pixel-art/sprite-canvas';
 import {PlatformSprite} from '../platform-sprite';
+import {platformBlock} from '../platform-block';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH} from '../platform';
 
 export const GOO_DEPTH = 3;
@@ -30,14 +31,7 @@ export const GOO_SHINES: Point[] = [
 export function createStickyPlatformSprite(theme: Theme): PlatformSprite {
   const w: number = PLATFORM_WIDTH;
   const h: number = PLATFORM_HEIGHT;
-  const {face, top, shadow}: Theme['platform'] = theme.platform;
   const {dark, mid, light, shine}: Theme['goo'] = theme.goo;
-  const body: ColoredRect[] = [
-    {position: aPoint(0, 0), w, h, color: face},
-    {position: aPoint(0, 0), w: 1, h, color: top},
-    {position: aPoint(0, h - 1), w, h: 1, color: shadow},
-    {position: aPoint(w - 1, 0), w: 1, h, color: shadow},
-  ];
   const goo: ColoredRect[] = [
     {position: aPoint(0, 0), w, h: GOO_DEPTH, color: mid},
     {position: aPoint(0, 0), w, h: 1, color: light},
@@ -57,7 +51,12 @@ export function createStickyPlatformSprite(theme: Theme): PlatformSprite {
   }));
   return new PlatformSprite(
     sprite(w, h, ctx =>
-      paintRects(ctx, [...body, ...goo, ...drips, ...shines]),
+      paintRects(ctx, [
+        ...platformBlock(theme.platform),
+        ...goo,
+        ...drips,
+        ...shines,
+      ]),
     ),
   );
 }

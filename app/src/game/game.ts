@@ -32,6 +32,7 @@ import {
   type MotionPerTick,
 } from './motion-per-tick';
 import {aSize} from '../geometry/size';
+import type {Random} from '../chance/random';
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
@@ -48,6 +49,7 @@ export type GameParts = {
   items: ItemsConfig;
   platformBreakScore: number;
   crackedBreakScore: number;
+  random: Random;
 };
 
 export class Game implements GameState, ItemTarget {
@@ -61,6 +63,7 @@ export class Game implements GameState, ItemTarget {
   breakScores: Record<BreakCause, number>;
   passThroughTicks: number;
   fireTicks: number;
+  private readonly random: Random;
   platforms: Platform[] = [];
   items: Item[] = [];
   shards: GlassShards[] = [];
@@ -86,6 +89,7 @@ export class Game implements GameState, ItemTarget {
     items,
     platformBreakScore,
     crackedBreakScore,
+    random,
   }: GameParts) {
     this.ball = ball;
     this.edges = edges;
@@ -99,6 +103,7 @@ export class Game implements GameState, ItemTarget {
     };
     this.passThroughTicks = Math.ceil(respawn.passThroughMs / GAME_LOOP_PERIOD);
     this.fireTicks = Math.ceil(items.fireball.durationMs / GAME_LOOP_PERIOD);
+    this.random = random;
     this.objectGenerator = objectGenerator;
     this.objectGenerator.platformGenerated = p => this.onPlatformGenerated(p);
     this.objectGenerator.itemGenerated = item => this.onItemGenerated(item);
@@ -177,11 +182,14 @@ export class Game implements GameState, ItemTarget {
   onPlatformBroken(platform: Platform, cause: BreakCause): void {
     this.onPlatformGone(platform);
     this.shards.push(
-      new GlassShards({
-        position: platform.position,
-        size: aSize(platform.width, platform.height),
-        speed: platform.speed,
-      }),
+      new GlassShards(
+        {
+          position: platform.position,
+          size: aSize(platform.width, platform.height),
+          speed: platform.speed,
+        },
+        this.random,
+      ),
     );
     this.gainScore(this.breakScores[cause], topCentreOf(platform));
     this.platformBrokeListener();
@@ -190,11 +198,14 @@ export class Game implements GameState, ItemTarget {
   onPlatformExploded(platform: Platform): void {
     this.onPlatformGone(platform);
     this.explosions.push(
-      new Explosion({
-        position: platform.position,
-        size: aSize(platform.width, platform.height),
-        speed: platform.speed,
-      }),
+      new Explosion(
+        {
+          position: platform.position,
+          size: aSize(platform.width, platform.height),
+          speed: platform.speed,
+        },
+        this.random,
+      ),
     );
     this.gainScore(this.platformBreakScore, topCentreOf(platform));
     this.platformExplodedListener();
@@ -285,6 +296,7 @@ export class GameStats {
 }
 
 export function createGame(board: Size, config: PlayConfig): Game {
+  const random: Random = Math.random;
   const motion: MotionPerTick = toMotionPerTick(
     config.motion,
     GAME_LOOP_PERIOD,
@@ -298,7 +310,7 @@ export function createGame(board: Size, config: PlayConfig): Game {
   const platformFactory: PlatformFactory = new PlatformFactory(platforms);
   const objectGenerator: ObjectGenerator = new ObjectGenerator(
     config.spawning,
-    new PlatformGenerator(board, platformFactory, Math.random),
+    new PlatformGenerator(board, platformFactory, random),
   );
   const ball: Ball = new Ball({
     position: aPoint(Math.floor(board.width / 2), 3 * BALL_RADIUS),
@@ -321,6 +333,7 @@ export function createGame(board: Size, config: PlayConfig): Game {
     items: config.items,
     platformBreakScore: config.platformBreakScore,
     crackedBreakScore: config.crackedBreakScore,
+    random,
   });
 }
 

@@ -1,5 +1,9 @@
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import type {CollisionVisitor} from '../../collision/collision-visitor';
+import {
+  givenABoardVisitor,
+  givenACollisionVisitor,
+} from '../../test/fixtures/visitors';
 import {aContact, type Contact} from '../../collision/contact';
 import {PlatformKind} from '../platform-kind';
 import {givenAStickyPlatform} from '../../test/fixtures/platforms';
@@ -29,13 +33,7 @@ describe('StickyPlatform', () => {
       position: aPoint(100, 200),
       speed: -3,
     });
-    const visitor: CollisionVisitor = {
-      onWall: jest.fn(),
-      onSolid: jest.fn(),
-      onBreakable: jest.fn(),
-      onTrap: jest.fn(),
-      onPickup: jest.fn(),
-    };
+    const visitor: CollisionVisitor = givenACollisionVisitor();
     const contact: Contact = aContact('top', aPoint(150, 190));
 
     platform.collide(visitor, contact);
@@ -48,17 +46,7 @@ describe('StickyPlatform', () => {
       position: aPoint(100, 200),
       speed: 0,
     });
-    const visitor: BoardVisitor = {
-      visitBall: jest.fn(),
-      visitPlatform: jest.fn(),
-      visitGlassPlatform: jest.fn(),
-      visitStickyPlatform: jest.fn(),
-      visitGlassShards: jest.fn(),
-      visitLife: jest.fn(),
-      visitFloatingText: jest.fn(),
-      visitFireball: jest.fn(),
-      visitExplosion: jest.fn(),
-    };
+    const visitor: BoardVisitor = givenABoardVisitor();
 
     platform.accept(visitor);
 

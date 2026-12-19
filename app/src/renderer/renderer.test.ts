@@ -283,7 +283,7 @@ describe('Renderer', () => {
     renderer.draw({stars: 0, game: 0.5});
 
     renderer.visitExplosion({
-      chunks: [
+      pieces: [
         {
           position: aPoint(10, 20),
           previousPosition: aPoint(10, 30),

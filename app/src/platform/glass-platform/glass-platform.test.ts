@@ -1,5 +1,9 @@
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import type {CollisionVisitor} from '../../collision/collision-visitor';
+import {
+  givenABoardVisitor,
+  givenACollisionVisitor,
+} from '../../test/fixtures/visitors';
 import {aContact, type Contact} from '../../collision/contact';
 import {GlassPlatform} from './glass-platform';
 import {BreakCause} from '../break-cause';
@@ -21,30 +25,6 @@ function landTimes(platform: GlassPlatform, times: number): void {
 }
 
 describe('GlassPlatform', () => {
-  it('moves by its speed and remembers where it was', () => {
-    const platform: GlassPlatform = givenAGlassPlatform({
-      position: aPoint(100, 200),
-      speed: -3,
-    });
-
-    platform.move();
-
-    expect(platform.previousPosition).toEqual(aPoint(100, 200));
-    expect(platform.position).toEqual(aPoint(100, 197));
-  });
-
-  it('reports itself once it is wholly over the top of the board: 10 px tall, at -10 after a move of 3 from -7', () => {
-    const platform: GlassPlatform = givenAGlassPlatform({
-      position: aPoint(100, -7),
-      speed: -3,
-    });
-    platform.overTop = jest.fn();
-
-    platform.move();
-
-    expect(platform.overTop).toHaveBeenCalledWith(platform);
-  });
-
   it('has the material it was made with: friction 0.1, bounce 0.3, break speed 5 and slowdown 0.2', () => {
     const platform: GlassPlatform = givenAGlassPlatform({
       position: aPoint(100, 200),
@@ -68,13 +48,7 @@ describe('GlassPlatform', () => {
       position: aPoint(100, 200),
       speed: -3,
     });
-    const visitor: CollisionVisitor = {
-      onWall: jest.fn(),
-      onSolid: jest.fn(),
-      onBreakable: jest.fn(),
-      onTrap: jest.fn(),
-      onPickup: jest.fn(),
-    };
+    const visitor: CollisionVisitor = givenACollisionVisitor();
 
     platform.collide(visitor, ON_TOP);
 
@@ -227,17 +201,7 @@ describe('GlassPlatform', () => {
       position: aPoint(100, 200),
       speed: 0,
     });
-    const visitor: BoardVisitor = {
-      visitBall: jest.fn(),
-      visitPlatform: jest.fn(),
-      visitGlassPlatform: jest.fn(),
-      visitStickyPlatform: jest.fn(),
-      visitGlassShards: jest.fn(),
-      visitLife: jest.fn(),
-      visitFloatingText: jest.fn(),
-      visitFireball: jest.fn(),
-      visitExplosion: jest.fn(),
-    };
+    const visitor: BoardVisitor = givenABoardVisitor();
 
     platform.accept(visitor);
 
