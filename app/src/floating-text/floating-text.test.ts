@@ -1,6 +1,7 @@
 import type {BoardVisitor} from '../renderer/board-visitor';
 import {FloatingText, FLOATING_TEXT_LIFE_TICKS} from './floating-text';
 import {aPoint} from 'korimsoft-korimath';
+import {givenABoardVisitor} from '../test/fixtures/visitors';
 
 describe('FloatingText', () => {
   it('starts where it was made, rises 1 px each move and remembers where it was before', () => {
@@ -41,17 +42,7 @@ describe('FloatingText', () => {
 
   it('accepts a visitor as floating text', () => {
     const text: FloatingText = new FloatingText('+500', aPoint(100, 200));
-    const visitor: BoardVisitor = {
-      visitBall: jest.fn(),
-      visitPlatform: jest.fn(),
-      visitGlassPlatform: jest.fn(),
-      visitStickyPlatform: jest.fn(),
-      visitGlassShards: jest.fn(),
-      visitLife: jest.fn(),
-      visitFloatingText: jest.fn(),
-      visitFireball: jest.fn(),
-      visitExplosion: jest.fn(),
-    };
+    const visitor: BoardVisitor = givenABoardVisitor();
 
     text.accept(visitor);
 

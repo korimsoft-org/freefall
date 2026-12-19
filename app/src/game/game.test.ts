@@ -1,7 +1,8 @@
 import {createGame, Game} from './game';
 import type {FireballConfig, PlayConfig} from './game-config';
 import type {Size} from '../geometry/geometry';
-import {aMotion, givenRandomNumbers} from '../test/fixtures/fixtures';
+import {aMotion, givenRolls} from '../test/fixtures/fixtures';
+import type {Random} from '../chance/random';
 import {ItemKind, type Item} from '../item/item';
 import {LIFE_WIDTH} from '../item/life/life';
 import {FLOATING_TEXT_LIFE_TICKS} from '../floating-text/floating-text';
@@ -47,8 +48,8 @@ const CONFIG: PlayConfig = {
   }),
 };
 
-function givenAStartedGame(): Game {
-  const game: Game = createGame(BOARD, CONFIG);
+function givenAStartedGame(random: Random): Game {
+  const game: Game = createGame(BOARD, CONFIG, random);
   game.gameStarted(() => {});
   return game;
 }
@@ -57,7 +58,7 @@ describe('Game', () => {
   afterEach(() => jest.restoreAllMocks());
 
   it("makes the ball fast at the glass's break speed of the config, measured against the platforms: 250 px/s is 5 px a tick, so falling 2 px a tick onto platforms rising 3, but not 1.9", () => {
-    const game: Game = createGame(BOARD, CONFIG);
+    const game: Game = createGame(BOARD, CONFIG, givenRolls(0));
 
     game.ball.velocity.y = 1.9;
     const slow: boolean = game.ball.fast;
@@ -67,13 +68,13 @@ describe('Game', () => {
   });
 
   it('starts with the lives of the config', () => {
-    const game: Game = givenAStartedGame();
+    const game: Game = givenAStartedGame(givenRolls(0));
 
     expect(game.gameStats.lives).toBe(3);
   });
 
   it('gains lives only up to the maximum of the config', () => {
-    const game: Game = givenAStartedGame();
+    const game: Game = givenAStartedGame(givenRolls(0));
 
     game.gainLife();
     game.gainLife();
@@ -82,7 +83,7 @@ describe('Game', () => {
   });
 
   it('scores 0.1 + 0.2 + 0.3 for the first three ticks of a ball falling from rest', () => {
-    const game: Game = givenAStartedGame();
+    const game: Game = givenAStartedGame(givenRolls(0));
 
     game.onGameLoopTick();
     game.onGameLoopTick();
@@ -92,7 +93,7 @@ describe('Game', () => {
   });
 
   it('puts the ball back and lets it pass through platforms when it loses a life', () => {
-    const game: Game = givenAStartedGame();
+    const game: Game = givenAStartedGame(givenRolls(0));
     game.onGameLoopTick();
 
     game.lifeLost();
@@ -103,7 +104,7 @@ describe('Game', () => {
   });
 
   it('tells its listener each time the ball hits a trap, also when that costs the last of the 3 lives, and ends the game on the third', () => {
-    const game: Game = createGame(BOARD, CONFIG);
+    const game: Game = createGame(BOARD, CONFIG, givenRolls(0));
     const gameOver: jest.Mock = jest.fn();
     game.lifeLostListener = jest.fn();
     game.gameStarted(gameOver);
@@ -117,13 +118,16 @@ describe('Game', () => {
   });
 
   it('tells its listener the kind of each item picked up, also a heart that gives no life at the most lives', () => {
-    const game: Game = createGame(BOARD, {
-      ...CONFIG,
-      lives: {start: 4, max: 4},
-    });
+    const game: Game = createGame(
+      BOARD,
+      {
+        ...CONFIG,
+        lives: {start: 4, max: 4},
+      },
+      givenRolls(0),
+    );
     game.itemPickedUpListener = jest.fn();
     game.gameStarted(() => {});
-    givenRandomNumbers(0);
     game.onGeneratorLoopTick();
 
     game.onItemPickedUp(game.items[0]);
@@ -133,13 +137,16 @@ describe('Game', () => {
   });
 
   it('adds the score of the config for a heart picked up, also at the most lives, and tells its stats listener', () => {
-    const game: Game = createGame(BOARD, {
-      ...CONFIG,
-      lives: {start: 4, max: 4},
-    });
+    const game: Game = createGame(
+      BOARD,
+      {
+        ...CONFIG,
+        lives: {start: 4, max: 4},
+      },
+      givenRolls(0),
+    );
     game.gameStatsChanged = jest.fn();
     game.gameStarted(() => {});
-    givenRandomNumbers(0);
     game.onGeneratorLoopTick();
 
     game.onItemPickedUp(game.items[0]);
@@ -151,8 +158,7 @@ describe('Game', () => {
   });
 
   it('puts the score as "+500" on the board, bottom centre at the top middle of the heart (9 px, half its 18 px width, right of its left edge), after the other elements', () => {
-    const game: Game = givenAStartedGame();
-    givenRandomNumbers(0);
+    const game: Game = givenAStartedGame(givenRolls(0));
     game.onGeneratorLoopTick();
     const heart: Item = game.items[0];
 
@@ -167,8 +173,7 @@ describe('Game', () => {
   });
 
   it('takes the floating score off the board once its 24 ticks are over', () => {
-    const game: Game = givenAStartedGame();
-    givenRandomNumbers(0);
+    const game: Game = givenAStartedGame(givenRolls(0));
     game.onGeneratorLoopTick();
     game.onItemPickedUp(game.items[0]);
 
@@ -182,12 +187,15 @@ describe('Game', () => {
   });
 
   it('adds no score and shows no text for an item whose score is 0', () => {
-    const game: Game = createGame(BOARD, {
-      ...CONFIG,
-      items: {life: {score: 0}, fireball: FIREBALL},
-    });
+    const game: Game = createGame(
+      BOARD,
+      {
+        ...CONFIG,
+        items: {life: {score: 0}, fireball: FIREBALL},
+      },
+      givenRolls(0),
+    );
     game.gameStarted(() => {});
-    givenRandomNumbers(0);
     game.onGeneratorLoopTick();
 
     game.onItemPickedUp(game.items[0]);
@@ -197,18 +205,21 @@ describe('Game', () => {
   });
 
   it('moves by the motion of the config, turned into 20 ms ticks: 300 px/s rising is 6 px, 500 px/s² gravity 0.2 px/tick, 2500 px/s² sideways acceleration 1 px/tick in the first move', () => {
-    const game: Game = createGame(BOARD, {
-      ...CONFIG,
-      motion: aMotion({
-        platformRiseSpeed: 300,
-        gravity: 500,
-        sidewaysTopSpeed: 75,
-        sidewaysAcceleration: 2500,
-        airFriction: 2500,
-      }),
-    });
+    const game: Game = createGame(
+      BOARD,
+      {
+        ...CONFIG,
+        motion: aMotion({
+          platformRiseSpeed: 300,
+          gravity: 500,
+          sidewaysTopSpeed: 75,
+          sidewaysAcceleration: 2500,
+          airFriction: 2500,
+        }),
+      },
+      givenRolls(0),
+    );
     game.gameStarted(() => {});
-    givenRandomNumbers(0);
     game.onGeneratorLoopTick();
     const platformY: number = game.platforms[0].position.y;
     const ballY: number = game.ball.position.y;
@@ -223,16 +234,20 @@ describe('Game', () => {
   });
 
   it('caps the sideways speed at the top speed of the config: 75 px/s is 1.5 px a 20 ms tick, so 1 + 1.5 px in two moves at 1 px/tick² acceleration', () => {
-    const game: Game = createGame(BOARD, {
-      ...CONFIG,
-      motion: aMotion({
-        platformRiseSpeed: 300,
-        gravity: 500,
-        sidewaysTopSpeed: 75,
-        sidewaysAcceleration: 2500,
-        airFriction: 2500,
-      }),
-    });
+    const game: Game = createGame(
+      BOARD,
+      {
+        ...CONFIG,
+        motion: aMotion({
+          platformRiseSpeed: 300,
+          gravity: 500,
+          sidewaysTopSpeed: 75,
+          sidewaysAcceleration: 2500,
+          airFriction: 2500,
+        }),
+      },
+      givenRolls(0),
+    );
     game.gameStarted(() => {});
     const ballX: number = game.ball.position.x;
 
@@ -244,19 +259,22 @@ describe('Game', () => {
   });
 
   it('gives each generated platform the friction of the config, turned into 20 ms ticks: 25 px/s² is 0.01 px/tick', () => {
-    const game: Game = createGame(BOARD, {
-      ...CONFIG,
-      spawning: givenOnlyBasicPlatforms({
-        chance: 1,
-        friction: 25,
-        bounce: 0.25,
-        topSpeedShare: 1,
-        cornerKick: 25,
-        items: {},
-      }),
-    });
+    const game: Game = createGame(
+      BOARD,
+      {
+        ...CONFIG,
+        spawning: givenOnlyBasicPlatforms({
+          chance: 1,
+          friction: 25,
+          bounce: 0.25,
+          topSpeedShare: 1,
+          cornerKick: 25,
+          items: {},
+        }),
+      },
+      givenRolls(0),
+    );
     game.gameStarted(() => {});
-    givenRandomNumbers(0);
 
     game.onGeneratorLoopTick();
 
@@ -264,8 +282,7 @@ describe('Game', () => {
   });
 
   it('puts a generated platform and the item it carries on the board', () => {
-    const game: Game = givenAStartedGame();
-    givenRandomNumbers(0);
+    const game: Game = givenAStartedGame(givenRolls(0));
 
     game.onGeneratorLoopTick();
 
@@ -279,9 +296,8 @@ describe('Game', () => {
   });
 
   it('tells its landing listener the kind of a platform the ball landed hard on, and nothing once the platform is gone', () => {
-    const game: Game = givenAStartedGame();
+    const game: Game = givenAStartedGame(givenRolls(0));
     game.platformLandedListener = jest.fn();
-    givenRandomNumbers(0);
     game.onGeneratorLoopTick();
     const platform: Platform = game.platforms[0];
 
@@ -311,9 +327,8 @@ describe('Game', () => {
         sticky: {...NO_STICKY, chance: 1, friction: 1500},
       },
     };
-    const game: Game = createGame(BOARD, onlySticky);
+    const game: Game = createGame(BOARD, onlySticky, givenRolls(0));
     game.gameStarted(() => {});
-    givenRandomNumbers(0);
 
     game.onGeneratorLoopTick();
 
@@ -342,10 +357,9 @@ describe('Game', () => {
     const A_SHATTERING_IMPACT: number = 1000;
 
     function givenAGameWithGlass(): {game: Game; glass: GlassPlatform} {
-      const game: Game = createGame(BOARD, ONLY_GLASS);
+      const game: Game = createGame(BOARD, ONLY_GLASS, givenRolls(0));
       game.platformBrokeListener = jest.fn();
       game.gameStarted(() => {});
-      givenRandomNumbers(0);
       game.onGeneratorLoopTick();
       return {game, glass: game.platforms[0] as GlassPlatform};
     }
@@ -465,13 +479,12 @@ describe('Game', () => {
       fireball: Item;
       shares: number[];
     } {
-      const game: Game = createGame(BOARD, ONLY_FIREBALLS);
+      const game: Game = createGame(BOARD, ONLY_FIREBALLS, givenRolls(0));
       const shares: number[] = [];
       game.powerUpChanged = share => shares.push(share);
       game.platformExplodedListener = jest.fn();
       game.gameStarted(() => {});
       shares.length = 0;
-      givenRandomNumbers(0);
       game.onGeneratorLoopTick();
       return {
         game,
@@ -498,7 +511,7 @@ describe('Game', () => {
     }
 
     it('puts out the fire when the game starts and reports an empty power-up line', () => {
-      const game: Game = createGame(BOARD, ONLY_FIREBALLS);
+      const game: Game = createGame(BOARD, ONLY_FIREBALLS, givenRolls(0));
       game.powerUpChanged = jest.fn();
 
       game.gameStarted(() => {});

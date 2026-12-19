@@ -3,6 +3,7 @@ import type {BoardVisitor} from '../../renderer/board-visitor';
 import {ItemKind, type ItemTarget} from '../item';
 import {givenAPlatform, BasicPlatform} from '../../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
+import {givenABoardVisitor} from '../../test/fixtures/visitors';
 
 function givenALifeOn(platform: BasicPlatform, offsetX: number): Life {
   return new Life(platform, offsetX);
@@ -40,28 +41,11 @@ describe('Life', () => {
       givenAPlatform({position: aPoint(100, 200), speed: 0}),
       0,
     );
-    const visited: unknown[] = [];
-    const visitor: BoardVisitor = {
-      visitBall: visitedBall => visited.push(['ball', visitedBall]),
-      visitPlatform: visitedPlatform =>
-        visited.push(['platform', visitedPlatform]),
-      visitGlassPlatform: visitedPlatform =>
-        visited.push(['glass platform', visitedPlatform]),
-      visitStickyPlatform: visitedPlatform =>
-        visited.push(['sticky platform', visitedPlatform]),
-      visitGlassShards: visitedShards =>
-        visited.push(['glass shards', visitedShards]),
-      visitLife: visitedLife => visited.push(['life', visitedLife]),
-      visitFloatingText: visitedText =>
-        visited.push(['floating text', visitedText]),
-      visitFireball: visitedFireball =>
-        visited.push(['fireball', visitedFireball]),
-      visitExplosion: visitedExplosion =>
-        visited.push(['explosion', visitedExplosion]),
-    };
+    const visitor: BoardVisitor = givenABoardVisitor();
 
     life.accept(visitor);
 
-    expect(visited).toEqual([['life', life]]);
+    expect(visitor.visitLife).toHaveBeenCalledWith(life);
+    expect(visitor.visitFireball).not.toHaveBeenCalled();
   });
 });

@@ -4,6 +4,7 @@ import {aContact, type Contact} from '../collision/contact';
 import type {Item} from './item';
 import {givenAPlatform, BasicPlatform} from '../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
+import {givenACollisionVisitor} from '../test/fixtures/visitors';
 
 function givenALifeOn(platform: BasicPlatform, offsetX: number): Life {
   return new Life(platform, offsetX);
@@ -44,13 +45,7 @@ describe('AbstractItem, as an 18 × 16 px heart', () => {
       givenAPlatform({position: aPoint(100, 200), speed: 0}),
       0,
     );
-    const visitor: CollisionVisitor = {
-      onWall: jest.fn(),
-      onSolid: jest.fn(),
-      onBreakable: jest.fn(),
-      onTrap: jest.fn(),
-      onPickup: jest.fn(),
-    };
+    const visitor: CollisionVisitor = givenACollisionVisitor();
     const contact: Contact = aContact('top', aPoint(105, 174));
 
     life.collide(visitor, contact);

@@ -295,8 +295,11 @@ export class GameStats {
   }
 }
 
-export function createGame(board: Size, config: PlayConfig): Game {
-  const random: Random = Math.random;
+export function createGame(
+  board: Size,
+  config: PlayConfig,
+  random: Random,
+): Game {
   const motion: MotionPerTick = toMotionPerTick(
     config.motion,
     GAME_LOOP_PERIOD,
@@ -311,6 +314,7 @@ export function createGame(board: Size, config: PlayConfig): Game {
   const objectGenerator: ObjectGenerator = new ObjectGenerator(
     config.spawning,
     new PlatformGenerator(board, platformFactory, random),
+    random,
   );
   const ball: Ball = new Ball({
     position: aPoint(Math.floor(board.width / 2), 3 * BALL_RADIUS),
