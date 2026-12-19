@@ -1,9 +1,16 @@
-import {aPoint, aVector, linearInterpolation, offset} from 'korimsoft-korimath';
+import {
+  aVector,
+  getPointBetween,
+  linearInterpolation,
+  offset,
+} from 'korimsoft-korimath';
 import type {Interval, Point, Vector} from 'korimsoft-korimath';
 import type {Size} from '../geometry/geometry';
 import type {Random} from '../chance/random';
 import type {BoardElement, BoardVisitor} from '../renderer/board-visitor';
 import {steppedFade} from '../pixel-art/stepped-fade';
+
+const LEFT_TO_RIGHT: Interval = {lower: -1, upper: 1};
 
 export type DebrisSource = {
   position: Point;
@@ -36,15 +43,22 @@ export abstract class Debris implements BoardElement {
   constructor(source: DebrisSource, motion: DebrisMotion, random: Random) {
     this.lifeTicks = motion.lifeTicks;
     this.gravity = motion.gravity;
-    const halfWidth: number = source.size.width / 2;
+    const middleRowStart: Point = offset(
+      source.position,
+      aVector(0, source.size.height / 2),
+    );
+    const middleRowEnd: Point = offset(
+      middleRowStart,
+      aVector(source.size.width, 0),
+    );
     this.pieces = Array.from({length: motion.pieceCount}, (_, i) => {
-      const x: number =
-        source.position.x + ((i + 0.5) * source.size.width) / motion.pieceCount;
-      const outward: number = (x - source.position.x - halfWidth) / halfWidth;
-      const position: Point = aPoint(
-        x,
-        source.position.y + source.size.height / 2,
+      const shareAcross: number = (i + 0.5) / motion.pieceCount;
+      const position: Point = getPointBetween(
+        middleRowStart,
+        middleRowEnd,
+        shareAcross,
       );
+      const outward: number = linearInterpolation(LEFT_TO_RIGHT, shareAcross);
       const spread: number = linearInterpolation(motion.spread, random());
       const lift: number = linearInterpolation(motion.lift, random());
       return {
