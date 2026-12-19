@@ -52,4 +52,36 @@ describe('PlatformGenerator', () => {
     first.move();
     expect(generator.nextPlatform()).toBeDefined();
   });
+
+  it('makes the next platform right away once the last one has left the board, though it has risen only 3 px', () => {
+    const generator: PlatformGenerator = new PlatformGenerator(
+      BOARD_300_BY_500,
+      givenAPlatformFactory(ONLY_BASIC, RISING_3_PX_A_MOVE),
+      givenRolls(0),
+    );
+    const first: Platform = generator.nextPlatform() as Platform;
+    first.move();
+
+    generator.platformGone(first);
+
+    expect(generator.nextPlatform()).toBeDefined();
+  });
+
+  it('still waits for the last platform when an older one leaves the board', () => {
+    const generator: PlatformGenerator = new PlatformGenerator(
+      BOARD_300_BY_500,
+      givenAPlatformFactory(ONLY_BASIC, RISING_3_PX_A_MOVE),
+      givenRolls(0),
+    );
+    const first: Platform = generator.nextPlatform() as Platform;
+    for (let move = 0; move < 11; move++) {
+      first.move();
+    }
+    const second: Platform = generator.nextPlatform() as Platform;
+    second.move();
+
+    generator.platformGone(first);
+
+    expect(generator.nextPlatform()).toBeUndefined();
+  });
 });

@@ -370,6 +370,16 @@ describe('Game', () => {
       expect(glass).toBeInstanceOf(GlassPlatform);
     });
 
+    it('makes the next platform on the next generator tick after the newest one shatters at the bottom, before it has risen', () => {
+      const {game, glass} = givenAGameWithGlass();
+      glass.land(A_SHATTERING_IMPACT);
+
+      game.onGeneratorLoopTick();
+
+      expect(game.platforms).toHaveLength(1);
+      expect(game.platforms[0]).not.toBe(glass);
+    });
+
     it('takes a broken glass platform and the heart it carries off the board, puts its shards and its score there instead, and tells its listener', () => {
       const {game, glass} = givenAGameWithGlass();
 
@@ -582,6 +592,16 @@ describe('Game', () => {
 
       expect(game.gameStats.score).toBe(100);
       expect(game.itemPickedUpListener).toHaveBeenCalledWith(ItemKind.Fireball);
+    });
+
+    it('makes the next platform on the next generator tick after the newest one explodes at the bottom, before it has risen', () => {
+      const {game, platform} = givenAGameWithAFireball();
+      platform.explode();
+
+      game.onGeneratorLoopTick();
+
+      expect(game.platforms).toHaveLength(1);
+      expect(game.platforms[0]).not.toBe(platform);
     });
 
     it('takes an exploded platform and the fireball it carries off the board, puts an explosion there instead, and tells its listener', () => {

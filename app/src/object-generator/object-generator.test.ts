@@ -139,6 +139,26 @@ describe('ObjectGenerator', () => {
     expect(items).toHaveLength(1);
   });
 
+  it('makes the next platform right away once the last one has left the board, though it is still too close to the bottom', () => {
+    const {generator, platforms}: Generated = givenAGenerator(
+      givenOnlyBasicPlatforms({
+        chance: 1,
+        friction: 0,
+        bounce: 0.25,
+        topSpeedShare: 1,
+        cornerKick: 25,
+        items: {},
+      }),
+      givenRolls(0),
+    );
+    generator.tick();
+
+    generator.platformGone(platforms[0]);
+    generator.tick();
+
+    expect(platforms).toHaveLength(2);
+  });
+
   describe('with basic platforms at 0.45 and glass at 0.05, stacked on one roll', () => {
     const BASIC_THEN_GLASS: SpawningConfig = {
       basic: {

@@ -44,4 +44,10 @@ export class PlatformGenerator {
     }
     return platform;
   }
+
+  platformGone(platform: Platform): void {
+    if (platform === this.lastPlatform) {
+      this.lastPlatform = undefined;
+    }
+  }
 }

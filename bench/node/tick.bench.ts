@@ -24,6 +24,7 @@ function tickMetrics(scenario: Scenario): Metric[] {
     }
     return performance.now() - start;
   });
+  expect(play.game.platforms.length).toBeGreaterThan(0);
   return [
     {
       name: `node ${scenario.name}: game tick`,
