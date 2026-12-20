@@ -22,6 +22,7 @@ export const TEST_CONFIG: GameConfig = {
       durationMs: 2000,
       explodeSlowdown: 0.3,
     },
+    wormhole: {score: 100, durationMs: 10000, topBounce: 0.5},
   },
   platformBreakScore: 200,
   crackedBreakScore: 50,

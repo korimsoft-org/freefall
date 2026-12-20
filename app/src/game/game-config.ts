@@ -23,8 +23,14 @@ export type FireballConfig = ItemConfig & {
   explodeSlowdown: number;
 };
 
+export type WormholeConfig = ItemConfig & {
+  durationMs: number;
+  topBounce: number;
+};
+
 export type ItemsConfig = Record<ItemKind, ItemConfig> & {
   [ItemKind.Fireball]: FireballConfig;
+  [ItemKind.Wormhole]: WormholeConfig;
 };
 
 export type GlassSpawning = PlatformSpawning & {

@@ -14,6 +14,8 @@ import {StarLayers} from '../../starfield/star-layers';
 import {GlassPlatformSprite} from '../../platform/glass-platform/glass-platform-sprite';
 import {PlatformSprite} from '../../platform/platform-sprite';
 import {DebrisSprite} from '../../debris/debris-sprite';
+import {WormholeGatesSprite} from '../../wormhole/wormhole-gates-sprite';
+import {WarpGlowSprite} from '../../wormhole/warp-glow-sprite';
 import {aPoint} from 'korimsoft-korimath';
 import type {Point} from 'korimsoft-korimath';
 import type {Size} from '../../geometry/geometry';
@@ -116,6 +118,18 @@ export function givenTheme(): Theme {
       orange: '#f1a3e3',
       yellow: '#f1a3e4',
     },
+    wormhole: {
+      rim: '#a01e01',
+      arm: '#a01e02',
+      armShade: '#a01e03',
+      core: '#a01e04',
+    },
+    wormholeGate: {
+      faint: '#a01e21',
+      glow: '#a01e22',
+      core: '#a01e23',
+      flare: '#a01e24',
+    },
     explosion: {
       dark: '#e8b101',
       red: '#e8b102',
@@ -171,6 +185,14 @@ export function givenTheme(): Theme {
     'flame-red': theme.flame.red,
     'flame-orange': theme.flame.orange,
     'flame-yellow': theme.flame.yellow,
+    'wormhole-rim': theme.wormhole.rim,
+    'wormhole-arm': theme.wormhole.arm,
+    'wormhole-arm-shade': theme.wormhole.armShade,
+    'wormhole-core': theme.wormhole.core,
+    'wormhole-gate-faint': theme.wormholeGate.faint,
+    'wormhole-gate-glow': theme.wormholeGate.glow,
+    'wormhole-gate-core': theme.wormholeGate.core,
+    'wormhole-gate-flare': theme.wormholeGate.flare,
     'explosion-dark': theme.explosion.dark,
     'explosion-red': theme.explosion.red,
     'explosion-orange': theme.explosion.orange,
@@ -209,8 +231,12 @@ export const PLAIN_SPRITE_COLORS = {
   stickyPlatform: '#60a701',
   life: '#11fe01',
   fireball: '#f1a3e1',
+  wormhole: '#a01e11',
   // One colour per chunk variant.
   explosion: ['#e8b101', '#e8b102', '#e8b103', '#e8b104'],
+  wormholeGateLine: '#a01e31',
+  wormholeGateParticle: '#a01e32',
+  warpGlow: '#a01e33',
   floatingText: {face: '#f107e1', outline: '#f107e2'},
 };
 
@@ -273,6 +299,11 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
         {position: aPoint(0, 0), w: 11, h: 15, color: colors.fireball},
       ]),
     ),
+    wormhole: new PlacedSprite(
+      givenACanvasPainted(13, 13, [
+        {position: aPoint(0, 0), w: 13, h: 13, color: colors.wormhole},
+      ]),
+    ),
     explosion: new DebrisSprite(
       colors.explosion.map(color =>
         givenACanvasPainted(2, 2, [
@@ -280,6 +311,35 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
         ]),
       ),
     ),
+    wormholeGates: new WormholeGatesSprite(
+      [
+        givenACanvasPainted(300, 5, [
+          {
+            position: aPoint(0, 0),
+            w: 300,
+            h: 5,
+            color: colors.wormholeGateLine,
+          },
+        ]),
+      ],
+      [
+        givenACanvasPainted(1, 1, [
+          {
+            position: aPoint(0, 0),
+            w: 1,
+            h: 1,
+            color: colors.wormholeGateParticle,
+          },
+        ]),
+      ],
+      500,
+    ),
+    warpGlow: new WarpGlowSprite({
+      faint: colors.warpGlow,
+      glow: colors.warpGlow,
+      core: colors.warpGlow,
+      flare: colors.warpGlow,
+    }),
     floatingText: new FloatingTextSprite(colors.floatingText),
     starLayers: new StarLayers(
       star(stars.far, colors.farStar),

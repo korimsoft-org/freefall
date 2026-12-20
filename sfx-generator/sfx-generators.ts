@@ -6,6 +6,8 @@ import {glassBreak} from './effects/glass-break.ts';
 import {goo} from './effects/goo.ts';
 import {heart} from './effects/heart.ts';
 import {lifeLost} from './effects/life-lost.ts';
+import {spikesBack} from './effects/spikes-back.ts';
+import {wormhole} from './effects/wormhole.ts';
 import type {SoundGenerator} from './sound-generator.ts';
 
 const SOUNDS_FOLDER = 'app/resources/sounds';
@@ -18,6 +20,8 @@ export const SFX_GENERATORS: Readonly<Record<SoundEffect, SoundGenerator>> = {
   goo,
   fireball,
   explosion,
+  wormhole,
+  'spikes-back': spikesBack,
 };
 
 export function soundFile(effect: SoundEffect): string {

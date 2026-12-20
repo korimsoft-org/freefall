@@ -13,13 +13,23 @@ import {createStickyPlatformSprite} from '../platform/sticky-platform/sticky-pla
 import type {PlatformSprite} from '../platform/platform-sprite';
 import {createLifeSprite} from '../item/life/life-sprite';
 import {createFireballSprite} from '../item/fireball/fireball-sprite';
+import {createWormholeSprite} from '../item/wormhole/wormhole-sprite';
 import {createExplosionSprite} from '../explosion/explosion-sprite';
+import {
+  createWormholeGatesSprite,
+  type WormholeGatesSprite,
+} from '../wormhole/wormhole-gates-sprite';
 import type {DebrisSprite} from '../debris/debris-sprite';
 import {
   createFloatingTextSprite,
   FloatingTextSprite,
 } from '../floating-text/floating-text-sprite';
 import {createStarLayers, StarLayers} from '../starfield/star-layers';
+
+import {
+  createWarpGlowSprite,
+  type WarpGlowSprite,
+} from '../wormhole/warp-glow-sprite';
 
 // Every image of the game, drawn once when the page loads; a frame only copies them onto the board.
 export type Sprites = {
@@ -31,7 +41,10 @@ export type Sprites = {
   stickyPlatform: PlatformSprite;
   life: PlacedSprite;
   fireball: PlacedSprite;
+  wormhole: PlacedSprite;
   explosion: DebrisSprite;
+  wormholeGates: WormholeGatesSprite;
+  warpGlow: WarpGlowSprite;
   floatingText: FloatingTextSprite;
   starLayers: StarLayers;
 };
@@ -46,7 +59,10 @@ export function createSprites(theme: Theme, board: Size): Sprites {
     stickyPlatform: createStickyPlatformSprite(theme),
     life: createLifeSprite(theme),
     fireball: createFireballSprite(theme),
+    wormhole: createWormholeSprite(theme),
     explosion: createExplosionSprite(theme),
+    wormholeGates: createWormholeGatesSprite(theme, board),
+    warpGlow: createWarpGlowSprite(theme),
     floatingText: createFloatingTextSprite(theme),
     starLayers: createStarLayers(theme, board),
   };

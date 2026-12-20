@@ -22,6 +22,7 @@ import {BreakCause} from '../platform/break-cause';
 import {aPoint, aVector, distanceBetween} from 'korimsoft-korimath';
 import type {Point} from 'korimsoft-korimath';
 import {aSize} from '../geometry/size';
+import {TopGate} from '../wormhole/top-gate';
 import {givenABoardVisitor} from '../test/fixtures/visitors';
 
 const BOARD_300_BY_500 = aSize(300, 500);
@@ -746,6 +747,36 @@ describe('Ball', () => {
     }
 
     expect(gaps).toEqual(Array(20).fill(0));
+  });
+
+  describe('under a ceiling of bounce 0.5, its underside at y 5', () => {
+    it('is stopped by it when rising: at 4 px a move (less 0.1 of gravity) from y 17, its top would reach 3.1, so it is put back at 15, falling at half its speed, 1.95 px a move', () => {
+      const ball: Ball = givenABall({
+        position: aPoint(150, 17),
+        radius: 10,
+        gravity: 0.1,
+      });
+      ball.velocity = aVector(0, -4);
+
+      ball.move([new TopGate(0.5)]);
+
+      expect(ball.position).toEqual(aPoint(150, 15));
+      expect(ball.velocity.y).toBeCloseTo(1.95);
+    });
+
+    it('lets it fall in from above, unchanged: from y −5 at 2.9 px a move plus 0.1 of gravity, to −2', () => {
+      const ball: Ball = givenABall({
+        position: aPoint(150, -5),
+        radius: 10,
+        gravity: 0.1,
+      });
+      ball.velocity = aVector(0, 2.9);
+
+      ball.move([new TopGate(0.5)]);
+
+      expect(ball.position.y).toBeCloseTo(-2);
+      expect(ball.velocity.y).toBeCloseTo(3);
+    });
   });
 
   it('lands on a platform rising from the bottom, whenever that platform sets off while it falls', () => {

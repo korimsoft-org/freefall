@@ -14,7 +14,8 @@
     ],
     "items": {
         "life": { "score": 500 },
-        "fireball": { "score": 100, "durationMs": 2500, "explodeSlowdown": 0.8 }
+        "fireball": { "score": 100, "durationMs": 2500, "explodeSlowdown": 0.8 },
+        "wormhole": { "score": 100, "durationMs": 10000, "topBounce": 0.5 }
     },
     "platformBreakScore": 200,
     "crackedBreakScore": 50,
@@ -27,7 +28,7 @@
             "bounce": 0.25,
             "topSpeedShare": 1,
             "cornerKick": 25,
-            "items": { "life": 0.02, "fireball": 0.02 }
+            "items": { "life": 0.02, "fireball": 0.02, "wormhole": 0.02 }
         },
         "glass": {
             "chance": 0.05,
@@ -38,7 +39,7 @@
             "breakSpeed": 300,
             "breakSlowdown": 0.3,
             "crackMs": 400,
-            "items": { "life": 0.02, "fireball": 0.02 }
+            "items": { "life": 0.02, "fireball": 0.02, "wormhole": 0.02 }
         },
         "sticky": {
             "chance": 0.05,
@@ -46,7 +47,7 @@
             "bounce": 0,
             "topSpeedShare": 0.4,
             "cornerKick": 5,
-            "items": { "life": 0.02, "fireball": 0.02 }
+            "items": { "life": 0.02, "fireball": 0.02, "wormhole": 0.02 }
         }
     }
 }

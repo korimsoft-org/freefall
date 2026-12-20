@@ -24,6 +24,7 @@ import type {
 import type {Item, ItemKind, ItemTarget} from '../item/item';
 import {BoardEdges} from '../board/board-edges';
 import {SpikeTrap} from '../spikes/spike-trap';
+import type {Collider} from '../collision/collision-visitor';
 import {FloatingText} from '../floating-text/floating-text';
 import {Explosion} from '../explosion/explosion';
 import {
@@ -33,6 +34,11 @@ import {
 } from './motion-per-tick';
 import {aSize} from '../geometry/size';
 import type {Random} from '../chance/random';
+import {reachesTheTopGate, Wormhole} from '../wormhole/wormhole';
+import {WormholeGates} from '../wormhole/wormhole-gates';
+import {TopGate} from '../wormhole/top-gate';
+import {WarpGlow} from '../wormhole/warp-glow';
+import {PowerUpKind} from '../power-up/power-up-kind';
 
 export const GAME_LOOP_PERIOD = 20;
 export const GENERATOR_LOOP_PERIOD = 200;
@@ -43,6 +49,9 @@ export type GameParts = {
   ball: Ball;
   edges: BoardEdges;
   spikes: SpikeTrap;
+  wormhole: Wormhole;
+  wormholeGates: WormholeGates;
+  topGate: TopGate;
   objectGenerator: ObjectGenerator;
   lives: LivesConfig;
   respawn: RespawnConfig;
@@ -52,10 +61,15 @@ export type GameParts = {
   random: Random;
 };
 
+type GlowSource = {position: Point; width: number; height: number};
+
 export class Game implements GameState, ItemTarget {
   ball: Ball;
   edges: BoardEdges;
   spikes: SpikeTrap;
+  wormhole: Wormhole;
+  wormholeGates: WormholeGates;
+  topGate: TopGate;
   objectGenerator: ObjectGenerator;
   livesConfig: LivesConfig;
   itemsConfig: ItemsConfig;
@@ -63,12 +77,14 @@ export class Game implements GameState, ItemTarget {
   breakScores: Record<BreakCause, number>;
   passThroughTicks: number;
   fireTicks: number;
+  wormholeTicks: number;
   private readonly random: Random;
   platforms: Platform[] = [];
   items: Item[] = [];
   shards: GlassShards[] = [];
   explosions: Explosion[] = [];
   texts: FloatingText[] = [];
+  warpGlows: WarpGlow[] = [];
   gameStats = new GameStats(0, 0);
   running = false;
   gameStatsChanged: (gameStats: GameStats) => void = () => {};
@@ -76,13 +92,19 @@ export class Game implements GameState, ItemTarget {
   itemPickedUpListener: (kind: ItemKind) => void = () => {};
   platformBrokeListener: () => void = () => {};
   platformExplodedListener: () => void = () => {};
-  powerUpChanged: (remainingShare: number) => void = () => {};
+  powerUpChanged: (kind: PowerUpKind, remainingShare: number) => void =
+    () => {};
+  wormholeOpened: () => void = () => {};
+  wormholeClosed: () => void = () => {};
   platformLandedListener: (kind: PlatformKind) => void = () => {};
 
   constructor({
     ball,
     edges,
     spikes,
+    wormhole,
+    wormholeGates,
+    topGate,
     objectGenerator,
     lives,
     respawn,
@@ -94,6 +116,9 @@ export class Game implements GameState, ItemTarget {
     this.ball = ball;
     this.edges = edges;
     this.spikes = spikes;
+    this.wormhole = wormhole;
+    this.wormholeGates = wormholeGates;
+    this.topGate = topGate;
     this.livesConfig = lives;
     this.itemsConfig = items;
     this.platformBreakScore = platformBreakScore;
@@ -103,6 +128,9 @@ export class Game implements GameState, ItemTarget {
     };
     this.passThroughTicks = Math.ceil(respawn.passThroughMs / GAME_LOOP_PERIOD);
     this.fireTicks = Math.ceil(items.fireball.durationMs / GAME_LOOP_PERIOD);
+    this.wormholeTicks = Math.ceil(
+      items.wormhole.durationMs / GAME_LOOP_PERIOD,
+    );
     this.random = random;
     this.objectGenerator = objectGenerator;
     this.objectGenerator.platformGenerated = p => this.onPlatformGenerated(p);
@@ -111,12 +139,14 @@ export class Game implements GameState, ItemTarget {
 
   elements(): BoardElement[] {
     return [
+      ...(this.wormhole.active ? [this.wormholeGates] : []),
       this.ball,
       ...this.platforms,
       ...this.items,
       ...this.shards,
       ...this.explosions,
       ...this.texts,
+      ...this.warpGlows,
     ];
   }
 
@@ -127,6 +157,13 @@ export class Game implements GameState, ItemTarget {
   onGameLoopTick(): void {
     for (const platform of this.platforms) {
       platform.move();
+    }
+    if (this.wormhole.active) {
+      this.platforms
+        .filter(platform =>
+          reachesTheTopGate(platform.position.y, this.ball.radius),
+        )
+        .forEach(platform => this.onPlatformWarped(platform));
     }
     for (const shards of this.shards) {
       shards.move();
@@ -140,15 +177,26 @@ export class Game implements GameState, ItemTarget {
       text.move();
     }
     this.texts = this.texts.filter(text => !text.done);
+    for (const glow of this.warpGlows) {
+      glow.move();
+    }
+    this.warpGlows = this.warpGlows.filter(glow => !glow.done);
     const ballYOriginal = this.ball.position.y;
     const livesBefore = this.gameStats.lives;
     this.burnDown();
+    this.wearWormhole();
     this.ball.passThrough.tick(this.ball.getCollisionZone(), this.platforms);
     const platforms: Platform[] = this.ball.passThrough.active
       ? []
       : this.platforms;
+    const edgeTraps: Collider[] = this.wormhole.active
+      ? [this.topGate]
+      : [this.spikes];
     // Items before platforms, so a ball landing on a platform still touches the heart on it.
-    this.ball.move([this.edges, ...this.items, ...platforms, this.spikes]);
+    this.ball.move([this.edges, ...this.items, ...platforms, ...edgeTraps]);
+    if (this.wormhole.active) {
+      this.wormhole.carry(this.ball);
+    }
     const scoreDiff = this.ball.position.y - ballYOriginal;
     // Losing a life at the top puts the ball back lower, which is no fall to score.
     const lifeLost = this.gameStats.lives < livesBefore;
@@ -166,6 +214,17 @@ export class Game implements GameState, ItemTarget {
       platform.broken = (p, cause) => this.onPlatformBroken(p, cause);
     }
     this.platforms.push(platform);
+    if (this.wormhole.active) {
+      this.lightWarpGlowOver(platform, platform.speed);
+    }
+  }
+
+  onPlatformWarped(platform: Platform): void {
+    this.lightWarpGlowOver(platform, platform.speed);
+    this.items
+      .filter(item => item.carrier === platform)
+      .forEach(item => this.lightWarpGlowOver(item, platform.speed));
+    this.onPlatformGone(platform);
   }
 
   onPlatformGone(platform: Platform): void {
@@ -215,6 +274,9 @@ export class Game implements GameState, ItemTarget {
   onItemGenerated(item: Item): void {
     item.pickedUp = picked => this.onItemPickedUp(picked);
     this.items.push(item);
+    if (this.wormhole.active) {
+      this.lightWarpGlowOver(item, item.carrier.speed);
+    }
   }
 
   onItemPickedUp(item: Item): void {
@@ -246,7 +308,16 @@ export class Game implements GameState, ItemTarget {
 
   igniteBall(): void {
     this.ball.fire.start(this.fireTicks);
-    this.powerUpChanged(this.ball.fire.remainingShare);
+    this.powerUpChanged(PowerUpKind.Fire, this.ball.fire.remainingShare);
+  }
+
+  openWormhole(): void {
+    if (!this.wormhole.active) {
+      this.wormholeGates.clear();
+    }
+    this.wormhole.start(this.wormholeTicks);
+    this.powerUpChanged(PowerUpKind.Wormhole, this.wormhole.remainingShare);
+    this.wormholeOpened();
   }
 
   gameStarted(gameOverHandler: () => void): void {
@@ -277,12 +348,35 @@ export class Game implements GameState, ItemTarget {
       return;
     }
     this.ball.fire.tick();
-    this.powerUpChanged(this.ball.fire.remainingShare);
+    this.powerUpChanged(PowerUpKind.Fire, this.ball.fire.remainingShare);
   }
 
   private putOutFire(): void {
     this.ball.fire.stop();
-    this.powerUpChanged(0);
+    this.powerUpChanged(PowerUpKind.Fire, 0);
+  }
+
+  // A glow rising with what the wormhole takes at the top or lets in at the bottom, so it does not just vanish or pop up.
+  private lightWarpGlowOver(area: GlowSource, speed: number): void {
+    this.warpGlows.push(
+      new WarpGlow({
+        position: area.position,
+        size: aSize(area.width, area.height),
+        speed,
+      }),
+    );
+  }
+
+  private wearWormhole(): void {
+    if (!this.wormhole.active) {
+      return;
+    }
+    this.wormhole.tick();
+    this.wormholeGates.move();
+    this.powerUpChanged(PowerUpKind.Wormhole, this.wormhole.remainingShare);
+    if (!this.wormhole.active) {
+      this.wormholeClosed();
+    }
   }
 }
 
@@ -332,6 +426,9 @@ export function createGame(
     ball,
     edges,
     spikes,
+    wormhole: new Wormhole(board.height),
+    wormholeGates: new WormholeGates(board, random),
+    topGate: new TopGate(config.items.wormhole.topBounce),
     objectGenerator,
     lives: config.lives,
     respawn: config.respawn,

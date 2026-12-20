@@ -7,6 +7,7 @@ import {
 } from '../collision/collision-zones';
 import type {
   Breakable,
+  Ceiling,
   Collider,
   Pickup,
   Solid,
@@ -204,6 +205,15 @@ export class Ball implements BoardElement, CollidingCircle {
       this.position = contact.position;
     }
     this.hitsTrap();
+  }
+
+  // Only a rising ball is stopped, so one that came through the bottom of the wormhole falls in from above.
+  onCeiling(ceiling: Ceiling, contact: Contact): void {
+    if (this.velocity.y >= 0) {
+      return;
+    }
+    this.position = contact.position;
+    this.velocity.y = -this.velocity.y * ceiling.bounce;
   }
 
   onPickup(pickup: Pickup): void {

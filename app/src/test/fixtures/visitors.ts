@@ -10,7 +10,10 @@ export function givenABoardVisitor(): BoardVisitor {
     visitGlassShards: jest.fn(),
     visitLife: jest.fn(),
     visitFireball: jest.fn(),
+    visitWormhole: jest.fn(),
     visitExplosion: jest.fn(),
+    visitWormholeGates: jest.fn(),
+    visitWarpGlow: jest.fn(),
     visitFloatingText: jest.fn(),
   };
 }
@@ -21,6 +24,7 @@ export function givenACollisionVisitor(): CollisionVisitor {
     onSolid: jest.fn(),
     onBreakable: jest.fn(),
     onTrap: jest.fn(),
+    onCeiling: jest.fn(),
     onPickup: jest.fn(),
   };
 }

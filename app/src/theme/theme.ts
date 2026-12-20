@@ -53,6 +53,18 @@ export type Theme = {
   flame: FireColors & {
     outline: string;
   };
+  wormhole: {
+    rim: string;
+    arm: string;
+    armShade: string;
+    core: string;
+  };
+  wormholeGate: {
+    faint: string;
+    glow: string;
+    core: string;
+    flare: string;
+  };
   explosion: FireColors & {
     dark: string;
   };
@@ -128,6 +140,18 @@ export function readTheme(root: HTMLElement = document.documentElement): Theme {
       red: color('flame-red'),
       orange: color('flame-orange'),
       yellow: color('flame-yellow'),
+    },
+    wormhole: {
+      rim: color('wormhole-rim'),
+      arm: color('wormhole-arm'),
+      armShade: color('wormhole-arm-shade'),
+      core: color('wormhole-core'),
+    },
+    wormholeGate: {
+      faint: color('wormhole-gate-faint'),
+      glow: color('wormhole-gate-glow'),
+      core: color('wormhole-gate-core'),
+      flare: color('wormhole-gate-flare'),
     },
     explosion: {
       dark: color('explosion-dark'),

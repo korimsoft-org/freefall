@@ -564,7 +564,7 @@ describe('sound effects', () => {
     return {page, audio: webAudio.contexts[0]};
   }
 
-  it('loads the 7 sounds once when the page loads, and starts the audio only on Start', async () => {
+  it('loads the 9 sounds once when the page loads, and starts the audio only on Start', async () => {
     const {page, audio} = await givenTheGamePageWithSound(NO_PLATFORMS);
     expect(audio.decoded.sort()).toEqual([
       'bounce.wav',
@@ -574,6 +574,8 @@ describe('sound effects', () => {
       'goo.wav',
       'heart.wav',
       'life-lost.wav',
+      'spikes-back.wav',
+      'wormhole.wav',
     ]);
     expect(audio.state).toBe('suspended');
 
@@ -706,6 +708,48 @@ describe('sound effects', () => {
       {decodedFrom: 'fireball.wav'},
       {decodedFrom: 'explosion.wav'},
     ]);
+  });
+
+  it('plays the wormhole sound when the ball falls onto a wormhole (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a wormhole, 0.5 puts the wormhole in its middle)', async () => {
+    const {page, audio} = await givenTheGamePageWithSound(
+      A_PLATFORM_AT_X_100_WITH_AN_ITEM_IN_ITS_MIDDLE,
+      ONLY_WORMHOLES,
+    );
+    page.startButton.click();
+
+    for (
+      let tick = 0;
+      audio.started.length === 0 && tick < TICKS_TO_WAIT_AT_MOST;
+      tick++
+    ) {
+      jest.advanceTimersByTime(GAME_TICK_MS);
+    }
+
+    expect(audio.started).toEqual([{decodedFrom: 'wormhole.wav'}]);
+  });
+
+  it('plays the spikes sound when the wormhole closes after its 2 s and the spikes grow back, and not before', async () => {
+    const {page, audio} = await givenTheGamePageWithSound(
+      A_PLATFORM_AT_X_100_WITH_AN_ITEM_IN_ITS_MIDDLE,
+      ONLY_WORMHOLES,
+    );
+    page.startButton.click();
+    for (
+      let tick = 0;
+      audio.started.length === 0 && tick < TICKS_TO_WAIT_AT_MOST;
+      tick++
+    ) {
+      jest.advanceTimersByTime(GAME_TICK_MS);
+    }
+
+    jest.advanceTimersByTime(WORMHOLE_MS - GAME_TICK_MS);
+    const beforeItCloses: string[] = audio.started.map(
+      sound => sound.decodedFrom,
+    );
+    jest.advanceTimersByTime(2 * GAME_TICK_MS);
+
+    expect(beforeItCloses).not.toContain('spikes-back.wav');
+    expect(audio.started).toContainEqual({decodedFrom: 'spikes-back.wav'});
   });
 
   it("plays a sample bounce at 40 % when the effects slider is let go at 4 in the menu's settings, before any game", async () => {
@@ -1576,11 +1620,67 @@ const ONLY_FIREBALLS: GameConfig = {
   }),
 };
 
+const WORMHOLE_MS = 2000;
+
+const ONLY_WORMHOLES: GameConfig = {
+  ...TEST_CONFIG,
+  items: {
+    ...TEST_CONFIG.items,
+    wormhole: {score: 100, durationMs: WORMHOLE_MS, topBounce: 0.5},
+  },
+  spawning: givenOnlyBasicPlatforms({
+    chance: 0.4,
+    friction: 0,
+    bounce: 0.25,
+    topSpeedShare: 1,
+    cornerKick: 25,
+    items: {wormhole: 1},
+  }),
+};
+
+describe('wormholes in a running game', () => {
+  const A_WORMHOLE_UNDER_THE_BALL = [0, 0.5, 0, 0.5, 0.99];
+
+  const spikesHaveGrown = () =>
+    elementById('spikes', HTMLElement).classList.contains('grown');
+
+  function wormholeLine(): HTMLElement | null {
+    return elementById('hud', HTMLElement).querySelector(
+      '.power-up-wormhole .power-up-left',
+    );
+  }
+
+  it('retracts the spikes and shows a full 60 px wormhole line when the ball picks up a wormhole, and grows them back and takes the line away once its 2 s are over (rolls: 0 makes a platform, 0.5 puts it at x 100, 0 gives it a wormhole, 0.5 puts the wormhole in its middle, 0.99 makes nothing more)', async () => {
+    const {startButton} = await givenTheGamePage({
+      screen: SCREEN_1024_BY_600,
+      randomNumbers: A_WORMHOLE_UNDER_THE_BALL,
+      config: ONLY_WORMHOLES,
+    });
+    startButton.click();
+
+    for (
+      let tick = 0;
+      spikesHaveGrown() && tick < TICKS_TO_WAIT_AT_MOST;
+      tick++
+    ) {
+      jest.advanceTimersByTime(GAME_TICK_MS);
+    }
+    expect(spikesHaveGrown()).toBe(false);
+    expect(wormholeLine()?.style.width).toBe('60px');
+
+    jest.advanceTimersByTime(WORMHOLE_MS);
+    expect(spikesHaveGrown()).toBe(true);
+    expect(wormholeLine()).toBeNull();
+  });
+});
+
 describe('fireballs in a running game', () => {
   const A_FIREBALL_UNDER_THE_BALL = [0, 0.5, 0, 0.5, 0.99];
 
   function powerUpLine(): HTMLElement | null {
-    return elementById('hud', HTMLElement).querySelector('.power-up-left');
+    return elementById('hud', HTMLElement).querySelector(
+      '.power-up-fire .power-up-left',
+    );
   }
 
   it('shows a full 60 px power-up line in the HUD when the ball picks up a fireball, shorter 10 ticks later, and none once its 2 s are over (rolls: 0 makes a platform, 0.5 puts it at x 100, 0 gives it a fireball, 0.5 puts the fireball in its middle, 0.99 makes nothing more)', async () => {

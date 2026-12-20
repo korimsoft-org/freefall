@@ -1,11 +1,12 @@
 import './hud.css';
-import {html, nothing, render} from 'lit-html';
+import {html, nothing, render, type TemplateResult} from 'lit-html';
 import {styleMap} from 'lit-html/directives/style-map.js';
 import {repeat} from 'lit-html/directives/repeat.js';
 import {defineOnce} from '../custom-element/custom-element';
 import {ballSvg} from '../ball/ball-pixels';
 import {SPIKE_HEIGHT} from '../spikes/spikes';
 import type {Theme} from '../theme/theme';
+import {PowerUpKind} from '../power-up/power-up-kind';
 
 const BLINK_PERIOD_MS = 300;
 const BLINKS = 3;
@@ -33,7 +34,7 @@ class GameHudElement extends HTMLElement {
   private nextLifeId = 0;
   private lifeBall = '';
   private rollOutEnd?: number;
-  private powerUpWidth = 0;
+  private powerUpWidths: Record<PowerUpKind, number> = noPowerUps();
   private powerUpLineWidth = 0;
 
   connectedCallback(): void {
@@ -70,12 +71,12 @@ class GameHudElement extends HTMLElement {
   }
 
   // The line moves only by whole pixels of its own width, so most ticks need no new render.
-  showPowerUp(remainingShare: number): void {
+  showPowerUp(kind: PowerUpKind, remainingShare: number): void {
     const width: number = Math.ceil(remainingShare * this.powerUpLineWidth);
-    if (width === this.powerUpWidth) {
+    if (width === this.powerUpWidths[kind]) {
       return;
     }
-    this.powerUpWidth = width;
+    this.powerUpWidths[kind] = width;
     this.render();
   }
 
@@ -94,7 +95,7 @@ class GameHudElement extends HTMLElement {
       this.hidden = true;
       this.classList.remove(ROLLING_OUT_CLASS);
       this.score = undefined;
-      this.powerUpWidth = 0;
+      this.powerUpWidths = noPowerUps();
       this.render();
     }, HUD_ROLL_MS);
   }
@@ -107,11 +108,21 @@ class GameHudElement extends HTMLElement {
     }, LIFE_BLINK_MS);
   }
 
+  private powerUpLines(): TemplateResult | typeof nothing {
+    const running: PowerUpKind[] = Object.values(PowerUpKind).filter(
+      kind => this.powerUpWidths[kind] > 0,
+    );
+    if (running.length === 0) {
+      return nothing;
+    }
+    return html`<span class="power-ups">${running.map(kind => html`<span class="power-up power-up-${kind}"><span class="power-up-left" style=${styleMap({width: `${this.powerUpWidths[kind]}px`})}></span></span>`)}</span>`;
+  }
+
   private render(): void {
     render(
       html`
             ${this.score === undefined ? nothing : html`<span class="score">SCORE <span class="score-counter">${this.score}</span></span>`}
-            ${this.powerUpWidth === 0 ? nothing : html`<span class="power-up"><span class="power-up-left" style=${styleMap({width: `${this.powerUpWidth}px`})}></span></span>`}
+            ${this.powerUpLines()}
             <span class="lives">${repeat(
               this.lives,
               life => life.id,
@@ -122,6 +133,10 @@ class GameHudElement extends HTMLElement {
       this,
     );
   }
+}
+
+function noPowerUps(): Record<PowerUpKind, number> {
+  return {[PowerUpKind.Fire]: 0, [PowerUpKind.Wormhole]: 0};
 }
 
 export const GameHud = defineOnce('game-hud', GameHudElement);
