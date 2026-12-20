@@ -19,7 +19,7 @@ import type {
 } from '../platform/glass-platform/glass-platform';
 import type {Platform} from '../platform/platform';
 import {BreakCause} from '../platform/break-cause';
-import {aPoint, distanceBetween} from 'korimsoft-korimath';
+import {aPoint, aVector, distanceBetween} from 'korimsoft-korimath';
 import type {Point} from 'korimsoft-korimath';
 import {aSize} from '../geometry/size';
 import {givenABoardVisitor} from '../test/fixtures/visitors';
@@ -395,6 +395,75 @@ describe('Ball', () => {
       expect(ball.position.y).toBeGreaterThan(100);
     },
   );
+
+  it('hits a corner from the side, its centre 0.1 px above the top when it reaches it at x 207.9, steered left at 2.6 px a move, so it is put back at x 210, stops going sideways and falls on at 3 px a move (2.9 plus 0.1 of gravity), not lifted by the platform rising 3 px a move', () => {
+    const platform: BasicPlatform = givenAPlatform({
+      position: aPoint(100, 100),
+      speed: -3,
+      cornerKick: 0.5,
+    });
+    const ball: Ball = givenABall({
+      position: aPoint(210.5, 96.9),
+      radius: 10,
+      gravity: 0.1,
+    });
+    ball.velocity = aVector(-1.3, 2.9);
+    ball.goLeft();
+
+    ball.move(onTheBoard(platform));
+
+    expect(ball.position.x).toBeCloseTo(210);
+    expect(ball.velocity.x).toBe(0);
+    expect(ball.velocity.y).toBeCloseTo(3);
+  });
+
+  it('rolls off the right corner of a platform at 2 px a move without losing its sideways speed, slowed only by the air friction of 0.1 a move, past x 208 after 6 moves', () => {
+    const platform: BasicPlatform = givenAPlatform({
+      position: aPoint(100, 100),
+      speed: 0,
+    });
+    const ball: Ball = givenABall({
+      position: aPoint(198, 90),
+      radius: 10,
+      gravity: 0.1,
+      sideways: {
+        topSpeed: 6.5,
+        acceleration: 1.3,
+        airFriction: 0.1,
+        minimalUserControlShare: 0.15,
+      },
+    });
+    ball.velocity.x = 2.1;
+
+    moveTimes(ball, 6, platform);
+
+    expect(ball.velocity.x).toBeCloseTo(1.5);
+    expect(ball.position.x).toBeGreaterThan(208);
+  });
+
+  it('keeps going right at 1 px a move when it falls onto the right corner from beside it, moving away from the platform: from (205.5, 91.6) to (206.5, 94.6), it is pushed out to x 208.4', () => {
+    const platform: BasicPlatform = givenAPlatform({
+      position: aPoint(100, 100),
+      speed: 0,
+    });
+    const ball: Ball = givenABall({
+      position: aPoint(205.5, 91.6),
+      radius: 10,
+      gravity: 0,
+      sideways: {
+        topSpeed: 6.5,
+        acceleration: 1.3,
+        airFriction: 0,
+        minimalUserControlShare: 0.15,
+      },
+    });
+    ball.velocity = aVector(1, 3);
+
+    ball.move(onTheBoard(platform));
+
+    expect(ball.position.x).toBeCloseTo(208.4, 1);
+    expect(ball.velocity.x).toBe(1);
+  });
 
   it('keeps the kick from a corner after the player lets go of the keys, and it fades', () => {
     const platform: BasicPlatform = givenAPlatform({

@@ -37,6 +37,17 @@ describe('rectPath, for a 100 × 10 px rectangle at (100, 100) and a circle of r
     ).toBeUndefined();
   });
 
+  it('slides a circle that rests on the right corner, at (200, 90), along it when it moves to (201.9, 90.1): one radius from the corner, at (201.88, 90.18), not back where it started', () => {
+    const contact = rectPath(
+      circleFrom(aPoint(200, 90), aPoint(201.9, 90.1)),
+      RECT,
+    );
+
+    expect(contact?.corner).toEqual(aPoint(200, 100));
+    expect(contact?.position.x).toBeCloseTo(201.885);
+    expect(contact?.position.y).toBeCloseTo(90.18);
+  });
+
   it('returns no contact (undefined) for a circle that started with its bottom edge already below the rectangle top', () => {
     expect(
       rectPath(circleFrom(aPoint(150, 95), aPoint(150, 115)), RECT),
