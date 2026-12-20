@@ -2,6 +2,9 @@ import {aVector} from 'korimsoft-korimath';
 import type {Point, Vector} from 'korimsoft-korimath';
 import type {Path} from '../geometry/geometry';
 
+// A contact puts the ball exactly one radius away, which rounding can leave a hair outside.
+const ROUNDING_ERROR = 1e-9;
+
 export function entersCircle(
   path: Path,
   centre: Point,
@@ -13,7 +16,7 @@ export function entersCircle(
   const a = step.x ** 2 + step.y ** 2;
   const b = 2 * (start.x * step.x + start.y * step.y);
   // A bounce leaves the ball touching; moving away from there is no new touch.
-  if (startOutside <= 0) {
+  if (startOutside <= ROUNDING_ERROR) {
     return b < 0 ? 0 : undefined;
   }
   const discriminant = b ** 2 - 4 * a * startOutside;

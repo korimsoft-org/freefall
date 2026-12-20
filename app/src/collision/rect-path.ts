@@ -2,7 +2,7 @@ import type {Path} from '../geometry/geometry';
 import type {CollisionCircle, CollisionRect} from './collision-zones';
 import {aContact, type Contact} from './contact';
 import {cornerContact} from './corner-contact';
-import {aPoint, getPointBetween} from 'korimsoft-korimath';
+import {aPoint, getPointBetween, type Point} from 'korimsoft-korimath';
 import {entersCircle} from './path-touch';
 import {aPath} from '../geometry/path';
 
@@ -43,7 +43,9 @@ export function rectPath(
   const point = getPointBetween(path.from, path.to, first.at);
   const top = rect.position.y;
   if (first.corner) {
-    const centre = aPoint(point.x, top + point.y);
+    // A ball already touching the corner slides along it from where it moved to; put back where it started, it would never get off it.
+    const touchedFrom: Point = first.at === 0 ? path.to : point;
+    const centre = aPoint(touchedFrom.x, top + touchedFrom.y);
     return cornerContact(
       first.corner.side,
       aPoint(first.corner.x, top),

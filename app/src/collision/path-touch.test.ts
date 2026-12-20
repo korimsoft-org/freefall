@@ -32,6 +32,12 @@ describe('entersCircle, for a circle of radius 10 around (100, 100)', () => {
       0,
     ],
     [
+      'returns 0, the start of the path, for a path from (100, 89.9999999999999), a rounding error outside the radius, inwards to (100, 95)',
+      aPoint(100, 89.9999999999999),
+      aPoint(100, 95),
+      0,
+    ],
+    [
       'returns undefined, no touch, for a path from (100, 90), on the radius, outwards to (100, 80)',
       aPoint(100, 90),
       aPoint(100, 80),

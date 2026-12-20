@@ -11,7 +11,7 @@ import type {
   Pickup,
   Solid,
 } from '../collision/collision-visitor';
-import type {Contact} from '../collision/contact';
+import type {Contact, Side} from '../collision/contact';
 import {collide, type CollidingCircle} from '../collision/collide';
 import {PassThrough} from './pass-through';
 import {Fire} from './fire';
@@ -164,12 +164,19 @@ export class Ball implements BoardElement, CollidingCircle {
         topSpeedShare: solid.topSpeedShare,
       };
       this.groundedMoves = GROUND_MOVES;
-    } else if (contact.side === 'left' || contact.side === 'right') {
+    } else if (this.movesInto(contact.side)) {
       this.velocity.x = 0;
     }
     if (contact.corner) {
       this.kickX = (contact.side === 'left' ? -1 : 1) * solid.cornerKick;
     }
+  }
+
+  // A ball that hits a corner from beside it can already be moving away from the platform, and keeps going.
+  private movesInto(side: Side): boolean {
+    const towardsPlatform: number =
+      side === 'left' ? 1 : side === 'right' ? -1 : 0;
+    return this.velocity.x * towardsPlatform > 0;
   }
 
   // A hard landing goes through the glass, slowed down, so the ball keeps the position it moved to.
