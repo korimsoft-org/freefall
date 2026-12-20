@@ -1,6 +1,6 @@
-import {Countdown} from '../power-up/countdown';
+import {PowerUpLifespan} from '../power-up/power-up-lifespan';
 
-export class Fire extends Countdown {
+export class Fire extends PowerUpLifespan {
   age = 0;
 
   start(ticks: number): void {

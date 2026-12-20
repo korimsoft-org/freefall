@@ -1,6 +1,6 @@
 import type {PlacedSprite} from '../../pixel-art/board-sprite';
-import {createWormholeSprite} from './wormhole-sprite';
-import {wormholePixels} from './wormhole-pixels';
+import {createWormholeItemSprite} from './wormhole-item-sprite';
+import {wormholeItemPixels} from './wormhole-item-pixels';
 import {contextOf} from '../../canvas/canvas';
 import {
   givenABoardCanvas,
@@ -11,13 +11,13 @@ import {
 import type {Theme} from '../../theme/theme';
 import {aPoint} from 'korimsoft-korimath';
 
-describe('createWormholeSprite', () => {
+describe('createWormholeItemSprite', () => {
   it('paints the swirl pixel by pixel, transparent around it', () => {
     const theme: Theme = givenTheme();
 
-    const sprite: PlacedSprite = createWormholeSprite(theme);
+    const sprite: PlacedSprite = createWormholeItemSprite(theme);
 
-    const expected: string[][] = wormholePixels(theme).map(row =>
+    const expected: string[][] = wormholeItemPixels(theme).map(row =>
       row.map(color => color ?? 'transparent'),
     );
     expect(pixelsOf(sprite.canvas)).toEqual(expected);
@@ -26,7 +26,7 @@ describe('createWormholeSprite', () => {
 
 describe('the wormhole sprite', () => {
   it('draws the swirl with its top left corner at (141.4, 20.6), rounded to the whole art pixel (141, 21)', () => {
-    const sprite: PlacedSprite = createWormholeSprite(givenTheme());
+    const sprite: PlacedSprite = createWormholeItemSprite(givenTheme());
     const board: HTMLCanvasElement = givenABoardCanvas();
 
     sprite.draw(contextOf(board), {position: aPoint(141.4, 20.6)});

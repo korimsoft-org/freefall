@@ -1,8 +1,8 @@
 import type {Theme} from '../../theme/theme';
 import type {PixelGrid} from '../../pixel-art/pixel-art';
-import {SWIRL} from './wormhole-shape';
+import {SWIRL} from './wormhole-item-shape';
 
-export function wormholePixels(theme: Theme): PixelGrid {
+export function wormholeItemPixels(theme: Theme): PixelGrid {
   const {rim, arm, armShade, core} = theme.wormhole;
   const colors: Record<string, string | null> = {
     '.': null,

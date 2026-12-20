@@ -1,14 +1,14 @@
-import {wormholePixels} from './wormhole-pixels';
+import {wormholeItemPixels} from './wormhole-item-pixels';
 import {givenTheme} from '../../test/fixtures/fixtures';
 import type {Theme} from '../../theme/theme';
 
-describe('wormholePixels', () => {
+describe('wormholeItemPixels', () => {
   it('is a swirl 13 art pixels wide and high: a lilac rim, violet spiral arms on purple and a dark core', () => {
     const theme: Theme = givenTheme();
     const {rim: L, arm: V, armShade: P, core: K} = theme.wormhole;
     const _ = null;
 
-    expect(wormholePixels(theme)).toEqual([
+    expect(wormholeItemPixels(theme)).toEqual([
       [_, _, _, _, L, L, L, L, L, _, _, _, _],
       [_, _, _, L, V, V, P, P, P, L, _, _, _],
       [_, _, L, V, P, P, P, P, P, P, L, _, _],

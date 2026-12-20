@@ -1,5 +1,5 @@
 import {aPoint, type Point} from 'korimsoft-korimath';
-import {Countdown} from '../power-up/countdown';
+import {PowerUpLifespan} from '../power-up/power-up-lifespan';
 import {GATE_LINE_THICKNESS} from './wormhole-gate-shapes';
 
 export type WrappingBall = {
@@ -8,7 +8,7 @@ export type WrappingBall = {
   radius: number;
 };
 
-export class Wormhole extends Countdown {
+export class Wormhole extends PowerUpLifespan {
   private readonly boardHeight: number;
 
   constructor(boardHeight: number) {

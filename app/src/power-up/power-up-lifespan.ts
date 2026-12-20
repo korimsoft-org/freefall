@@ -1,4 +1,4 @@
-export class Countdown {
+export class PowerUpLifespan {
   active = false;
   private ticksLeft = 0;
   private durationTicks = 0;

@@ -13,7 +13,7 @@ import {createStickyPlatformSprite} from '../platform/sticky-platform/sticky-pla
 import type {PlatformSprite} from '../platform/platform-sprite';
 import {createLifeSprite} from '../item/life/life-sprite';
 import {createFireballSprite} from '../item/fireball/fireball-sprite';
-import {createWormholeSprite} from '../item/wormhole/wormhole-sprite';
+import {createWormholeItemSprite} from '../item/wormhole/wormhole-item-sprite';
 import {createExplosionSprite} from '../explosion/explosion-sprite';
 import {
   createWormholeGatesSprite,
@@ -59,7 +59,7 @@ export function createSprites(theme: Theme, board: Size): Sprites {
     stickyPlatform: createStickyPlatformSprite(theme),
     life: createLifeSprite(theme),
     fireball: createFireballSprite(theme),
-    wormhole: createWormholeSprite(theme),
+    wormhole: createWormholeItemSprite(theme),
     explosion: createExplosionSprite(theme),
     wormholeGates: createWormholeGatesSprite(theme, board),
     warpGlow: createWarpGlowSprite(theme),
