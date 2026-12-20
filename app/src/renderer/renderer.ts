@@ -11,7 +11,10 @@ import type {
   LifeShape,
   Moving,
   MovingDebris,
+  MovingWormholeGates,
   PlatformShape,
+  WarpGlowShape,
+  WormholeShape,
 } from './board-visitor';
 import {contextOf} from '../canvas/canvas';
 import {aVector, getPointBetween} from 'korimsoft-korimath';
@@ -118,8 +121,31 @@ export class Renderer implements BoardVisitor {
     this.sprites.fireball.draw(this.ctx, {position: this.onItsWay(fireball)});
   }
 
+  visitWormhole(wormhole: WormholeShape & Moving): void {
+    this.sprites.wormhole.draw(this.ctx, {position: this.onItsWay(wormhole)});
+  }
+
   visitExplosion(explosion: MovingDebris): void {
     this.sprites.explosion.draw(this.ctx, this.debrisOnItsWay(explosion));
+  }
+
+  visitWarpGlow(glow: WarpGlowShape & Moving): void {
+    this.sprites.warpGlow.draw(this.ctx, {
+      position: this.onItsWay(glow),
+      size: glow.size,
+      alpha: glow.alpha,
+    });
+  }
+
+  visitWormholeGates(gates: MovingWormholeGates): void {
+    this.sprites.wormholeGates.draw(this.ctx, {
+      age: gates.age,
+      particles: gates.particles.map(particle => ({
+        position: this.onItsWay(particle),
+        variant: particle.variant,
+        alpha: particle.alpha,
+      })),
+    });
   }
 
   visitFloatingText(text: FloatingTextShape & Moving): void {

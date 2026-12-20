@@ -17,6 +17,7 @@ import {aPoint} from 'korimsoft-korimath';
 import type {Point} from 'korimsoft-korimath';
 import type {Rect} from '../geometry/geometry';
 import {aRect} from '../geometry/rect';
+import {aSize} from '../geometry/size';
 
 const ON_A_TICK: ClockSharesBetweenFrames = {stars: 0, game: 0};
 const AT_THE_NEXT_TICK: ClockSharesBetweenFrames = {stars: 0, game: 1};
@@ -33,6 +34,10 @@ const {
   stickyPlatform: STICKY_PLATFORM,
   floatingText: FLOATING_TEXT,
   fireball: FIREBALL,
+  wormhole: WORMHOLE,
+  wormholeGateLine: WORMHOLE_GATE_LINE,
+  wormholeGateParticle: WORMHOLE_GATE_PARTICLE,
+  warpGlow: WARP_GLOW,
   explosion: CHUNK_VARIANTS,
   burningBall: BURNING_BALL,
   flameTrace: FLAME_TRACE,
@@ -272,6 +277,76 @@ describe('Renderer', () => {
     expect([
       pixelAt(board, aPoint(40, 200)),
       pixelAt(board, aPoint(52, 200)),
+    ]).toEqual(['transparent', 'transparent']);
+  });
+
+  it('draws the wormhole gates along the top and the bottom edge, and a particle a quarter of the way from (100, 200) to (100, 204) at the next frame a quarter between ticks: at (100, 201)', () => {
+    const {board, renderer} = givenARenderer({
+      stars: {far: aPoint(0, 0), near: aPoint(1, 0)},
+      platforms: [],
+    });
+    renderer.draw({stars: 0, game: 0.25});
+
+    renderer.visitWormholeGates({
+      age: 0,
+      particles: [
+        {
+          position: aPoint(100, 204),
+          previousPosition: aPoint(100, 200),
+          variant: 0,
+          alpha: 1,
+        },
+      ],
+    });
+
+    expect([
+      pixelAt(board, aPoint(150, 0)),
+      pixelAt(board, aPoint(150, 499)),
+      pixelAt(board, aPoint(100, 201)),
+    ]).toEqual([
+      WORMHOLE_GATE_LINE,
+      WORMHOLE_GATE_LINE,
+      WORMHOLE_GATE_PARTICLE,
+    ]);
+  });
+
+  it('draws a warp glow of a 100 × 10 platform halfway from y 206 to y 200 at y 203, its halo 2 px out from it', () => {
+    const {board, renderer} = givenARenderer({
+      stars: {far: aPoint(0, 0), near: aPoint(1, 0)},
+      platforms: [],
+    });
+    renderer.draw({stars: 0, game: 0.5});
+
+    renderer.visitWarpGlow({
+      position: aPoint(40, 200),
+      previousPosition: aPoint(40, 206),
+      size: aSize(100, 10),
+      alpha: 1,
+    });
+
+    expect([
+      pixelAt(board, aPoint(38, 201)),
+      pixelAt(board, aPoint(141, 214)),
+    ]).toEqual([WARP_GLOW, WARP_GLOW]);
+  });
+
+  it('draws a wormhole with its top left corner at its position (61.6, 120.4), rounded to the whole art pixel (62, 120)', () => {
+    const {board, renderer} = givenARenderer({
+      stars: {far: aPoint(0, 0), near: aPoint(1, 0)},
+      platforms: [],
+    });
+
+    renderer.visitWormhole({
+      position: aPoint(61.6, 120.4),
+      previousPosition: aPoint(61.6, 120.4),
+    });
+
+    expect(colorsIn(board, aRect(aPoint(62, 120), 13, 13))).toEqual(
+      new Set([WORMHOLE]),
+    );
+    expect([
+      pixelAt(board, aPoint(61, 120)),
+      pixelAt(board, aPoint(75, 120)),
     ]).toEqual(['transparent', 'transparent']);
   });
 

@@ -54,6 +54,8 @@ import glassBreakUrl from '../resources/sounds/glass-break.wav';
 import gooUrl from '../resources/sounds/goo.wav';
 import fireballUrl from '../resources/sounds/fireball.wav';
 import explosionUrl from '../resources/sounds/explosion.wav';
+import wormholeUrl from '../resources/sounds/wormhole.wav';
+import spikesBackUrl from '../resources/sounds/spikes-back.wav';
 import {ItemKind} from './item/item';
 import {PlatformKind} from './platform/platform-kind';
 import {loadHighScores, saveHighScores} from './high-scores/high-score-store';
@@ -68,6 +70,7 @@ const PAUSE_KEY = 'Escape';
 const PICKUP_SOUNDS: Record<ItemKind, SoundEffect> = {
   [ItemKind.Life]: SoundEffect.HeartPicked,
   [ItemKind.Fireball]: SoundEffect.FireballPicked,
+  [ItemKind.Wormhole]: SoundEffect.WormholePicked,
 };
 const LANDING_SOUNDS: Record<PlatformKind, SoundEffect> = {
   [PlatformKind.Basic]: SoundEffect.Bounce,
@@ -111,6 +114,8 @@ class Application {
     [SoundEffect.Goo]: gooUrl,
     [SoundEffect.FireballPicked]: fireballUrl,
     [SoundEffect.Explosion]: explosionUrl,
+    [SoundEffect.WormholePicked]: wormholeUrl,
+    [SoundEffect.SpikesBack]: spikesBackUrl,
   });
   highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
   game?: Game;
@@ -228,8 +233,13 @@ class Application {
     window.onkeyup = () => this.steer(SteerDirection.none, game);
 
     game.gameStatsChanged = gameStats => this.view.hud.show(gameStats);
-    game.powerUpChanged = remainingShare =>
-      this.view.hud.showPowerUp(remainingShare);
+    game.powerUpChanged = (kind, remainingShare) =>
+      this.view.hud.showPowerUp(kind, remainingShare);
+    game.wormholeOpened = () => this.view.spikes.retract();
+    game.wormholeClosed = () => {
+      this.view.spikes.grow();
+      this.sounds.play(SoundEffect.SpikesBack);
+    };
     this.sounds.resume();
     game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
     game.itemPickedUpListener = kind => this.sounds.play(PICKUP_SOUNDS[kind]);

@@ -62,10 +62,16 @@ game-hud.rolling-out {
 }
 
 /* Centred on the HUD whatever the widths of the score and the lives; hud.ts sets the width of what is left. */
-.power-up {
+.power-ups {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.power-up {
     width: var(--hud-power-up-width);
     height: 4px;
     border: 1px solid var(--color-power-up-outline);
@@ -74,5 +80,12 @@ game-hud.rolling-out {
 .power-up-left {
     display: block;
     height: 100%;
-    background: var(--color-power-up-face);
+}
+
+.power-up-fire .power-up-left {
+    background: var(--color-fire-power-up-face);
+}
+
+.power-up-wormhole .power-up-left {
+    background: var(--color-wormhole-power-up-face);
 }

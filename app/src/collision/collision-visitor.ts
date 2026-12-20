@@ -18,11 +18,14 @@ export type Breakable = Solid & {
 
 export type Pickup = {pickUp(): void};
 
+export type Ceiling = {bounce: number};
+
 export type CollisionVisitor = {
   onWall(contact: Contact): void;
   onSolid(solid: Solid, contact: Contact): void;
   onBreakable(breakable: Breakable, contact: Contact): void;
   onTrap(contact: Contact): void;
+  onCeiling(ceiling: Ceiling, contact: Contact): void;
   onPickup(pickup: Pickup, contact: Contact): void;
 };
 

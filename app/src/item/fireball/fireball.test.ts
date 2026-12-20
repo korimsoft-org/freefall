@@ -26,7 +26,11 @@ describe('Fireball', () => {
   });
 
   it("sets its target's ball on fire, and gives no life", () => {
-    const target: ItemTarget = {gainLife: jest.fn(), igniteBall: jest.fn()};
+    const target: ItemTarget = {
+      gainLife: jest.fn(),
+      igniteBall: jest.fn(),
+      openWormhole: jest.fn(),
+    };
 
     givenAFireball().applyTo(target);
 

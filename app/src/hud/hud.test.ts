@@ -3,6 +3,7 @@ import {givenTheme} from '../test/fixtures/fixtures';
 import {GAME_LAYOUT} from '../test/fixtures/layout';
 import {ballSvg} from '../ball/ball-pixels';
 import type {Theme} from '../theme/theme';
+import {PowerUpKind} from '../power-up/power-up-kind';
 
 type HudPage = {
   hud: GameHud;
@@ -269,21 +270,28 @@ describe('GameHud', () => {
 
   describe('with a power-up line 60 px wide', () => {
     function givenAHudWithAPowerUpLine(): HudPage & {
-      line: () => HTMLElement | null;
+      line: (kind: PowerUpKind) => HTMLElement | null;
+      lineKinds: () => string[];
     } {
       const page: HudPage = givenAHud();
       page.hud.usePowerUpLine(GAME_LAYOUT.powerUpLine);
       return {
         ...page,
-        line: () =>
-          page.hud.querySelector<HTMLElement>('.power-up .power-up-left'),
+        line: kind =>
+          page.hud.querySelector<HTMLElement>(
+            `.power-up-${kind} .power-up-left`,
+          ),
+        lineKinds: () =>
+          Array.from(page.hud.querySelectorAll('.power-ups > .power-up')).map(
+            line => line.className,
+          ),
       };
     }
 
     it('shows no line while no power-up is on', () => {
-      const {line} = givenAHudWithAPowerUpLine();
+      const {lineKinds} = givenAHudWithAPowerUpLine();
 
-      expect(line()).toBeNull();
+      expect(lineKinds()).toEqual([]);
     });
 
     it.each([
@@ -291,45 +299,63 @@ describe('GameHud', () => {
       [0.5, '30px'],
       [0.01, '1px'],
     ])(
-      'shows what is left of the power-up, a share of %p, as a line of %s, rounded up to whole pixels',
+      'shows what is left of the fire, a share of %p, as a line of %s, rounded up to whole pixels',
       (share: number, width: string) => {
         const {hud, line} = givenAHudWithAPowerUpLine();
 
-        hud.showPowerUp(share);
+        hud.showPowerUp(PowerUpKind.Fire, share);
 
-        expect(line()?.style.width).toBe(width);
+        expect(line(PowerUpKind.Fire)?.style.width).toBe(width);
       },
     );
 
-    it('takes the line away once nothing is left', () => {
-      const {hud, line} = givenAHudWithAPowerUpLine();
-      hud.showPowerUp(0.5);
+    it('shows a line for each power-up that is on, the fire above the wormhole, each with its own width', () => {
+      const {hud, line, lineKinds} = givenAHudWithAPowerUpLine();
 
-      hud.showPowerUp(0);
+      hud.showPowerUp(PowerUpKind.Wormhole, 0.25);
+      hud.showPowerUp(PowerUpKind.Fire, 0.5);
 
-      expect(line()).toBeNull();
+      expect(lineKinds()).toEqual([
+        'power-up power-up-fire',
+        'power-up power-up-wormhole',
+      ]);
+      expect([
+        line(PowerUpKind.Fire)?.style.width,
+        line(PowerUpKind.Wormhole)?.style.width,
+      ]).toEqual(['30px', '15px']);
     });
 
-    it('takes the line away when it rolls out', () => {
-      const {hud, line} = givenAHudWithAPowerUpLine();
+    it('takes a line away once nothing is left of its power-up, and keeps the other', () => {
+      const {hud, lineKinds} = givenAHudWithAPowerUpLine();
+      hud.showPowerUp(PowerUpKind.Fire, 0.5);
+      hud.showPowerUp(PowerUpKind.Wormhole, 0.5);
+
+      hud.showPowerUp(PowerUpKind.Fire, 0);
+
+      expect(lineKinds()).toEqual(['power-up power-up-wormhole']);
+    });
+
+    it('takes every line away when it rolls out', () => {
+      const {hud, lineKinds} = givenAHudWithAPowerUpLine();
       hud.rollIn();
-      hud.showPowerUp(0.5);
+      hud.showPowerUp(PowerUpKind.Fire, 0.5);
+      hud.showPowerUp(PowerUpKind.Wormhole, 0.5);
 
       hud.rollOut();
       jest.advanceTimersByTime(HUD_ROLL_MS);
 
-      expect(line()).toBeNull();
+      expect(lineKinds()).toEqual([]);
     });
 
-    it('shows the line between the score and the lives', () => {
+    it('shows the lines between the score and the lives', () => {
       const {hud} = givenAHudWithAPowerUpLine();
       hud.show({lives: 2, score: 10});
 
-      hud.showPowerUp(1);
+      hud.showPowerUp(PowerUpKind.Fire, 1);
 
       expect(Array.from(hud.children).map(child => child.className)).toEqual([
         'score',
-        'power-up',
+        'power-ups',
         'lives',
       ]);
     });

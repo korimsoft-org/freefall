@@ -28,7 +28,11 @@ describe('Life', () => {
       givenAPlatform({position: aPoint(100, 200), speed: 0}),
       0,
     );
-    const target: ItemTarget = {gainLife: jest.fn(), igniteBall: jest.fn()};
+    const target: ItemTarget = {
+      gainLife: jest.fn(),
+      igniteBall: jest.fn(),
+      openWormhole: jest.fn(),
+    };
 
     life.applyTo(target);
 
