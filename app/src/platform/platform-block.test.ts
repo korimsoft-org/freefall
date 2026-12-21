@@ -1,5 +1,6 @@
 import {platformBlock} from './platform-block';
 import {PLATFORM_HEIGHT, PLATFORM_WIDTH} from './platform';
+import {aSize} from '../geometry/size';
 import type {Theme} from '../theme/theme';
 import {
   givenACanvasPainted,
@@ -27,5 +28,18 @@ describe('platformBlock', () => {
     expect(pixels.slice(0, 9).map(row => row.slice(1, 99))).toEqual(
       Array(9).fill(Array(98).fill(colors.face)),
     );
+  });
+
+  it('paints a block of the size it is given, 3 × 2', () => {
+    const {platform: colors}: Theme = givenTheme();
+
+    const pixels: string[][] = pixelsOf(
+      givenACanvasPainted(3, 2, platformBlock(colors, aSize(3, 2))),
+    );
+
+    expect(pixels).toEqual([
+      [colors.top, colors.face, colors.shadow],
+      [colors.shadow, colors.shadow, colors.shadow],
+    ]);
   });
 });

@@ -66,6 +66,18 @@ pnpm generate-sfx bounce goo # only these
 
 `pnpm test` fails when a WAV file is not what its generator makes, so a generator and its sound cannot drift apart. The generators' tests run with Node's own test runner (`pnpm test:sfx`, part of `pnpm test`).
 
+## Icons
+
+The browser tab shows the ball falling onto a platform, and a phone that adds the game to its home screen shows the F of the logo with the ball falling beside it: on Android through the web app manifest, on iOS as the touch icon. Both are pixel art, drawn by code in `app/src/app-icon/` with the game's own ball and platform and the colours of `theme.css`, and written by `pnpm generate-icons` into `app/public/` (`favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `manifest.webmanifest`), which Vite copies into `dist/` as they are. Everything that matters in the launcher icon stays within the middle 80 % circle, which every launcher keeps, whatever shape it cuts the icon to.
+
+To change an icon, or after changing `theme.css`, write the files again:
+
+```
+pnpm generate-icons
+```
+
+`pnpm test` fails when a file in `app/public/` is not what the code draws (`pnpm test:icons`, with Node's own test runner).
+
 ## Benchmarking
 
 ```

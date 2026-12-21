@@ -126,4 +126,17 @@
     --color-zoom-screen-background: var(--palette-navy);
     --color-setting-check: var(--palette-white);
     --color-high-score-new: var(--palette-sky);
+
+    /* The launcher icon and the favicon; their letter is shaded like the logo's. */
+    --color-app-icon-outline: var(--palette-ink);
+    --color-app-icon-ghost-far: var(--palette-deep);
+    --color-app-icon-ghost-near: var(--palette-blue);
+    --color-app-icon-letter-band-0: var(--palette-white);
+    --color-app-icon-letter-band-1: var(--palette-ice);
+    --color-app-icon-letter-band-2: var(--palette-pale);
+    --color-app-icon-letter-band-3: var(--palette-sky);
+    --color-app-icon-letter-band-4: var(--palette-mid);
+    --color-app-icon-letter-band-5: var(--palette-blue);
+    --color-app-icon-letter-outline: var(--palette-navy);
+    --color-app-icon-letter-shadow: var(--palette-ink);
 }
