@@ -1,7 +1,7 @@
 import {medianMs} from './measure';
-import {Better, Metric, reportMetrics} from '../metric';
-import {SCENARIOS, Scenario} from './scenarios';
-import {Play, startPlay, TICKS_TO_FILL_THE_BOARD} from './play';
+import {Better, type Metric, reportMetrics} from '../metric';
+import {SCENARIOS, type Scenario} from './scenarios';
+import {type Play, startPlay, TICKS_TO_FILL_THE_BOARD} from './play';
 
 const TIMED_TICKS = 20000;
 const MICROSECONDS_PER_MS = 1000;

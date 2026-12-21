@@ -2,7 +2,7 @@ import {Life} from './life/life';
 import type {CollisionVisitor} from '../collision/collision-visitor';
 import {aContact, type Contact} from '../collision/contact';
 import type {Item} from './item';
-import {givenAPlatform, BasicPlatform} from '../test/fixtures/fixtures';
+import {givenAPlatform, type BasicPlatform} from '../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
 import {givenACollisionVisitor} from '../test/fixtures/visitors';
 

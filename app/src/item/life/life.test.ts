@@ -1,7 +1,7 @@
 import {Life, LIFE_HEIGHT, LIFE_WIDTH} from './life';
 import type {BoardVisitor} from '../../renderer/board-visitor';
 import {ItemKind, type ItemTarget} from '../item';
-import {givenAPlatform, BasicPlatform} from '../../test/fixtures/fixtures';
+import {givenAPlatform, type BasicPlatform} from '../../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
 import {givenABoardVisitor} from '../../test/fixtures/visitors';
 

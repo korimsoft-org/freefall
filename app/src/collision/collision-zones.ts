@@ -1,21 +1,24 @@
 import type {Point, Vector} from 'korimsoft-korimath';
 import type {Path} from '../geometry/geometry';
 
-export enum CollisionZoneKind {
-  Circle = 'circle',
-  Rect = 'rect',
-  Edges = 'edges',
-}
+export const CollisionZoneKind = {
+  Circle: 'circle',
+  Rect: 'rect',
+  Edges: 'edges',
+} as const;
+
+export type CollisionZoneKind =
+  (typeof CollisionZoneKind)[keyof typeof CollisionZoneKind];
 
 export type CollisionCircle = {
-  kind: CollisionZoneKind.Circle;
+  kind: typeof CollisionZoneKind.Circle;
   path: Path;
   radius: number;
   velocity: Vector;
 };
 
 export type CollisionRect = {
-  kind: CollisionZoneKind.Rect;
+  kind: typeof CollisionZoneKind.Rect;
   previousPosition: Point;
   position: Point;
   width: number;
@@ -23,7 +26,7 @@ export type CollisionRect = {
 };
 
 export type CollisionEdges = {
-  kind: CollisionZoneKind.Edges;
+  kind: typeof CollisionZoneKind.Edges;
   left: number;
   top: number;
   right: number;

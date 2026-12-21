@@ -1,4 +1,4 @@
-import {createSprites, Sprites} from '../../app/src/renderer/sprites';
+import {createSprites, type Sprites} from '../../app/src/renderer/sprites';
 import {
   Renderer,
   type ClockSharesBetweenFrames,
@@ -8,9 +8,9 @@ import {toMotionPerTick} from '../../app/src/game/motion-per-tick';
 import {GAME_LOOP_PERIOD} from '../../app/src/game/game';
 import {givenTheme} from '../../app/src/test/fixtures/fixtures';
 import {medianMs} from './measure';
-import {Better, Metric, reportMetrics} from '../metric';
-import {SCENARIOS, Scenario} from './scenarios';
-import {BOARD, Play, startPlay, TICKS_TO_FILL_THE_BOARD} from './play';
+import {Better, type Metric, reportMetrics} from '../metric';
+import {SCENARIOS, type Scenario} from './scenarios';
+import {BOARD, type Play, startPlay, TICKS_TO_FILL_THE_BOARD} from './play';
 
 const TIMED_FRAMES = 200;
 const MICROSECONDS_PER_MS = 1000;

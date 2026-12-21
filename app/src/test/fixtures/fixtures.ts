@@ -2,7 +2,7 @@ import {Ball, type BallConfig} from '../../ball/ball';
 import type {MotionConfig} from '../../game/game-config';
 import {BasicPlatform} from '../../platform/basic-platform/basic-platform';
 import type {SolidMaterial} from '../../platform/solid-material';
-import {BAND_COUNT, Theme} from '../../theme/theme';
+import {BAND_COUNT, type Theme} from '../../theme/theme';
 import type {Sprites} from '../../renderer/sprites';
 import type {ColoredRect} from '../../pixel-art/colored-rect';
 import {contextOf, paintRects} from '../../canvas/canvas';

@@ -1,5 +1,10 @@
 import type {Config} from 'jest';
 
+const swc = (syntax: 'typescript' | 'ecmascript'): [string, object] => [
+  '@swc/jest',
+  {jsc: {parser: {syntax}, target: 'es2022'}, module: {type: 'commonjs'}},
+];
+
 const config: Config = {
   testEnvironment: '<rootDir>/jest-environment.ts',
   roots: ['<rootDir>/app/src'],
@@ -12,10 +17,11 @@ const config: Config = {
     '^virtual:third-party-notices$':
       '<rootDir>/app/src/test/third-party-notices-stub.ts',
   },
+  // SWC compiles the code and the tests to CommonJS. It only removes the types: `pnpm typecheck` checks them.
   transform: {
-    '^.+\\.ts$': 'ts-jest',
+    '^.+\\.ts$': swc('typescript'),
     // lit-html and korimath are published only as ES modules, which Jest cannot load without turning them into CommonJS.
-    '^.+\\.js$': ['ts-jest', {tsconfig: {allowJs: true}}],
+    '^.+\\.js$': swc('ecmascript'),
     '^.+\\.wav$': '<rootDir>/jest-file-name-transform.ts',
   },
   transformIgnorePatterns: [

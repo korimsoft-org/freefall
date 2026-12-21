@@ -4,7 +4,7 @@ import logoUrl from '../../resources/images/logo.svg';
 import {defineOnce} from '../custom-element/custom-element';
 import {dispatchOnClick} from '../game-screen/game-screen';
 import {ZoomScreenElement} from '../zoom-screen/zoom-screen-element';
-import {BuildLabel, buildLabel} from './build-label';
+import {type BuildLabel, buildLabel} from './build-label';
 
 const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
 const ABOUT_LICENSE = 'GPL-3.0';
