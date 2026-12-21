@@ -1,4 +1,4 @@
-import {readTheme} from './theme';
+import {readTheme, themeFrom} from './theme';
 import {givenTheme} from '../test/fixtures/fixtures';
 
 afterEach(() => {
@@ -20,5 +20,14 @@ describe('readTheme', () => {
     );
 
     expect(readTheme().star.far).toBe('#123456');
+  });
+});
+
+describe('themeFrom', () => {
+  it('builds the theme from the colours the lookup gives for their names', () => {
+    const theme = themeFrom(name => `<${name}>`);
+
+    expect(theme.ball.rimDark).toBe('<ball-rim-dark>');
+    expect(theme.backgroundBands[0]).toBe('<background-band-0>');
   });
 });

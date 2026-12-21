@@ -86,10 +86,15 @@ export type Theme = {
 
 export const BAND_COUNT = 8;
 
+// Gives the value of the colour variable `--color-<name>`.
+export type ColorLookup = (name: string) => string;
+
 export function readTheme(root: HTMLElement = document.documentElement): Theme {
   const style = getComputedStyle(root);
-  const color = (name: string): string =>
-    style.getPropertyValue(`--color-${name}`).trim();
+  return themeFrom(name => style.getPropertyValue(`--color-${name}`).trim());
+}
+
+export function themeFrom(color: ColorLookup): Theme {
   const ballColors = (name: string): BallColors => ({
     highlight: color(`${name}-highlight`),
     light: color(`${name}-light`),

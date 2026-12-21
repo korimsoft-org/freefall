@@ -1,4 +1,4 @@
-import type {SoundEffect} from '../app/src/sound/sound-effects.ts';
+import type {SoundEffect} from '../../app/src/sound/sound-effects.ts';
 import {SFX_GENERATORS} from './sfx-generators.ts';
 
 export type SoundSelection = {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {describe, it} from 'node:test';
-import type {SoundEffect} from '../app/src/sound/sound-effects.ts';
+import type {SoundEffect} from '../../app/src/sound/sound-effects.ts';
 import {SFX_GENERATORS, soundFile} from './sfx-generators.ts';
 
 const EFFECTS: SoundEffect[] = Object.keys(SFX_GENERATORS) as SoundEffect[];

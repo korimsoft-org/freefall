@@ -57,7 +57,7 @@ The game and its tests are written in TypeScript; the game's tests are Jest test
 
 ## Sound effects
 
-The sound effects in `app/resources/sounds/` are made by code: each WAV file has its generator in `sfx-generator/effects/` (`sfx-generator/effects/goo.ts` makes `goo.wav`), built on the waveforms in `sfx-generator/waveforms/` and the helpers in `sfx-generator/utils/`. To change a sound, change its generator and write the files again:
+The sound effects in `app/resources/sounds/` are made by code in `resource-generators/sfx/`, which, like the icons' code, is not part of the game: only the files it writes are. Each WAV file has its generator in `resource-generators/sfx/effects/` (`resource-generators/sfx/effects/goo.ts` makes `goo.wav`), built on the waveforms in `resource-generators/sfx/waveforms/` and the helpers in `resource-generators/sfx/utils/`. To change a sound, change its generator and write the files again:
 
 ```
 pnpm generate-sfx            # every sound
@@ -65,6 +65,18 @@ pnpm generate-sfx bounce goo # only these
 ```
 
 `pnpm test` fails when a WAV file is not what its generator makes, so a generator and its sound cannot drift apart. The generators' tests run with Node's own test runner (`pnpm test:sfx`, part of `pnpm test`).
+
+## Icons
+
+The browser tab shows the ball falling onto a platform, and a phone that adds the game to its home screen shows the F of the logo with the ball falling beside it: on Android through the web app manifest, on iOS as the touch icon. Both are pixel art, drawn by code in `resource-generators/icons/` with the game's own ball and platform and the colours of `theme.css`, and written by `pnpm generate-icons` into `app/public/` (`favicon.svg`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png` and `manifest.webmanifest`), which Vite copies into `dist/` as they are. Everything that matters in the launcher icon stays within the middle 80 % circle, which every launcher keeps, whatever shape it cuts the icon to.
+
+To change an icon, or after changing `theme.css`, write the files again:
+
+```
+pnpm generate-icons
+```
+
+`pnpm test` fails when a file in `app/public/` is not what the code draws (`pnpm test:icons`, with Node's own test runner). The code is not part of the game: only the files it writes are.
 
 ## Benchmarking
 

@@ -1,4 +1,8 @@
-import {createBasicPlatformSprite} from './basic-platform-sprite';
+import {
+  basicPlatformRects,
+  createBasicPlatformSprite,
+} from './basic-platform-sprite';
+import {aSize} from '../../geometry/size';
 import type {PlatformSprite} from '../platform-sprite';
 import type {Theme} from '../../theme/theme';
 import {contextOf} from '../../canvas/canvas';
@@ -8,6 +12,7 @@ import {
   pixelAt,
   pixelsOf,
   pixelsUnder,
+  givenACanvasPainted,
 } from '../../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
 
@@ -48,5 +53,21 @@ describe('the basic platform sprite', () => {
       pixelAt(board, aPoint(50, 499)),
       pixelAt(board, aPoint(151, 499)),
     ]).toEqual(['transparent', 'transparent']);
+  });
+});
+
+describe('basicPlatformRects', () => {
+  it('paints the platform at the size it is given, its glint a sixth of its width but at least a pixel: 5 × 3', () => {
+    const {platform: colors}: Theme = givenTheme();
+
+    const pixels: string[][] = pixelsOf(
+      givenACanvasPainted(5, 3, basicPlatformRects(colors, aSize(5, 3))),
+    );
+
+    expect(pixels).toEqual([
+      [colors.top, colors.top, colors.top, colors.top, colors.shadow],
+      [colors.top, colors.glint, colors.face, colors.face, colors.shadow],
+      Array(5).fill(colors.shadow),
+    ]);
   });
 });
