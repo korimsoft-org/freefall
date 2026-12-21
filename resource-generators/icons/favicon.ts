@@ -1,19 +1,19 @@
 import {aPoint} from 'korimsoft-korimath';
-import type {PixelGrid} from '../pixel-art/pixel-art';
-import type {AppIconColors} from './app-icon-colors';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
+import type {IconColors} from './icon-colors.ts';
 import {
   StarKind,
   paintFallingBall,
   paintPlatform,
   paintStars,
-} from './icon-scenery';
-import {emptyPicture, paintBands} from './picture';
+} from './icon-scenery.ts';
+import {emptyPicture, paintBands} from './picture.ts';
 
 // Art pixels on each side: one screen pixel each in a 32 px browser tab.
 export const FAVICON_SIZE = 32;
 
 // The ball falling onto a platform.
-export function faviconPixels(colors: AppIconColors): PixelGrid {
+export function faviconPixels(colors: IconColors): PixelGrid {
   const picture: PixelGrid = emptyPicture(FAVICON_SIZE);
   paintBands(picture, colors.theme.backgroundBands);
   paintStars(

@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true,
     "types": ["jest", "vite/client", "node"]
   },
-  "include": ["*.ts", "bench", "sfx-generator", "icon-generator"]
+  "include": ["*.ts", "bench", "resource-generators"]
 }

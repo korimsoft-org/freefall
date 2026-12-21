@@ -1,5 +1,7 @@
+import assert from 'node:assert/strict';
+import {describe, it} from 'node:test';
 import {aPoint} from 'korimsoft-korimath';
-import type {PixelGrid} from '../pixel-art/pixel-art';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
 import {
   SIDES,
   SIDES_AND_CORNERS,
@@ -9,13 +11,13 @@ import {
   paintBands,
   paintGridAt,
   paintRectsAt,
-} from './picture';
+} from './picture.ts';
 
 const _ = null;
 
 describe('emptyPicture', () => {
   it('is a square of empty pixels', () => {
-    expect(emptyPicture(2)).toEqual([
+    assert.deepEqual(emptyPicture(2), [
       [_, _],
       [_, _],
     ]);
@@ -35,7 +37,7 @@ describe('paintRectsAt', () => {
       aPoint(1, 1),
     );
 
-    expect(picture).toEqual([
+    assert.deepEqual(picture, [
       [_, _, _],
       [_, 'a', 'b'],
       [_, 'a', 'a'],
@@ -52,7 +54,7 @@ describe('paintGridAt', () => {
 
     paintGridAt(picture, [[_, 'a', 'b']], aPoint(0, 1));
 
-    expect(picture).toEqual([
+    assert.deepEqual(picture, [
       ['x', 'x'],
       ['x', 'a'],
     ]);
@@ -60,7 +62,7 @@ describe('paintGridAt', () => {
 });
 
 describe('outlineOf', () => {
-  it.each([
+  for (const {neighbours, offsets, outline} of [
     {
       neighbours: 'sides',
       offsets: SIDES,
@@ -79,17 +81,16 @@ describe('outlineOf', () => {
         ['o', 'o', 'o'],
       ],
     },
-  ])(
-    'colours the empty pixels around the shape that touch it on their $neighbours, in a grid one pixel larger on each side',
-    ({offsets, outline}) => {
-      expect(outlineOf([['a']], offsets, 'o')).toEqual(outline);
-    },
-  );
+  ]) {
+    it(`colours the empty pixels around the shape that touch it on their ${neighbours}, in a grid one pixel larger on each side`, () => {
+      assert.deepEqual(outlineOf([['a']], offsets, 'o'), outline);
+    });
+  }
 });
 
 describe('ditherOf', () => {
   it('keeps every other pixel of the shape, starting at its top left, in the one colour', () => {
-    expect(
+    assert.deepEqual(
       ditherOf(
         [
           ['a', 'b', _],
@@ -97,10 +98,11 @@ describe('ditherOf', () => {
         ],
         'g',
       ),
-    ).toEqual([
-      ['g', _, _],
-      [_, 'g', _],
-    ]);
+      [
+        ['g', _, _],
+        [_, 'g', _],
+      ],
+    );
   });
 });
 
@@ -110,12 +112,10 @@ describe('paintBands', () => {
 
     paintBands(picture, ['bottom', 'top']);
 
-    expect(picture.map(row => row[0])).toEqual([
-      'top',
-      'top',
-      'bottom',
-      'bottom',
-    ]);
-    expect(picture[0]).toEqual(Array(4).fill('top'));
+    assert.deepEqual(
+      picture.map(row => row[0]),
+      ['top', 'top', 'bottom', 'bottom'],
+    );
+    assert.deepEqual(picture[0], Array(4).fill('top'));
   });
 });

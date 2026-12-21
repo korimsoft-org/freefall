@@ -1,5 +1,5 @@
 import {createCanvas, type Canvas, type SKRSContext2D} from '@napi-rs/canvas';
-import type {PixelGrid} from '../app/src/pixel-art/pixel-art.ts';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
 
 // The pixel art as a PNG of any size. Where the size is not a whole multiple of the art, some art pixels
 // get one screen pixel more than others, so every edge stays sharp.

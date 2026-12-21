@@ -1,4 +1,4 @@
-import type {SoundEffect} from '../app/src/sound/sound-effects.ts';
+import type {SoundEffect} from '../../app/src/sound/sound-effects.ts';
 import {bounce} from './effects/bounce.ts';
 import {explosion} from './effects/explosion.ts';
 import {fireball} from './effects/fireball.ts';

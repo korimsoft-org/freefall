@@ -1,4 +1,4 @@
-import type {ColorLookup} from '../theme/theme';
+import type {ColorLookup} from '../../app/src/theme/theme.ts';
 
 const COMMENT = /\/\*[\s\S]*?\*\//g;
 const DECLARATION = /(--[\w-]+)\s*:\s*([^;]+);/g;

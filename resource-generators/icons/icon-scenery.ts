@@ -1,12 +1,12 @@
 import type {Point} from 'korimsoft-korimath';
 import {aPoint, offset} from 'korimsoft-korimath';
-import type {Theme} from '../theme/theme';
-import type {PixelGrid} from '../pixel-art/pixel-art';
-import {ballPixels} from '../ball/ball-pixels';
-import {basicPlatformRects} from '../platform/basic-platform/basic-platform-sprite';
-import {aSize} from '../geometry/size';
-import type {Rect} from '../geometry/geometry';
-import type {AppIconColors} from './app-icon-colors';
+import type {Theme} from '../../app/src/theme/theme.ts';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
+import {ballPixels} from '../../app/src/ball/ball-pixels.ts';
+import {basicPlatformRects} from '../../app/src/platform/basic-platform/basic-platform-sprite.ts';
+import {aSize} from '../../app/src/geometry/size.ts';
+import type {Rect} from '../../app/src/geometry/geometry.ts';
+import type {IconColors} from './icon-colors.ts';
 import {
   SIDES,
   ditherOf,
@@ -14,7 +14,7 @@ import {
   paintGridAt,
   paintPixel,
   paintRectsAt,
-} from './picture';
+} from './picture.ts';
 
 export const StarKind = {
   Far: 'far',
@@ -53,7 +53,7 @@ export type FallingBall = {
 export function paintFallingBall(
   picture: PixelGrid,
   {at, diameter, ghostSpacing}: FallingBall,
-  colors: AppIconColors,
+  colors: IconColors,
 ): void {
   const ball: PixelGrid = ballPixels(diameter, colors.theme.ball);
   colors.ghosts.forEach((color, i) => {
@@ -72,7 +72,7 @@ export function paintFallingBall(
 export function paintPlatform(
   picture: PixelGrid,
   {position, w, h}: Rect,
-  colors: AppIconColors,
+  colors: IconColors,
 ): void {
   paintRectsAt(
     picture,

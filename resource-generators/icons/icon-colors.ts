@@ -1,8 +1,12 @@
-import {themeFrom, type ColorLookup, type Theme} from '../theme/theme';
+import {
+  themeFrom,
+  type ColorLookup,
+  type Theme,
+} from '../../app/src/theme/theme.ts';
 
 export const LETTER_BAND_COUNT = 6;
 
-export type AppIconColors = {
+export type IconColors = {
   theme: Theme;
   outline: string;
   // The ghost copies of the falling ball, the one farther back first.
@@ -15,7 +19,7 @@ export type AppIconColors = {
   };
 };
 
-export function appIconColors(color: ColorLookup): AppIconColors {
+export function iconColors(color: ColorLookup): IconColors {
   return {
     theme: themeFrom(color),
     outline: color('app-icon-outline'),

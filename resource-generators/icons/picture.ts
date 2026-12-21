@@ -1,7 +1,7 @@
 import type {Point, Vector} from 'korimsoft-korimath';
 import {aPoint, aVector} from 'korimsoft-korimath';
-import type {PixelGrid} from '../pixel-art/pixel-art';
-import type {ColoredRect} from '../pixel-art/colored-rect';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
+import type {ColoredRect} from '../../app/src/pixel-art/colored-rect.ts';
 
 export const SIDES: Vector[] = [
   aVector(1, 0),

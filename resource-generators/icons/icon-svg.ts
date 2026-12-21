@@ -1,7 +1,7 @@
 import {aPoint} from 'korimsoft-korimath';
-import type {PixelGrid} from '../pixel-art/pixel-art';
-import type {ColoredRect} from '../pixel-art/colored-rect';
-import {rectsSvg} from '../pixel-art/pixel-art';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
+import type {ColoredRect} from '../../app/src/pixel-art/colored-rect.ts';
+import {rectsSvg} from '../../app/src/pixel-art/pixel-art.ts';
 
 // Each row's runs of one colour as one rect, so the file stays small.
 function rowRuns(grid: PixelGrid): ColoredRect[] {

@@ -1,12 +1,13 @@
-import type {PixelGrid} from '../pixel-art/pixel-art';
-import {appIconColors, type AppIconColors} from './app-icon-colors';
-import {faviconPixels} from './favicon';
-import {iconSvg} from './icon-svg';
-import {launcherIconPixels} from './launcher-icon';
-import {themeCssColors} from './theme-css';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
+import {iconColors, type IconColors} from './icon-colors.ts';
+import {faviconPixels} from './favicon.ts';
+import {iconSvg} from './icon-svg.ts';
+import {launcherIconPixels} from './launcher-icon.ts';
+import {themeCssColors} from './theme-css.ts';
 
 // Vite copies its public folder into dist/ as it is, so the manifest can name the icons.
-export const APP_ICON_FOLDER = 'app/public';
+// Both paths are relative to the repository, where the pnpm scripts run.
+export const ICON_FOLDER = 'app/public';
 export const THEME_CSS = 'app/resources/styles/theme.css';
 
 const APPLE_TOUCH_ICON_SIZE = 180;
@@ -17,14 +18,14 @@ export type TextFile = {
   text: string;
 };
 
-// A PNG file of the pixel art, scaled to the size; encoding it is left to the generator, which runs in Node.
+// A PNG file of the pixel art, scaled to the size; png.ts encodes it.
 export type PngFile = {
   name: string;
   pixels: PixelGrid;
   size: number;
 };
 
-export type AppIconFiles = {
+export type IconFiles = {
   texts: TextFile[];
   pngs: PngFile[];
 };
@@ -33,7 +34,7 @@ function launcherIconName(size: number): string {
   return `icon-${size}.png`;
 }
 
-function manifest(colors: AppIconColors): string {
+function manifest(colors: IconColors): string {
   const [bottomBand] = colors.theme.backgroundBands;
   const icons = MANIFEST_ICON_SIZES.flatMap(size =>
     ['any', 'maskable'].map(purpose => ({
@@ -61,8 +62,8 @@ function manifest(colors: AppIconColors): string {
 }
 
 // Every file of the favicon and the launcher icons, drawn in the colours of theme.css.
-export function appIconFiles(themeCss: string): AppIconFiles {
-  const colors: AppIconColors = appIconColors(themeCssColors(themeCss));
+export function iconFiles(themeCss: string): IconFiles {
+  const colors: IconColors = iconColors(themeCssColors(themeCss));
   const launcher: PixelGrid = launcherIconPixels(colors);
   return {
     texts: [

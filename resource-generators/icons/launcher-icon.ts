@@ -1,21 +1,21 @@
 import {aPoint} from 'korimsoft-korimath';
-import type {PixelGrid} from '../pixel-art/pixel-art';
-import type {AppIconColors} from './app-icon-colors';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
+import type {IconColors} from './icon-colors.ts';
 import {
   StarKind,
   paintFallingBall,
   paintPlatform,
   paintStars,
-} from './icon-scenery';
-import {LETTER_F, letterShape, paintLetter} from './logo-letter';
-import {emptyPicture, paintBands} from './picture';
+} from './icon-scenery.ts';
+import {LETTER_F, letterShape, paintLetter} from './logo-letter.ts';
+import {emptyPicture, paintBands} from './picture.ts';
 
 // Art pixels on each side: 192 px is 3 screen pixels to each.
 export const LAUNCHER_ICON_SIZE = 64;
 
 // The F of the logo, and the ball falling beside it onto a platform. Everything that matters stays
 // within the middle 80 % circle, which a launcher keeps whatever shape it cuts the icon to.
-export function launcherIconPixels(colors: AppIconColors): PixelGrid {
+export function launcherIconPixels(colors: IconColors): PixelGrid {
   const picture: PixelGrid = emptyPicture(LAUNCHER_ICON_SIZE);
   paintBands(picture, colors.theme.backgroundBands);
   paintStars(

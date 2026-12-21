@@ -1,8 +1,8 @@
 import type {Point} from 'korimsoft-korimath';
 import {aPoint, aVector} from 'korimsoft-korimath';
-import type {PixelGrid} from '../pixel-art/pixel-art';
-import type {AppIconColors} from './app-icon-colors';
-import {SIDES_AND_CORNERS, outlineOf, paintGridAt} from './picture';
+import type {PixelGrid} from '../../app/src/pixel-art/pixel-art.ts';
+import type {IconColors} from './icon-colors.ts';
+import {SIDES_AND_CORNERS, outlineOf, paintGridAt} from './picture.ts';
 
 // The F of the logo, upright, in cells: '#' is filled.
 export const LETTER_F: string[] = [
@@ -55,7 +55,7 @@ export function paintLetter(
   picture: PixelGrid,
   shape: boolean[][],
   at: Point,
-  {letter}: AppIconColors,
+  {letter}: IconColors,
 ): void {
   const height: number = shape.length;
   const face: PixelGrid = shape.map((row, y) =>
