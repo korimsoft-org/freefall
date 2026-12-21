@@ -6,7 +6,7 @@ import {SpikeTrap} from '../spikes/spike-trap';
 import {
   givenABall,
   givenAPlatform,
-  BasicPlatform,
+  type BasicPlatform,
 } from '../test/fixtures/fixtures';
 import {
   givenAGlassPlatform,

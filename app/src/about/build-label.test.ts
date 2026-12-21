@@ -1,4 +1,4 @@
-import {BuildLabel, buildLabel, GitState} from './build-label';
+import {type BuildLabel, buildLabel, type GitState} from './build-label';
 
 describe('buildLabel', () => {
   it.each([

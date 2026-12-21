@@ -19,10 +19,10 @@ import {
   PAUSE_SETTINGS_EVENT,
 } from './pause/pause';
 import {keepBoardFitted} from './board-fit/board-fit';
-import {Page, renderPage} from './page/page';
-import {readTheme, Theme} from './theme/theme';
-import {Layout, readLayout} from './layout/layout';
-import {createSprites, Sprites} from './renderer/sprites';
+import {type Page, renderPage} from './page/page';
+import {readTheme, type Theme} from './theme/theme';
+import {type Layout, readLayout} from './layout/layout';
+import {createSprites, type Sprites} from './renderer/sprites';
 import {Starfield} from './starfield/starfield';
 import {HUD_ROLL_MS} from './hud/hud';
 import {WELCOME_DONE_EVENT, WELCOME_SKIPPED_EVENT} from './welcome/welcome';

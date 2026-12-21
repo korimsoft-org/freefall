@@ -3,7 +3,7 @@ import {Life} from '../item/life/life';
 import {Fireball} from '../item/fireball/fireball';
 import {WormholeItem} from '../item/wormhole/wormhole-item';
 import {ItemKind, type Item} from '../item/item';
-import {givenAPlatform, BasicPlatform} from '../test/fixtures/fixtures';
+import {givenAPlatform, type BasicPlatform} from '../test/fixtures/fixtures';
 import {aPoint} from 'korimsoft-korimath';
 
 describe('ITEM_FACTORIES', () => {
