@@ -4,6 +4,7 @@ export const SoundEffect = {
   HeartPicked: 'heart',
   GlassBroke: 'glass-break',
   Goo: 'goo',
+  IceScrape: 'ice-scrape',
   FireballPicked: 'fireball',
   Explosion: 'explosion',
   WormholePicked: 'wormhole',

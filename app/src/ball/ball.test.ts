@@ -10,8 +10,10 @@ import {
 } from '../test/fixtures/fixtures';
 import {
   givenAGlassPlatform,
+  givenAnIcePlatform,
   givenAStickyPlatform,
 } from '../test/fixtures/platforms';
+import type {IcePlatform} from '../platform/ice-platform/ice-platform';
 import type {StickyPlatform} from '../platform/sticky-platform/sticky-platform';
 import type {
   GlassMaterial,
@@ -713,6 +715,39 @@ describe('Ball', () => {
 
     expect(speeds).toEqual(
       [6.5, 4.6, 2.7, 2.6, 2.6].map(speed => expect.closeTo(speed)),
+    );
+  });
+
+  it('slides on along an ice platform of friction -0.96 when let go at 6.5 px a move, slowing by only 1.3 - 0.96 a move', () => {
+    const platform: IcePlatform = givenAnIcePlatform({
+      position: aPoint(0, 300),
+      speed: 0,
+      friction: -0.96,
+    });
+    platform.width = 300;
+    const ball: Ball = givenABall({
+      position: aPoint(20, 289.9),
+      radius: 10,
+      sideways: {
+        topSpeed: 6.5,
+        acceleration: 1.3,
+        airFriction: 1.3,
+        minimalUserControlShare: 0.15,
+      },
+    });
+    ball.goRight();
+    ball.velocity.x = 6.5;
+    ball.move(onTheBoard(platform));
+    ball.stopHorizontal();
+    const speeds: number[] = [];
+
+    for (let move = 0; move < 4; move++) {
+      ball.move(onTheBoard(platform));
+      speeds.push(ball.velocity.x);
+    }
+
+    expect(speeds).toEqual(
+      [6.16, 5.82, 5.48, 5.14].map(speed => expect.closeTo(speed)),
     );
   });
 

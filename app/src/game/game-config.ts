@@ -43,6 +43,7 @@ export type SpawningConfig = {
   [PlatformKind.Basic]: PlatformSpawning;
   [PlatformKind.Glass]: GlassSpawning;
   [PlatformKind.Sticky]: PlatformSpawning;
+  [PlatformKind.Ice]: PlatformSpawning;
 };
 
 export type LivesConfig = {

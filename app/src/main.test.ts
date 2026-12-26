@@ -26,6 +26,7 @@ import {
 } from './test/fixtures/audio';
 import {
   NO_GLASS,
+  NO_ICE,
   NO_STICKY,
   givenOnlyBasicPlatforms,
 } from './test/fixtures/platforms';
@@ -564,7 +565,7 @@ describe('sound effects', () => {
     return {page, audio: webAudio.contexts[0]};
   }
 
-  it('loads the 9 sounds once when the page loads, and starts the audio only on Start', async () => {
+  it('loads the 10 sounds once when the page loads, and starts the audio only on Start', async () => {
     const {page, audio} = await givenTheGamePageWithSound(NO_PLATFORMS);
     expect(audio.decoded.sort()).toEqual([
       'bounce.wav',
@@ -573,6 +574,7 @@ describe('sound effects', () => {
       'glass-break.wav',
       'goo.wav',
       'heart.wav',
+      'ice-scrape.wav',
       'life-lost.wav',
       'spikes-back.wav',
       'wormhole.wav',
@@ -620,6 +622,7 @@ describe('sound effects', () => {
         },
         glass: {...NO_GLASS, chance: 1},
         sticky: NO_STICKY,
+        ice: NO_ICE,
       },
     };
     const {page, audio} = await givenTheGamePageWithSound(
@@ -657,6 +660,7 @@ describe('sound effects', () => {
         },
         glass: NO_GLASS,
         sticky: {...NO_STICKY, chance: 1},
+        ice: NO_ICE,
       },
     };
     const {page, audio} = await givenTheGamePageWithSound(
@@ -669,6 +673,35 @@ describe('sound effects', () => {
 
     expect(page.lives()).toBe('3');
     expect(audio.started).toEqual([{decodedFrom: 'goo.wav'}]);
+  });
+
+  it('plays the ice scrape, and no bounce, when an ice platform catches the falling ball', async () => {
+    const onlyIce: GameConfig = {
+      ...TEST_CONFIG,
+      spawning: {
+        basic: {
+          chance: 0,
+          friction: 0,
+          bounce: 0.25,
+          topSpeedShare: 1,
+          cornerKick: 25,
+          items: {},
+        },
+        glass: NO_GLASS,
+        sticky: NO_STICKY,
+        ice: {...NO_ICE, chance: 1, bounce: 0},
+      },
+    };
+    const {page, audio} = await givenTheGamePageWithSound(
+      PLATFORM_AT_X_100_UNDER_THE_BALL,
+      onlyIce,
+    );
+    page.startButton.click();
+
+    jest.advanceTimersByTime(ONE_FALL_TO_THE_BOTTOM_MS + 500);
+
+    expect(page.lives()).toBe('3');
+    expect(audio.started).toEqual([{decodedFrom: 'ice-scrape.wav'}]);
   });
 
   it('plays the heart sound when the ball falls onto a heart (rolls: 0 makes a platform, 0.5 puts it at x = 100, 0 gives it a heart, 0.5 puts the heart in its middle)', async () => {

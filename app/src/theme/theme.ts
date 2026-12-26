@@ -38,6 +38,11 @@ export type Theme = {
     light: string;
     shine: string;
   };
+  ice: {
+    frost: string;
+    face: string;
+    shade: string;
+  };
   star: {
     far: string;
     near: string;
@@ -127,6 +132,11 @@ export function themeFrom(color: ColorLookup): Theme {
       mid: color('goo-mid'),
       light: color('goo-light'),
       shine: color('goo-shine'),
+    },
+    ice: {
+      frost: color('ice-frost'),
+      face: color('ice-face'),
+      shade: color('ice-shade'),
     },
     star: {
       far: color('star-far'),

@@ -52,6 +52,7 @@ import lifeLostUrl from '../resources/sounds/life-lost.wav';
 import heartUrl from '../resources/sounds/heart.wav';
 import glassBreakUrl from '../resources/sounds/glass-break.wav';
 import gooUrl from '../resources/sounds/goo.wav';
+import iceScrapeUrl from '../resources/sounds/ice-scrape.wav';
 import fireballUrl from '../resources/sounds/fireball.wav';
 import explosionUrl from '../resources/sounds/explosion.wav';
 import wormholeUrl from '../resources/sounds/wormhole.wav';
@@ -76,6 +77,7 @@ const LANDING_SOUNDS: Record<PlatformKind, SoundEffect> = {
   [PlatformKind.Basic]: SoundEffect.Bounce,
   [PlatformKind.Glass]: SoundEffect.Bounce,
   [PlatformKind.Sticky]: SoundEffect.Goo,
+  [PlatformKind.Ice]: SoundEffect.IceScrape,
 };
 
 type View = Page & {
@@ -112,6 +114,7 @@ class Application {
     [SoundEffect.HeartPicked]: heartUrl,
     [SoundEffect.GlassBroke]: glassBreakUrl,
     [SoundEffect.Goo]: gooUrl,
+    [SoundEffect.IceScrape]: iceScrapeUrl,
     [SoundEffect.FireballPicked]: fireballUrl,
     [SoundEffect.Explosion]: explosionUrl,
     [SoundEffect.WormholePicked]: wormholeUrl,

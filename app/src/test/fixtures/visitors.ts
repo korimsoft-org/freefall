@@ -7,6 +7,7 @@ export function givenABoardVisitor(): BoardVisitor {
     visitPlatform: jest.fn(),
     visitGlassPlatform: jest.fn(),
     visitStickyPlatform: jest.fn(),
+    visitIcePlatform: jest.fn(),
     visitGlassShards: jest.fn(),
     visitLife: jest.fn(),
     visitFireball: jest.fn(),

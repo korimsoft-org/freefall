@@ -7,6 +7,7 @@ import {
   type GlassMaterial,
 } from './glass-platform/glass-platform';
 import {StickyPlatform} from './sticky-platform/sticky-platform';
+import {IcePlatform} from './ice-platform/ice-platform';
 import type {SolidMaterial} from './solid-material';
 import {kindForRoll} from '../chance/kind-for-roll';
 
@@ -18,6 +19,7 @@ export type PlatformFactoryConfiguration = {
   basic: SolidMaterial;
   glass: GlassMaterial;
   sticky: SolidMaterial;
+  ice: SolidMaterial;
 };
 
 export class PlatformFactory {
@@ -34,6 +36,7 @@ export class PlatformFactory {
       basic,
       glass,
       sticky,
+      ice,
     }: PlatformFactoryConfiguration = this.configuration;
     const kind: PlatformKind | undefined = kindForRoll(roll, chances);
     switch (kind) {
@@ -43,6 +46,8 @@ export class PlatformFactory {
         return new GlassPlatform(position, speedPerTick, glass);
       case PlatformKind.Sticky:
         return new StickyPlatform(position, speedPerTick, sticky);
+      case PlatformKind.Ice:
+        return new IcePlatform(position, speedPerTick, ice);
       case undefined:
         return undefined;
     }

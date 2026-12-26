@@ -87,9 +87,17 @@ describe('toPlatformFactoryConfiguration', () => {
       cornerKick: 5,
       items: {},
     },
+    ice: {
+      chance: 0.03,
+      friction: -2500,
+      bounce: 0.2,
+      topSpeedShare: 0.9,
+      cornerKick: 10,
+      items: {},
+    },
   };
 
-  it("keeps the kinds' chances and turns the platform kinds into 20 ms ticks: frictions of 2500, −1250 and 1250 px/s² into 1, −0.5 and 0.5, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up", () => {
+  it("keeps the kinds' chances and turns the platform kinds into 20 ms ticks: frictions of 2500, −1250, 1250 and −2500 px/s² into 1, −0.5, 0.5 and −1, a 250 px/s break speed into 5, and 750 ms of cracking into 38 ticks, rounded up", () => {
     const ticks: PlatformFactoryConfiguration = toPlatformFactoryConfiguration(
       SPAWNING,
       -3,
@@ -100,11 +108,13 @@ describe('toPlatformFactoryConfiguration', () => {
       [PlatformKind.Basic]: 0.45,
       [PlatformKind.Glass]: 0.05,
       [PlatformKind.Sticky]: 0.04,
+      [PlatformKind.Ice]: 0.03,
     });
     expect(ticks.speedPerTick).toBe(-3);
     expect(ticks.basic.friction).toBeCloseTo(1);
     expect(ticks.glass.friction).toBeCloseTo(-0.5);
     expect(ticks.sticky.friction).toBeCloseTo(0.5);
+    expect(ticks.ice.friction).toBeCloseTo(-1);
     expect(ticks.glass.breakSpeed).toBeCloseTo(5);
     expect(ticks.glass.crackingDurationTicks).toBe(38);
   });
@@ -149,6 +159,16 @@ describe('toPlatformFactoryConfiguration', () => {
       (ticks: PlatformFactoryConfiguration): number =>
         ticks.sticky.topSpeedShare,
     ],
+    [
+      'the bounce of the ice platform',
+      0.2,
+      (ticks: PlatformFactoryConfiguration): number => ticks.ice.bounce,
+    ],
+    [
+      'the top speed share of the ice platform',
+      0.9,
+      (ticks: PlatformFactoryConfiguration): number => ticks.ice.topSpeedShare,
+    ],
   ])(
     'keeps %s, a share and not a rate, whatever the tick: %d at 40 ms ticks',
     (
@@ -162,7 +182,7 @@ describe('toPlatformFactoryConfiguration', () => {
     },
   );
 
-  it('turns corner kicks of 25 and 5 px/s into 0.5 and 0.1 px per 20 ms tick', () => {
+  it('turns corner kicks of 25, 5 and 10 px/s into 0.5, 0.1 and 0.2 px per 20 ms tick', () => {
     const ticks: PlatformFactoryConfiguration = toPlatformFactoryConfiguration(
       SPAWNING,
       -3,
@@ -171,5 +191,6 @@ describe('toPlatformFactoryConfiguration', () => {
 
     expect(ticks.basic.cornerKick).toBeCloseTo(0.5);
     expect(ticks.sticky.cornerKick).toBeCloseTo(0.1);
+    expect(ticks.ice.cornerKick).toBeCloseTo(0.2);
   });
 });
