@@ -5,7 +5,7 @@ import {
   createBallSprite,
   FIRE_FLICKER_TICKS,
 } from './ball-sprite';
-import {ballPixels} from './ball-pixels';
+import {bandColors, rollingBallFrames} from './rolling-ball-pixels';
 import {contextOf} from '../canvas/canvas';
 import {
   givenABoardCanvas,
@@ -19,6 +19,7 @@ import type {
   BallPassThroughShape,
 } from '../renderer/board-visitor';
 import type {Theme} from '../theme/theme';
+import type {PixelGrid} from '../pixel-art/pixel-art';
 import {aPoint, aVector} from 'korimsoft-korimath';
 import type {Vector} from 'korimsoft-korimath';
 import {FLAME_TRACE_PUFFS} from './flame-trace';
@@ -29,33 +30,44 @@ const NOT_BURNING: BallFireShape = {active: false, age: 0};
 const BURNING: BallFireShape = {active: true, age: 0};
 const STILL: Vector = aVector(0, 0);
 
+// Radius 10 and 16 frames per half turn: x / 10 / π × 16, rounded, is 76 at x 150 and 77 at x 151.4, so 12 and 13 past four half turns.
+const ROLL_FRAME_AT_X_150 = 12;
+const ROLL_FRAME_AT_X_151_4 = 13;
+
+function transparentAround(grid: PixelGrid): string[][] {
+  return grid.map(row => row.map(color => color ?? 'transparent'));
+}
+
 describe('createBallSprite', () => {
-  it('paints the ball pixel by pixel from the shaded ball, transparent around it', () => {
-    const theme = givenTheme();
-
-    const sprite = createBallSprite(theme);
-
-    const expected = ballPixels(BALL_DIAMETER, theme.ball).map(row =>
-      row.map(color => color ?? 'transparent'),
-    );
-    expect(pixelsOf(sprite.canvas)).toEqual(expected);
-  });
-
-  it('paints two burning balls from the fireball colours, the second with the lit and dark rim colours swapped', () => {
+  it("paints the ball's roll frames pixel by pixel from the shaded ball and its darker band, transparent around it", () => {
     const theme: Theme = givenTheme();
-    const swapped: Theme['fireball'] = {
-      ...theme.fireball,
-      rimLit: theme.fireball.rimDark,
-      rimDark: theme.fireball.rimLit,
-    };
 
     const sprite: BallSprite = createBallSprite(theme);
 
-    expect(sprite.burning.map(pixelsOf)).toEqual(
-      [theme.fireball, swapped].map(colors =>
-        ballPixels(BALL_DIAMETER, colors).map(row =>
-          row.map(color => color ?? 'transparent'),
-        ),
+    expect(sprite.rolling.map(pixelsOf)).toEqual(
+      rollingBallFrames(BALL_DIAMETER, {
+        ball: theme.ball,
+        band: bandColors(theme.ball),
+      }).map(transparentAround),
+    );
+  });
+
+  it("paints two burning balls' roll frames from the fireball colours, the second with the lit and dark rim colours swapped and the band unchanged", () => {
+    const theme: Theme = givenTheme();
+    const {rimLit, rimDark}: Theme['fireball'] = theme.fireball;
+    const band: Theme['fireball'] = bandColors(theme.fireball);
+
+    const sprite: BallSprite = createBallSprite(theme);
+
+    expect(sprite.burning.map(frames => frames.map(pixelsOf))).toEqual(
+      [
+        {ball: theme.fireball, band},
+        {
+          ball: {...theme.fireball, rimLit: rimDark, rimDark: rimLit},
+          band: {...band, rimLit: rimDark, rimDark: rimLit},
+        },
+      ].map(colors =>
+        rollingBallFrames(BALL_DIAMETER, colors).map(transparentAround),
       ),
     );
   });
@@ -189,7 +201,7 @@ describe('BallSprite flame trace', () => {
 });
 
 describe('BallSprite', () => {
-  it('draws the ball one radius up and left of its centre (151.4, 30.6), at the whole art pixel (141, 21)', () => {
+  it('draws the ball one radius up and left of its centre (151.4, 30.6), at the whole art pixel (141, 21), in the roll frame of its x', () => {
     const sprite = createBallSprite(givenTheme());
     const board = givenABoardCanvas();
 
@@ -205,9 +217,13 @@ describe('BallSprite', () => {
       STILL,
     );
 
-    expect(pixelsUnder(board, sprite.canvas, aPoint(141, 21))).toEqual(
-      pixelsOf(sprite.canvas),
-    );
+    expect(
+      pixelsUnder(
+        board,
+        sprite.rolling[ROLL_FRAME_AT_X_151_4],
+        aPoint(141, 21),
+      ),
+    ).toEqual(pixelsOf(sprite.rolling[ROLL_FRAME_AT_X_151_4]));
   });
 
   it.each([
@@ -227,7 +243,7 @@ describe('BallSprite', () => {
       const board: HTMLCanvasElement = givenABoardCanvas();
       const empty: string[][] = pixelsUnder(
         board,
-        sprite.canvas,
+        sprite.rolling[ROLL_FRAME_AT_X_150],
         aPoint(140, 20),
       );
 
@@ -243,9 +259,13 @@ describe('BallSprite', () => {
         STILL,
       );
 
-      expect(pixelsUnder(board, sprite.canvas, aPoint(140, 20))).toEqual(
-        drawn ? pixelsOf(sprite.canvas) : empty,
-      );
+      expect(
+        pixelsUnder(
+          board,
+          sprite.rolling[ROLL_FRAME_AT_X_150],
+          aPoint(140, 20),
+        ),
+      ).toEqual(drawn ? pixelsOf(sprite.rolling[ROLL_FRAME_AT_X_150]) : empty);
     },
   );
 
@@ -267,9 +287,13 @@ describe('BallSprite', () => {
         STILL,
       );
 
-      expect(pixelsUnder(board, sprite.canvas, aPoint(140, 20))).toEqual(
-        pixelsOf(sprite.canvas),
-      );
+      expect(
+        pixelsUnder(
+          board,
+          sprite.rolling[ROLL_FRAME_AT_X_150],
+          aPoint(140, 20),
+        ),
+      ).toEqual(pixelsOf(sprite.rolling[ROLL_FRAME_AT_X_150]));
     },
   );
 
@@ -305,8 +329,12 @@ describe('BallSprite', () => {
       );
 
       expect(
-        pixelsUnder(board, sprite.burning[flame], aPoint(140, 20)),
-      ).toEqual(pixelsOf(sprite.burning[flame]));
+        pixelsUnder(
+          board,
+          sprite.burning[flame][ROLL_FRAME_AT_X_150],
+          aPoint(140, 20),
+        ),
+      ).toEqual(pixelsOf(sprite.burning[flame][ROLL_FRAME_AT_X_150]));
     },
   );
 
@@ -318,7 +346,7 @@ describe('BallSprite', () => {
       const board: HTMLCanvasElement = givenABoardCanvas();
       const empty: string[][] = pixelsUnder(
         board,
-        sprite.canvas,
+        sprite.rolling[ROLL_FRAME_AT_X_150],
         aPoint(140, 20),
       );
 
@@ -334,7 +362,13 @@ describe('BallSprite', () => {
         STILL,
       );
 
-      expect(pixelsUnder(board, sprite.canvas, aPoint(140, 20))).toEqual(empty);
+      expect(
+        pixelsUnder(
+          board,
+          sprite.rolling[ROLL_FRAME_AT_X_150],
+          aPoint(140, 20),
+        ),
+      ).toEqual(empty);
     },
   );
 });
@@ -365,7 +399,7 @@ describe('BallSprite ghosts', () => {
   it("trails a fast ball at (150, 60), falling 10 a tick, with its faintest ghost 30 above it: at art pixel (150, 22), row 2 of the ghost's sprite, the ball's colour at a quarter of its opacity", () => {
     const theme: Theme = givenTheme();
     const ballColour: string = pixelAt(
-      createBallSprite(theme).canvas,
+      createBallSprite(theme).rolling[ROLL_FRAME_AT_X_150],
       aPoint(10, 2),
     );
 
@@ -385,7 +419,7 @@ describe('BallSprite ghosts', () => {
   it('trails no ghost behind a fast burning ball at (150, 60), falling 10 a tick: its flame trace ends 10 + 30 above it, at 20, so art pixel (150, 22) shows no ball colour, only flames or nothing', () => {
     const theme: Theme = givenTheme();
     const ballColour: string = pixelAt(
-      createBallSprite(theme).canvas,
+      createBallSprite(theme).rolling[ROLL_FRAME_AT_X_150],
       aPoint(10, 2),
     );
 

@@ -254,14 +254,16 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
       {position: aPoint(0, 0), w: 300, h: 500, color: colors.backdrop},
     ]),
     ball: new BallSprite(
-      givenACanvasPainted(20, 20, [
-        {position: aPoint(0, 0), w: 20, h: 20, color: colors.ball},
-      ]),
-      colors.burningBall.map(color =>
+      [
+        givenACanvasPainted(20, 20, [
+          {position: aPoint(0, 0), w: 20, h: 20, color: colors.ball},
+        ]),
+      ],
+      colors.burningBall.map(color => [
         givenACanvasPainted(20, 20, [
           {position: aPoint(0, 0), w: 20, h: 20, color},
         ]),
-      ),
+      ]),
       colors.flameTrace.map(color =>
         FLAME_TRACE_PUFFS.map(({diameter}) =>
           givenACanvasPainted(diameter, diameter, [
