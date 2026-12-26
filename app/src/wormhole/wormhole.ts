@@ -17,9 +17,9 @@ export class Wormhole extends PowerUpLifespan {
   }
 
   // Both positions move, so the ball is drawn sliding in from above the top, not jumping there.
-  carry(ball: WrappingBall): void {
+  carry(ball: WrappingBall): boolean {
     if (ball.position.y - ball.radius <= this.boardHeight) {
-      return;
+      return false;
     }
     const lift: number = this.boardHeight + 2 * ball.radius;
     ball.position = aPoint(ball.position.x, ball.position.y - lift);
@@ -27,6 +27,7 @@ export class Wormhole extends PowerUpLifespan {
       ball.previousPosition.x,
       ball.previousPosition.y - lift,
     );
+    return true;
   }
 }
 

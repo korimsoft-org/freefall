@@ -565,7 +565,7 @@ describe('sound effects', () => {
     return {page, audio: webAudio.contexts[0]};
   }
 
-  it('loads the 10 sounds once when the page loads, and starts the audio only on Start', async () => {
+  it('loads the 11 sounds once when the page loads, and starts the audio only on Start', async () => {
     const {page, audio} = await givenTheGamePageWithSound(NO_PLATFORMS);
     expect(audio.decoded.sort()).toEqual([
       'bounce.wav',
@@ -577,6 +577,7 @@ describe('sound effects', () => {
       'ice-scrape.wav',
       'life-lost.wav',
       'spikes-back.wav',
+      'whoosh.wav',
       'wormhole.wav',
     ]);
     expect(audio.state).toBe('suspended');
@@ -759,6 +760,37 @@ describe('sound effects', () => {
     }
 
     expect(audio.started).toEqual([{decodedFrom: 'wormhole.wav'}]);
+  });
+
+  it('plays one whoosh when the ball, steered right off the platform it took the wormhole on, falls out of the bottom and comes back in at the top, all within the 3 s the wormhole is open', async () => {
+    const wormholeMs = 3000;
+    const wormholesOpenFor3Seconds: GameConfig = {
+      ...ONLY_WORMHOLES,
+      items: {
+        ...ONLY_WORMHOLES.items,
+        wormhole: {...ONLY_WORMHOLES.items.wormhole, durationMs: wormholeMs},
+      },
+    };
+    const {page, audio} = await givenTheGamePageWithSound(
+      A_PLATFORM_AT_X_100_WITH_AN_ITEM_IN_ITS_MIDDLE,
+      wormholesOpenFor3Seconds,
+    );
+    page.startButton.click();
+    for (
+      let tick = 0;
+      audio.started.length === 0 && tick < TICKS_TO_WAIT_AT_MOST;
+      tick++
+    ) {
+      jest.advanceTimersByTime(GAME_TICK_MS);
+    }
+
+    press(KEY_RIGHT);
+    jest.advanceTimersByTime(wormholeMs - GAME_TICK_MS);
+
+    expect(page.lives()).toBe('3');
+    expect(
+      audio.started.filter(sound => sound.decodedFrom === 'whoosh.wav'),
+    ).toHaveLength(1);
   });
 
   it('plays the spikes sound when the wormhole closes after its 2 s and the spikes grow back, and not before', async () => {

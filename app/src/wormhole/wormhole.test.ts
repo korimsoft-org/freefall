@@ -14,12 +14,13 @@ function givenABallAt(y: number, previousY: number): WrappingBall {
 }
 
 describe('Wormhole', () => {
-  it('puts a ball wholly below the 500 high board (its centre at 511, radius 10) 520 higher, at -9, its previous position too', () => {
+  it('puts a ball wholly below the 500 high board (its centre at 511, radius 10) 520 higher, at -9, its previous position too, and says it carried it', () => {
     const wormhole: Wormhole = new Wormhole(BOARD_HEIGHT);
     const ball: WrappingBall = givenABallAt(511, 505);
 
-    wormhole.carry(ball);
+    const carried: boolean = wormhole.carry(ball);
 
+    expect(carried).toBe(true);
     expect([ball.position, ball.previousPosition]).toEqual([
       aPoint(40, -9),
       aPoint(38, -15),
@@ -30,13 +31,14 @@ describe('Wormhole', () => {
     {where: 'partly below the bottom', y: 510},
     {where: 'wholly above the top', y: -11},
   ])(
-    'leaves a ball $where (its centre at $y, radius 10) where it is',
+    'leaves a ball $where (its centre at $y, radius 10) where it is, and says it did not carry it',
     ({y}) => {
       const wormhole: Wormhole = new Wormhole(BOARD_HEIGHT);
       const ball: WrappingBall = givenABallAt(y, y - 5);
 
-      wormhole.carry(ball);
+      const carried: boolean = wormhole.carry(ball);
 
+      expect(carried).toBe(false);
       expect([ball.position, ball.previousPosition]).toEqual([
         aPoint(40, y),
         aPoint(38, y - 5),

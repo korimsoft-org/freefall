@@ -17,6 +17,7 @@ const URLS: SoundEffectUrls = {
   [SoundEffect.Explosion]: 'explosion.wav',
   [SoundEffect.WormholePicked]: 'wormhole.wav',
   [SoundEffect.SpikesBack]: 'spikes-back.wav',
+  [SoundEffect.BallWarped]: 'whoosh.wav',
 };
 
 function backendWith(context?: FakeAudioContext): AudioBackend {
@@ -54,6 +55,7 @@ describe('SoundEffects', () => {
       'ice-scrape.wav',
       'life-lost.wav',
       'spikes-back.wav',
+      'whoosh.wav',
       'wormhole.wav',
     ]);
     expect(context.started).toEqual([

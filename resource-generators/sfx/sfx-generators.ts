@@ -8,6 +8,7 @@ import {heart} from './effects/heart.ts';
 import {iceScrape} from './effects/ice-scrape.ts';
 import {lifeLost} from './effects/life-lost.ts';
 import {spikesBack} from './effects/spikes-back.ts';
+import {whoosh} from './effects/whoosh.ts';
 import {wormhole} from './effects/wormhole.ts';
 import type {SoundGenerator} from './sound-generator.ts';
 
@@ -24,6 +25,7 @@ export const SFX_GENERATORS: Readonly<Record<SoundEffect, SoundGenerator>> = {
   explosion,
   wormhole,
   'spikes-back': spikesBack,
+  whoosh,
 };
 
 export function soundFile(effect: SoundEffect): string {
