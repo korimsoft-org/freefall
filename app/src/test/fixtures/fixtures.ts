@@ -105,6 +105,7 @@ export function givenTheme(): Theme {
       crack: '#91a513',
     },
     goo: {dark: '#600001', mid: '#600002', light: '#600003', shine: '#600004'},
+    ice: {frost: '#1ce001', face: '#1ce002', shade: '#1ce003'},
     star: {far: '#57a201', near: '#57a202', bright: '#57a203', glow: '#57a204'},
     life: {
       outline: '#11fe01',
@@ -173,6 +174,9 @@ export function givenTheme(): Theme {
     'goo-mid': theme.goo.mid,
     'goo-light': theme.goo.light,
     'goo-shine': theme.goo.shine,
+    'ice-frost': theme.ice.frost,
+    'ice-face': theme.ice.face,
+    'ice-shade': theme.ice.shade,
     'star-far': theme.star.far,
     'star-near': theme.star.near,
     'star-bright': theme.star.bright,
@@ -229,6 +233,7 @@ export const PLAIN_SPRITE_COLORS = {
   // One colour per shard variant.
   glassShards: ['#5a4d01', '#5a4d02', '#5a4d03'],
   stickyPlatform: '#60a701',
+  icePlatform: '#1ce011',
   life: '#11fe01',
   fireball: '#f1a3e1',
   wormhole: '#a01e11',
@@ -287,6 +292,11 @@ export function givenPlainSprites(stars: {far: Point; near: Point}): Sprites {
     stickyPlatform: new PlatformSprite(
       givenACanvasPainted(100, 10, [
         {position: aPoint(0, 0), w: 100, h: 10, color: colors.stickyPlatform},
+      ]),
+    ),
+    icePlatform: new PlatformSprite(
+      givenACanvasPainted(100, 10, [
+        {position: aPoint(0, 0), w: 100, h: 10, color: colors.icePlatform},
       ]),
     ),
     life: new PlacedSprite(

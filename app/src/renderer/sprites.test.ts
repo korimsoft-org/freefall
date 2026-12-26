@@ -10,14 +10,14 @@ afterEach(() => {
 const size = (canvas: HTMLCanvasElement) => [canvas.width, canvas.height];
 
 describe('createSprites', () => {
-  it('makes one canvas for each image, at its size in art pixels: 4 frames of the glass platform, 16 dissolve frames of each of the 6 platform pictures, 3 kinds of shard, 2 burning balls, 2 flicker frames of 4 flame-trace puffs, 4 kinds of explosion chunk, 2 frames of the wormhole gate line and its 2 kinds of particle among them', () => {
+  it('makes one canvas for each image, at its size in art pixels: 4 frames of the glass platform, 16 dissolve frames of each of the 7 platform pictures, 3 kinds of shard, 2 burning balls, 2 flicker frames of 4 flame-trace puffs, 4 kinds of explosion chunk, 2 frames of the wormhole gate line and its 2 kinds of particle among them', () => {
     const createElement = jest.spyOn(document, 'createElement');
 
     const sprites = createSprites(givenTheme(), GAME_LAYOUT.board);
 
     expect(
       createElement.mock.calls.filter(([tag]) => tag === 'canvas'),
-    ).toHaveLength(130);
+    ).toHaveLength(147);
     expect(size(sprites.backdrop)).toEqual([300, 500]);
     expect(size(sprites.ball.canvas)).toEqual([20, 20]);
     expect(sprites.ball.burning.map(size)).toEqual([
@@ -34,6 +34,7 @@ describe('createSprites', () => {
     );
     expect(size(sprites.platform.canvas)).toEqual([100, 10]);
     expect(size(sprites.stickyPlatform.canvas)).toEqual([100, 10]);
+    expect(size(sprites.icePlatform.canvas)).toEqual([100, 10]);
     expect(sprites.glassPlatform.frames.map(size)).toEqual(
       Array(4).fill([100, 10]),
     );

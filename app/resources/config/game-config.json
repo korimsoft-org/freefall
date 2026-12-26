@@ -23,7 +23,7 @@
     "motion": { "platformRiseSpeed": 150, "gravity": 250, "sidewaysTopSpeed": 325, "sidewaysAcceleration": 3250, "airFriction": 3250, "minimalUserControlShare": 0.15 },
     "spawning": {
         "basic": {
-            "chance": 0.4,
+            "chance": 0.35,
             "friction": 0,
             "bounce": 0.25,
             "topSpeedShare": 1,
@@ -47,6 +47,14 @@
             "bounce": 0,
             "topSpeedShare": 0.4,
             "cornerKick": 5,
+            "items": { "life": 0.02, "fireball": 0.02, "wormhole": 0.02 }
+        },
+        "ice": {
+            "chance": 0.05,
+            "friction": -2750,
+            "bounce": 0.15,
+            "topSpeedShare": 1,
+            "cornerKick": 25,
             "items": { "life": 0.02, "fireball": 0.02, "wormhole": 0.02 }
         }
     }

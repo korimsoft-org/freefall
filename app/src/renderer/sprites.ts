@@ -10,6 +10,7 @@ import {
 } from '../platform/glass-platform/glass-platform-sprite';
 import {createGlassShardsSprite} from '../platform/glass-platform/glass-shards-sprite';
 import {createStickyPlatformSprite} from '../platform/sticky-platform/sticky-platform-sprite';
+import {createIcePlatformSprite} from '../platform/ice-platform/ice-platform-sprite';
 import type {PlatformSprite} from '../platform/platform-sprite';
 import {createLifeSprite} from '../item/life/life-sprite';
 import {createFireballSprite} from '../item/fireball/fireball-sprite';
@@ -39,6 +40,7 @@ export type Sprites = {
   glassPlatform: GlassPlatformSprite;
   glassShards: DebrisSprite;
   stickyPlatform: PlatformSprite;
+  icePlatform: PlatformSprite;
   life: PlacedSprite;
   fireball: PlacedSprite;
   wormhole: PlacedSprite;
@@ -57,6 +59,7 @@ export function createSprites(theme: Theme, board: Size): Sprites {
     glassPlatform: createGlassPlatformSprite(theme),
     glassShards: createGlassShardsSprite(theme),
     stickyPlatform: createStickyPlatformSprite(theme),
+    icePlatform: createIcePlatformSprite(theme),
     life: createLifeSprite(theme),
     fireball: createFireballSprite(theme),
     wormhole: createWormholeItemSprite(theme),

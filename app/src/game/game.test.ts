@@ -7,6 +7,7 @@ import {ItemKind, type Item} from '../item/item';
 import {LIFE_WIDTH} from '../item/life/life';
 import {FLOATING_TEXT_LIFE_TICKS} from '../floating-text/floating-text';
 import {GlassPlatform} from '../platform/glass-platform/glass-platform';
+import {IcePlatform} from '../platform/ice-platform/ice-platform';
 import {StickyPlatform} from '../platform/sticky-platform/sticky-platform';
 import type {Platform} from '../platform/platform';
 import {PlatformKind} from '../platform/platform-kind';
@@ -19,6 +20,7 @@ import {PLATFORM_WIDTH} from '../platform/platform';
 import {BALL_RADIUS} from '../ball/ball';
 import {
   NO_GLASS,
+  NO_ICE,
   NO_STICKY,
   givenOnlyBasicPlatforms,
 } from '../test/fixtures/platforms';
@@ -329,6 +331,7 @@ describe('Game', () => {
         },
         glass: NO_GLASS,
         sticky: {...NO_STICKY, chance: 1, friction: 1500},
+        ice: NO_ICE,
       },
     };
     const game: Game = createGame(BOARD, onlySticky, givenRolls(0));
@@ -339,6 +342,33 @@ describe('Game', () => {
     expect(game.platforms[0]).toBeInstanceOf(StickyPlatform);
     expect(game.platforms[0].bounce).toBe(0);
     expect(game.platforms[0].friction).toBeCloseTo(0.6);
+  });
+
+  it('makes ice platforms from the config, with its bounce of 0.25 and its friction of −2400 px/s², −0.96 px per 20 ms tick squared', () => {
+    const onlyIce: PlayConfig = {
+      ...CONFIG,
+      spawning: {
+        basic: {
+          chance: 0,
+          friction: 0,
+          bounce: 0.25,
+          topSpeedShare: 1,
+          cornerKick: 25,
+          items: {},
+        },
+        glass: NO_GLASS,
+        sticky: NO_STICKY,
+        ice: {...NO_ICE, chance: 1, friction: -2400, bounce: 0.25},
+      },
+    };
+    const game: Game = createGame(BOARD, onlyIce, givenRolls(0));
+    game.gameStarted(() => {});
+
+    game.onGeneratorLoopTick();
+
+    expect(game.platforms[0]).toBeInstanceOf(IcePlatform);
+    expect(game.platforms[0].bounce).toBe(0.25);
+    expect(game.platforms[0].friction).toBeCloseTo(-0.96);
   });
 
   describe('with only glass platforms, each carrying a heart', () => {
@@ -355,6 +385,7 @@ describe('Game', () => {
         },
         glass: {...NO_GLASS, chance: 1, crackMs: 100, items: {life: 1}},
         sticky: NO_STICKY,
+        ice: NO_ICE,
       },
     };
 

@@ -45,6 +45,7 @@ export type BoardVisitor = {
   visitPlatform(platform: PlatformShape & Moving): void;
   visitGlassPlatform(platform: GlassPlatformShape & Moving): void;
   visitStickyPlatform(platform: PlatformShape & Moving): void;
+  visitIcePlatform(platform: PlatformShape & Moving): void;
   visitGlassShards(shards: MovingDebris): void;
   visitLife(life: LifeShape & Moving): void;
   visitFireball(fireball: FireballShape & Moving): void;

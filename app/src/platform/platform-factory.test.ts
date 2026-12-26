@@ -7,13 +7,15 @@ import {PlatformKind} from './platform-kind';
 import {BasicPlatform} from './basic-platform/basic-platform';
 import {GlassPlatform} from './glass-platform/glass-platform';
 import {StickyPlatform} from './sticky-platform/sticky-platform';
+import {IcePlatform} from './ice-platform/ice-platform';
 import {aPoint} from 'korimsoft-korimath';
 
-const BASIC_0_4_GLASS_0_05_STICKY_0_05: PlatformFactoryConfiguration = {
+const BASIC_0_4_AND_THE_OTHERS_0_05_EACH: PlatformFactoryConfiguration = {
   chances: {
     [PlatformKind.Basic]: 0.4,
     [PlatformKind.Glass]: 0.05,
     [PlatformKind.Sticky]: 0.05,
+    [PlatformKind.Ice]: 0.05,
   },
   speedPerTick: -3,
   basic: {friction: 0.5, bounce: 0.25, topSpeedShare: 1, cornerKick: 0.5},
@@ -27,11 +29,12 @@ const BASIC_0_4_GLASS_0_05_STICKY_0_05: PlatformFactoryConfiguration = {
     crackingDurationTicks: 38,
   },
   sticky: {friction: 0.6, bounce: 0, topSpeedShare: 0.4, cornerKick: 0.1},
+  ice: {friction: -0.9, bounce: 0.2, topSpeedShare: 0.8, cornerKick: 0.3},
 };
 
 describe('PlatformFactory', () => {
   const factory: PlatformFactory = new PlatformFactory(
-    BASIC_0_4_GLASS_0_05_STICKY_0_05,
+    BASIC_0_4_AND_THE_OTHERS_0_05_EACH,
   );
 
   it.each([
@@ -68,6 +71,18 @@ describe('PlatformFactory', () => {
       type: StickyPlatform,
       material: {friction: 0.6, bounce: 0, topSpeedShare: 0.4, cornerKick: 0.1},
     },
+    {
+      kind: PlatformKind.Ice,
+      roll: 0.51,
+      slice: 'between 0.5 and 0.5 + 0.05',
+      type: IcePlatform,
+      material: {
+        friction: -0.9,
+        bounce: 0.2,
+        topSpeedShare: 0.8,
+        cornerKick: 0.3,
+      },
+    },
   ])(
     'makes a $kind platform where it is asked, with the speed and the $kind material $material, for a roll of $roll, $slice',
     ({kind, roll, type, material}) => {
@@ -86,7 +101,7 @@ describe('PlatformFactory', () => {
     },
   );
 
-  it('makes nothing for a roll of 0.5, past all the chances', () => {
-    expect(factory.getPlatform(0.5, aPoint(40, 500))).toBeUndefined();
+  it('makes nothing for a roll of 0.55, past all the chances', () => {
+    expect(factory.getPlatform(0.55, aPoint(40, 500))).toBeUndefined();
   });
 });

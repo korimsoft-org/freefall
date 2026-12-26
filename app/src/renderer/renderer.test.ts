@@ -32,6 +32,7 @@ const {
   glassPlatform: GLASS_FRAMES,
   glassShards: SHARD_VARIANTS,
   stickyPlatform: STICKY_PLATFORM,
+  icePlatform: ICE_PLATFORM,
   floatingText: FLOATING_TEXT,
   fireball: FIREBALL,
   wormhole: WORMHOLE,
@@ -225,6 +226,26 @@ describe('Renderer', () => {
 
     expect(colorsIn(board, aRect(aPoint(51, 200), 100, 10))).toEqual(
       new Set([STICKY_PLATFORM]),
+    );
+    expect([
+      pixelAt(board, aPoint(50, 200)),
+      pixelAt(board, aPoint(151, 200)),
+    ]).toEqual(['transparent', 'transparent']);
+  });
+
+  it('draws an ice platform with its top left corner at its position (51.4, 200.4), rounded to (51, 200)', () => {
+    const {board, renderer} = givenARenderer({
+      stars: {far: aPoint(0, 0), near: aPoint(1, 0)},
+      platforms: [],
+    });
+
+    renderer.visitIcePlatform({
+      position: aPoint(51.4, 200.4),
+      previousPosition: aPoint(51.4, 200.4),
+    });
+
+    expect(colorsIn(board, aRect(aPoint(51, 200), 100, 10))).toEqual(
+      new Set([ICE_PLATFORM]),
     );
     expect([
       pixelAt(board, aPoint(50, 200)),

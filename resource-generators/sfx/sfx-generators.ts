@@ -5,6 +5,7 @@ import {fireball} from './effects/fireball.ts';
 import {glassBreak} from './effects/glass-break.ts';
 import {goo} from './effects/goo.ts';
 import {heart} from './effects/heart.ts';
+import {iceScrape} from './effects/ice-scrape.ts';
 import {lifeLost} from './effects/life-lost.ts';
 import {spikesBack} from './effects/spikes-back.ts';
 import {wormhole} from './effects/wormhole.ts';
@@ -18,6 +19,7 @@ export const SFX_GENERATORS: Readonly<Record<SoundEffect, SoundGenerator>> = {
   heart,
   'glass-break': glassBreak,
   goo,
+  'ice-scrape': iceScrape,
   fireball,
   explosion,
   wormhole,

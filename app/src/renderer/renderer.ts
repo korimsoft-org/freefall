@@ -109,6 +109,12 @@ export class Renderer implements BoardVisitor {
     });
   }
 
+  visitIcePlatform(platform: PlatformShape & Moving): void {
+    this.sprites.icePlatform.draw(this.ctx, {
+      position: this.onItsWay(platform),
+    });
+  }
+
   visitGlassShards(shards: MovingDebris): void {
     this.sprites.glassShards.draw(this.ctx, this.debrisOnItsWay(shards));
   }

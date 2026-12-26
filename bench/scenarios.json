@@ -2,9 +2,10 @@
     "normal": {},
     "busy": {
         "spawning": {
-            "basic": { "chance": 0.8, "friction": 0, "bounce": 0.25, "topSpeedShare": 1, "cornerKick": 25, "items": { "life": 0.3 } },
+            "basic": { "chance": 0.7, "friction": 0, "bounce": 0.25, "topSpeedShare": 1, "cornerKick": 25, "items": { "life": 0.3 } },
             "glass": { "chance": 0.1, "friction": 0, "bounce": 0.25, "topSpeedShare": 1, "cornerKick": 25, "breakSpeed": 300, "breakSlowdown": 0.3, "crackMs": 500, "items": { "life": 0.3 } },
-            "sticky": { "chance": 0.1, "friction": 1500, "bounce": 0, "topSpeedShare": 0.4, "cornerKick": 5, "items": { "life": 0.3 } }
+            "sticky": { "chance": 0.1, "friction": 1500, "bounce": 0, "topSpeedShare": 0.4, "cornerKick": 5, "items": { "life": 0.3 } },
+            "ice": { "chance": 0.1, "friction": -2750, "bounce": 0.15, "topSpeedShare": 1, "cornerKick": 25, "items": { "life": 0.3 } }
         }
     }
 }

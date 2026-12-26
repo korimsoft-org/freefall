@@ -71,6 +71,10 @@
     --color-goo-light: var(--palette-lime);
     --color-goo-shine: var(--palette-mint);
 
+    --color-ice-frost: var(--palette-white);
+    --color-ice-face: var(--palette-pale);
+    --color-ice-shade: var(--palette-sky);
+
     --color-star-far: var(--palette-blue);
     --color-star-near: var(--palette-sky);
     --color-star-bright: var(--palette-white);

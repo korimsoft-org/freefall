@@ -5,6 +5,7 @@ import {aPoint} from 'korimsoft-korimath';
 import type {Point} from 'korimsoft-korimath';
 import {
   givenAGlassPlatform,
+  givenAnIcePlatform,
   givenAStickyPlatform,
 } from '../test/fixtures/platforms';
 import type {AbstractPlatform} from './abstract-platform';
@@ -18,6 +19,7 @@ const EVERY_KIND: [string, PlatformMaker][] = [
   ['basic', givenAPlatform],
   ['glass', givenAGlassPlatform],
   ['sticky', givenAStickyPlatform],
+  ['ice', givenAnIcePlatform],
 ];
 
 describe.each(EVERY_KIND)(

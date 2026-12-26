@@ -40,12 +40,13 @@ export function toPlatformFactoryConfiguration(
   platformSpeed: number,
   tickLengthMs: number,
 ): PlatformFactoryConfiguration {
-  const {basic, glass, sticky} = spawning;
+  const {basic, glass, sticky, ice} = spawning;
   return {
     chances: {
       [PlatformKind.Basic]: basic.chance,
       [PlatformKind.Glass]: glass.chance,
       [PlatformKind.Sticky]: sticky.chance,
+      [PlatformKind.Ice]: ice.chance,
     },
     speedPerTick: platformSpeed,
     basic: toSolidMaterial(basic, tickLengthMs),
@@ -56,6 +57,7 @@ export function toPlatformFactoryConfiguration(
       crackingDurationTicks: Math.ceil(glass.crackMs / tickLengthMs),
     },
     sticky: toSolidMaterial(sticky, tickLengthMs),
+    ice: toSolidMaterial(ice, tickLengthMs),
   };
 }
 

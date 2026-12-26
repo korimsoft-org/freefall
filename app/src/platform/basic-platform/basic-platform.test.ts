@@ -36,6 +36,7 @@ describe('BasicPlatform', () => {
 
     expect(visitor.visitPlatform).toHaveBeenCalledWith(platform);
     expect(visitor.visitStickyPlatform).not.toHaveBeenCalled();
+    expect(visitor.visitIcePlatform).not.toHaveBeenCalled();
     expect(visitor.visitGlassPlatform).not.toHaveBeenCalled();
   });
 });

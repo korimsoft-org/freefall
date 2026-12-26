@@ -63,5 +63,13 @@ export const TEST_CONFIG: GameConfig = {
       cornerKick: 5,
       items: {life: 0.02},
     },
+    ice: {
+      chance: 0.05,
+      friction: -2400,
+      bounce: 0.25,
+      topSpeedShare: 1,
+      cornerKick: 25,
+      items: {life: 0.02},
+    },
   },
 };

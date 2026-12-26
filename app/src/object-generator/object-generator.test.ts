@@ -15,6 +15,7 @@ import {
 import type {Random} from '../chance/random';
 import {
   NO_GLASS,
+  NO_ICE,
   NO_STICKY,
   givenOnlyBasicPlatforms,
 } from '../test/fixtures/platforms';
@@ -171,6 +172,7 @@ describe('ObjectGenerator', () => {
       },
       glass: {...NO_GLASS, chance: 0.05, items: {life: 1}},
       sticky: NO_STICKY,
+      ice: NO_ICE,
     };
 
     it('makes a basic platform for a roll of 0.44, under 0.45', () => {
