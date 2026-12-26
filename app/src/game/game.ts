@@ -195,7 +195,8 @@ export class Game implements GameState, ItemTarget {
       : [this.spikes];
     // Items before platforms, so a ball landing on a platform still touches the heart on it.
     this.ball.move([this.edges, ...this.items, ...platforms, ...edgeTraps]);
-    if (this.wormhole.active && this.wormhole.carry(this.ball)) {
+    if (this.wormhole.active && this.wormhole.hasFallenThrough(this.ball)) {
+      this.wormhole.carryToTop(this.ball);
       this.ballWarpedListener();
     }
     const scoreDiff = this.ball.position.y - ballYOriginal;
