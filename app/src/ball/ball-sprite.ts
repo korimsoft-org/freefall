@@ -3,29 +3,35 @@ import type {BallShape} from '../renderer/board-visitor';
 import {aVector, offset} from 'korimsoft-korimath';
 import type {Point, Vector} from 'korimsoft-korimath';
 import {gridSprite} from '../pixel-art/sprite-canvas';
-import {BoardSprite} from '../pixel-art/board-sprite';
 import {drawImageAt} from '../pixel-art/art-pixels';
 import {BALL_RADIUS} from './ball';
-import {ballPixels} from './ball-pixels';
 import {flameTracePuffCentres} from './flame-trace';
 import {flameTraceFrames} from './flame-trace-pixels';
 import {ghostTrace} from './ghost-trace';
+import {rollFrameAt} from './roll';
+import {
+  bandColors,
+  rollingBallFrames,
+  type BandedBallColors,
+} from './rolling-ball-pixels';
 
 export const BALL_DIAMETER = 2 * BALL_RADIUS;
 export const BALL_BLINK_TICKS = 4;
 export const FIRE_FLICKER_TICKS = 3;
 
-export class BallSprite extends BoardSprite {
-  readonly burning: HTMLCanvasElement[];
+export class BallSprite {
+  readonly rolling: HTMLCanvasElement[];
+  // Per flicker frame, the burning ball's roll frames.
+  readonly burning: HTMLCanvasElement[][];
   // Per flicker frame, the trace's puffs from the one next to the ball to the far end.
   readonly trace: HTMLCanvasElement[][];
 
   constructor(
-    canvas: HTMLCanvasElement,
-    burning: HTMLCanvasElement[],
+    rolling: HTMLCanvasElement[],
+    burning: HTMLCanvasElement[][],
     trace: HTMLCanvasElement[][],
   ) {
-    super(canvas);
+    this.rolling = rolling;
     this.burning = burning;
     this.trace = trace;
   }
@@ -37,15 +43,11 @@ export class BallSprite extends BoardSprite {
     ) {
       return;
     }
-    const topLeft: Point = offset(
-      ball.position,
-      aVector(-ball.radius, -ball.radius),
-    );
     if (!ball.fire.active) {
       if (ball.fast) {
         this.drawGhosts(ctx, ball, lastMove);
       }
-      drawImageAt(ctx, this.canvas, topLeft);
+      this.drawRolled(ctx, this.rolling, ball.position, ball.radius);
       return;
     }
     const flicker: number = Math.floor(ball.fire.age / FIRE_FLICKER_TICKS);
@@ -55,7 +57,25 @@ export class BallSprite extends BoardSprite {
       lastMove,
       this.trace[flicker % this.trace.length],
     );
-    drawImageAt(ctx, this.burning[flicker % this.burning.length], topLeft);
+    this.drawRolled(
+      ctx,
+      this.burning[flicker % this.burning.length],
+      ball.position,
+      ball.radius,
+    );
+  }
+
+  private drawRolled(
+    ctx: CanvasRenderingContext2D,
+    rollFrames: HTMLCanvasElement[],
+    centre: Point,
+    radius: number,
+  ): void {
+    drawImageAt(
+      ctx,
+      rollFrames[rollFrameAt(centre.x, radius, rollFrames.length)],
+      offset(centre, aVector(-radius, -radius)),
+    );
   }
 
   private drawGhosts(
@@ -65,11 +85,7 @@ export class BallSprite extends BoardSprite {
   ): void {
     ghostTrace(ball.position, lastMove).forEach(({centre, alpha}) => {
       ctx.globalAlpha = alpha;
-      drawImageAt(
-        ctx,
-        this.canvas,
-        offset(centre, aVector(-ball.radius, -ball.radius)),
-      );
+      this.drawRolled(ctx, this.rolling, centre, ball.radius);
     });
     ctx.globalAlpha = 1;
   }
@@ -102,14 +118,21 @@ function flames(fireball: BallColors): BallColors[] {
   ];
 }
 
-function ballCanvas(colors: BallColors): HTMLCanvasElement {
-  return gridSprite(ballPixels(BALL_DIAMETER, colors));
+function rollCanvases(colors: BandedBallColors): HTMLCanvasElement[] {
+  return rollingBallFrames(BALL_DIAMETER, colors).map(gridSprite);
 }
 
 export function createBallSprite(theme: Theme): BallSprite {
-  const burning: HTMLCanvasElement[] = flames(theme.fireball).map(ballCanvas);
+  const burningBands: BallColors[] = flames(bandColors(theme.fireball));
+  const burning: HTMLCanvasElement[][] = flames(theme.fireball).map(
+    (ball, flicker) => rollCanvases({ball, band: burningBands[flicker]}),
+  );
   const trace: HTMLCanvasElement[][] = flameTraceFrames(theme.flame).map(
     frame => frame.map(gridSprite),
   );
-  return new BallSprite(ballCanvas(theme.ball), burning, trace);
+  return new BallSprite(
+    rollCanvases({ball: theme.ball, band: bandColors(theme.ball)}),
+    burning,
+    trace,
+  );
 }
