@@ -9,6 +9,7 @@ export const SoundEffect = {
   Explosion: 'explosion',
   WormholePicked: 'wormhole',
   SpikesBack: 'spikes-back',
+  BallWarped: 'whoosh',
 } as const;
 
 export type SoundEffect = (typeof SoundEffect)[keyof typeof SoundEffect];

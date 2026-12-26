@@ -1,3 +1,4 @@
+import {type BandPass, bandPass} from '../utils/band-pass.ts';
 import {attack, powerDecay} from '../utils/envelope.ts';
 import {normalizeToPeak} from '../utils/pcm.ts';
 import {SAMPLE_RATE} from '../utils/sample-rate.ts';
@@ -25,25 +26,16 @@ export function iceScrape(): Buffer {
   const random: Random = seededRandom(SEED);
   const length: number = Math.round(SECONDS * SAMPLE_RATE);
   const samples: number[] = [];
-  let bandState = 0;
-  let lowState = 0;
+  const filter: BandPass = bandPass(HISS_BANDWIDTH_SHARE);
   let chatter = 1;
   for (let i = 0; i < length; i++) {
     const progress: number = i / length;
     if (i % CHATTER_HOLD_SAMPLES === 0) {
       chatter = 1 - CHATTER_DEPTH * random();
     }
-    // A state-variable band-pass filter, which stays stable while its frequency sweeps.
     const frequency: number = HISS_START_HZ + HISS_RISE_HZ * progress;
-    const g: number = Math.tan((Math.PI * frequency) / SAMPLE_RATE);
-    const band: number =
-      (bandState + g * (signedNoise(random) - lowState)) /
-      (1 + g * (g + HISS_BANDWIDTH_SHARE));
-    const low: number = lowState + g * band;
-    bandState = 2 * band - bandState;
-    lowState = 2 * low - lowState;
     samples.push(
-      band *
+      filter(signedNoise(random), frequency) *
         chatter *
         attack(i, ATTACK_SAMPLES) *
         powerDecay(progress, DECAY_POWER),

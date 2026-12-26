@@ -14,35 +14,32 @@ function givenABallAt(y: number, previousY: number): WrappingBall {
 }
 
 describe('Wormhole', () => {
-  it('puts a ball wholly below the 500 high board (its centre at 511, radius 10) 520 higher, at -9, its previous position too', () => {
+  it.each([
+    {where: 'wholly below the bottom', y: 511, fallenThrough: true},
+    {where: 'partly below the bottom', y: 510, fallenThrough: false},
+    {where: 'wholly above the top', y: -11, fallenThrough: false},
+  ])(
+    'says $fallenThrough to a ball $where of the 500 high board (its centre at $y, radius 10) having fallen through',
+    ({y, fallenThrough}) => {
+      const wormhole: Wormhole = new Wormhole(BOARD_HEIGHT);
+
+      expect(wormhole.hasFallenThrough(givenABallAt(y, y - 5))).toBe(
+        fallenThrough,
+      );
+    },
+  );
+
+  it('carries a ball of radius 10 up by the 500 high board and its own 20, from 511 to -9, its previous position too', () => {
     const wormhole: Wormhole = new Wormhole(BOARD_HEIGHT);
     const ball: WrappingBall = givenABallAt(511, 505);
 
-    wormhole.carry(ball);
+    wormhole.carryToTop(ball);
 
     expect([ball.position, ball.previousPosition]).toEqual([
       aPoint(40, -9),
       aPoint(38, -15),
     ]);
   });
-
-  it.each([
-    {where: 'partly below the bottom', y: 510},
-    {where: 'wholly above the top', y: -11},
-  ])(
-    'leaves a ball $where (its centre at $y, radius 10) where it is',
-    ({y}) => {
-      const wormhole: Wormhole = new Wormhole(BOARD_HEIGHT);
-      const ball: WrappingBall = givenABallAt(y, y - 5);
-
-      wormhole.carry(ball);
-
-      expect([ball.position, ball.previousPosition]).toEqual([
-        aPoint(40, y),
-        aPoint(38, y - 5),
-      ]);
-    },
-  );
 });
 
 describe('reachesTheTopGate', () => {

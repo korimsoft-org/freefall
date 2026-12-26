@@ -790,6 +790,17 @@ describe('Game', () => {
       expect(game.ball.previousPosition.y).toBeCloseTo(-15);
     });
 
+    it('tells its listener once when the ball falling at 505 goes through the gates, and not again as it falls on from the top', () => {
+      const {game} = givenAGameWithReports();
+      game.ballWarpedListener = jest.fn();
+      game.openWormhole();
+      givenTheBallFallingAt505(game);
+
+      tickTimes(game, 3);
+
+      expect(game.ballWarpedListener).toHaveBeenCalledTimes(1);
+    });
+
     it('scores nothing for the tick the ball comes back at the top', () => {
       const {game} = givenAGameWithReports();
       game.openWormhole();

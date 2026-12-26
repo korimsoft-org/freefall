@@ -57,6 +57,7 @@ import fireballUrl from '../resources/sounds/fireball.wav';
 import explosionUrl from '../resources/sounds/explosion.wav';
 import wormholeUrl from '../resources/sounds/wormhole.wav';
 import spikesBackUrl from '../resources/sounds/spikes-back.wav';
+import whooshUrl from '../resources/sounds/whoosh.wav';
 import {ItemKind} from './item/item';
 import {PlatformKind} from './platform/platform-kind';
 import {loadHighScores, saveHighScores} from './high-scores/high-score-store';
@@ -119,6 +120,7 @@ class Application {
     [SoundEffect.Explosion]: explosionUrl,
     [SoundEffect.WormholePicked]: wormholeUrl,
     [SoundEffect.SpikesBack]: spikesBackUrl,
+    [SoundEffect.BallWarped]: whooshUrl,
   });
   highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
   game?: Game;
@@ -243,6 +245,7 @@ class Application {
       this.view.spikes.grow();
       this.sounds.play(SoundEffect.SpikesBack);
     };
+    game.ballWarpedListener = () => this.sounds.play(SoundEffect.BallWarped);
     this.sounds.resume();
     game.lifeLostListener = () => this.sounds.play(SoundEffect.LifeLost);
     game.itemPickedUpListener = kind => this.sounds.play(PICKUP_SOUNDS[kind]);
