@@ -211,7 +211,7 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
   };
 }
 
-function press(key: string, repeat = false): void {
+function press(key: string, {repeat} = {repeat: false}): void {
   window.dispatchEvent(new KeyboardEvent('keydown', {key, repeat}));
 }
 
@@ -1168,76 +1168,90 @@ describe('game time', () => {
   });
 });
 
-describe('held arrows in a running game', () => {
-  let page: GamePage;
-
-  beforeEach(async () => {
-    page = await givenTheGamePage({
+describe('held arrows in a running game, where 4 ticks of steering from rest at x = 150 show the ball 8 px further', () => {
+  async function givenARunningGame(): Promise<GamePage> {
+    const page: GamePage = await givenTheGamePage({
       screen: SCREEN_1024_BY_600,
       randomNumbers: NO_PLATFORMS,
     });
     page.startButton.click();
-  });
+    return page;
+  }
 
-  // Frame four shows three ticks from rest: 1.3 + 2.6 + 3.9 ≈ 8 px from x = 150.
-  function xAfterFourTicks(): number {
+  function xAfterFourTicks({drawnBall}: GamePage): number {
     jest.advanceTimersByTime(FOUR_TICKS_MS);
-    return page.drawnBall().x;
+    return drawnBall().x;
   }
 
   it.each([
     ['Shift', 'the left arrow', () => press(KEY_LEFT)],
     ['Shift', 'the Left touch button', () => hold('Left')],
     [KEY_RIGHT, 'the Left touch button', () => hold('Left')],
-  ])('ignores a stray %s release while holding %s', (key, _control, steer) => {
-    steer();
-    release(key);
+  ])(
+    'ignores a stray %s release while holding %s',
+    async (strayKey, _control, holdLeft) => {
+      const page: GamePage = await givenARunningGame();
+      holdLeft();
 
-    expect(xAfterFourTicks()).toBe(142);
-  });
+      release(strayKey);
 
-  it('keeps steering right when the earlier left arrow repeats', () => {
+      expect(xAfterFourTicks(page)).toBe(142);
+    },
+  );
+
+  it('keeps steering right when the earlier left arrow repeats', async () => {
+    const page: GamePage = await givenARunningGame();
     press(KEY_LEFT);
     press(KEY_RIGHT);
-    press(KEY_LEFT, true);
 
-    expect(xAfterFourTicks()).toBe(158);
+    press(KEY_LEFT, {repeat: true});
+
+    expect(xAfterFourTicks(page)).toBe(158);
   });
 
   it.each([
     [KEY_RIGHT, KEY_LEFT, 142],
     [KEY_LEFT, KEY_RIGHT, 158],
-  ])('releasing %s leaves %s steering until released', (first, last, x) => {
-    press(KEY_LEFT);
-    press(KEY_RIGHT);
-    release(first);
-    expect(xAfterFourTicks()).toBe(x);
+  ])(
+    'releasing %s after pressing left, then right, leaves %s steering to x = %i until it is released too',
+    async (firstReleased, lastReleased, steeredX) => {
+      const page: GamePage = await givenARunningGame();
+      press(KEY_LEFT);
+      press(KEY_RIGHT);
 
-    release(last);
-    const stopped = xAfterFourTicks();
-    expect(xAfterFourTicks()).toBe(stopped);
-  });
+      release(firstReleased);
+      expect(xAfterFourTicks(page)).toBe(steeredX);
 
-  it('forgets held arrows on pause, even if a key repeats after Resume', () => {
+      release(lastReleased);
+      const xOnceStopped: number = xAfterFourTicks(page);
+      expect(xAfterFourTicks(page)).toBe(xOnceStopped);
+    },
+  );
+
+  it('forgets held arrows on pause, even if a key repeats after Resume', async () => {
+    const page: GamePage = await givenARunningGame();
     press(KEY_LEFT);
     press('Escape');
     press('Escape');
-    press(KEY_LEFT, true);
-    expect(xAfterFourTicks()).toBe(150);
+
+    press(KEY_LEFT, {repeat: true});
+    expect(xAfterFourTicks(page)).toBe(150);
 
     press(KEY_RIGHT);
     release(KEY_RIGHT);
-    expect(xAfterFourTicks()).toBe(150);
+    expect(xAfterFourTicks(page)).toBe(150);
   });
 
-  it('does not restore an arrow held at game over in the next game', () => {
+  it('does not restore an arrow held at game over in the next game', async () => {
+    const page: GamePage = await givenARunningGame();
     press(KEY_LEFT);
     jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
     page.startButton.click();
 
     press(KEY_RIGHT);
     release(KEY_RIGHT);
-    expect(xAfterFourTicks()).toBe(150);
+
+    expect(xAfterFourTicks(page)).toBe(150);
   });
 });
 
@@ -2214,6 +2228,14 @@ describe('pausing a game', () => {
 
     expect(thePauseScreen().element.hidden).toBe(false);
     expect(thePauseScreen().score()).toBe(score());
+  });
+
+  it('opens by itself when the window loses the focus while the page stays visible', async () => {
+    await givenARunningGame();
+
+    window.dispatchEvent(new Event('blur'));
+
+    expect(thePauseScreen().element.hidden).toBe(false);
   });
 
   it('does not open when the page is shown again', async () => {

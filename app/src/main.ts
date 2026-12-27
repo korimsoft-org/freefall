@@ -124,7 +124,7 @@ class Application {
   });
   highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
   game?: Game;
-  heldArrows?: Set<SteerDirection>;
+  readonly heldArrows = new Set<SteerDirection>();
   paused = false;
   starClock: FixedStepClock;
   gameClock?: FixedStepClock;
@@ -174,6 +174,8 @@ class Application {
       this.openSettings(event),
     );
     this.view.pause.addEventListener(PAUSE_QUIT_EVENT, () => this.quit());
+    // A window without the focus is not told when a held arrow key is let go.
+    window.addEventListener('blur', () => this.pause());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
         this.pause();
@@ -226,23 +228,21 @@ class Application {
       Math.random,
     );
 
-    const heldArrows = new Set<SteerDirection>();
-    this.heldArrows = heldArrows;
     window.onkeydown = e => {
       if (e.key === PAUSE_KEY) {
         this.togglePause();
       } else if (!this.paused && !e.repeat) {
         const direction: SteerDirection | undefined = KEY_DIRECTIONS[e.key];
         if (direction) {
-          heldArrows.add(direction);
+          this.heldArrows.add(direction);
           this.steer(direction, game);
         }
       }
     };
     window.onkeyup = e => {
-      const direction = KEY_DIRECTIONS[e.key];
-      if (direction && heldArrows.delete(direction)) {
-        this.steer([...heldArrows].at(-1) ?? SteerDirection.none, game);
+      const direction: SteerDirection | undefined = KEY_DIRECTIONS[e.key];
+      if (direction && this.heldArrows.delete(direction)) {
+        this.steer([...this.heldArrows].at(-1) ?? SteerDirection.none, game);
       }
     };
 
@@ -297,7 +297,7 @@ class Application {
       return;
     }
     this.paused = true;
-    this.heldArrows?.clear();
+    this.heldArrows.clear();
     this.game.ball.stopHorizontal();
     this.mouseCursor.stopAutoHide();
     this.view.controls.hidePause();
@@ -334,7 +334,7 @@ class Application {
     this.mouseCursor.stopAutoHide();
     window.onkeydown = null;
     window.onkeyup = null;
-    this.heldArrows = undefined;
+    this.heldArrows.clear();
     this.view.menu.showGameOver(gameStats.score);
     this.offerHighScore(Math.floor(gameStats.score));
   }
