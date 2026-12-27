@@ -6,7 +6,7 @@ export const ARROW_KEY_STEPS: Record<string, number> = {
   ArrowDown: 1,
   ArrowUp: -1,
 };
-const FOCUSABLE_CONTROLS = 'button:enabled, input:enabled';
+const FOCUSABLE_CONTROLS = 'button:enabled, input:enabled, a[href]';
 
 export function moveFocusOnArrowKeys(
   event: KeyboardEvent,

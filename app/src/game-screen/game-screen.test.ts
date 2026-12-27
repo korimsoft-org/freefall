@@ -68,6 +68,18 @@ describe('moveFocusOnArrowKeys', () => {
     expect(focused()).toBe('');
   });
 
+  it('moves the focus to a link as it does to a button', () => {
+    const {container, buttons} = givenButtons('One');
+    const link: HTMLAnchorElement = document.createElement('a');
+    link.href = 'https://example.com/';
+    container.append(link);
+    buttons[0].focus();
+
+    press('ArrowDown', container);
+
+    expect(document.activeElement).toBe(link);
+  });
+
   it('skips a disabled control', () => {
     const {container, buttons, focused} = givenButtons('One', 'Two', 'Three');
     buttons[1].disabled = true;

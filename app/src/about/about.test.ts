@@ -39,7 +39,7 @@ describe('GameAbout', () => {
     expect(about.hidden).toBe(true);
   });
 
-  it('shows the logo in its header, the credit line, the code contributor, the copyleft GPL-3.0 line, the build of the test globals, Licenses and Back when opened, focusing Licenses', () => {
+  it('shows the logo in its header, the credit line, the copyleft GPL-3.0 line, the build of the test globals, Licenses and Back when opened, focusing Licenses', () => {
     const {about, aboutButton, backButton} = givenAnAbout();
 
     about.open(aboutButton);
@@ -54,9 +54,6 @@ describe('GameAbout', () => {
     expect(
       within(about).queryByText('Created by Korimsoft in 2019–2026'),
     ).not.toBeNull();
-    expect(
-      within(about).queryByText('Code contributor: Controller+'),
-    ).not.toBeNull();
     expect(within(about).queryByRole('img', {name: 'Copyleft'})).not.toBeNull();
     expect(within(about).queryByText('GPL-3.0')).not.toBeNull();
     expect(within(about).queryByText('Build test-branch')).not.toBeNull();
@@ -65,6 +62,24 @@ describe('GameAbout', () => {
     expect(document.activeElement).toBe(
       within(about).getByRole('button', {name: 'Licenses'}),
     );
+  });
+
+  it('lists Controller+ first under Contributors, linked to their GitHub profile in a new tab', () => {
+    const {about, aboutButton} = givenAnAbout();
+
+    about.open(aboutButton);
+
+    expect(
+      within(about).queryByRole('heading', {name: 'Contributors'}),
+    ).not.toBeNull();
+    const [firstContributor]: HTMLElement[] =
+      within(about).getAllByRole('listitem');
+    const profileLink: HTMLAnchorElement = within(firstContributor).getByRole(
+      'link',
+      {name: 'Controller+'},
+    );
+    expect(profileLink.href).toBe('https://github.com/controller-plus');
+    expect(profileLink.target).toBe('_blank');
   });
 
   it('zooms back out on Back, giving the focus back to About', () => {
