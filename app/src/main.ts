@@ -174,7 +174,6 @@ class Application {
       this.openSettings(event),
     );
     this.view.pause.addEventListener(PAUSE_QUIT_EVENT, () => this.quit());
-    // A window without the focus is not told when a held arrow key is let go.
     window.addEventListener('blur', () => this.pause());
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
