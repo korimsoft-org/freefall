@@ -124,6 +124,7 @@ class Application {
   });
   highScores: HighScoreTable = loadHighScores(GAME_CONFIG.highScores);
   game?: Game;
+  heldArrows?: Set<SteerDirection>;
   paused = false;
   starClock: FixedStepClock;
   gameClock?: FixedStepClock;
@@ -225,17 +226,25 @@ class Application {
       Math.random,
     );
 
+    const heldArrows = new Set<SteerDirection>();
+    this.heldArrows = heldArrows;
     window.onkeydown = e => {
       if (e.key === PAUSE_KEY) {
         this.togglePause();
-      } else if (!this.paused) {
+      } else if (!this.paused && !e.repeat) {
         const direction: SteerDirection | undefined = KEY_DIRECTIONS[e.key];
         if (direction) {
+          heldArrows.add(direction);
           this.steer(direction, game);
         }
       }
     };
-    window.onkeyup = () => this.steer(SteerDirection.none, game);
+    window.onkeyup = e => {
+      const direction = KEY_DIRECTIONS[e.key];
+      if (direction && heldArrows.delete(direction)) {
+        this.steer([...heldArrows].at(-1) ?? SteerDirection.none, game);
+      }
+    };
 
     game.gameStatsChanged = gameStats => this.view.hud.show(gameStats);
     game.powerUpChanged = (kind, remainingShare) =>
@@ -288,6 +297,7 @@ class Application {
       return;
     }
     this.paused = true;
+    this.heldArrows?.clear();
     this.game.ball.stopHorizontal();
     this.mouseCursor.stopAutoHide();
     this.view.controls.hidePause();
@@ -324,6 +334,7 @@ class Application {
     this.mouseCursor.stopAutoHide();
     window.onkeydown = null;
     window.onkeyup = null;
+    this.heldArrows = undefined;
     this.view.menu.showGameOver(gameStats.score);
     this.offerHighScore(Math.floor(gameStats.score));
   }

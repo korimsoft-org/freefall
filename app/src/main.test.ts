@@ -211,8 +211,8 @@ async function givenTheGamePageWelcoming(page: PageInputs): Promise<GamePage> {
   };
 }
 
-function press(key: string): void {
-  window.dispatchEvent(new KeyboardEvent('keydown', {key}));
+function press(key: string, repeat = false): void {
+  window.dispatchEvent(new KeyboardEvent('keydown', {key, repeat}));
 }
 
 function pressOnThePage(key: string): void {
@@ -1165,6 +1165,79 @@ describe('game time', () => {
     nextFrame();
 
     expect(drawnPlatforms()).toEqual([aPoint(50, 487)]);
+  });
+});
+
+describe('held arrows in a running game', () => {
+  let page: GamePage;
+
+  beforeEach(async () => {
+    page = await givenTheGamePage({
+      screen: SCREEN_1024_BY_600,
+      randomNumbers: NO_PLATFORMS,
+    });
+    page.startButton.click();
+  });
+
+  // Frame four shows three ticks from rest: 1.3 + 2.6 + 3.9 ≈ 8 px from x = 150.
+  function xAfterFourTicks(): number {
+    jest.advanceTimersByTime(FOUR_TICKS_MS);
+    return page.drawnBall().x;
+  }
+
+  it.each([
+    ['Shift', 'the left arrow', () => press(KEY_LEFT)],
+    ['Shift', 'the Left touch button', () => hold('Left')],
+    [KEY_RIGHT, 'the Left touch button', () => hold('Left')],
+  ])('ignores a stray %s release while holding %s', (key, _control, steer) => {
+    steer();
+    release(key);
+
+    expect(xAfterFourTicks()).toBe(142);
+  });
+
+  it('keeps steering right when the earlier left arrow repeats', () => {
+    press(KEY_LEFT);
+    press(KEY_RIGHT);
+    press(KEY_LEFT, true);
+
+    expect(xAfterFourTicks()).toBe(158);
+  });
+
+  it.each([
+    [KEY_RIGHT, KEY_LEFT, 142],
+    [KEY_LEFT, KEY_RIGHT, 158],
+  ])('releasing %s leaves %s steering until released', (first, last, x) => {
+    press(KEY_LEFT);
+    press(KEY_RIGHT);
+    release(first);
+    expect(xAfterFourTicks()).toBe(x);
+
+    release(last);
+    const stopped = xAfterFourTicks();
+    expect(xAfterFourTicks()).toBe(stopped);
+  });
+
+  it('forgets held arrows on pause, even if a key repeats after Resume', () => {
+    press(KEY_LEFT);
+    press('Escape');
+    press('Escape');
+    press(KEY_LEFT, true);
+    expect(xAfterFourTicks()).toBe(150);
+
+    press(KEY_RIGHT);
+    release(KEY_RIGHT);
+    expect(xAfterFourTicks()).toBe(150);
+  });
+
+  it('does not restore an arrow held at game over in the next game', () => {
+    press(KEY_LEFT);
+    jest.advanceTimersByTime(3 * ONE_FALL_TO_THE_BOTTOM_MS);
+    page.startButton.click();
+
+    press(KEY_RIGHT);
+    release(KEY_RIGHT);
+    expect(xAfterFourTicks()).toBe(150);
   });
 });
 
