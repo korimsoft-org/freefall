@@ -9,6 +9,8 @@ const COUNT_WINDOW = 3;
 // The last game stays alive until the next one starts, so a class's count swings with what that game held;
 // a leak adds to it in every game, or in one game of every few.
 const MAX_CLASS_GROWTH_PER_GAME = 0.25;
+// A score text is drawn and kept the first time it is shown, which can be after the warm-up.
+const MAX_NODE_GROWTH_PER_GAME = 0.25;
 // V8's own entries, such as the scopes of closures, say less about where a leak is than the game's classes.
 const V8_ENTRY_PREFIX = 'system / ';
 
@@ -69,6 +71,7 @@ export function leakChecks(
       `The leak test needs at least ${WARM_UP_GAMES + 2 * COUNT_WINDOW} games`,
     );
   }
+  const gamesBetweenWindows: number = settled.length - COUNT_WINDOW;
   return [
     {
       name: 'heap growth per game',
@@ -84,10 +87,11 @@ export function leakChecks(
       limit: 0,
     },
     {
-      name: 'DOM nodes added',
+      name: 'DOM nodes added per game',
       unit: 'nodes',
-      measured: growth(settled.map(sample => sample.nodes)),
-      limit: 0,
+      measured:
+        growth(settled.map(sample => sample.nodes)) / gamesBetweenWindows,
+      limit: MAX_NODE_GROWTH_PER_GAME,
     },
     ...classChecks(settled, browserClasses),
   ];
