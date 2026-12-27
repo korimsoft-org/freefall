@@ -39,7 +39,7 @@ describe('GameAbout', () => {
     expect(about.hidden).toBe(true);
   });
 
-  it('shows the logo in its header, the credit line, the copyleft GPL-3.0 line, the build of the test globals, Licenses and Back when opened, focusing Licenses', () => {
+  it('shows the logo in its header, the credit line, the code contributor, the copyleft GPL-3.0 line, the build of the test globals, Licenses and Back when opened, focusing Licenses', () => {
     const {about, aboutButton, backButton} = givenAnAbout();
 
     about.open(aboutButton);
@@ -53,6 +53,9 @@ describe('GameAbout', () => {
     ).not.toBeNull();
     expect(
       within(about).queryByText('Created by Korimsoft in 2019–2026'),
+    ).not.toBeNull();
+    expect(
+      within(about).queryByText('Code contributor: Controller+'),
     ).not.toBeNull();
     expect(within(about).queryByRole('img', {name: 'Copyleft'})).not.toBeNull();
     expect(within(about).queryByText('GPL-3.0')).not.toBeNull();

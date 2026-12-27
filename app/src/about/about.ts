@@ -7,6 +7,7 @@ import {ZoomScreenElement} from '../zoom-screen/zoom-screen-element';
 import {type BuildLabel, buildLabel} from './build-label';
 
 const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
+const ABOUT_CODE_CONTRIBUTOR = 'Code contributor: Controller+';
 const ABOUT_LICENSE = 'GPL-3.0';
 export const ABOUT_LICENSES_EVENT = 'licenses';
 
@@ -26,6 +27,7 @@ class GameAboutElement extends ZoomScreenElement {
                     ${label.base ? html`<span class="about-build-base">${label.base}</span>` : nothing}
                 </p>
                 <p class="about-credit">${ABOUT_CREDIT}</p>
+                <p class="about-code-contributor">${ABOUT_CODE_CONTRIBUTOR}</p>
                 <p class="about-license">
                     <svg class="about-copyleft" viewBox="0 0 9 9" shape-rendering="crispEdges" role="img" aria-label="Copyleft">
                         <path fill="currentColor" d=${COPYLEFT_PIXELS}></path>
