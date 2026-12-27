@@ -5,8 +5,9 @@ import {defineOnce} from '../custom-element/custom-element';
 import {dispatchOnClick} from '../game-screen/game-screen';
 import {ZoomScreenElement} from '../zoom-screen/zoom-screen-element';
 import {type BuildLabel, buildLabel} from './build-label';
+import {CONTRIBUTORS, type Contributor} from './contributors';
 
-const ABOUT_CREDIT = 'Created by Korimsoft in 2019–2026';
+const KORIMSOFT_PROFILE_URL = 'https://github.com/Korimsoft';
 const ABOUT_LICENSE = 'GPL-3.0';
 export const ABOUT_LICENSES_EVENT = 'licenses';
 
@@ -25,18 +26,30 @@ class GameAboutElement extends ZoomScreenElement {
                     <span class="about-build-name">${label.build}</span>
                     ${label.base ? html`<span class="about-build-base">${label.base}</span>` : nothing}
                 </p>
-                <p class="about-credit">${ABOUT_CREDIT}</p>
+                <p class="about-credit">Created by <a href=${KORIMSOFT_PROFILE_URL} target="_blank" rel="noopener">Korimsoft</a> in 2019–2026</p>
                 <p class="about-license">
                     <svg class="about-copyleft" viewBox="0 0 9 9" shape-rendering="crispEdges" role="img" aria-label="Copyleft">
                         <path fill="currentColor" d=${COPYLEFT_PIXELS}></path>
                     </svg>
                     <span>${ABOUT_LICENSE}</span>
                 </p>
+                <section class="about-contributors">
+                    <h2 class="text-small">Contributors</h2>
+                    <ul>${CONTRIBUTORS.map(
+                      ({name, profileUrl}: Contributor) =>
+                        html`<li><a href=${profileUrl} target="_blank" rel="noopener">${name}</a></li>`,
+                    )}</ul>
+                </section>
             </div>
             <button class="game-control licenses" @click=${this.onLicenses}>Licenses</button>
             <button class="game-control back" @click=${this.onBack}>Back</button>`,
       this,
     );
+  }
+
+  open(origin: HTMLElement): void {
+    super.open(origin);
+    this.querySelector<HTMLElement>('.licenses')?.focus();
   }
 
   private readonly onLicenses = dispatchOnClick(this, ABOUT_LICENSES_EVENT);

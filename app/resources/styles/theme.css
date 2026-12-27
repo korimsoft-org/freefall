@@ -116,6 +116,7 @@
 
     --color-text: var(--palette-white);
     --color-text-shadow: var(--palette-ink);
+    --color-link: var(--palette-sky);
     --color-screen-overlay: color-mix(in srgb, var(--palette-ink) 60%, transparent);
     --color-fire-power-up-face: var(--palette-orange);
     --color-wormhole-power-up-face: var(--palette-violet);

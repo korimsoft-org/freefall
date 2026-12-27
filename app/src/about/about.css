@@ -15,6 +15,14 @@
     margin: 0;
 }
 
+.about-lines a {
+    color: var(--color-link);
+}
+
+.about-lines a:focus-visible {
+    outline: 2px solid var(--color-text);
+}
+
 .about-lines .about-build {
     margin-bottom: 1lh;
 }
@@ -33,6 +41,7 @@
 .about-license {
     display: flex;
     align-items: center;
+    justify-content: center;
     gap: 1ch;
 }
 
@@ -42,4 +51,24 @@
     height: 9px;
     margin-bottom: 1px;
     filter: drop-shadow(2px 2px 0 var(--color-text-shadow));
+}
+
+.about-contributors {
+    margin-top: 2lh;
+}
+
+.about-contributors h2 {
+    margin: 0;
+    font-weight: normal;
+}
+
+.about-contributors ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.about-contributors a {
+    display: inline-block;
+    padding: 4px 8px;
 }
