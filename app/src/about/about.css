@@ -15,6 +15,14 @@
     margin: 0;
 }
 
+.about-lines a {
+    color: var(--color-link);
+}
+
+.about-lines a:focus-visible {
+    outline: 2px solid var(--color-text);
+}
+
 .about-lines .about-build {
     margin-bottom: 1lh;
 }
@@ -63,9 +71,4 @@
 .about-contributors a {
     display: inline-block;
     padding: 4px 8px;
-    color: var(--color-link);
-}
-
-.about-contributors a:focus-visible {
-    outline: 2px solid var(--color-text);
 }

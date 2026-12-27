@@ -446,7 +446,7 @@ describe('the about screen', () => {
 
     expect(about.hidden).toBe(false);
     expect(
-      within(about).queryByText('Created by Korimsoft in 2019–2026'),
+      within(about).queryByRole('link', {name: 'Korimsoft'}),
     ).not.toBeNull();
 
     within(about).getByRole('button', {name: 'Back'}).click();

@@ -51,9 +51,9 @@ describe('GameAbout', () => {
         name: 'Freefall',
       }),
     ).not.toBeNull();
-    expect(
-      within(about).queryByText('Created by Korimsoft in 2019–2026'),
-    ).not.toBeNull();
+    expect(about.querySelector('.about-credit')?.textContent).toBe(
+      'Created by Korimsoft in 2019–2026',
+    );
     expect(within(about).queryByRole('img', {name: 'Copyleft'})).not.toBeNull();
     expect(within(about).queryByText('GPL-3.0')).not.toBeNull();
     expect(within(about).queryByText('Build test-branch')).not.toBeNull();
@@ -62,6 +62,18 @@ describe('GameAbout', () => {
     expect(document.activeElement).toBe(
       within(about).getByRole('button', {name: 'Licenses'}),
     );
+  });
+
+  it('links Korimsoft in the credit line to their GitHub profile in a new tab', () => {
+    const {about, aboutButton} = givenAnAbout();
+
+    about.open(aboutButton);
+
+    const profileLink: HTMLAnchorElement = within(about).getByRole('link', {
+      name: 'Korimsoft',
+    });
+    expect(profileLink.href).toBe('https://github.com/Korimsoft');
+    expect(profileLink.target).toBe('_blank');
   });
 
   it('lists Controller+ first under Contributors, linked to their GitHub profile in a new tab', () => {

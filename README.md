@@ -39,7 +39,7 @@ How often platforms, hearts, fireballs and wormholes appear, the points each kin
 
 Pause the game with Escape or, on a phone or tablet, with the Pause button between the two arrow buttons. The game also pauses by itself when the page goes to the background, for example on a tab switch or a locked screen, or when another window gets the focus. The pause screen dims the board and shows the score with Resume and Quit. Escape or Resume goes on with the game. Quit ends it and shows Game Over with the score.
 
-About in the menu shows the build, the license and the contributors, each linked to their GitHub profile.
+About in the menu shows the build, the license, and Korimsoft and the contributors, each linked to their GitHub profile.
 
 High Scores in the menu shows the ten best scores. Before anyone has played, the board holds made-up scores from 5000 down to 500 (`highScores` in `app/resources/config/game-config.json`). A game that ends above the lowest of them, also one ended with Quit, opens the board with an empty row at the new place: type a name of up to 10 letters, digits and spaces, and press Enter or OK. Names are shown in capitals, with dots from the name to the score. Escape keeps the score too, as `???` if no name was typed. The board is saved in the browser's local storage, so it stays after a reload; without storage it lasts until the page reloads.
 
